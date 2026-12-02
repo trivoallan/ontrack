@@ -1,7 +1,7 @@
 import type { Argv } from 'yargs';
 import { agentsPending, agentsReport, agentsStatus } from '../agents.ts';
 import { unresolvedSupersedes } from '../instructions.ts';
-import { buildPlan, formatPlan, formatUnresolved, hasPendingChanges, OWN } from '../plan.ts';
+import { buildPlan, formatPlan, formatUnresolved, hasPendingChanges, NO_TRACK_NEXT, noTrack } from '../plan.ts';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
 import type { PlanDocument } from '../documents.ts';
@@ -27,8 +27,6 @@ export function handler({ io, all, json }: { io: Io; all: boolean; json: boolean
   const lines = [...formatUnresolved(unresolved), ...agentsReport(agents)];
   io.stdout.write(formatPlan(plan, { all }) + lines.map((l) => `${l}\n`).join(''));
   // On stderr, so that stdout keeps its documented format (as apply's `next:`).
-  if (plan.every((t) => t.namespace === OWN)) {
-    io.stderr.write('next: install a track\n  npm i -D <alias>@npm:<track-package>\n');
-  }
+  if (noTrack(plan)) io.stderr.write(NO_TRACK_NEXT);
   return pending ? 2 : 0;
 }

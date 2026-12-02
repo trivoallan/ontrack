@@ -9,6 +9,19 @@ import { OntrackError } from './errors.ts';
 /** The namespace of the ADRs a repository writes for itself. */
 export const OWN = 'local';
 
+/**
+ * The next step of `plan` and `apply` when no track is installed, on stderr
+ * (see docs/commands.md). It names a public track, so that a repository that
+ * has none can run something rather than fill in a placeholder.
+ */
+export const NO_TRACK_NEXT =
+  'next: install a track, for instance the public engineering track\n' +
+  '  npm i -D engineering@npm:@trivoallan/ontrack-engineering\n' +
+  '  other tracks: https://trivoallan.github.io/ontrack/find-a-track/\n';
+
+/** Whether the plan holds no track, only the repository's own ADRs. */
+export const noTrack = (plan: { namespace: string }[]): boolean => plan.every((t) => t.namespace === OWN);
+
 export type Category = 'revised' | 'new' | 'removed' | 'undetermined' | 'unreadable' | 'check' | 'instructions' | 'unchanged';
 /** The `check:` line of the local copy (`from`) and of the track (`to`); null when absent. */
 export type CheckChange = { from: string | null; to: string | null };
