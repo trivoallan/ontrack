@@ -223,6 +223,16 @@ export function formatPlan(plan: Plan, { all = false } = {}): string {
   return `${lines.join('\n')}\n`;
 }
 
+/** The lines on the ADRs ontrack ignores for their status (see docs/commands.md); none when there is none. */
+export function formatUnknownStatus(unknown: { ref: string; status: string | null }[]): string[] {
+  if (unknown.length === 0) return [];
+  const n = unknown.length;
+  return [
+    `status: ${n} ADR${n === 1 ? '' : 's'} ignored, not proposed, accepted or rejected`,
+    ...unknown.map(({ ref, status }) => row('unknown', `${ref} (${status === null ? 'no status' : `status: ${status}`})`)),
+  ];
+}
+
 /** The lines on the `supersedes:` entries that designate no ADR (see docs/commands.md); none when there is none. */
 export function formatUnresolved(unresolved: { ref: string; name: string }[]): string[] {
   if (unresolved.length === 0) return [];

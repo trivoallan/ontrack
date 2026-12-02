@@ -202,6 +202,31 @@ export function unresolvedSupersedes(root: string): Unresolved[] {
     .sort((a, b) => a.ref.localeCompare(b.ref));
 }
 
+/** The values of `status:` that ontrack reads (see docs/file-formats.md). */
+const STATUSES = ['proposed', 'accepted', 'rejected'];
+
+/** An ADR whose `status:` is none of STATUSES; null when it has none. */
+export type UnknownStatus = { ref: string; status: string | null };
+
+/**
+ * The ADRs that every command ignores because of their status, sorted by
+ * reference: a typo such as `acepted` would otherwise drop an ADR from the
+ * instructions block, from review and from check without a word. Empty when
+ * the ADRs cannot be read: `plan` reports that through AGENTS.md.
+ */
+export function unknownStatuses(root: string): UnknownStatus[] {
+  let adrs: Adr[];
+  try {
+    adrs = readAdrs(root);
+  } catch {
+    return [];
+  }
+  return adrs
+    .filter((adr) => !STATUSES.includes(adr.status ?? ''))
+    .map(({ ref, status }) => ({ ref, status }))
+    .sort((a, b) => a.ref.localeCompare(b.ref));
+}
+
 // Resolves supersession and trait conflicts once for instructions and check.
 function resolve(root: string) {
   const adrs = readAdrs(root);

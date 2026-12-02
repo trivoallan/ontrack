@@ -117,7 +117,7 @@ traits:
 | `accepted` | Its traits and instructions are written, unless it is superseded | Drafts an ADR that supersedes it | Run, unless it is superseded |
 | `rejected` | Absent | Refused, with an error | Not run |
 
-With any other value, the ADR is neither decided nor listed as pending.
+With any other value, or without a `status`, the ADR is neither decided nor listed as pending, and `check` does not run it. `plan` lists it with `unknown` and exits with `2`, so that a misspelling such as `acepted` does not go unnoticed.
 
 `check`, `instructions`, `supersedes` and `traits` are read only when the
 status is `accepted`.
