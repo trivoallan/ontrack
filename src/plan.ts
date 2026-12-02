@@ -223,6 +223,19 @@ export function formatPlan(plan: Plan, { all = false } = {}): string {
   return `${lines.join('\n')}\n`;
 }
 
+/** The lines of `plan --all` on the repository's own ADRs (see docs/commands.md); none when there is none. */
+export function formatOwn(own: { ref: string; title: string | null; status: string | null }[]): string[] {
+  if (own.length === 0) return [];
+  const n = own.length;
+  return [
+    `${OWN}: ${n} ADR${n === 1 ? '' : 's'} of this repository`,
+    ...own.map(({ ref, title, status }) => {
+      const name = ref.slice(OWN.length + 1);
+      return row('own', `${(status ?? '-').padEnd(10)}  ${name}${title && !/\d-./.test(name) ? `  ${title}` : ''}`);
+    }),
+  ];
+}
+
 /** The lines on the ADRs ontrack ignores for their status (see docs/commands.md); none when there is none. */
 export function formatUnknownStatus(unknown: { ref: string; status: string | null }[]): string[] {
   if (unknown.length === 0) return [];

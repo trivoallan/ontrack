@@ -202,6 +202,21 @@ export function unresolvedSupersedes(root: string): Unresolved[] {
     .sort((a, b) => a.ref.localeCompare(b.ref));
 }
 
+/**
+ * The repository's own ADRs, those of docs/adr/local/, in reference order:
+ * no track ships them, so the plan holds none. Empty when the ADRs cannot be
+ * read: `plan` reports that through AGENTS.md.
+ */
+export function ownAdrs(root: string): Adr[] {
+  let adrs: Adr[];
+  try {
+    adrs = readAdrs(root);
+  } catch {
+    return [];
+  }
+  return adrs.filter((adr) => adr.ns === 'local').sort((a, b) => a.ref.localeCompare(b.ref));
+}
+
 /** The values of `status:` that ontrack reads (see docs/file-formats.md). */
 const STATUSES = ['proposed', 'accepted', 'rejected'];
 

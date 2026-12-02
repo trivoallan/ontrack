@@ -517,6 +517,38 @@ test('supersedes entries that all designate an ADR add nothing', async () => {
   assert.equal(r.code, 0);
 });
 
+// --all: the repository's own ADRs, which no track ships
+
+test('plan --all lists the repository\'s own ADRs after the tracks, and --json always holds them', async () => {
+  const root = makeProject({
+    tracks: { platform: { 'ADR-0001.md': adr(1) } },
+    local: {
+      'docs/adr/platform/ADR-0001.md': adr(1, 'accepted'),
+      'docs/adr/local/ADR-0002-cache.md': adr(undefined, 'accepted'),
+      'docs/adr/local/ADR-0001.md': adr(undefined, 'rejected', 'Queue'),
+    },
+  });
+  const all = await plan(root, '--all');
+  assert.equal(
+    all.stdout,
+    'platform: 1 unchanged\n  unchanged     accepted    ADR-0001\n' +
+      'local: 2 ADRs of this repository\n  own           rejected    ADR-0001  Queue\n  own           accepted    ADR-0002-cache\n',
+  );
+  assert.equal(all.code, 0);
+  // Without --all, nothing changes.
+  assert.equal((await plan(root)).stdout, 'platform: 1 unchanged\n');
+  const json = JSON.parse((await plan(root, '--json')).stdout);
+  assert.deepEqual(json.own.map((a: { ref: string; status: string }) => [a.ref, a.status]), [
+    ['local/ADR-0001', 'rejected'],
+    ['local/ADR-0002-cache', 'accepted'],
+  ]);
+});
+
+test('plan --all reads one own ADR in the singular, and one with no status as -', async () => {
+  const root = makeTree({ 'package.json': '{}', 'docs/adr/local/ADR-0001-x.md': ['---', 'adr: ADR-0001', '---', ''].join('\n') });
+  assert.match((await plan(root, '--all')).stdout, /^local: 1 ADR of this repository\n {2}own {11}- {11}ADR-0001-x$/m);
+});
+
 // status: values that ontrack does not read
 
 test('an ADR whose status is misspelled or missing is reported, instead of vanishing from every command', async () => {

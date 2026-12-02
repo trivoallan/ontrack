@@ -60,7 +60,9 @@ const unknownStatus = z
   .array(z.strictObject({ ref: z.string().describe('The ADR.'), status: z.string().nullable().describe('Its status as written; null when it has none.') }))
   .describe('The ADRs that every command ignores, because their status is not proposed, accepted or rejected.');
 
-export const planDocument = document('plan', { tracks, unresolved, unknownStatus, agents, pending });
+const own = z.array(adr).describe("The repository's own ADRs, those of docs/adr/local/, which no track ships.");
+
+export const planDocument = document('plan', { tracks, own, unresolved, unknownStatus, agents, pending });
 
 export const applyDocument = document('apply', {
   dryRun: z.boolean(),
