@@ -31,7 +31,7 @@ async function run(root: string, argv: string[], commands?: Command[]) {
   };
 }
 
-const planned = (name: string, category: string, rest: object = {}) => ({ name, title: null, category, status: null, revision: null, check: null, ...rest });
+const planned = (name: string, category: string, rest: object = {}) => ({ name, title: null, category, status: null, revision: null, check: null, instructions: null, ...rest });
 
 // One revised ADR the repository accepted, one new, one up to date.
 const mixed = () =>
@@ -155,7 +155,7 @@ test('instructions --json: the decided traits, the pending ADRs, and the block a
   const text = await run(reviewTree(proposed), ['instructions']);
   const doc = (await run(reviewTree(proposed), ['instructions', '--json'])).json();
   assert.deepEqual(Object.keys(doc), ['$schema', 'hint', 'decided', 'pending', 'block']);
-  assert.deepEqual(doc.decided, [{ ...A, traits: 'commits:\n  tool: commitlint' }]);
+  assert.deepEqual(doc.decided, [{ ...A, traits: 'commits:\n  tool: commitlint', instructions: [] }]);
   assert.deepEqual(doc.pending, [B]);
   assert.equal(doc.block, text.stdout);
   assert.ok(doc.block.includes(doc.hint));

@@ -5,6 +5,7 @@ import starlight from '@astrojs/starlight';
 import mermaid from 'astro-mermaid';
 import { LikeC4VitePlugin } from 'likec4/vite-plugin';
 import { readAdrs } from '../src/instructions.ts';
+import { readInstructions } from '../src/revision.ts';
 import { statusTone } from './src/adr-status.mjs';
 import { tracks, trackOf } from './src/track.mjs';
 
@@ -90,6 +91,13 @@ const pages = () => (tree, file) => {
     }];
     const traits = source.match(/^traits:\n(?:[ \t].*\n?)*/m)?.[0];
     if (traits) block.push({ type: 'code', lang: 'yaml', meta: 'title="Traits to rule on"', value: traits.trimEnd() });
+    const instructions = readInstructions(source, file.path);
+    if (instructions.length > 0) {
+      block.push({
+        type: 'html',
+        value: `<p><strong>Instructions for agents</strong></p><ul>${instructions.map((i) => `<li>${escape(i)}</li>`).join('')}</ul>`,
+      });
+    }
     tree.children.unshift(...block);
     return;
   }

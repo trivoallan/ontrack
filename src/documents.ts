@@ -19,13 +19,17 @@ const revision = z.strictObject({ from: z.number().nullable(), to: z.number().nu
 const plannedAdr = z.strictObject({
   name: z.string().describe('The file name without `.md`.'),
   title: text,
-  category: z.enum(['revised', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'unchanged']),
+  category: z.enum(['revised', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged']),
   status: text.describe("The status of the repository's copy; null when it has none or states none."),
   revision: revision.nullable().describe('Set for a `revised` or `undetermined` ADR.'),
   check: z
     .strictObject({ from: text, to: text })
     .nullable()
     .describe("Set for a `check` ADR: the check line of the repository's copy, and the track's."),
+  instructions: z
+    .strictObject({ from: z.array(z.string()), to: z.array(z.string()) })
+    .nullable()
+    .describe("Set for a `check` or `instructions` ADR whose instructions differ: those of the repository's copy, and the track's."),
 });
 
 /** An ADR under docs/adr/, as `check`, `instructions` and `review` describe it. */
@@ -90,7 +94,12 @@ export const checkDocument = document('check', {
 
 export const instructionsDocument = document('instructions', {
   hint: z.string(),
-  decided: z.array(adr.extend({ traits: z.string().describe('The decided traits, as YAML.') })),
+  decided: z.array(
+    adr.extend({
+      traits: z.string().describe('The decided traits, as YAML.'),
+      instructions: z.array(z.string()).describe('The instructions for coding agents, in order; empty when it has none.'),
+    }),
+  ),
   pending: z.array(adr),
   block: z.string().describe('The instructions block, as the text form prints it.'),
 });
