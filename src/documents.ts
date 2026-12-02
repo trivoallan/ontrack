@@ -52,7 +52,11 @@ const unresolved = z
   .array(z.strictObject({ ref: z.string().describe('The ADR that holds the entry.'), name: z.string().describe('The entry, as written.') }))
   .describe('The `supersedes:` entries of accepted ADRs that designate no ADR.');
 
-export const planDocument = document('plan', { tracks, unresolved, agents, pending });
+const unknownStatus = z
+  .array(z.strictObject({ ref: z.string().describe('The ADR.'), status: z.string().nullable().describe('Its status as written; null when it has none.') }))
+  .describe('The ADRs that every command ignores, because their status is not proposed, accepted or rejected.');
+
+export const planDocument = document('plan', { tracks, unresolved, unknownStatus, agents, pending });
 
 export const applyDocument = document('apply', {
   dryRun: z.boolean(),

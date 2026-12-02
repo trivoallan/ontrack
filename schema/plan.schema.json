@@ -180,6 +180,30 @@
       },
       "description": "The `supersedes:` entries of accepted ADRs that designate no ADR."
     },
+    "unknownStatus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "The ADR."
+          },
+          "status": {
+            "description": "Its status as written; null when it has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ref",
+          "status"
+        ]
+      },
+      "description": "The ADRs that every command ignores, because their status is not proposed, accepted or rejected."
+    },
     "agents": {
       "type": "array",
       "items": {
@@ -196,6 +220,7 @@
     "$schema",
     "tracks",
     "unresolved",
+    "unknownStatus",
     "agents",
     "pending"
   ]

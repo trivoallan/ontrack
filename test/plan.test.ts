@@ -517,6 +517,35 @@ test('supersedes entries that all designate an ADR add nothing', async () => {
   assert.equal(r.code, 0);
 });
 
+// status: values that ontrack does not read
+
+test('an ADR whose status is misspelled or missing is reported, instead of vanishing from every command', async () => {
+  const root = makeTree({
+    'package.json': '{}',
+    'docs/adr/local/ADR-0001-typo.md': adr(undefined, 'acepted'),
+    'docs/adr/local/ADR-0002-none.md': ['---', 'adr: ADR-0002', '---', '', 'Body.', ''].join('\n'),
+    'docs/adr/local/ADR-0003-fine.md': adr(undefined, 'rejected'),
+  });
+  const r = await plan(root);
+  assert.equal(
+    r.stdout,
+    'no track found\nstatus: 2 ADRs ignored, not proposed, accepted or rejected\n' +
+      '  unknown       local/ADR-0001-typo (status: acepted)\n  unknown       local/ADR-0002-none (no status)\n',
+  );
+  assert.equal(r.code, 2);
+  const json = await plan(root, '--json');
+  assert.deepEqual(JSON.parse(json.stdout).unknownStatus, [
+    { ref: 'local/ADR-0001-typo', status: 'acepted' },
+    { ref: 'local/ADR-0002-none', status: null },
+  ]);
+  assert.equal(json.code, 2);
+});
+
+test('one ADR with an unknown status reads in the singular', async () => {
+  const r = await plan(makeTree({ 'package.json': '{}', 'docs/adr/local/ADR-0001-typo.md': adr(undefined, 'Accepted') }));
+  assert.match(r.stdout, /^status: 1 ADR ignored, not proposed, accepted or rejected$/m);
+});
+
 test('ADRs that cannot be read leave the report to AGENTS.md', async () => {
   const root = makeTree({
     'package.json': '{}',

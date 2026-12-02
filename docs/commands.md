@@ -124,6 +124,7 @@ same way:
 | --- | --- |
 | `tracks` | One entry per track, then one for `local` when your own ADRs have to move: `namespace`, `adrs` (every ADR of the track, the unchanged ones too), `rename` (`{ "from", "to" }`, two folders, or `null`), `migration` (the files to move) |
 | `unresolved` | One entry per `supersedes:` entry that designates no ADR: `ref` (the ADR that holds it), `name` (the entry, as written) |
+| `unknownStatus` | One entry per ADR whose status is not `proposed`, `accepted` or `rejected`: `ref` (the ADR), `status` (as written, or `null` when it has none) |
 | `agents` | The [lines about `AGENTS.md`](error-messages.md#lines-about-agentsmd), as the text prints them |
 | `pending` | `true` when the exit code is `2` |
 
@@ -604,6 +605,13 @@ migration: 5 files docs/adr/ → docs/adr/platform/
   ```
   supersedes: 1 reference to no ADR
     unresolved    local/ADR-0027-a-track-ships-conventions supersedes ADR-0022-a-package-of-questions-is-called-a-track
+  ```
+
+- Then the ADRs whose `status:` is not `proposed`, `accepted` or `rejected`, a misspelling or a missing key, which every command ignores: `status: <n> ADR(s) ignored, not proposed, accepted or rejected`, then one line per ADR, sorted by reference: two spaces, `unknown` in the 12-character column, two spaces, its reference, then `(status: <value>)`, or `(no status)`. Each one counts as a change to make: exit code `2`.
+
+  ```
+  status: 1 ADR ignored, not proposed, accepted or rejected
+    unknown       engineering/ADR-0001-record-architecture-decisions (status: acepted)
   ```
 
 - When there is nothing to do, one line per track (`platform: 14 unchanged`), and the exit code is `0`. Any other category, or a migration, gives `2`.
