@@ -616,8 +616,8 @@ test('E301 suggests the ADRs a name that matches none was meant for', async () =
   assert.equal(await error('commit'), `${prefix('commit')}did you mean engineering/ADR-0006-commits, local/ADR-0007-commit-signing?\n`);
   assert.equal(await error('ADR-0006-commit.md'), `${prefix('ADR-0006-commit.md')}did you mean engineering/ADR-0006-commits, local/ADR-0006-scopes?\n`);
   // Nothing close: where the names are.
-  assert.equal(await error('ADR-9999'), `${prefix('ADR-9999')}name a file of docs/adr/<namespace>/, without .md, or its reference <namespace>/<file>\n`);
-  assert.equal(await error('ADR-'), `${prefix('ADR-')}name a file of docs/adr/<namespace>/, without .md, or its reference <namespace>/<file>\n`);
+  assert.equal(await error('ADR-9999'), `${prefix('ADR-9999')}run \`npx ontrack plan --all\` to list them\n`);
+  assert.equal(await error('ADR-'), `${prefix('ADR-')}run \`npx ontrack plan --all\` to list them\n`);
 });
 
 test('E301 suggests at most three ADRs', async () => {

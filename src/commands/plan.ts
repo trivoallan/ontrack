@@ -1,11 +1,11 @@
 import type { Argv } from 'yargs';
 import { agentsPending, agentsReport, agentsStatus } from '../agents.ts';
-import { unknownStatuses, unresolvedSupersedes } from '../instructions.ts';
-import { buildPlan, formatPlan, formatUnknownStatus, formatUnresolved, hasPendingChanges, NO_TRACK_NEXT, noTrack } from '../plan.ts';
+import { ownAdrs, unknownStatuses, unresolvedSupersedes } from '../instructions.ts';
+import { buildPlan, formatOwn, formatPlan, formatUnknownStatus, formatUnresolved, hasPendingChanges, NO_TRACK_NEXT, noTrack } from '../plan.ts';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
 import type { PlanDocument } from '../documents.ts';
-import { planJson, printJson } from '../json.ts';
+import { adrJson, planJson, printJson } from '../json.ts';
 
 export const command = 'plan';
 export const describe = 'Show what importing the tracks would change in the repository';
@@ -18,14 +18,20 @@ export function handler({ io, all, json }: { io: Io; all: boolean; json: boolean
   const plan = buildPlan(root);
   const unresolved = unresolvedSupersedes(root);
   const unknownStatus = unknownStatuses(root);
+  const own = ownAdrs(root);
   const agents = agentsStatus(root);
   const pending = hasPendingChanges(plan) || unresolved.length > 0 || unknownStatus.length > 0 || agentsPending(agents);
   if (json) {
-    const document: PlanDocument = { $schema: schemaOf('plan'), tracks: planJson(plan), unresolved, unknownStatus, agents: agentsReport(agents), pending };
+    const document: PlanDocument = { $schema: schemaOf('plan'), tracks: planJson(plan), own: own.map(adrJson), unresolved, unknownStatus, agents: agentsReport(agents), pending };
     printJson(io.stdout, document);
     return pending ? 2 : 0;
   }
-  const lines = [...formatUnresolved(unresolved), ...formatUnknownStatus(unknownStatus), ...agentsReport(agents)];
+  const lines = [
+    ...(all ? formatOwn(own) : []),
+    ...formatUnresolved(unresolved),
+    ...formatUnknownStatus(unknownStatus),
+    ...agentsReport(agents),
+  ];
   io.stdout.write(formatPlan(plan, { all }) + lines.map((l) => `${l}\n`).join(''));
   // On stderr, so that stdout keeps its documented format (as apply's `next:`).
   if (noTrack(plan)) io.stderr.write(NO_TRACK_NEXT);

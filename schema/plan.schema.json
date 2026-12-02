@@ -190,6 +190,40 @@
         ]
       }
     },
+    "own": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "`<namespace>/<file name without .md>`."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "title",
+          "status",
+          "path"
+        ]
+      },
+      "description": "The repository's own ADRs, those of docs/adr/local/, which no track ships."
+    },
     "unresolved": {
       "type": "array",
       "items": {
@@ -250,6 +284,7 @@
   "required": [
     "$schema",
     "tracks",
+    "own",
     "unresolved",
     "unknownStatus",
     "agents",

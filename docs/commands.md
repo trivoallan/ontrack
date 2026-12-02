@@ -124,6 +124,7 @@ same way:
 | Key | Value |
 | --- | --- |
 | `tracks` | One entry per track, then one for `local` when your own ADRs have to move: `namespace`, `adrs` (every ADR of the track, the unchanged ones too), `rename` (`{ "from", "to" }`, two folders, or `null`), `migration` (the files to move) |
+| `own` | Your own ADRs, those of `docs/adr/local/` that no track ships, sorted by reference, each [an ADR of the repository](#an-adr-of-the-repository) |
 | `unresolved` | One entry per `supersedes:` entry that designates no ADR: `ref` (the ADR that holds it), `name` (the entry, as written) |
 | `unknownStatus` | One entry per ADR whose status is not `proposed`, `accepted` or `rejected`: `ref` (the ADR), `status` (as written, or `null` when it has none) |
 | `agents` | The [lines about `AGENTS.md`](error-messages.md#lines-about-agentsmd), as the text prints them |
@@ -558,7 +559,7 @@ all. `2` for any other category, a migration, a rename, a `supersedes:` entry th
 
 | Option | Effect |
 | --- | --- |
-| `--all` | Lists every ADR, the unchanged ones too, each with your status |
+| `--all` | Lists every ADR, the unchanged ones too, each with your status, then your own ADRs of `docs/adr/local/` |
 
 ```bash
 npx ontrack plan --all
@@ -569,7 +570,16 @@ trivoallan: 1 revised, 2 unchanged
   unchanged     accepted    ADR-0005-validation
   revised       accepted    ADR-0006-commits (revision 2 → 3)
   unchanged     rejected    ADR-0013-frontend
+local: 1 ADR of this repository
+  own           accepted    ADR-0001-a-track-ships-conventions
 ```
+
+Your own ADRs come after the last track: `local: <n> ADR(s) of this repository`,
+then one line per ADR, sorted by file name: two spaces, `own` in the
+12-character column, two spaces, its status in a 10-character column (`-`
+when it has none), two spaces, and its file name without `.md`, followed by
+its title when the name carries no slug. No track ships them, so they never
+count as a change.
 
 The exit code is the same with and without `--all`.
 

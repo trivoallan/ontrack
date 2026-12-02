@@ -4,7 +4,7 @@
 // track revised the convention; or, for a named `accepted` ADR, to supersede it. The prompt is fixed text plus paths, titles and references:
 // everything specific to a convention is in its ADR, which the agent reads.
 import path from 'node:path';
-import { readAdrs, supersededBy } from './instructions.ts';
+import { qualify, readAdrs, supersededBy } from './instructions.ts';
 import type { Adr } from './instructions.ts';
 import { buildPlan } from './plan.ts';
 import type { Plan } from './plan.ts';
@@ -142,7 +142,7 @@ function closest(adrs: Adr[], name: string): Adr[] {
 }
 
 // The one ADR `name` designates. Throws when it matches none, or several.
-function findAdr(adrs: Adr[], name: string): Adr {
+function findAdr(root: string, adrs: Adr[], name: string): Adr {
   const matches = name.includes('/')
     ? adrs.filter((a) => a.ref === name)
     : adrs.filter((a) => a.id === name || stem(a) === name);
@@ -150,7 +150,7 @@ function findAdr(adrs: Adr[], name: string): Adr {
     const near = closest(adrs, name);
     const next = near.length > 0
       ? `did you mean ${near.map((a) => a.ref).join(', ')}?`
-      : 'name a file of docs/adr/<namespace>/, without .md, or its reference <namespace>/<file>';
+      : qualify(root, 'run `npx ontrack plan --all` to list them');
     throw new OntrackError('E301', `no ADR named "${name}" under docs/adr/; ${next}`);
   }
   if (matches.length > 1) {
@@ -166,7 +166,7 @@ function findAdr(adrs: Adr[], name: string): Adr {
  */
 export function selectAdr(root: string, name: string): Adr {
   const adrs = sorted(root);
-  const adr = findAdr(adrs, name);
+  const adr = findAdr(root, adrs, name);
   if (adr.status === 'proposed') return adr;
   if (adr.status !== 'accepted') {
     throw new OntrackError('E303', `${adr.ref} is ${adr.status ?? 'without a status'}, neither proposed nor accepted: nothing to review`);
@@ -214,7 +214,7 @@ ${TRACKING}`;
 
 /** The revised ADR `name` designates, if it is one. Throws like `selectAdr` on a name that matches none, or several. */
 export function selectRevised(root: string, name: string): Revised | undefined {
-  const { ref } = findAdr(sorted(root), name);
+  const { ref } = findAdr(root, sorted(root), name);
   return revisedAdrs(root).find((r) => r.adr.ref === ref);
 }
 
