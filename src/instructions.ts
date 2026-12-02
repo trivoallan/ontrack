@@ -5,12 +5,12 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import type { Link } from './links.ts';
 import { OWN, markdownFiles } from './plan.ts';
-import { frontmatter, readTitle } from './revision.ts';
+import { frontmatter, readInstructions, readTitle } from './revision.ts';
 import { OntrackError } from './errors.ts';
 
 type AdrFile = { dir: string; ns: string; file: string };
 
-/** An ADR as read from docs/adr/. `traits` and `check` are null unless it is `accepted`. */
+/** An ADR as read from docs/adr/. `traits` and `check` are null, and `instructions` empty, unless it is `accepted`. */
 export type Adr = {
   ref: string;
   path: string;
@@ -21,6 +21,7 @@ export type Adr = {
   supersedes: string[];
   traits: string[] | null;
   check: string | null;
+  instructions: string[];
 };
 export type DecidedAdr = Adr & { traits: string[] };
 export type Instructions = { decided: DecidedAdr[]; pending: Adr[] };
@@ -104,6 +105,7 @@ function readAdr(root: string, { dir, ns, file }: AdrFile): Adr | null {
     supersedes: status === 'accepted' ? readSupersedes(lines) : [],
     traits,
     check: status === 'accepted' ? topValue(lines, 'check') || null : null,
+    instructions: status === 'accepted' ? readInstructions(text, path.relative(root, full)) : [],
   };
 }
 
@@ -261,7 +263,10 @@ export const REVIEW_HINT = 'When asked to review, rule on or supersede an ADR, r
 /** The contract output (see docs/commands.md). */
 export function formatInstructions({ decided, pending }: Instructions): string {
   const lines = ['<!-- ontrack:begin -->', '## Project instructions (ontrack)', '', REVIEW_HINT, ''];
-  for (const adr of decided) lines.push(`### ${heading(adr)}`, '', '```yaml', ...adr.traits, '```', '');
+  for (const adr of decided) {
+    lines.push(`### ${heading(adr)}`, '', '```yaml', ...adr.traits, '```', '');
+    if (adr.instructions.length > 0) lines.push(...adr.instructions.map((i) => `- ${i}`), '');
+  }
   if (pending.length > 0) {
     lines.push('### Not yet decided', '', ...pending.map((adr) => `- ${heading(adr)}`), '');
   }

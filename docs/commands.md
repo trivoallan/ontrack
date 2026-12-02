@@ -101,10 +101,11 @@ npx ontrack plan --json
 | --- | --- |
 | `name` | The file name without `.md` |
 | `title` | The title, or `null` |
-| `category` | `revised`, `new`, `removed`, `undetermined`, `unreadable`, `check` or `unchanged` |
+| `category` | `revised`, `new`, `removed`, `undetermined`, `unreadable`, `check`, `instructions` or `unchanged` |
 | `status` | The status of your copy, as `plan --all` prints it; `null` where it prints `-` |
 | `revision` | `{ "from", "to" }` for a `revised` or `undetermined` ADR, each a number or `null`; else `null` |
 | `check` | `{ "from", "to" }` for a `check` ADR: the line of your copy and the line of the track, each `null` when absent; else `null` |
+| `instructions` | `{ "from", "to" }` for a `check` or `instructions` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
 
 ### An ADR of the repository
 
@@ -231,10 +232,12 @@ What it does, per track:
 | `moved` | A flat-layout file | Moved from `docs/adr/` to `docs/adr/<alias>/`, or to `docs/adr/local/` for one of your own ADRs, under a `local:` line (`git mv` in a git repository, a plain rename otherwise) |
 | `pruned` | A `removed` ADR, with `--prune` | Deleted |
 | `confirmed` | An `undetermined` ADR, with `--confirm` | Gets the upstream `revision:`; nothing else changes |
-| `synced` | A `check` ADR | Gets the track's `check:` line, set, replaced or removed; nothing else changes. It needs no option |
+| `synced` | A `check` or `instructions` ADR | Gets the track's `check:` line and `instructions:` lines, set, replaced or removed; nothing else changes. It needs no option |
 
-The `check:` line of an imported ADR belongs to its track: to run a different
-check, supersede the ADR with one of your own.
+The `check:` line and the `instructions:` lines of an imported ADR belong to
+its track: to run a different check or give other instructions, supersede
+the ADR with one of your own. New instructions are inserted after the
+`check:` line, or after `revision:` when there is none.
 
 A `revised` or `unreadable` ADR is never written to or deleted (only moved by
 a migration): a person must rule again. For a `revised` one,
@@ -443,8 +446,8 @@ See [Record a decision](record-a-decision.md) for the steps from your side.
 
 ## `ontrack instructions`
 
-Prints the traits decided in the repository's ADRs as the instructions block of
-`AGENTS.md`. It is a preview: you do not paste it, `apply` writes it. It
+Prints the traits decided in the repository's ADRs, and their instructions, as
+the instructions block of `AGENTS.md`. It is a preview: you do not paste it, `apply` writes it. It
 never writes a file and makes no network call.
 
 ```bash
@@ -458,6 +461,7 @@ npx ontrack instructions
   shipped ADR holds a convention, not a ruling.
 - An ADR carries decided traits when it is `accepted`, is not superseded, and
   has a `traits:` block.
+- A decided ADR's instructions are printed under its traits.
 - `proposed` ADRs are listed under "Not yet decided".
 - Two decided ADRs that share a top-level trait key are an error that names
   both.
@@ -475,6 +479,8 @@ it fills the keys and switches `status:` to `accepted`.
 adr: ADR-0006
 title: Commits
 status: accepted
+instructions:
+  - Use a scope from commits.scopes in every commit message.
 traits:
   commits:
     scopes: [api, cli, docs]
@@ -498,6 +504,8 @@ commits:
   tool: commitlint
 ```
 
+- Use a scope from commits.scopes in every commit message.
+
 ### Not yet decided
 
 - Localization (trivoallan/ADR-0002-localization)
@@ -508,6 +516,7 @@ commits:
 - The ADRs read are the repository's: `docs/adr/*.md`, named `local/<file name without .md>`, and `docs/adr/<namespace>/*.md`, named `<namespace>/<file name without .md>`. Tracks in `node_modules` are not read, because a shipped ADR holds a convention, not a ruling.
 - An ADR carries decided traits when it is `accepted`, is not superseded, and has an indented `traits:` block. The block is copied verbatim, dedented, and its values are never interpreted. `traits: {}` declares nothing, and any other inline value is an error.
 - An `accepted` ADR supersedes the ADRs named in its `supersedes:` key (`[A, B]` or `- A` lines). A plain name matches an ADR's `adr:` value, or its file name, in the same directory. `<namespace>/<name>` and `local/<name>` reach another directory.
+- An ADR with decided traits is followed by its `instructions:` items, one `- ` line each, in order, then an empty line. They are copied as written, never templated: an instruction that depends on a trait names its key, and the agent reads the value just above. An ADR without decided traits prints no instruction. An inline value on the `instructions:` line, other than `[]`, is an error.
 - The line under the heading names [`review`](#ontrack-review-adr) and [`decide`](#ontrack-decide), so an agent asked to review an ADR, or to record a decision, runs the command instead of improvising.
 - `proposed` ADRs are listed under "Not yet decided". Every other status is ignored.
 - Two decided ADRs sharing a top-level trait key are an error that names both. Superseding one of them settles it.
@@ -535,6 +544,7 @@ Each ADR that is not up to date falls in one category:
 | `undetermined` | No usable `revision:` to compare |
 | `unreadable` | No recognizable frontmatter |
 | `check` | Up to date, but the track's `check:` line differs from yours |
+| `instructions` | Up to date, same `check:` line, but the track's `instructions:` lines differ from yours |
 
 `plan` also reports files to move from a flat `docs/adr/` layout: a track's
 ADRs to `docs/adr/<alias>/`, your own to `docs/adr/local/`. It reports the `supersedes:` entries that designate no ADR, and the state of the instructions block in `AGENTS.md`
@@ -580,10 +590,10 @@ migration: 5 files docs/adr/ → docs/adr/platform/
   move          ADR-0010.md
 ```
 
-- Line 1, per track: `<alias>: <count per category>`, in the order revised, new, removed, undetermined, unreadable, check, unchanged. Zero counts are omitted, except "unchanged".
+- Line 1, per track: `<alias>: <count per category>`, in the order revised, new, removed, undetermined, unreadable, check, instructions, unchanged. Zero counts are omitted, except "unchanged".
 - Then one line per ADR that is not unchanged, sorted by name: two spaces, the category in a 12-character column, two spaces, the file name without `.md`, then two spaces and the ADR's title, unless the name already carries a slug (`ADR-0006-commits`). A `revised` line ends with `(revision <local> → <upstream>)`.
 - The title is the frontmatter `title:` key, or else the first `# ` heading, without a leading `<name>: ` that repeats the file name. It comes from the track's copy (the local copy for a `removed` ADR). An ADR without a title shows its name only.
-- Categories: `new` (not imported yet), `revised` (the convention moved upstream), `removed` (no longer shipped by the track), `undetermined` (no usable `revision:` to compare), `unreadable` (no recognizable frontmatter), `check` (up to date, but the track's `check:` line differs from yours).
+- Categories: `new` (not imported yet), `revised` (the convention moved upstream), `removed` (no longer shipped by the track), `undetermined` (no usable `revision:` to compare), `unreadable` (no recognizable frontmatter), `check` (up to date, but the track's `check:` line differs from yours), `instructions` (up to date, same `check:` line, but the track's `instructions:` lines differ from yours).
 - A `check` line is followed by the `check:` line that would go (four spaces, `- `) and the one that would come (four spaces, `+ `), so you read the command before `apply` writes it:
 
   ```
@@ -594,6 +604,17 @@ migration: 5 files docs/adr/ → docs/adr/platform/
   ```
 
   The `check:` line is the first one at column zero in the frontmatter. Only an ADR that is up to date can be `check`: a `revised` ADR gets its check once you have ruled again.
+- When the `instructions:` lines differ, the ADR line is followed, after any `check:` lines, by each instruction of your copy (four spaces, `- `), then each instruction of the track (four spaces, `+ `). An ADR whose `check:` line and instructions both differ is `check`, and shows both:
+
+  ```
+  engineering: 1 instructions, 26 unchanged
+    instructions  ADR-0002-localization
+      - Write in French.
+      + Write in French from the first draft.
+      + Restate the idea, do not follow the source sentence.
+  ```
+
+  The lines compared are the `instructions:` line and its `- ` items, as written; the lines shown are the instructions they hold.
 - A rename, when the track was installed under another alias before: the track has no `docs/adr/<alias>/`, and exactly one other folder of `docs/adr/` (not `local`, not the alias of an installed track) holds at least one file the track ships. The ADRs are classified against that folder, as if the rename were done, and the ADR lines are followed by `rename: docs/adr/<old>/ → docs/adr/<alias>/`. It counts as a change to make: exit code `2`. Two folders that could be the old one for a track, or one folder that could be the old one for two tracks, make `plan` fail with exit code `1`.
 - A flat-layout migration (`docs/adr/<file>` that belongs to the track but is not under `docs/adr/<alias>/`) is always shown: `migration: <n> file(s) docs/adr/ → docs/adr/<alias>/`, then one `move` line per file.
 - Your own ADRs live in `docs/adr/local/`. Those still placed directly in `docs/adr/` (the root files no track ships) are shown the same way, after the last track: `migration: <n> file(s) docs/adr/ → docs/adr/local/`, then one `move` line per file.

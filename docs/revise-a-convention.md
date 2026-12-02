@@ -98,6 +98,7 @@ together.
 | --- | --- | --- |
 | Add a convention | `new` | Rules it with `review`, whose prompt has the agent run `npx ontrack apply` first |
 | Change the `check` line only | `check` | `npx ontrack apply` copies the new line |
+| Change the instructions only | `instructions` | `npx ontrack apply` copies them |
 | Remove a convention | `removed` | `npx ontrack apply --prune` deletes its copy |
 
 None of these needs a new revision.

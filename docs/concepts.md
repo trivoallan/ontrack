@@ -113,6 +113,15 @@ that file, the **instructions block**, and lists the conventions not yet ruled o
 The block is rewritten from the ADRs each time: the instructions an agent
 follows and the rulings on record cannot disagree.
 
+Traits say what was ruled. They do not say how to work by it, so an ADR can
+also carry **instructions**: sentences for the agent, copied under its
+traits. An instruction names a trait key, such as
+`localization.language.documentation`, and the agent reads the value just
+above. The track owns them, as it owns a check: they change without a new
+ruling, and `plan` shows each change before `apply` writes it.
+[ADR-0030](adr/local/ADR-0030-instructions-name-traits-and-follow-the-track.md)
+records why.
+
 ## A check
 
 A decision can name the command that verifies it: a linter, a test, a

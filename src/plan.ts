@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { compareRevision, readCheckLine, readRevision, readStatus, readTitle } from './revision.ts';
+import { compareRevision, instructionTexts, readCheckLine, readInstructionLines, readRevision, readStatus, readTitle } from './revision.ts';
 import type { Comparison } from './revision.ts';
 import { discoverTracks } from './tracks.ts';
 import type { Track } from './tracks.ts';
@@ -22,11 +22,14 @@ export const NO_TRACK_NEXT =
 /** Whether the plan holds no track, only the repository's own ADRs. */
 export const noTrack = (plan: { namespace: string }[]): boolean => plan.every((t) => t.namespace === OWN);
 
-export type Category = 'revised' | 'new' | 'removed' | 'undetermined' | 'unreadable' | 'check' | 'unchanged';
+export type Category = 'revised' | 'new' | 'removed' | 'undetermined' | 'unreadable' | 'check' | 'instructions' | 'unchanged';
 /** The `check:` line of the local copy (`from`) and of the track (`to`); null when absent. */
 export type CheckChange = { from: string | null; to: string | null };
+/** The `instructions:` lines of the local copy (`from`) and of the track (`to`), as written; null when absent. */
+export type InstructionsChange = { from: string[] | null; to: string[] | null };
 /**
- * `from` is set when revised, `to` when revised or undetermined, `check` when check.
+ * `from` is set when revised, `to` when revised or undetermined, `check` when the check lines
+ * differ, `instructions` when the instructions lines differ (both only for an up-to-date copy).
  * `status` is the status of the repository's copy: set when there is one, null when it states none.
  */
 export type PlannedAdr = {
@@ -36,13 +39,14 @@ export type PlannedAdr = {
   from?: number | null;
   to?: number | null;
   check?: CheckChange;
+  instructions?: InstructionsChange;
   status?: string | null;
 };
 /** `rename` is the namespace of the folder `apply` moves to `docs/adr/<namespace>/`, when the alias changed. */
 export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string };
 export type Plan = TrackPlan[];
 
-const ORDER: Category[] = ['revised', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'unchanged'];
+const ORDER: Category[] = ['revised', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged'];
 const CATEGORY: Record<Comparison, Category> = {
   stale: 'revised',
   'up-to-date': 'unchanged',
@@ -91,8 +95,11 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     if (adr.category === 'revised') adr.from = readRevision(local);
     if (adr.category === 'revised' || adr.category === 'undetermined') adr.to = readRevision(upstream);
     if (adr.category === 'unchanged') {
-      // The check line follows the track; the ruling stays the repository's.
+      // The check line and the instructions follow the track; the ruling
+      // stays the repository's. A check change names the category.
       const check = { from: readCheckLine(local), to: readCheckLine(upstream) };
+      const instructions = { from: readInstructionLines(local), to: readInstructionLines(upstream) };
+      if (JSON.stringify(instructions.from) !== JSON.stringify(instructions.to)) Object.assign(adr, { category: 'instructions', instructions });
       if (check.from !== check.to) Object.assign(adr, { category: 'check', check });
     }
     adrs.push(adr);
@@ -173,11 +180,18 @@ export const label = (adr: PlannedAdr) => {
   return name + (adr.title && !/\d-./.test(name) ? `  ${adr.title}` : '');
 };
 
-/** The `- ` / `+ ` lines under a `check` ADR: the line that goes, the line that comes. */
-export const checkLines = (adr: PlannedAdr): string[] =>
-  Object.entries({ '-': adr.check?.from, '+': adr.check?.to })
+/**
+ * The `- ` / `+ ` lines under a `check` or `instructions` ADR: the check line
+ * that goes and the one that comes, then the instructions that go and come.
+ */
+export const changeLines = (adr: PlannedAdr): string[] => [
+  ...Object.entries({ '-': adr.check?.from, '+': adr.check?.to })
     .filter(([, line]) => line != null)
-    .map(([sign, line]) => `    ${sign} ${line}`);
+    .map(([sign, line]) => `    ${sign} ${line}`),
+  ...(adr.instructions
+    ? [...instructionTexts(adr.instructions.from).map((i) => `    - ${i}`), ...instructionTexts(adr.instructions.to).map((i) => `    + ${i}`)]
+    : []),
+];
 
 /**
  * The contract output (see docs/commands.md). With `all`, the unchanged ADRs
@@ -196,7 +210,7 @@ export function formatPlan(plan: Plan, { all = false } = {}): string {
       if (adr.category === 'unchanged' && !all) continue;
       const revision = adr.category === 'revised' ? ` (revision ${adr.from} → ${adr.to})` : '';
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
-      lines.push(row(adr.category, status + label(adr) + revision), ...checkLines(adr));
+      lines.push(row(adr.category, status + label(adr) + revision), ...changeLines(adr));
     }
 
     if (track.rename) lines.push(`rename: ${rel(track.rename)} → ${rel(track.namespace)}`);
