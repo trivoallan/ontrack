@@ -118,7 +118,7 @@ test('dependency not installed', () => {
 test('no package.json', () => {
   const root = project({ manifest: false });
   assert.throws(() => discoverTracks(root), {
-    message: `cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project`,
+    message: `cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project, or create one there with \`npm init -y\``,
   });
 });
 

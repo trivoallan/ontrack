@@ -6,9 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { main } from '../src/cli.ts';
 import { formatApply, planActions } from '../src/apply.ts';
-import { buildPlan, formatPlan } from '../src/plan.ts';
+import { buildPlan, formatPlan, NO_TRACK_NEXT } from '../src/plan.ts';
 import type { PlannedAdr, TrackPlan } from '../src/plan.ts';
-import { adr, cleanup, makeProject, withAgents } from './helpers/project.ts';
+import { adr, cleanup, makeProject, makeTree, withAgents } from './helpers/project.ts';
 
 after(cleanup);
 
@@ -49,6 +49,13 @@ test('nothing to apply: same output as plan, exit 0', async () => {
   assert.equal(r.stdout, 'platform: 1 unchanged\n');
   assert.equal(r.code, 0);
   assert.deepEqual(snapshot(root), before);
+});
+
+test('no track: apply names the track to install, as plan does', async () => {
+  const r = await run(makeTree({ 'package.json': '{}' }), 'apply');
+  assert.equal(r.stdout, 'no track found\n');
+  assert.equal(r.stderr, NO_TRACK_NEXT);
+  assert.equal(r.code, 0);
 });
 
 // Importing new ADRs
