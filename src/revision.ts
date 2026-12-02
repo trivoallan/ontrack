@@ -112,6 +112,76 @@ export function setCheckLine(text: string, line: string | null): string {
   return lines.join('\n');
 }
 
+const ITEM = /^\s*-( |$)/;
+const INSTRUCTIONS = /^instructions:/;
+
+// Index in `fm` of the `instructions:` line, and how many lines its block
+// holds: the key line, then its `- ` items and the blank lines among them.
+function instructionsRun(fm: string[]): { start: number; length: number } | null {
+  const start = fm.findIndex((l) => INSTRUCTIONS.test(l));
+  if (start < 0) return null;
+  let end = start + 1;
+  for (let i = start + 1; i < fm.length && (ITEM.test(fm[i]) || fm[i].trim() === ''); i += 1) {
+    if (fm[i].trim() !== '') end = i + 1;
+  }
+  return { start, length: end - start };
+}
+
+/**
+ * The frontmatter's `instructions:` line and its `- ` item lines, each
+ * right-trimmed; null when there is no such line. Compared as written.
+ */
+export function readInstructionLines(text: string): string[] | null {
+  const fm = frontmatter(text) ?? [];
+  const run = instructionsRun(fm);
+  return run === null ? null : fm.slice(run.start, run.start + run.length).map((l) => l.trimEnd());
+}
+
+const unquote = (v: string) => v.replace(/^(["'])(.*)\1$/, '$2');
+
+/** The instructions those lines hold, in order: each item's text, unquoted, empty ones skipped. */
+export const instructionTexts = (lines: string[] | null): string[] =>
+  (lines ?? [])
+    .slice(1)
+    .filter((l) => l.trim() !== '')
+    .map((l) => unquote(l.replace(ITEM, '').trim()))
+    .filter(Boolean);
+
+/**
+ * The ADR's instructions. `instructions: []` and an absent key give none.
+ * Throws E208, naming `file`, when the key line holds any other value.
+ */
+export function readInstructions(text: string, file: string): string[] {
+  const lines = readInstructionLines(text);
+  if (lines === null) return [];
+  const inline = lines[0].slice('instructions:'.length).trim();
+  if (inline === '[]') return [];
+  if (inline !== '') throw new OntrackError('E208', `${file}: write instructions: as a list of "- " lines, not "${inline}"`);
+  return instructionTexts(lines);
+}
+
+/**
+ * `text` with its frontmatter instructions set to `lines`: the block
+ * replaced, inserted after `check:` (else after `revision:`), or removed when
+ * `lines` is null. Each written line ends like the file's. Nothing else
+ * changes. Throws when the frontmatter is unreadable.
+ */
+export function setInstructionLines(text: string, lines: string[] | null): string {
+  const fm = frontmatter(text);
+  if (fm === null) throw new OntrackError('E209', 'cannot set instructions: no recognizable frontmatter');
+  const all = text.split('\n');
+  const eol = all[0].endsWith('\r') ? '\r' : '';
+  const written = (lines ?? []).map((l) => l + eol);
+  const run = instructionsRun(fm);
+  if (run !== null) {
+    all.splice(run.start + 1, run.length, ...written); // +1: `fm` starts after the opening fence
+    return all.join('\n');
+  }
+  const after = (re: RegExp) => fm.findIndex((l) => re.test(l)) + 1; // index in `all`, 0 if absent
+  all.splice((after(/^check:/) || after(/^revision:/)) + 1, 0, ...written);
+  return all.join('\n');
+}
+
 /** The ADR's status: its first frontmatter `status:` value, or null when unreadable, absent or empty. */
 export function readStatus(text: string): string | null {
   return values(frontmatter(text) ?? [], 'status')[0] ?? null;

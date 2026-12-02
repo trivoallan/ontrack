@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readRevision, compareRevision, readTitle, setRevision } from '../src/revision.ts';
+import { instructionTexts, readCheckLine, readInstructionLines, readInstructions, setInstructionLines } from '../src/revision.ts';
 
 const adr = (...frontmatter: string[]) => ['---', ...frontmatter, '---', '', '# Title', ''].join('\n');
 
@@ -203,4 +204,35 @@ test('readStatus reads the first frontmatter status, without comment or quotes',
   assert.equal(readStatus('---\nstatus:\n---\n'), null);
   assert.equal(readStatus('---\nstatus: # to rule\n---\n'), null);
   assert.equal(readStatus('no frontmatter'), null);
+});
+
+// Instructions
+
+test('instructions: indented, column-zero and quoted items, blank lines skipped', () => {
+  const text = adr('status: accepted', 'instructions:', '  - Write in French.', '', '- "Restate the idea."', "  - 'Quoted: a # stays.'", '  -', 'traits:', '  a: b');
+  assert.deepEqual(readInstructions(text, 'x.md'), ['Write in French.', 'Restate the idea.', 'Quoted: a # stays.']);
+  assert.deepEqual(readInstructionLines(text), ['instructions:', '  - Write in French.', '', '- "Restate the idea."', "  - 'Quoted: a # stays.'", '  -']);
+});
+
+test('instructions: [] and an absent key give none; an inline value is E208', () => {
+  assert.deepEqual(readInstructions(adr('instructions: []'), 'x.md'), []);
+  assert.deepEqual(readInstructions(adr('status: accepted'), 'x.md'), []);
+  assert.equal(readInstructionLines(adr('status: accepted')), null);
+  assert.deepEqual(instructionTexts(null), []);
+  assert.throws(() => readInstructions(adr('instructions: Write in French'), 'docs/adr/x.md'), (e: Error & { code?: string }) => e.code === 'E208' && /docs\/adr\/x\.md/.test(e.message));
+});
+
+test('instructions: a - line in the body is not read', () => {
+  assert.equal(readInstructionLines(['---', 'status: accepted', '---', '', 'instructions:', '- Not one.', ''].join('\n')), null);
+});
+
+test('setInstructionLines: replace, insert after check or revision, remove; E209 without a frontmatter', () => {
+  const lines = ['instructions:', '  - B.'];
+  assert.equal(setInstructionLines(adr('revision: 1', 'instructions:', '  - A.', 'traits:'), lines), adr('revision: 1', ...lines, 'traits:'));
+  assert.equal(setInstructionLines(adr('revision: 1', 'check: exit 0', 'traits:'), lines), adr('revision: 1', 'check: exit 0', ...lines, 'traits:'));
+  assert.equal(setInstructionLines(adr('revision: 1', 'traits:'), lines), adr('revision: 1', ...lines, 'traits:'));
+  assert.equal(setInstructionLines(adr('status: x'), lines), adr(...lines, 'status: x'));
+  assert.equal(setInstructionLines(adr('revision: 1', 'instructions:', '  - A.', 'traits:'), null), adr('revision: 1', 'traits:'));
+  assert.equal(readCheckLine(setInstructionLines(adr('check: exit 0'), lines)), 'check: exit 0');
+  assert.throws(() => setInstructionLines('no frontmatter', lines), (e: Error & { code?: string }) => e.code === 'E209');
 });

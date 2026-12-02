@@ -17,6 +17,7 @@ import { schemaOf } from './documents.ts';
 import { DOCS, OntrackError } from './errors.ts';
 import type { Adr, Instructions } from './instructions.ts';
 import { stem } from './plan.ts';
+import { instructionTexts } from './revision.ts';
 import type { Plan, PlannedAdr } from './plan.ts';
 
 export const printJson = (out: Io['stdout'], value: unknown) => out.write(`${JSON.stringify(value, null, 2)}\n`);
@@ -31,6 +32,7 @@ const plannedJson = (adr: PlannedAdr): PlannedJson => ({
   status: adr.status ?? null,
   revision: adr.category === 'revised' || adr.category === 'undetermined' ? { from: adr.from ?? null, to: adr.to ?? null } : null,
   check: adr.check ?? null,
+  instructions: adr.instructions ? { from: instructionTexts(adr.instructions.from), to: instructionTexts(adr.instructions.to) } : null,
 });
 
 /** The tracks of a plan: every ADR, the unchanged ones too, as `plan --all` lists them. */
@@ -55,7 +57,7 @@ export const adrJson = (adr: Adr): AdrJson => ({ ref: adr.ref, title: adr.title,
 export const instructionsJson = ({ decided, pending }: Instructions, hint: string, block: string): InstructionsDocument => ({
   $schema: schemaOf('instructions'),
   hint,
-  decided: decided.map((adr) => ({ ...adrJson(adr), traits: adr.traits.join('\n') })),
+  decided: decided.map((adr) => ({ ...adrJson(adr), traits: adr.traits.join('\n'), instructions: adr.instructions })),
   pending: pending.map(adrJson),
   block,
 });

@@ -525,3 +525,57 @@ test('ADRs that cannot be read leave the report to AGENTS.md', async () => {
   });
   assert.doesNotMatch((await plan(root)).stdout, /unresolved/);
 });
+
+// Instructions category
+
+test('instructions added, changed or removed upstream: instructions', () => {
+  for (const [local, upstream] of [
+    [ruled(), shipped(1, 'instructions:', '  - A.')],
+    [ruled('instructions:', '  - A.'), shipped(1, 'instructions:', '  - B.')],
+    [ruled('instructions:', '  - A.'), shipped(1)],
+  ]) {
+    assert.equal(buildPlan(one(local, upstream))[0].adrs[0].category, 'instructions');
+  }
+});
+
+test('same instructions lines: unchanged; check wins; revised wins', () => {
+  assert.equal(buildPlan(one(ruled('instructions:', '  - A.'), shipped(1, 'instructions:', '  - A.  ')))[0].adrs[0].category, 'unchanged');
+  const [both] = buildPlan(one(ruled('check: exit 0', 'instructions:', '  - A.'), shipped(1, 'check: exit 1', 'instructions:', '  - B.')))[0].adrs;
+  assert.equal(both.category, 'check');
+  assert.deepEqual(both.instructions, { from: ['instructions:', '  - A.'], to: ['instructions:', '  - B.'] });
+  const [revised] = buildPlan(one(ruled(), shipped(2, 'instructions:', '  - A.')))[0].adrs;
+  assert.equal(revised.category, 'revised');
+  assert.equal(revised.instructions, undefined);
+});
+
+test('instructions output: counts after check, - and + sentences; exit 2', async () => {
+  const root = makeProject({
+    tracks: { trivoallan: { 'ADR-0001-a.md': adr(1), 'ADR-0006-commits.md': shipped(1, 'instructions:', '  - Write in French from the first draft.', '  - "Restate the idea."') } },
+    local: { 'docs/adr/trivoallan/ADR-0001-a.md': adr(1), 'docs/adr/trivoallan/ADR-0006-commits.md': ruled('instructions:', '  - Write in French.') },
+  });
+  const r = await plan(root);
+  // The AGENTS.md line follows; it is not what this test is about.
+  assert.ok(
+    r.stdout.startsWith('trivoallan: 1 instructions, 1 unchanged\n  instructions  ADR-0006-commits\n    - Write in French.\n    + Write in French from the first draft.\n    + Restate the idea.\nAGENTS.md: '),
+    r.stdout,
+  );
+  assert.equal(r.code, 2);
+});
+
+test('check and instructions output: the check lines, then the instructions', () => {
+  const out = formatPlan(buildPlan(one(ruled('check: exit 0', 'instructions:', '  - A.'), shipped(1, 'check: exit 1', 'instructions:', '  - B.'))), { all: true });
+  assert.equal(out, 'trivoallan: 1 check, 0 unchanged\n  check         accepted    ADR-0006-commits\n    - check: exit 0\n    + check: exit 1\n    - A.\n    + B.\n');
+});
+
+test('--all keeps the instructions lines in place', () => {
+  const out = formatPlan(buildPlan(one(ruled(), shipped(1, 'instructions:', '  - A.'))), { all: true });
+  assert.equal(out, 'trivoallan: 1 instructions, 0 unchanged\n  instructions  accepted    ADR-0006-commits\n    + A.\n');
+});
+
+test('plan --json: the instructions that go and come', async () => {
+  const r = await plan(one(ruled('instructions:', '  - A.'), shipped(1, 'instructions:', '  - B.', '  - C.')), '--json');
+  const [entry] = JSON.parse(r.stdout).tracks[0].adrs;
+  assert.equal(entry.category, 'instructions');
+  assert.equal(entry.check, null);
+  assert.deepEqual(entry.instructions, { from: ['A.'], to: ['B.', 'C.'] });
+});

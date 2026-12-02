@@ -71,6 +71,8 @@ ontrack reads the ADRs under `docs/adr/`. These errors come from `apply`,
 | <a id="e205"></a>`E205` | `cannot confirm "<name>": it is not an undetermined ADR with an upstream revision` | `--confirm` names an ADR that `plan` does not report as `undetermined`, or whose track gives it no `revision:` | Run `npx ontrack plan` and copy the name of an `undetermined` line |
 | <a id="e206"></a>`E206` | `cannot set revision: no recognizable frontmatter` | `apply --confirm` has a `revision:` to write in an ADR whose frontmatter it cannot find | Open the ADR, and restore the `---` lines around its frontmatter |
 | <a id="e207"></a>`E207` | `cannot set check: no recognizable frontmatter` | `apply` has a `check:` line to write in an ADR whose frontmatter it cannot find | Open the ADR, and restore the `---` lines around its frontmatter |
+| <a id="e208"></a>`E208` | `<file>: write instructions: as a list of "- " lines, not "<value>"` | The frontmatter of an accepted ADR holds `instructions:` and a value on the same line | Write each instruction under `instructions:` on its own `- ` line: see [the frontmatter of an ADR](file-formats.md#the-frontmatter-of-an-adr) |
+| <a id="e209"></a>`E209` | `cannot set instructions: no recognizable frontmatter` | `apply` has instructions to write in an ADR whose frontmatter it cannot find | Open the ADR, and restore the `---` lines around its frontmatter |
 
 ## `review`
 

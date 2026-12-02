@@ -105,6 +105,7 @@ traits:
 | `revision` | An integer, written with digits only. | The track | Compares the repository's value with the track's. See [below](#how-revision-is-compared). |
 | `status` | `proposed`, `accepted` or `rejected`. | The repository | Decides how the ADR is treated. See [below](#what-status-decides). |
 | `check` | A shell command, on one line. | The track | Runs it in `check`, once the ADR is `accepted`. `apply` copies the track's line into the repository's copy. |
+| `instructions` | A list of sentences for coding agents, one `- item` per line below. | The track | Writes them under the ADR's traits in the instructions block, once the ADR is `accepted`. `apply` copies the track's lines into the repository's copy. |
 | `supersedes` | A list of ADRs: `[ADR-0003]` on the line, or one `- item` per line below. | The repository | Treats each ADR named by an `accepted` ADR as superseded. |
 | `traits` | An indented block. | The track ships the keys, the repository fills the values | Copies the block as it is into the instructions block, once the ADR is `accepted`. |
 
@@ -113,13 +114,13 @@ traits:
 | `status` | Instructions block | `review` | `check` |
 | --- | --- | --- | --- |
 | `proposed` | Listed under "Not yet decided" | Prepares a ruling | Not run |
-| `accepted` | Its traits are written, unless it is superseded | Drafts an ADR that supersedes it | Run, unless it is superseded |
+| `accepted` | Its traits and instructions are written, unless it is superseded | Drafts an ADR that supersedes it | Run, unless it is superseded |
 | `rejected` | Absent | Refused, with an error | Not run |
 
 With any other value, the ADR is neither decided nor listed as pending.
 
-`check`, `supersedes` and `traits` are read only when the status is
-`accepted`.
+`check`, `instructions`, `supersedes` and `traits` are read only when the
+status is `accepted`.
 
 ### How `revision` is compared
 
@@ -132,9 +133,15 @@ With any other value, the ADR is neither decided nor listed as pending.
 | Absent, `0`, or not an integer | Any | `undetermined` |
 | Any | Absent or not an integer | `undetermined` |
 
-Nothing else is compared: not the status, not the traits, not the text.
-`apply --confirm` writes the track's `revision` into an `undetermined`
-copy. It is the only case where ontrack writes this key.
+Nothing else decides whether a ruling must be taken again: not the status,
+not the traits, not the text. `apply --confirm` writes the track's
+`revision` into an `undetermined` copy. It is the only case where ontrack
+writes this key.
+
+When the copy is up to date, `plan` also compares the two keys the track
+owns. A different `check` line makes the ADR `check`. Otherwise, different
+`instructions` lines make it `instructions`. `apply` copies the track's
+lines in both cases, without a new ruling.
 
 ### How the frontmatter is read
 
@@ -144,7 +151,7 @@ which sets a few rules a YAML parser would not.
 - The file starts with a `---` line, and the frontmatter ends at the next
   one.
 - A key is read at column zero, with its value on the same line. Only
-  `supersedes` and `traits` continue on the lines below.
+  `instructions`, `supersedes` and `traits` continue on the lines below.
 - A value can be quoted, except `revision`. For `adr`, `status`, `check` and
   `supersedes`, a `#` that follows a space starts a comment and ends the
   value. This holds inside a `check` command too.
@@ -152,6 +159,14 @@ which sets a few rules a YAML parser would not.
   mean no trait. Any other value on the `traits:` line is an error.
 - Trait values are never interpreted. ontrack copies the block, with its
   indentation removed.
+- `instructions` is a list of `- ` lines, at column zero or indented. Each
+  item is one instruction, copied as written: one pair of surrounding quotes
+  is removed, and a `#` stays part of the sentence. `instructions: []` and an
+  absent key both mean no instruction. Any other value on the
+  `instructions:` line is an error. An instruction is never templated: when
+  it depends on a trait, it names the trait's key, such as
+  `localization.language.documentation`, and the agent reads the value from
+  the traits printed above it.
 - An entry of `supersedes` is the `adr` value of another ADR in the same
   namespace, or `<namespace>/<adr>` for one in another namespace.
 - Between the two `---` lines, ontrack accepts blank lines, `#` comments,
@@ -173,7 +188,8 @@ which lists the accepted values of every trait.
 
 `ontrack apply` keeps the block printed by `ontrack instructions` current in
 the `AGENTS.md` at the root of the repository, and `ontrack plan` reports its
-state. The text between `<!-- ontrack:begin -->` and `<!-- ontrack:end -->`
+state. For each decided ADR, the block holds its traits as YAML, then its
+instructions as a list, when it has any. The text between `<!-- ontrack:begin -->` and `<!-- ontrack:end -->`
 belongs to ontrack and is overwritten; everything outside the markers is
 yours and is never touched.
 
