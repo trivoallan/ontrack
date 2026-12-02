@@ -86,7 +86,7 @@ coding agents.
 ## References
 
 - trivoallan/ontrack#252: the proposal and the measurement.
-- `openspec/changes/adr-agent-instructions`: the change that introduces the
+- `openspec/changes/archive/2026-12-02-adr-agent-instructions`: the change that introduces the
   key.
 - [ADR-0027](ADR-0027-a-track-ships-conventions.md): "instructions" is what
   coding agents read.
