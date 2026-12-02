@@ -201,7 +201,7 @@ test('--json: a failure is one document on standard error, with its code and the
   assert.equal(r.stdout, '');
   assert.deepEqual(r.error(), {
     code: 'E101',
-    message: `cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project`,
+    message: `cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project, or create one there with \`npm init -y\``,
     docs: 'https://trivoallan.github.io/ontrack/error-messages/#e101',
   });
   assert.equal(r.code, 1);

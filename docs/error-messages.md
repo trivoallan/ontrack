@@ -35,7 +35,7 @@ See [exit codes](commands.md#exit-codes).
 | --- | --- | --- | --- |
 | <a id="e001"></a>`E001` | `Unknown argument: <word>` | The command or the option does not exist | Run `npx ontrack --help`, or `npx ontrack <command> --help`. The [commands reference](commands.md) lists every option |
 | `E001` | `Not enough arguments following: confirm` | `--confirm` came without a name | Give the name of an `undetermined` ADR, or `all`: `npx ontrack apply --confirm ADR-0003` |
-| <a id="e101"></a>`E101` | `cannot read <directory>/package.json; run ontrack from the root of an npm project` | There is no `package.json` in the directory ontrack runs in | Run ontrack from the root of the npm project |
+| <a id="e101"></a>`E101` | `` cannot read <directory>/package.json; run ontrack from the root of an npm project, or create one there with `npm init -y` `` | There is no `package.json` in the directory ontrack runs in | Run ontrack from the root of the npm project. In a new directory, create one with `npm init -y` |
 | <a id="e102"></a>`E102` | `cannot read <directory>/package.json: it is not valid JSON (<reason>)` | The `package.json` does not parse; `<reason>` is what the parser found, with the position | Correct the file where `<reason>` points |
 | <a id="e103"></a>`E103` | `cannot read <directory>/package.json: "<field>" must map names to versions` | `dependencies` or `devDependencies` is not a map of names to versions | Correct `<field>`, or let npm rewrite it: `npm install` |
 | <a id="e104"></a>`E104` | `cannot read <directory>/package.json` | The file is there and ontrack cannot open it | Check who may read the file |

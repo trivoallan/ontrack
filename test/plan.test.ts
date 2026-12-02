@@ -1,7 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildPlan, formatPlan, hasPendingChanges } from '../src/plan.ts';
+import { buildPlan, formatPlan, hasPendingChanges, NO_TRACK_NEXT } from '../src/plan.ts';
 import type { Plan } from '../src/plan.ts';
 import { main } from '../src/cli.ts';
 import { adr, cleanup, makeProject, makeTree, withAgents } from './helpers/project.ts';
@@ -182,7 +182,7 @@ test('tracks are sorted by alias', () => {
 test('no track', async () => {
   const r = await plan(makeTree({ 'package.json': '{}' }));
   assert.equal(r.stdout, 'no track found\n');
-  assert.equal(r.stderr, 'next: install a track\n  npm i -D <alias>@npm:<track-package>\n');
+  assert.equal(r.stderr, NO_TRACK_NEXT);
   assert.equal(r.code, 0);
 });
 
