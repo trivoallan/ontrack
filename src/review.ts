@@ -123,12 +123,36 @@ export function pendingAdrs(root: string): Adr[] {
   return sorted(root).filter((a) => a.status === 'proposed');
 }
 
+// The number an ADR name carries (ADR-0006 → 6), or null.
+const numberOf = (name: string) => {
+  const digits = /\d+/.exec(name)?.[0];
+  return digits === undefined ? null : Number(digits);
+};
+
+// Up to three ADRs a name that matches none was likely meant for: same
+// number first (`ADR-6` for ADR-0006), else the slug as a substring
+// (`commits` for engineering/ADR-0006-commits).
+function closest(adrs: Adr[], name: string): Adr[] {
+  const wanted = name.slice(name.lastIndexOf('/') + 1).replace(/\.md$/, '').toLowerCase();
+  const n = numberOf(wanted);
+  const slug = wanted.replace(/^adr-?\d*-?/, '');
+  const byNumber = n === null ? [] : adrs.filter((a) => numberOf(a.id) === n);
+  const bySlug = slug === '' ? [] : adrs.filter((a) => stem(a).toLowerCase().includes(slug));
+  return (byNumber.length > 0 ? byNumber : bySlug).slice(0, 3);
+}
+
 // The one ADR `name` designates. Throws when it matches none, or several.
 function findAdr(adrs: Adr[], name: string): Adr {
   const matches = name.includes('/')
     ? adrs.filter((a) => a.ref === name)
     : adrs.filter((a) => a.id === name || stem(a) === name);
-  if (matches.length === 0) throw new OntrackError('E301', `no ADR named "${name}" under docs/adr/`);
+  if (matches.length === 0) {
+    const near = closest(adrs, name);
+    const next = near.length > 0
+      ? `did you mean ${near.map((a) => a.ref).join(', ')}?`
+      : 'name a file of docs/adr/<namespace>/, without .md, or its reference <namespace>/<file>';
+    throw new OntrackError('E301', `no ADR named "${name}" under docs/adr/; ${next}`);
+  }
   if (matches.length > 1) {
     throw new OntrackError('E302', `"${name}" names several ADRs: ${matches.map((a) => a.ref).join(', ')}; name one by its reference`);
   }

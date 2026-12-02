@@ -592,3 +592,40 @@ test('supersession: the reference it gives does supersede the ADR', () => {
   const by = supersededBy(readAdrs(root));
   assert.equal([...by.keys()].find((a) => a.ref === old.ref)?.ref, old.ref);
 });
+
+// E301: a name that matches no ADR says which one was meant, or where the names are
+
+test('E301 suggests the ADRs a name that matches none was meant for', async () => {
+  const proposed = ['---', 'status: proposed', '---', '', 'Body.', ''].join('\n');
+  const root = makeTree({
+    'package.json': '{}',
+    'docs/adr/engineering/ADR-0006-commits.md': proposed,
+    'docs/adr/local/ADR-0006-scopes.md': proposed,
+    'docs/adr/local/ADR-0007-commit-signing.md': proposed,
+  });
+  const error = async (name: string) => {
+    const r = await review(root, name);
+    assert.equal(r.code, 1);
+    return r.stderr;
+  };
+  const prefix = (name: string) => `ontrack[E301]: no ADR named "${name}" under docs/adr/; `;
+  // The same number wins, in reference order, whatever the namespace.
+  assert.equal(await error('ADR-6'), `${prefix('ADR-6')}did you mean engineering/ADR-0006-commits, local/ADR-0006-scopes?\n`);
+  assert.equal(await error('local/ADR-006'), `${prefix('local/ADR-006')}did you mean engineering/ADR-0006-commits, local/ADR-0006-scopes?\n`);
+  // Without a number, the slug as a substring.
+  assert.equal(await error('commit'), `${prefix('commit')}did you mean engineering/ADR-0006-commits, local/ADR-0007-commit-signing?\n`);
+  assert.equal(await error('ADR-0006-commit.md'), `${prefix('ADR-0006-commit.md')}did you mean engineering/ADR-0006-commits, local/ADR-0006-scopes?\n`);
+  // Nothing close: where the names are.
+  assert.equal(await error('ADR-9999'), `${prefix('ADR-9999')}name a file of docs/adr/<namespace>/, without .md, or its reference <namespace>/<file>\n`);
+  assert.equal(await error('ADR-'), `${prefix('ADR-')}name a file of docs/adr/<namespace>/, without .md, or its reference <namespace>/<file>\n`);
+});
+
+test('E301 suggests at most three ADRs', async () => {
+  const proposed = ['---', 'status: proposed', '---', '', 'Body.', ''].join('\n');
+  const root = makeTree({
+    'package.json': '{}',
+    ...Object.fromEntries(['a', 'b', 'c', 'd'].map((ns) => [`docs/adr/${ns}/ADR-0001-x.md`, proposed])),
+  });
+  const r = await review(root, 'ADR-1');
+  assert.equal(r.stderr, 'ontrack[E301]: no ADR named "ADR-1" under docs/adr/; did you mean a/ADR-0001-x, b/ADR-0001-x, c/ADR-0001-x?\n');
+});
