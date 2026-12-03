@@ -168,18 +168,48 @@ test('prompt: both forms start from the practice, and compare with the recommend
     const step = out.match(/^2\. .*$/m)?.[0] ?? '';
     assert.ok(step.startsWith('2. Start from what this repository does today'));
     assert.ok(step.includes('an absence is evidence too'));
+    assert.ok(step.indexOf('an absence is evidence too') < step.indexOf('no practice of its own to read'));
     assert.ok(step.includes('not as the other `proposed` ADRs would make it'));
     assert.ok(step.indexOf('does today') < step.indexOf('compare with the recommendation'));
   }
 });
 
-test('prompt: both forms mark every value observed or absent, and present the mark', () => {
+test('prompt: both forms mark every value observed, absent or adopted, and present the mark', () => {
   for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
     const choose = out.match(/^4\. .*$/m)?.[0] ?? '';
     assert.ok(choose.includes('mark it `observed` when the repository does it today'));
     assert.ok(choose.includes('`absent` when it does not and the ruling would make it do so'));
+    assert.ok(choose.includes('`adopted` when the repository has no practice to read and the value is the one the ADR recommends'));
+    assert.ok(choose.includes('Only a recommended value can be `adopted`: where the ADR recommends no value, ask the user for it.'));
     const present = out.match(/^6\. .*$/m)?.[0] ?? '';
-    assert.ok(present.includes('one line per trait key with its value, marked observed or absent, and its evidence'));
+    assert.ok(present.includes('one line per trait key with its value, marked observed, absent or adopted, and its evidence'));
+  }
+});
+
+test('prompt: both forms take the recommendation in a repository with no practice to read', () => {
+  for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
+    const step = out.match(/^2\. .*$/m)?.[0] ?? '';
+    assert.ok(step.includes('its files and history hold nothing beyond what setting up the project, ontrack and its tracks wrote'));
+    assert.ok(step.includes('say so in one line'));
+    assert.ok(step.includes('an absence is not evidence, since nobody has decided yet'));
+    assert.ok(step.includes('the recommendation is the value to propose'));
+  }
+});
+
+test('prompt: both forms leave conditions and rejection to the user in a repository with no practice', () => {
+  for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
+    const condition = out.match(/^3\. .*$/m)?.[0] ?? '';
+    assert.ok(condition.includes('In a repository with no practice to read'));
+    assert.ok(condition.includes('ask the user about the condition instead'));
+    const reject = out.match(/^5\. .*$/m)?.[0] ?? '';
+    assert.ok(reject.includes('In a repository with no practice to read, propose it only when the user says the convention will not apply'));
+  }
+});
+
+test('prompt: both forms record adopted values in the ADR', () => {
+  for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
+    const write = out.match(/^7\. .*$/m)?.[0] ?? '';
+    assert.ok(write.includes("when values are marked `adopted`, that they were adopted from the track's recommendation with no practice to observe"));
   }
 });
 
