@@ -520,6 +520,17 @@ test('revised prompt: names both copies and both revisions, seven steps, the tra
   assert.ok(out.includes('Once the review ends'));
 });
 
+test('prompts: step 6 asks for the reason of a departure the user chose, and never makes one up', () => {
+  const [, delivery] = revisedAdrs(stale());
+  const prompts = [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree())), formatRevision(delivery)];
+  for (const out of prompts) {
+    const present = out.match(/^6\. .*$/m)?.[0] ?? '';
+    assert.ok(present.includes('When the user departs from the recommendation without saying why, ask for their reason before writing'));
+    assert.ok(present.includes('if they give none, the ADR says that no reason was given'));
+    assert.ok(present.includes('Never write a reason of your own for a departure the user chose.'));
+  }
+});
+
 test('command: a revised name prints the prompt to rule again, even rejected, and leaves the tree unchanged', async () => {
   const root = stale();
   const before = snapshot(root);
