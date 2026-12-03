@@ -23,8 +23,15 @@ The ADRs read, their references, identifiers, statuses and titles SHALL be those
 - **WHEN** two `accepted` ADRs share the top-level trait key `commits`, and `trivoallan/ADR-0002-localization` is `proposed`
 - **THEN** `ontrack review` prints a prompt that lists `trivoallan/ADR-0002-localization`
 
-### Requirement: New ADRs
-A new ADR is one the `plan` capability reports as `new`: its track ships it and the repository holds no copy of it. Without an argument, when at least one ADR is new, `ontrack review` SHALL print the import prompt, whether or not other ADRs are pending or revised, and SHALL name no pending and no revised ADR. The new ADRs are found by reading the tracks, as `plan` does: when the tracks cannot be read, `ontrack review` finds no new ADR and reports no error. With an argument, new ADRs are not considered.
+### Requirement: New ADRs found
+A new ADR is one the `plan` capability reports as `new`: its track ships it and the repository holds no copy of it. `ontrack review` SHALL find the new ADRs by reading the tracks, as `plan` does: when the tracks cannot be read, it finds no new ADR and reports no error.
+
+#### Scenario: Tracks not installed
+- **WHEN** `ontrack review` runs on a project without `package.json`, with one `proposed` ADR
+- **THEN** it prints the sequence prompt for that ADR
+
+### Requirement: New ADRs imported first
+Without an argument, when at least one ADR is new, `ontrack review` SHALL print the import prompt, whether or not other ADRs are pending or revised, and SHALL name no pending and no revised ADR.
 
 #### Scenario: New ADRs and nothing else
 - **WHEN** the track installed as `platform` ships `SDR-0015-observability.md`, the repository holds no copy of it, and no ADR is `proposed` or revised
@@ -38,9 +45,8 @@ A new ADR is one the `plan` capability reports as `new`: its track ships it and 
 - **WHEN** one ADR is new, another is `accepted` and revised, and no ADR is `proposed`
 - **THEN** `ontrack review` prints the import prompt, and not the prompt to rule again
 
-#### Scenario: Tracks not installed
-- **WHEN** `ontrack review` runs on a project without `package.json`, with one `proposed` ADR
-- **THEN** it prints the sequence prompt for that ADR
+### Requirement: New ADRs not named
+With an argument, `ontrack review` SHALL NOT consider new ADRs.
 
 #### Scenario: A named ADR that is not imported
 - **WHEN** the user runs `ontrack review SDR-0015`, and the only ADR with that identifier is new
