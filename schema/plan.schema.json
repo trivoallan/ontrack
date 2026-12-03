@@ -41,6 +41,7 @@
                     "undetermined",
                     "unreadable",
                     "check",
+                    "instructions",
                     "unchanged"
                   ]
                 },
@@ -108,6 +109,35 @@
                     }
                   ],
                   "description": "Set for a `check` ADR: the check line of the repository's copy, and the track's."
+                },
+                "instructions": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "to": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Set for a `check` or `instructions` ADR whose instructions differ: those of the repository's copy, and the track's."
                 }
               },
               "required": [
@@ -116,7 +146,8 @@
                 "category",
                 "status",
                 "revision",
-                "check"
+                "check",
+                "instructions"
               ]
             },
             "description": "Every ADR of the track, the unchanged ones too."
@@ -159,6 +190,40 @@
         ]
       }
     },
+    "own": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "`<namespace>/<file name without .md>`."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "title",
+          "status",
+          "path"
+        ]
+      },
+      "description": "The repository's own ADRs, those of docs/adr/local/, which no track ships."
+    },
     "unresolved": {
       "type": "array",
       "items": {
@@ -180,6 +245,30 @@
       },
       "description": "The `supersedes:` entries of accepted ADRs that designate no ADR."
     },
+    "unknownStatus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "The ADR."
+          },
+          "status": {
+            "description": "Its status as written; null when it has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ref",
+          "status"
+        ]
+      },
+      "description": "The ADRs that every command ignores, because their status is not proposed, accepted or rejected."
+    },
     "agents": {
       "type": "array",
       "items": {
@@ -195,7 +284,9 @@
   "required": [
     "$schema",
     "tracks",
+    "own",
     "unresolved",
+    "unknownStatus",
     "agents",
     "pending"
   ]

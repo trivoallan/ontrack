@@ -8,7 +8,7 @@ import { actionJson, planJson, printJson } from '../json.ts';
 import path from 'node:path';
 import type { Argv } from 'yargs';
 import { findLinks } from '../links.ts';
-import { buildPlan, formatPlan, hasPendingChanges, markdownFiles } from '../plan.ts';
+import { buildPlan, formatPlan, hasPendingChanges, markdownFiles, NO_TRACK_NEXT, noTrack } from '../plan.ts';
 import type { Plan } from '../plan.ts';
 import { qualify, supersedesNaming } from '../instructions.ts';
 import { pendingAdrs, revisedAdrs } from '../review.ts';
@@ -56,6 +56,7 @@ function agentsStep(
 const toRule = (root: string, plan: Plan) => ({ proposed: pendingAdrs(root).length, revised: revisedAdrs(root, plan).length });
 
 function nextStep(io: Io, root: string, plan: Plan): void {
+  if (noTrack(plan)) io.stderr.write(NO_TRACK_NEXT);
   const { proposed, revised } = toRule(root, plan);
   const n = proposed || revised;
   if (n === 0) return;

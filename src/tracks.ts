@@ -31,7 +31,7 @@ export function discoverTracks(projectRoot: string): Track[] {
     // manifest: say where to run from. Any other cause is the file's content,
     // and the reader fixes it only when told which.
     const [code, why] =
-      (err as NodeJS.ErrnoException).code === 'ENOENT' ? ['E101', '; run ontrack from the root of an npm project']
+      (err as NodeJS.ErrnoException).code === 'ENOENT' ? ['E101', '; run ontrack from the root of an npm project, or create one there with `npm init -y`']
       : err instanceof SyntaxError ? ['E102', `: it is not valid JSON (${err.message})`]
       : err instanceof ZodError ? ['E103', `: "${err.issues[0].path.join('.')}" must map names to versions`]
       : ['E104', ''];

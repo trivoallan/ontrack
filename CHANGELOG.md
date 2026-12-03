@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.9.0](https://github.com/trivoallan/ontrack/compare/v0.8.0...v0.9.0) (2026-12-03)
+
+
+### Features
+
+* **review:** rule a new repository from its tracks' recommendations ([#263](https://github.com/trivoallan/ontrack/issues/263)) ([58e71e4](https://github.com/trivoallan/ontrack/commit/58e71e4eb3e52144274e2566359653b81da08a0c))
+
+
+### Bug Fixes
+
+* **review:** never make up the reason for a departure the user chose ([#265](https://github.com/trivoallan/ontrack/issues/265)) ([c3668f2](https://github.com/trivoallan/ontrack/commit/c3668f2f96b993b1dd34034c5fa3ae3946d554cb)), closes [#254](https://github.com/trivoallan/ontrack/issues/254)
+
+## [0.8.0](https://github.com/trivoallan/ontrack/compare/v0.7.0...v0.8.0) (2026-12-02)
+
+
+### Features
+
+* **instructions:** let an ADR carry instructions for coding agents ([#256](https://github.com/trivoallan/ontrack/issues/256)) ([0b74f53](https://github.com/trivoallan/ontrack/commit/0b74f5340cf2bcc565aaf9d09b18df2ee1de77dc))
+
+
+### Bug Fixes
+
+* **cli:** name a track and npm init where an empty project dead-ends ([#253](https://github.com/trivoallan/ontrack/issues/253)) ([e2465a6](https://github.com/trivoallan/ontrack/commit/e2465a6df15ad48af7e9f863e8455eda91cfb6b7))
+* **plan:** list the repository's own ADRs under plan --all ([#261](https://github.com/trivoallan/ontrack/issues/261)) ([2f22955](https://github.com/trivoallan/ontrack/commit/2f2295534bbe2ef7210a3ac735f1085cc22d47d2)), closes [#260](https://github.com/trivoallan/ontrack/issues/260)
+* **plan:** report ADRs whose status ontrack ignores ([#257](https://github.com/trivoallan/ontrack/issues/257)) ([6660347](https://github.com/trivoallan/ontrack/commit/66603472c88e412ad033fad2d2618cb791f1aeca))
+* **review:** suggest the ADRs a name that matches none was meant for ([#259](https://github.com/trivoallan/ontrack/issues/259)) ([78f6bc7](https://github.com/trivoallan/ontrack/commit/78f6bc745910bd5fadbf097da644fe9d6fdda3e2)), closes [#258](https://github.com/trivoallan/ontrack/issues/258)
+
 ## [0.7.0](https://github.com/trivoallan/ontrack/compare/v0.6.0...v0.7.0) (2026-11-26)
 
 

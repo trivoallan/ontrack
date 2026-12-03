@@ -41,7 +41,7 @@ test('the codes of the source are the codes the error page gives an address to',
 test('an error line starts with ontrack, its code in brackets, and a colon', async () => {
   const root = makeTree({ 'README.md': '' });
   const r = await run(root, 'plan');
-  assert.equal(r.stderr, `ontrack[E101]: cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project\n`);
+  assert.equal(r.stderr, `ontrack[E101]: cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project, or create one there with \`npm init -y\`\n`);
   assert.equal(r.code, 1);
 });
 

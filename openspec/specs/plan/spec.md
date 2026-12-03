@@ -30,9 +30,12 @@ Each track ADR SHALL be classified as:
 - `revised` when its local copy is `stale` against it (see `adr-revision`);
 - `undetermined` or `unreadable` when the comparison says so;
 - `check` when the local copy is `up-to-date` and its check line differs from the track's;
-- `unchanged` when the local copy is `up-to-date` and both check lines are the same.
+- `instructions` when the local copy is `up-to-date`, both check lines are the same, and its instructions lines differ from the track's;
+- `unchanged` when the local copy is `up-to-date`, both check lines are the same and both copies hold the same instructions lines.
 
 An ADR's check line SHALL be the first line of its recognized frontmatter (see `adr-revision`) that starts with `check:` at column zero, without its trailing whitespace. An ADR without such a line has no check line. Two check lines are the same when both are absent or both are present and equal.
+
+An ADR's instructions lines SHALL be the first line of its recognized frontmatter that starts with `instructions:` at column zero, followed by the item lines read with it (see `instructions`, "Agent instructions"), each without its trailing whitespace. An ADR without such a line has no instructions lines. Two copies hold the same instructions lines when both are absent, or when both are present and hold the same lines in the same order. They are compared whatever the ADR's status.
 
 Each `*.md` file in `docs/adr/<alias>/` that the track no longer ships SHALL be classified as `removed`. The `*.md` files of `docs/adr/local/` are the project's own ADRs and SHALL be ignored. Files directly under `docs/adr/` that match no track ADR are own ADRs in a historical layout: they SHALL NOT be classified, and are reported as a migration (see Own ADRs migration).
 
@@ -76,6 +79,22 @@ Each `*.md` file in `docs/adr/<alias>/` that the track no longer ships SHALL be 
 - **WHEN** both copies have `revision: 1`, neither frontmatter has a `check:` line, and the track's body shows `check: exit 0` in an example
 - **THEN** the ADR is `unchanged`
 
+#### Scenario: Instructions added upstream
+- **WHEN** both copies have `revision: 1` and the same check line, the local copy has no `instructions:` line, and the track ships `instructions:` with one item
+- **THEN** the ADR is `instructions`
+
+#### Scenario: Instructions changed upstream
+- **WHEN** both copies have `revision: 1` and the same check line, and one item of the track's instructions differs from the local copy's
+- **THEN** the ADR is `instructions`
+
+#### Scenario: Check wins over instructions
+- **WHEN** both copies have `revision: 1`, and both the check line and the instructions lines differ from the track's
+- **THEN** the ADR is `check`
+
+#### Scenario: Revised wins over instructions
+- **WHEN** the local copy has `revision: 1` and no instructions, and the track ships `revision: 2` with instructions
+- **THEN** the ADR is `revised`, not `instructions`
+
 ### Requirement: Flat-layout migration
 When at least one track ADR's local copy is a flat-layout file, `plan` SHALL report a migration for that track: one summary line, then one indented line per file, sorted by name.
 
@@ -85,9 +104,11 @@ When at least one track ADR's local copy is a flat-layout file, `plan` SHALL rep
 
 ### Requirement: Output format
 The output SHALL follow the contract in the commands reference, `docs/commands.md`, per track, tracks sorted by alias:
-1. `<alias>: <counts>`, with counts in the order revised, new, removed, undetermined, unreadable, check, unchanged, zero counts omitted except `unchanged`;
+1. `<alias>: <counts>`, with counts in the order revised, new, removed, undetermined, unreadable, check, instructions, unchanged, zero counts omitted except `unchanged`;
 2. one line per ADR that is not `unchanged`, sorted by name: two spaces, the category left-aligned in a 12-character column, two spaces, the file name without `.md`, then two spaces and the ADR's title when it has one (see `adr-revision`); for `revised`, followed by ` (revision <local> → <upstream>)`. The title SHALL be read from the track's copy, or from the local copy for a `removed` ADR;
-3. after a `check` ADR's line: when the local copy has a check line, four spaces, `- ` and that line; then, when the track has a check line, four spaces, `+ ` and that line;
+3. after a `check` or `instructions` ADR's line:
+   - when the check lines differ: when the local copy has a check line, four spaces, `- ` and that line; then, when the track has a check line, four spaces, `+ ` and that line;
+   - then, when the instructions lines differ: four spaces, `- ` and the instruction for each instruction of the local copy, in order; then four spaces, `+ ` and the instruction for each instruction of the track, in order. Instructions are read as in `instructions`, "Agent instructions", whatever the ADR's status;
 4. the rename line, when there is one: `rename: docs/adr/<old>/ → docs/adr/<alias>/`;
 5. the migration lines, when there are any: `migration: <n> file(s) docs/adr/ → docs/adr/<alias>/`, then one line per file laid out like an ADR line, with `move` as the category and the full file name.
 
@@ -136,12 +157,20 @@ When the project has no track, `plan` SHALL print `no track found`, and SHALL wr
 - **WHEN** a `check` ADR's local copy holds `check: exit 0` and the track has no check line
 - **THEN** its ADR line is followed by `    - check: exit 0` only
 
+#### Scenario: Instructions changed upstream
+- **WHEN** track `engineering` ships 27 ADRs, 26 unchanged, and `ADR-0002-localization` (title `Localization`) is `instructions` with the local instruction `Write in French.` and the track's instructions `Write in French from the first draft.` and `Restate the idea.`
+- **THEN** the output is `engineering: 1 instructions, 26 unchanged`, then `  instructions  ADR-0002-localization  Localization`, then `    - Write in French.`, then `    + Write in French from the first draft.`, then `    + Restate the idea.`
+
+#### Scenario: Check and instructions changed upstream
+- **WHEN** a `check` ADR's local copy holds `check: exit 0` and the instruction `A.`, and the track ships `check: exit 1` and the instruction `B.`
+- **THEN** its ADR line is followed by `    - check: exit 0`, `    + check: exit 1`, `    - A.`, then `    + B.`
+
 #### Scenario: Rename line
 - **WHEN** a rename of `docs/adr/trivoallan/` is pending for track `engineering`, with one `new` ADR
 - **THEN** the output is `engineering: 1 new, 26 unchanged`, the `new` line, then `rename: docs/adr/trivoallan/ → docs/adr/engineering/`
 
 ### Requirement: Exit code
-`plan` SHALL exit with `2` when any track has a `new`, `revised`, `removed`, `undetermined`, `unreadable` or `check` ADR, or a migration, or when a `supersedes:` entry designates no ADR, or when the `AGENTS.md` instructions block is `missing`, `out of date` or `skipped` (see `agents-file`); with `0` otherwise; and with `1` when tracks cannot be discovered or a track's ADR directory cannot be read.
+`plan` SHALL exit with `2` when any track has a `new`, `revised`, `removed`, `undetermined`, `unreadable`, `check` or `instructions` ADR, or a migration, or when a `supersedes:` entry designates no ADR, or when the `AGENTS.md` instructions block is `missing`, `out of date` or `skipped` (see `agents-file`); with `0` otherwise; and with `1` when tracks cannot be discovered or a track's ADR directory cannot be read.
 
 #### Scenario: Undetermined only
 - **WHEN** the only finding is an imported ADR with `revision: 0`
@@ -160,6 +189,10 @@ When the project has no track, `plan` SHALL print `no track found`, and SHALL wr
 - **WHEN** the only finding is a `check` ADR
 - **THEN** the exit code is `2`
 
+#### Scenario: Instructions only
+- **WHEN** the only finding is an `instructions` ADR
+- **THEN** the exit code is `2`
+
 #### Scenario: Unresolved supersedes only
 - **WHEN** the only finding is a `supersedes:` entry that designates no ADR
 - **THEN** the exit code is `2`
@@ -170,7 +203,7 @@ When the project has no track, `plan` SHALL print `no track found`, and SHALL wr
 1. each `unchanged` ADR gets a line too, so that every ADR of a track has one, sorted by name whatever its category;
 2. every ADR line carries a status column between the category and the file name: two spaces, the category left-aligned in a 12-character column, two spaces, the status left-aligned in a 10-character column, two spaces, then the file name and what follows it as in `Output format`.
 
-The summary line, the `- ` and `+ ` lines under a `check` ADR, the migration lines and the `AGENTS.md` lines SHALL be the same with and without `--all`. A line SHALL NOT end with spaces.
+The summary line, the `- ` and `+ ` lines under a `check` or `instructions` ADR, the migration lines and the `AGENTS.md` lines SHALL be the same with and without `--all`. A line SHALL NOT end with spaces.
 
 #### Scenario: Unchanged ADRs are listed
 - **WHEN** track `platform` ships `SDR-0001.md` and `SDR-0002.md`, both unchanged and `accepted` in the repository, and `ontrack plan --all` runs
@@ -188,6 +221,11 @@ The summary line, the `- ` and `+ ` lines under a `check` ADR, the migration lin
 #### Scenario: Check lines keep their place
 - **WHEN** `ADR-0006-commits` is `check` and `accepted`, and `ontrack plan --all` runs
 - **THEN** its line is `  check         accepted    ADR-0006-commits`, followed by the same `- ` and `+ ` lines as without `--all`
+
+
+#### Scenario: Instructions lines keep their place
+- **WHEN** `ADR-0002-localization` is `instructions` and `accepted`, and `ontrack plan --all` runs
+- **THEN** its line is `  instructions  accepted    ADR-0002-localization`, followed by its title and then by the same `- ` and `+ ` lines as without `--all`
 
 ### Requirement: Status of an ADR
 The status of an ADR SHALL be the value of the first column-zero `status:` line in the recognized frontmatter (see `adr-revision`) of the repository's copy, without surrounding whitespace and without a trailing ` # comment`. The track's copy SHALL NOT be read for it. The status SHALL be `-` when the ADR has no local copy, when the copy's frontmatter is not recognized, or when it has no `status:` line or an empty one.

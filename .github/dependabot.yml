@@ -8,6 +8,11 @@ updates:
     # ADR-0018 rule 2: no update is proposed before its release is 3 days old.
     cooldown:
       default-days: 3
+    # CodeQL refuses to run when init and analyze differ in version, so both
+    # steps move in one pull request.
+    groups:
+      codeql-action:
+        patterns: ["github/codeql-action/*"]
     commit-message:
       prefix: chore
   # npm at the root: version updates for the engineering track only, security

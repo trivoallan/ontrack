@@ -1,7 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildPlan, formatPlan, hasPendingChanges } from '../src/plan.ts';
+import { buildPlan, formatPlan, hasPendingChanges, NO_TRACK_NEXT } from '../src/plan.ts';
 import type { Plan } from '../src/plan.ts';
 import { main } from '../src/cli.ts';
 import { adr, cleanup, makeProject, makeTree, withAgents } from './helpers/project.ts';
@@ -182,7 +182,7 @@ test('tracks are sorted by alias', () => {
 test('no track', async () => {
   const r = await plan(makeTree({ 'package.json': '{}' }));
   assert.equal(r.stdout, 'no track found\n');
-  assert.equal(r.stderr, 'next: install a track\n  npm i -D <alias>@npm:<track-package>\n');
+  assert.equal(r.stderr, NO_TRACK_NEXT);
   assert.equal(r.code, 0);
 });
 
@@ -517,6 +517,67 @@ test('supersedes entries that all designate an ADR add nothing', async () => {
   assert.equal(r.code, 0);
 });
 
+// --all: the repository's own ADRs, which no track ships
+
+test('plan --all lists the repository\'s own ADRs after the tracks, and --json always holds them', async () => {
+  const root = makeProject({
+    tracks: { platform: { 'ADR-0001.md': adr(1) } },
+    local: {
+      'docs/adr/platform/ADR-0001.md': adr(1, 'accepted'),
+      'docs/adr/local/ADR-0002-cache.md': adr(undefined, 'accepted'),
+      'docs/adr/local/ADR-0001.md': adr(undefined, 'rejected', 'Queue'),
+    },
+  });
+  const all = await plan(root, '--all');
+  assert.equal(
+    all.stdout,
+    'platform: 1 unchanged\n  unchanged     accepted    ADR-0001\n' +
+      'local: 2 ADRs of this repository\n  own           rejected    ADR-0001  Queue\n  own           accepted    ADR-0002-cache\n',
+  );
+  assert.equal(all.code, 0);
+  // Without --all, nothing changes.
+  assert.equal((await plan(root)).stdout, 'platform: 1 unchanged\n');
+  const json = JSON.parse((await plan(root, '--json')).stdout);
+  assert.deepEqual(json.own.map((a: { ref: string; status: string }) => [a.ref, a.status]), [
+    ['local/ADR-0001', 'rejected'],
+    ['local/ADR-0002-cache', 'accepted'],
+  ]);
+});
+
+test('plan --all reads one own ADR in the singular, and one with no status as -', async () => {
+  const root = makeTree({ 'package.json': '{}', 'docs/adr/local/ADR-0001-x.md': ['---', 'adr: ADR-0001', '---', ''].join('\n') });
+  assert.match((await plan(root, '--all')).stdout, /^local: 1 ADR of this repository\n {2}own {11}- {11}ADR-0001-x$/m);
+});
+
+// status: values that ontrack does not read
+
+test('an ADR whose status is misspelled or missing is reported, instead of vanishing from every command', async () => {
+  const root = makeTree({
+    'package.json': '{}',
+    'docs/adr/local/ADR-0001-typo.md': adr(undefined, 'acepted'),
+    'docs/adr/local/ADR-0002-none.md': ['---', 'adr: ADR-0002', '---', '', 'Body.', ''].join('\n'),
+    'docs/adr/local/ADR-0003-fine.md': adr(undefined, 'rejected'),
+  });
+  const r = await plan(root);
+  assert.equal(
+    r.stdout,
+    'no track found\nstatus: 2 ADRs ignored, not proposed, accepted or rejected\n' +
+      '  unknown       local/ADR-0001-typo (status: acepted)\n  unknown       local/ADR-0002-none (no status)\n',
+  );
+  assert.equal(r.code, 2);
+  const json = await plan(root, '--json');
+  assert.deepEqual(JSON.parse(json.stdout).unknownStatus, [
+    { ref: 'local/ADR-0001-typo', status: 'acepted' },
+    { ref: 'local/ADR-0002-none', status: null },
+  ]);
+  assert.equal(json.code, 2);
+});
+
+test('one ADR with an unknown status reads in the singular', async () => {
+  const r = await plan(makeTree({ 'package.json': '{}', 'docs/adr/local/ADR-0001-typo.md': adr(undefined, 'Accepted') }));
+  assert.match(r.stdout, /^status: 1 ADR ignored, not proposed, accepted or rejected$/m);
+});
+
 test('ADRs that cannot be read leave the report to AGENTS.md', async () => {
   const root = makeTree({
     'package.json': '{}',
@@ -524,4 +585,58 @@ test('ADRs that cannot be read leave the report to AGENTS.md', async () => {
     'docs/adr/local/ADR-0002-new.md': decision('ADR-0002', 'ADR-0009'),
   });
   assert.doesNotMatch((await plan(root)).stdout, /unresolved/);
+});
+
+// Instructions category
+
+test('instructions added, changed or removed upstream: instructions', () => {
+  for (const [local, upstream] of [
+    [ruled(), shipped(1, 'instructions:', '  - A.')],
+    [ruled('instructions:', '  - A.'), shipped(1, 'instructions:', '  - B.')],
+    [ruled('instructions:', '  - A.'), shipped(1)],
+  ]) {
+    assert.equal(buildPlan(one(local, upstream))[0].adrs[0].category, 'instructions');
+  }
+});
+
+test('same instructions lines: unchanged; check wins; revised wins', () => {
+  assert.equal(buildPlan(one(ruled('instructions:', '  - A.'), shipped(1, 'instructions:', '  - A.  ')))[0].adrs[0].category, 'unchanged');
+  const [both] = buildPlan(one(ruled('check: exit 0', 'instructions:', '  - A.'), shipped(1, 'check: exit 1', 'instructions:', '  - B.')))[0].adrs;
+  assert.equal(both.category, 'check');
+  assert.deepEqual(both.instructions, { from: ['instructions:', '  - A.'], to: ['instructions:', '  - B.'] });
+  const [revised] = buildPlan(one(ruled(), shipped(2, 'instructions:', '  - A.')))[0].adrs;
+  assert.equal(revised.category, 'revised');
+  assert.equal(revised.instructions, undefined);
+});
+
+test('instructions output: counts after check, - and + sentences; exit 2', async () => {
+  const root = makeProject({
+    tracks: { trivoallan: { 'ADR-0001-a.md': adr(1), 'ADR-0006-commits.md': shipped(1, 'instructions:', '  - Write in French from the first draft.', '  - "Restate the idea."') } },
+    local: { 'docs/adr/trivoallan/ADR-0001-a.md': adr(1), 'docs/adr/trivoallan/ADR-0006-commits.md': ruled('instructions:', '  - Write in French.') },
+  });
+  const r = await plan(root);
+  // The AGENTS.md line follows; it is not what this test is about.
+  assert.ok(
+    r.stdout.startsWith('trivoallan: 1 instructions, 1 unchanged\n  instructions  ADR-0006-commits\n    - Write in French.\n    + Write in French from the first draft.\n    + Restate the idea.\nAGENTS.md: '),
+    r.stdout,
+  );
+  assert.equal(r.code, 2);
+});
+
+test('check and instructions output: the check lines, then the instructions', () => {
+  const out = formatPlan(buildPlan(one(ruled('check: exit 0', 'instructions:', '  - A.'), shipped(1, 'check: exit 1', 'instructions:', '  - B.'))), { all: true });
+  assert.equal(out, 'trivoallan: 1 check, 0 unchanged\n  check         accepted    ADR-0006-commits\n    - check: exit 0\n    + check: exit 1\n    - A.\n    + B.\n');
+});
+
+test('--all keeps the instructions lines in place', () => {
+  const out = formatPlan(buildPlan(one(ruled(), shipped(1, 'instructions:', '  - A.'))), { all: true });
+  assert.equal(out, 'trivoallan: 1 instructions, 0 unchanged\n  instructions  accepted    ADR-0006-commits\n    + A.\n');
+});
+
+test('plan --json: the instructions that go and come', async () => {
+  const r = await plan(one(ruled('instructions:', '  - A.'), shipped(1, 'instructions:', '  - B.', '  - C.')), '--json');
+  const [entry] = JSON.parse(r.stdout).tracks[0].adrs;
+  assert.equal(entry.category, 'instructions');
+  assert.equal(entry.check, null);
+  assert.deepEqual(entry.instructions, { from: ['A.'], to: ['B.', 'C.'] });
 });

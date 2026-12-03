@@ -39,6 +39,13 @@
           "traits": {
             "type": "string",
             "description": "The decided traits, as YAML."
+          },
+          "instructions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The instructions for coding agents, in order; empty when it has none."
           }
         },
         "required": [
@@ -46,7 +53,8 @@
           "title",
           "status",
           "path",
-          "traits"
+          "traits",
+          "instructions"
         ]
       }
     },

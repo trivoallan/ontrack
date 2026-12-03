@@ -55,6 +55,7 @@
                       "undetermined",
                       "unreadable",
                       "check",
+                      "instructions",
                       "unchanged"
                     ]
                   },
@@ -122,6 +123,35 @@
                       }
                     ],
                     "description": "Set for a `check` ADR: the check line of the repository's copy, and the track's."
+                  },
+                  "instructions": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "to": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "to"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Set for a `check` or `instructions` ADR whose instructions differ: those of the repository's copy, and the track's."
                   }
                 },
                 "required": [
@@ -130,7 +160,8 @@
                   "category",
                   "status",
                   "revision",
-                  "check"
+                  "check",
+                  "instructions"
                 ]
               },
               {
@@ -250,6 +281,7 @@
                     "undetermined",
                     "unreadable",
                     "check",
+                    "instructions",
                     "unchanged"
                   ]
                 },
@@ -317,6 +349,35 @@
                     }
                   ],
                   "description": "Set for a `check` ADR: the check line of the repository's copy, and the track's."
+                },
+                "instructions": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "to": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Set for a `check` or `instructions` ADR whose instructions differ: those of the repository's copy, and the track's."
                 }
               },
               "required": [
@@ -325,7 +386,8 @@
                 "category",
                 "status",
                 "revision",
-                "check"
+                "check",
+                "instructions"
               ]
             },
             "description": "Every ADR of the track, the unchanged ones too."
