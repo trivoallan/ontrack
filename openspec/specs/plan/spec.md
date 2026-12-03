@@ -35,7 +35,7 @@ Each track ADR SHALL be classified as:
 
 An ADR's check line SHALL be the first line of its recognized frontmatter (see `adr-revision`) that starts with `check:` at column zero, without its trailing whitespace. An ADR without such a line has no check line. Two check lines are the same when both are absent or both are present and equal.
 
-An ADR's instructions lines SHALL be the first line of its recognized frontmatter that starts with `instructions:` at column zero, followed by the item lines read with it (see `instructions`, "Agent instructions"), each without its trailing whitespace. An ADR without such a line has no instructions lines. Two copies hold the same instructions lines when both are absent, or when both are present and hold the same lines in the same order. They are compared whatever the ADR's status.
+An ADR's instructions lines SHALL be the first line of its recognized frontmatter that starts with `instructions:` at column zero, followed by the item lines read with it (see `instructions`, "Instruction items"), each without its trailing whitespace. An ADR without such a line has no instructions lines. Two copies hold the same instructions lines when both are absent, or when both are present and hold the same lines in the same order. They are compared whatever the ADR's status.
 
 Each `*.md` file in `docs/adr/<alias>/` that the track no longer ships SHALL be classified as `removed`. The `*.md` files of `docs/adr/local/` are the project's own ADRs and SHALL be ignored. Files directly under `docs/adr/` that match no track ADR are own ADRs in a historical layout: they SHALL NOT be classified, and are reported as a migration (see Own ADRs migration).
 
@@ -108,7 +108,7 @@ The output SHALL follow the contract in the commands reference, `docs/commands.m
 2. one line per ADR that is not `unchanged`, sorted by name: two spaces, the category left-aligned in a 12-character column, two spaces, the file name without `.md`, then two spaces and the ADR's title when it has one (see `adr-revision`); for `revised`, followed by ` (revision <local> → <upstream>)`. The title SHALL be read from the track's copy, or from the local copy for a `removed` ADR;
 3. after a `check` or `instructions` ADR's line:
    - when the check lines differ: when the local copy has a check line, four spaces, `- ` and that line; then, when the track has a check line, four spaces, `+ ` and that line;
-   - then, when the instructions lines differ: four spaces, `- ` and the instruction for each instruction of the local copy, in order; then four spaces, `+ ` and the instruction for each instruction of the track, in order. Instructions are read as in `instructions`, "Agent instructions", whatever the ADR's status;
+   - then, when the instructions lines differ: four spaces, `- ` and the instruction for each instruction of the local copy, in order; then four spaces, `+ ` and the instruction for each instruction of the track, in order. Instructions are read as in `instructions`, "Instruction items", whatever the ADR's status;
 4. the rename line, when there is one: `rename: docs/adr/<old>/ → docs/adr/<alias>/`;
 5. the migration lines, when there are any: `migration: <n> file(s) docs/adr/ → docs/adr/<alias>/`, then one line per file laid out like an ADR line, with `move` as the category and the full file name.
 

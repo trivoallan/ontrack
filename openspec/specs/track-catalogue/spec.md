@@ -96,7 +96,7 @@ status as a badge, a "checked" badge when the convention has a `check:`, a
 line "A convention of <site name> X.Y.Z", its `traits:` block with the keys
 left empty, its instructions when it has any, and the body of the file. The
 instructions SHALL be read as `ontrack instructions` reads them (see
-`instructions`, "Agent instructions"), whatever the convention's status, and
+`instructions`, "Instruction items"), whatever the convention's status, and
 shown after the traits block, under the label "Instructions for agents", as
 a list in their order. It MUST NOT show ontrack's ruling on that convention;
 it SHALL link to the page of ontrack's ruling, under `adr/<alias>/`, when
