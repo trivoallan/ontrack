@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0](https://github.com/trivoallan/ontrack/compare/v0.8.0...v0.9.0) (2026-12-03)
+
+
+### Features
+
+* **review:** rule a new repository from its tracks' recommendations ([#263](https://github.com/trivoallan/ontrack/issues/263)) ([58e71e4](https://github.com/trivoallan/ontrack/commit/58e71e4eb3e52144274e2566359653b81da08a0c))
+
+
+### Bug Fixes
+
+* **review:** never make up the reason for a departure the user chose ([#265](https://github.com/trivoallan/ontrack/issues/265)) ([c3668f2](https://github.com/trivoallan/ontrack/commit/c3668f2f96b993b1dd34034c5fa3ae3946d554cb)), closes [#254](https://github.com/trivoallan/ontrack/issues/254)
+
 ## [0.8.0](https://github.com/trivoallan/ontrack/compare/v0.7.0...v0.8.0) (2026-12-02)
 
 
