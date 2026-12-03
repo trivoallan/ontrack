@@ -36,22 +36,16 @@ The system SHALL read `revision:` only from the recognized frontmatter, from a t
 - **WHEN** the frontmatter holds `revision: two`
 - **THEN** no revision is read
 
-### Requirement: Classifying an imported ADR
+### Requirement: Classification order
 The system SHALL classify an imported ADR against its upstream copy, in this order:
 1. `unreadable` when the imported ADR's frontmatter is unreadable;
 2. `undetermined` when the imported ADR has no revision or a revision of `0`, or when the upstream copy has no revision;
 3. `stale` when the imported revision is lower than the upstream revision;
 4. `up-to-date` otherwise.
 
-Only `revision:` SHALL be compared. The files' bytes, the ADR's status, its filled-in fields and its local ruling MUST NOT influence the result.
-
 #### Scenario: Upstream moved the convention
 - **WHEN** the imported ADR has `revision: 1` and the upstream copy has `revision: 2`
 - **THEN** the ADR is `stale`
-
-#### Scenario: Only the local ruling changed
-- **WHEN** both copies have `revision: 2`, and the imported one has `status: accepted` and filled-in fields that the upstream copy lacks
-- **THEN** the ADR is `up-to-date`
 
 #### Scenario: Revision zero is a flag, not a number
 - **WHEN** the imported ADR has `revision: 0` and the upstream copy has `revision: 0`
@@ -72,6 +66,13 @@ Only `revision:` SHALL be compared. The files' bytes, the ADR's status, its fill
 #### Scenario: Unreadable imported ADR
 - **WHEN** the imported ADR has no recognizable frontmatter
 - **THEN** the ADR is `unreadable`, whatever the upstream copy holds
+
+### Requirement: Only the revision is compared
+Only `revision:` SHALL be compared. The files' bytes, the ADR's status, its filled-in fields and its local ruling MUST NOT influence the result.
+
+#### Scenario: Only the local ruling changed
+- **WHEN** both copies have `revision: 2`, and the imported one has `status: accepted` and filled-in fields that the upstream copy lacks
+- **THEN** the ADR is `up-to-date`
 
 ### Requirement: Reading the title
 The system SHALL read an ADR's title from a top-level `title:` key of the recognized frontmatter, with surrounding quotes and whitespace removed. When there is none, it SHALL use the first line of the body that starts with `# `, without the `# ` marker. When that heading starts with the ADR's name followed by `:` (for `ADR-0001.md`, `ADR-0001:`), that prefix and the following whitespace SHALL be removed. It SHALL return no title when neither exists or the result is empty.
