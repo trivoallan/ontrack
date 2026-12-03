@@ -23,8 +23,8 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 - **WHEN** `ontrack apply --json` moves `docs/adr/mine.md` to `docs/adr/local/`
 - **THEN** its action is `{ "kind": "moved", "track": "local", "adr": null, "from": "docs/adr/mine.md", "to": "docs/adr/local/mine.md" }`
 
-### Requirement: The plan document
-`plan --json` SHALL print the keys `tracks`, `unresolved`, `agents` and `pending`. A track SHALL hold `namespace`, `adrs`, `rename` and `migration`; an ADR SHALL hold `name`, `title`, `category`, `status`, `revision`, `check` and `instructions`. `instructions` SHALL be `{ "from", "to" }` when the instructions lines differ for a `check` or `instructions` ADR, each the list of that copy's instructions (empty when it has none), and `null` otherwise. `adrs` SHALL hold every ADR of the track, the unchanged ones too, whether or not `--all` is given. `unresolved` SHALL hold one `{ "ref", "name" }` per `supersedes:` entry that designates no ADR (see `plan`). `pending` SHALL be `true` when the exit code is `2`.
+### Requirement: The plan document keys
+`plan --json` SHALL print the keys `tracks`, `unresolved`, `agents` and `pending`. A track SHALL hold `namespace`, `adrs`, `rename` and `migration`; an ADR SHALL hold `name`, `title`, `category`, `status`, `revision`, `check` and `instructions`. `adrs` SHALL hold every ADR of the track, the unchanged ones too, whether or not `--all` is given.
 
 #### Scenario: A revised ADR
 - **WHEN** the track ships `A.md` at revision 2 and the repository accepted it at revision 1
@@ -34,13 +34,26 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 - **WHEN** a rename from `docs/adr/old/` is pending for track `engineering`
 - **THEN** the track has `"rename": { "from": "docs/adr/old/", "to": "docs/adr/engineering/" }`
 
-#### Scenario: An unresolved supersedes entry
-- **WHEN** `local/ADR-0002-new` is accepted with `supersedes: [ADR-0001-old]`, which designates no ADR
-- **THEN** `unresolved` is `[{ "ref": "local/ADR-0002-new", "name": "ADR-0001-old" }]`
+### Requirement: The plan instructions entry
+`instructions` SHALL be `{ "from", "to" }` when the instructions lines differ for a `check` or `instructions` ADR, each the list of that copy's instructions (empty when it has none), and `null` otherwise.
 
 #### Scenario: Instructions changed upstream
 - **WHEN** `ADR-0002-localization` is `instructions`, with the local instruction `A.` and the track's instructions `B.` and `C.`
 - **THEN** its entry has `"category": "instructions"`, `"check": null` and `"instructions": { "from": ["A."], "to": ["B.", "C."] }`
+
+### Requirement: The plan unresolved entries
+`unresolved` SHALL hold one `{ "ref", "name" }` per `supersedes:` entry that designates no ADR (see `plan`).
+
+#### Scenario: An unresolved supersedes entry
+- **WHEN** `local/ADR-0002-new` is accepted with `supersedes: [ADR-0001-old]`, which designates no ADR
+- **THEN** `unresolved` is `[{ "ref": "local/ADR-0002-new", "name": "ADR-0001-old" }]`
+
+### Requirement: The plan pending flag
+`pending` SHALL be `true` when the exit code is `2`.
+
+#### Scenario: A pending revision
+- **WHEN** `ontrack plan --json` runs where one ADR is `revised`
+- **THEN** the document has `"pending": true` and the exit code is `2`
 
 ### Requirement: The apply document
 `apply --json` SHALL print the keys `dryRun`, `actions`, `links`, `supersedes`, `agents`, `remaining`, `next` and `pending`, whether or not there was anything to apply. An action SHALL hold `kind`, `track`, `adr`, `from` and `to`. `remaining` SHALL be what `plan --json` gives under `tracks` once the actions are done, and `next` the numbers of ADRs left to rule (`proposed`) and to rule again (`revised`).
@@ -105,8 +118,8 @@ With `--json`, a failure SHALL leave standard output empty and write to standard
 - **WHEN** a subcommand throws an error that has no code, under `--json`
 - **THEN** the error has `"code": null` and `"docs": null`
 
-### Requirement: Published schemas
-The project SHALL publish a JSON Schema for each document of `--json`, at `schema/<name>.schema.json` of the repository and of the installed package, where `<name>` is `plan`, `apply`, `check`, `instructions`, `review`, `suggest`, `decide` or `error`. A schema SHALL require every key of its document, and SHALL accept a key it does not name. Each published file MUST be the one derived from the model the command's document is typed by; a published file that differs from the derived one SHALL make the test suite fail.
+### Requirement: The published schema files
+The project SHALL publish a JSON Schema for each document of `--json`, at `schema/<name>.schema.json` of the repository and of the installed package, where `<name>` is `plan`, `apply`, `check`, `instructions`, `review`, `suggest`, `decide` or `error`. A schema SHALL require every key of its document, and SHALL accept a key it does not name.
 
 #### Scenario: A document of this version
 - **WHEN** the output of `ontrack plan --json` is validated against `schema/plan.schema.json`
@@ -119,6 +132,9 @@ The project SHALL publish a JSON Schema for each document of `--json`, at `schem
 #### Scenario: A key of a later version
 - **WHEN** a document of `plan` carries a key the schema does not name
 - **THEN** it is valid
+
+### Requirement: Schemas derived from their model
+Each published schema file MUST be the one derived from the model the command's document is typed by; a published file that differs from the derived one SHALL make the test suite fail.
 
 #### Scenario: A file out of date
 - **WHEN** a key is added to the model of a document and `schema/` is not regenerated

@@ -132,7 +132,7 @@ convention.
 
 ### Requirement: Instructions on a catalogue page
 The instructions a catalogue page shows SHALL be read as `ontrack instructions` reads them (see
-`instructions`, "Agent instructions"), whatever the convention's status, and
+`instructions`, "Instruction items"), whatever the convention's status, and
 shown after the traits block, under the label "Instructions for agents", as
 a list in their order.
 
