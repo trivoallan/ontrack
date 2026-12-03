@@ -140,7 +140,7 @@ Step 1 SHALL be `<alias>: <counts>`, with counts in the order revised, new, remo
 - **THEN** the first line is `platform: 2 revised, 1 new, 11 unchanged`, followed by the three indented ADR lines
 
 ### Requirement: ADR lines
-Step 2 SHALL be one line per ADR that is not `unchanged`, sorted by name: two spaces, the category left-aligned in a 12-character column, two spaces, the file name without `.md`, then two spaces and the ADR's title when it has one (see `adr-revision`); for `revised`, followed by ` (revision <local> → <upstream>)`.
+Step 2 SHALL be one line per ADR that is not `unchanged`, sorted by name: two spaces, the category left-aligned in a 12-character column, two spaces, the file name without `.md`, then two spaces and the ADR's title when it has one and the file name carries no slug after its number, as `ADR-0006-commits` does (see `adr-revision`); for `revised`, followed by ` (revision <local> → <upstream>)`.
 
 #### Scenario: New ADR with its title
 - **WHEN** track `trivoallan` ships `ADR-0001.md` whose first heading is `# ADR-0001: Record significant decisions as ADRs`, and the project has no copy
@@ -153,6 +153,10 @@ Step 2 SHALL be one line per ADR that is not `unchanged`, sorted by name: two sp
 #### Scenario: ADR without a title
 - **WHEN** a new ADR has neither a `title:` key nor a `# ` heading
 - **THEN** its line ends with its name, with no trailing spaces
+
+#### Scenario: Name with a slug
+- **WHEN** a new ADR's file is `ADR-0006-commits.md` and it has `title: Commits`
+- **THEN** its line ends with `ADR-0006-commits`, without the title
 
 ### Requirement: Title of an ADR line
 The title of an ADR line SHALL be read from the track's copy, or from the local copy for a `removed` ADR.
@@ -202,12 +206,12 @@ Step 5 SHALL be the migration lines, when there are any: `migration: <n> file(s)
 - **THEN** the output holds `migration: 1 file docs/adr/ → docs/adr/platform/`, then `  move          SDR-0006.md`
 
 ### Requirement: Output without a track
-When the project has no track, `plan` SHALL print `no track found`, and SHALL write to stderr `next: install a track`, then `  npm i -D <alias>@npm:<track-package>`; standard output and the exit code are what they are without it.
+When the project has no track, `plan` SHALL print `no track found`, and SHALL write to stderr `next: install a track, for instance the public engineering track`, then `  npm i -D engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`; standard output and the exit code are what they are without it.
 
 #### Scenario: No track
 - **WHEN** the project has no dependency carrying an `ontrack` key
 - **THEN** the output starts with `no track found`
-- **AND** stderr reads `next: install a track`, then `  npm i -D <alias>@npm:<track-package>`
+- **AND** stderr reads `next: install a track, for instance the public engineering track`, then `  npm i -D engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`
 - **AND** the exit code is `0` when the project has no ADR of its own
 
 ### Requirement: AGENTS.md lines after the tracks

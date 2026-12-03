@@ -363,7 +363,7 @@ An ADR whose instructions lines are synchronized SHALL be printed as `synced`, f
 - **THEN** the output starts with `dry run: nothing written`, names the ADR as `synced` with its `-` and `+` lines, every file is byte-identical afterwards, and the exit code is `0`
 
 ### Requirement: Instructions on an unrecognized frontmatter
-When the frontmatter of the local copy cannot be recognized, `apply` MUST fail before its first write, with code `E209` and a message naming the ADR's file.
+When the frontmatter of the local copy cannot be recognized, `apply` MUST NOT write that file, and SHALL fail with code `E209` and the message `cannot set instructions: no recognizable frontmatter`. In practice it does not reach that point: `plan` classifies such an ADR as `unreadable`, and `apply` does not synchronize an `unreadable` ADR.
 
 #### Scenario: Unrecognized frontmatter left alone
 - **WHEN** the local copy of an ADR has no frontmatter `apply` can recognize, and the track ships instructions lines

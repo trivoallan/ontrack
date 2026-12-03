@@ -54,7 +54,7 @@ An ADR that carries decided traits (see `instructions`) and no check SHALL be re
 - **THEN** it is reported as `pass`
 
 ### Requirement: The environment of a command
-The command's environment SHALL be the caller's, with `ONTRACK_ADR` set to the path of the ADR's file relative to the project root, with forward slashes: the value of the `rule:` line of a `fail`.
+The command's environment SHALL be the caller's, with `ONTRACK_ADR` set to the path of the ADR's file relative to the project root, with forward slashes: the value of the `adr:` line of a `fail`.
 
 #### Scenario: The command knows its ADR
 - **WHEN** `docs/adr/trivoallan/ADR-0006-commits.md` carries the check `test "$ONTRACK_ADR" = docs/adr/trivoallan/ADR-0006-commits.md`
@@ -109,7 +109,7 @@ The output SHALL follow the contract in the commands reference, `docs/commands.m
 
 #### Scenario: One of each
 - **WHEN** `trivoallan/ADR-0006-commits` (title `Commits`) carries a check `echo "scope may not be empty"; exit 1`, `trivoallan/ADR-0009-branching` (title `Branching`) carries the check `true`, and `trivoallan/ADR-0001-record-architecture-decisions` (title `Record architecture decisions`) has decided traits and no check
-- **THEN** the output is the example of the commands reference, `docs/commands.md`, byte for byte: an `unchecked` line for ADR-0001, a `fail` line for ADR-0006 followed by `  rule: docs/adr/trivoallan/ADR-0006-commits.md`, its `  check:` line and `  | scope may not be empty`, a `pass` line for ADR-0009, then `1 failed, 1 passed, 1 unchecked`
+- **THEN** the output is the example of the commands reference, `docs/commands.md`, byte for byte: an `unchecked` line for ADR-0001, a `fail` line for ADR-0006 followed by `  adr: docs/adr/trivoallan/ADR-0006-commits.md`, its `  check:` line and `  | scope may not be empty`, a `pass` line for ADR-0009, then `1 failed, 1 passed, 1 unchecked`
 
 ### Requirement: The lines after a failure
 After each `fail` line, the output SHALL hold `  adr: <path of the ADR's file relative to the project root, with forward slashes>`, then `  check: <command>`, then each line of the command's standard output followed by each line of its standard error, prefixed with `  | `, with trailing blank lines removed. The output of a passing command SHALL NOT be printed.
