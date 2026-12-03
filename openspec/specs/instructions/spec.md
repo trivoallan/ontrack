@@ -132,11 +132,11 @@ On success the exit code SHALL be `0`.
 - **AND** the exit code is `0`
 
 ### Requirement: Block opening
-The output SHALL open with `<!-- ontrack:begin -->`, then `## Project instructions (ontrack)`, then an empty line, then the line `When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output.`, then an empty line.
+The output SHALL open with `<!-- ontrack:begin -->`, then `## Project instructions (ontrack)`, then an empty line, then the line `When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output. Before pushing, run `npx ontrack check` and fix what it reports.`, then an empty line.
 
 #### Scenario: Opening lines
 - **WHEN** `ontrack instructions` runs on a project with one decided ADR
-- **THEN** the output starts with `<!-- ontrack:begin -->`, `## Project instructions (ontrack)`, an empty line, the line naming `review` and `decide`, then an empty line
+- **THEN** the output starts with `<!-- ontrack:begin -->`, `## Project instructions (ontrack)`, an empty line, the line naming `review`, `decide` and `check`, then an empty line
 
 ### Requirement: Decided ADR sections
 For each ADR carrying decided traits, sorted by reference, the output SHALL hold: `### <title> (<reference>)`, an empty line, a line holding three backticks followed by `yaml`, the traits block, a line holding three backticks, then an empty line. The title is read as in `adr-revision`; without one, the heading is the reference alone.
