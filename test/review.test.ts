@@ -92,7 +92,7 @@ test('a conflict between decided ADRs does not stop the review', () => {
   assert.deepEqual(refs(pendingAdrs(root)), ['trivoallan/ADR-0002-localization']);
 });
 
-// Named ADR
+// From "ADR named by the argument" to "Prompt for a named ADR"
 
 for (const name of ['trivoallan/ADR-0006-commits', 'ADR-0006', 'ADR-0006-commits']) {
   test(`named: ${name}`, () => {
@@ -145,7 +145,7 @@ test('named: a trait conflict does not stop a supersession', () => {
   assert.equal(selectAdr(root, 'ADR-0006-commits').ref, 'trivoallan/ADR-0006-commits');
 });
 
-// Prompt
+// From "Prompt output" to "Existing tracking items"
 
 test('prompt: names one ADR by path and title, and no other', () => {
   const out = formatReview(selectAdr(tree(), 'ADR-0006'));
@@ -351,7 +351,7 @@ test('prompt: every form matches the commands reference contract', () => {
   assert.ok(reference.includes(`~~~\n${formatImport(fresh)}~~~`));
 });
 
-// Supersession prompt
+// From "Supersession prompt output" to "Stable supersession text"
 
 test('supersession: numbers the new ADR after every number used, deleted files included', () => {
   assert.match(formatSupersession(selectAdr(tree(), 'ADR-0001')), /the highest number ever used in that directory, by a file there or one the git history shows deleted/);
@@ -553,7 +553,7 @@ test('command: without an argument, the revised ADRs come once no ADR is propose
   assert.equal((await review(mixed)).stdout, formatSequence(pendingAdrs(mixed)));
 });
 
-// New ADRs
+// "New ADRs found", "New ADRs imported first" and "New ADRs not named"
 
 const OBSERVABILITY = 'docs/adr/trivoallan/ADR-0015-observability.md';
 

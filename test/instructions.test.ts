@@ -29,7 +29,7 @@ async function instructions(root: string) {
 
 const refs = (adrs: Adr[]) => adrs.map((a) => a.ref);
 
-// ADRs read
+// "ADR files read", "Own ADRs in the historical layout" and "An own ADR in both layouts"
 
 test('imported and own ADRs, deeper files ignored', () => {
   const root = makeTree({
@@ -53,7 +53,7 @@ test('unreadable frontmatter is ignored', () => {
   assert.deepEqual(buildInstructions(root), { decided: [], pending: [] });
 });
 
-// Status and supersession
+// "ADR status", "Supersedes entries" and "Superseded ADRs"
 
 test('status comment and quotes are removed', () => {
   const root = makeTree({
@@ -119,7 +119,7 @@ test('a proposed ADR supersedes nothing', () => {
   assert.deepEqual(refs(buildInstructions(root).decided), ['trivoallan/ADR-0006-commits']);
 });
 
-// Decided traits
+// "ADRs carrying decided traits", "The traits block" and "A value on the traits line"
 
 test('ruled governance ADR: the block is dedented and copied verbatim', () => {
   const root = makeTree({ 'docs/adr/trivoallan/ADR-0006-commits.md': commits() });
@@ -175,7 +175,7 @@ test('shipped and not ruled yet: listed, traits not printed', () => {
   assert.doesNotMatch(out, /language/);
 });
 
-// Conflicting traits
+// "Trait key paths", "Two ADRs deciding one key" and "A trait conflict fails"
 
 test('two decided ADRs, one key: exit 1, both named, empty stdout', async () => {
   const root = makeTree({
@@ -213,7 +213,7 @@ test('a value where the other ADR nests keys conflicts, in either order', () => 
   }
 });
 
-// Output format
+// From "Output contract" to "Empty block"
 
 test('the commands reference example: one decided, one pending', async () => {
   const root = makeTree({
@@ -303,7 +303,7 @@ test('the same file name in docs/adr/ and docs/adr/local/ is an error', async ()
   assert.match(r.stderr, /docs\/adr\/ADR-0010-release\.md and docs\/adr\/local\/ADR-0010-release\.md/);
 });
 
-// Agent instructions
+// From "Instructions read" to "Instructions copied as written"
 
 test('a decided ADR prints its instructions under its YAML; json lists them', async () => {
   const root = makeTree({

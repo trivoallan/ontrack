@@ -91,7 +91,7 @@ test('plan: only the instructions block is stale gives 2', async () => {
   assert.equal(r.code, 2);
 });
 
-// apply writes the block
+// From "apply writes a stale or missing block" to "apply run again"
 
 test('block replaced, the rest untouched', async () => {
   const root = makeTree({ 'package.json': '{}', 'docs/adr/local/0001.md': decided(), 'AGENTS.md': '# Mine\n\n<!-- ontrack:begin -->\nold\n<!-- ontrack:end -->\n\nMore of mine.\n' });

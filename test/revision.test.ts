@@ -65,7 +65,7 @@ test('CRLF line endings are tolerated', () => {
   assert.equal(readRevision('---\r\nstatus: proposed\r\nrevision: 2\r\n---\r\n# Title\r\n'), 2);
 });
 
-// Classifying an imported ADR
+// "Classification order" and "Only the revision is compared"
 
 test('upstream moved the convention: stale', () => {
   assert.equal(compareRevision(adr('revision: 1'), adr('revision: 2')), 'stale');
