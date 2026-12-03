@@ -1,0 +1,102 @@
+## REMOVED Requirements
+
+### Requirement: Audit prompt
+**Reason**: At 2,609 characters it stated the audit prompt's seven steps in one block. It is split into the requirements added below, which keep its text and its scenarios.
+**Migration**: None: the audit prompt does not change.
+
+## ADDED Requirements
+
+### Requirement: Audit steps
+The prompt SHALL ask a coding agent to audit the repository once, for the decisions it holds and has not recorded, and SHALL state seven steps, in this order:
+1. read the rules on recording decisions;
+2. look for decisions;
+3. keep the candidates with a credible alternative;
+4. drop the candidates an ADR covers;
+5. propose at most five candidates;
+6. present them and wait for agreement;
+7. record the candidates the user agrees to.
+
+#### Scenario: Agreement before writing
+- **WHEN** a coding agent follows the prompt
+- **THEN** the prompt tells it to write nothing until the user agrees
+
+### Requirement: Fixed audit text
+The prompt MUST NOT name a convention, a tool or a value specific to a repository: it is fixed text plus paths, titles and statuses.
+
+#### Scenario: Same text for every repository
+- **WHEN** the prompts `ontrack suggest` prints for two repositories are compared, with their lists of ADRs removed
+- **THEN** they are identical
+
+### Requirement: Rules read first
+Step 1 SHALL tell the agent to read the rules of the repository on recording decisions, in AGENTS.md and in the ADR they come from.
+
+#### Scenario: Rules on recording decisions
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** step 1 tells the agent to read the rules of the repository on recording decisions, in AGENTS.md and in the ADR they come from
+
+### Requirement: Where decisions are found
+Step 2 SHALL tell the agent to look for decisions in the repository, in this order of weight: review comments a maintainer repeats on pull requests, reversals in the git history (a dependency, tool or pattern replaced by another), rules written by hand in AGENTS.md or CLAUDE.md that no ADR backs, design notes and change proposals, archived ones included, where a choice was argued, then configuration and dependencies.
+
+#### Scenario: Review comments weigh most
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** step 2 names review comments a maintainer repeats first and configuration and dependencies last
+
+### Requirement: Forge that cannot be read
+Step 2 SHALL tell the agent, when the forge cannot be read, or holds no review comment, to say so in one line and go on with the other sources.
+
+#### Scenario: No review comment
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** step 2 tells the agent, when the forge cannot be read or holds no review comment, to say so in one line and go on with the other sources
+
+### Requirement: A credible alternative
+Step 3 SHALL tell the agent to keep a candidate only when a credible alternative exists, one that an agent or a newcomer could take instead: a fact with no alternative is not a decision.
+
+#### Scenario: A fact is not a decision
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** step 3 says that a fact with no alternative is not a decision
+
+### Requirement: Candidates already covered
+Step 4 SHALL tell the agent to drop a candidate that an `accepted` ADR in force already covers. When the ADR that covers it is `proposed`, or among the ADRs to import, the agent drops it and says that `npx ontrack review` rules it. An ADR that only mentions a fact in passing does not cover it.
+
+#### Scenario: Covered by a track
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** the prompt tells the agent to drop a candidate an ADR already covers, and to point to `npx ontrack review` when that ADR is `proposed` or to import
+
+### Requirement: At most five candidates
+Step 5 SHALL tell the agent to merge into one the candidates a single decision explains, and to propose at most five candidates, the weightiest first. When none is left, the agent says so and stops.
+
+#### Scenario: At most five
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** the prompt limits the candidates to five, each with its evidence and the alternative it rules out
+
+### Requirement: What a candidate holds
+Step 5 SHALL give each candidate a title, the decision in one sentence, the alternative it rules out, the traits that state it (keys under a top-level key that no ADR in force uses), a check command when one can verify it, and its evidence, each piece cited as a file and line, a commit, or a review comment.
+
+#### Scenario: Evidence cited
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** step 5 asks for each candidate's evidence, each piece cited as a file and line, a commit, or a review comment
+
+### Requirement: Audit agreement
+Step 6 SHALL tell the agent to present the candidates, with their traits and checks and the file name each new ADR would take, then to stop and ask the user which ones to record, with a question tool such as `AskUserQuestion` when it has one, and to write nothing until the user agrees.
+
+#### Scenario: Question tool
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** the prompt names `AskUserQuestion` as an example of a question tool
+
+### Requirement: Audit numbering
+The file name each new ADR would take SHALL be in `docs/adr/local/` and numbered after the highest number ever used in that directory, by a file there or one the git history shows deleted, and after the repository's own ADRs still placed directly in `docs/adr/`, from 0001 when there is none.
+
+#### Scenario: Deleted numbers are not reused
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** the prompt numbers a new ADR after the highest number ever used in `docs/adr/local/`, deleted files included
+
+### Requirement: Recording the candidates
+Step 7 SHALL tell the agent, for each candidate the user agrees to, to write the new ADR in `docs/adr/local/`, in the format the repository's rules prescribe, with `status: accepted`, `supersedes: []`, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence; then to run `npx ontrack apply` to update AGENTS.md, which an ADR without traits does not reach.
+
+#### Scenario: Traits so the decision reaches AGENTS.md
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** the prompt asks for traits under a top-level key that no ADR in force uses, and says that an ADR without traits does not reach AGENTS.md
+
+#### Scenario: Apply after writing
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** the prompt ends the writing step with `npx ontrack apply`
