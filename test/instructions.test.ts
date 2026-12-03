@@ -33,7 +33,7 @@ const refs = (adrs: Adr[]) => adrs.map((a) => a.ref);
 
 test('imported and own ADRs, deeper files ignored', () => {
   const root = makeTree({
-    'docs/adr/trivoallan/ADR-0006-commits.md': commits(),
+    'docs/adr/trivoallan/ADR-0006-commits.md': commits('instructions:', '  - Use a scope from commits.scopes in every commit message.'),
     'docs/adr/ADR-0010-release.md': adr('Release', 'status: proposed'),
     'docs/adr/trivoallan/deep/ADR-0099.md': adr('Deep', 'status: proposed'),
     'docs/adr/README.txt': 'not an ADR',
@@ -67,7 +67,7 @@ test('status comment and quotes are removed', () => {
 
 test('superseded across namespaces', () => {
   const root = makeTree({
-    'docs/adr/trivoallan/ADR-0006-commits.md': commits(),
+    'docs/adr/trivoallan/ADR-0006-commits.md': commits('instructions:', '  - Use a scope from commits.scopes in every commit message.'),
     'docs/adr/ADR-0012-commits.md': adr(
       'Commits, our way', 'status: accepted', 'supersedes: [trivoallan/ADR-0006]', 'traits:', '  commits:', '    tool: none',
     ),
@@ -95,7 +95,7 @@ test('an indented block list and an empty supersedes', () => {
 
 test('supersededBy maps each superseded ADR to the one superseding it', () => {
   const root = makeTree({
-    'docs/adr/trivoallan/ADR-0006-commits.md': commits(),
+    'docs/adr/trivoallan/ADR-0006-commits.md': commits('instructions:', '  - Use a scope from commits.scopes in every commit message.'),
     'docs/adr/trivoallan/ADR-0007-tests.md': adr('Tests', 'adr: ADR-0007', 'status: accepted'),
     'docs/adr/trivoallan/ADR-0008-docs.md': adr('Docs', 'adr: ADR-0008', 'status: accepted', 'supersedes: [ADR-0007]'),
     'docs/adr/ADR-0001-commits.md': adr('Own commits', 'status: accepted', 'supersedes: [trivoallan/ADR-0006]'),
@@ -113,7 +113,7 @@ test('supersededBy maps each superseded ADR to the one superseding it', () => {
 
 test('a proposed ADR supersedes nothing', () => {
   const root = makeTree({
-    'docs/adr/trivoallan/ADR-0006-commits.md': commits(),
+    'docs/adr/trivoallan/ADR-0006-commits.md': commits('instructions:', '  - Use a scope from commits.scopes in every commit message.'),
     'docs/adr/ADR-0012-commits.md': adr('Commits, our way', 'status: proposed', 'supersedes: [trivoallan/ADR-0006]'),
   });
   assert.deepEqual(refs(buildInstructions(root).decided), ['trivoallan/ADR-0006-commits']);
@@ -179,7 +179,7 @@ test('shipped and not ruled yet: listed, traits not printed', () => {
 
 test('two decided ADRs, one key: exit 1, both named, empty stdout', async () => {
   const root = makeTree({
-    'docs/adr/trivoallan/ADR-0006-commits.md': commits(),
+    'docs/adr/trivoallan/ADR-0006-commits.md': commits('instructions:', '  - Use a scope from commits.scopes in every commit message.'),
     'docs/adr/ADR-0012-commits.md': adr('Ours', 'status: accepted', 'traits:', '  # comment', '  commits:', '    tool: none'),
   });
   const r = await instructions(root);
@@ -217,7 +217,7 @@ test('a value where the other ADR nests keys conflicts, in either order', () => 
 
 test('the commands reference example: one decided, one pending', async () => {
   const root = makeTree({
-    'docs/adr/trivoallan/ADR-0006-commits.md': commits(),
+    'docs/adr/trivoallan/ADR-0006-commits.md': commits('instructions:', '  - Use a scope from commits.scopes in every commit message.'),
     'docs/adr/trivoallan/ADR-0002-localization.md': adr('Localization', 'status: proposed'),
   });
   const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
@@ -269,7 +269,7 @@ function snapshot(dir: string, base = dir, out: Record<string, string> = {}) {
 
 test('tree unchanged', async () => {
   const root = makeTree({
-    'docs/adr/trivoallan/ADR-0006-commits.md': commits(),
+    'docs/adr/trivoallan/ADR-0006-commits.md': commits('instructions:', '  - Use a scope from commits.scopes in every commit message.'),
     'docs/adr/trivoallan/ADR-0002-localization.md': adr('Localization', 'status: proposed'),
   });
   const before = snapshot(root);
@@ -301,4 +301,35 @@ test('the same file name in docs/adr/ and docs/adr/local/ is an error', async ()
   assert.equal(r.code, 1);
   assert.equal(r.stdout, '');
   assert.match(r.stderr, /docs\/adr\/ADR-0010-release\.md and docs\/adr\/local\/ADR-0010-release\.md/);
+});
+
+// Agent instructions
+
+test('a decided ADR prints its instructions under its YAML; json lists them', async () => {
+  const root = makeTree({
+    'docs/adr/local/ADR-0006.md': commits('instructions:', '  - Name the scope.', '  - "Keep it short."'),
+    'docs/adr/local/ADR-0007.md': adr('Other', 'status: accepted', 'traits:', '  other: x'),
+  });
+  const r = await instructions(root);
+  assert.match(r.stdout, /```yaml\ncommits:\n {2}scopes: \[api, cli, docs\]\n {2}tool: commitlint\n```\n\n- Name the scope\.\n- Keep it short\.\n\n### Other \(local\/ADR-0007\)\n\n```yaml\nother: x\n```\n\n<!-- ontrack:end -->/);
+  const { decided } = buildInstructions(root);
+  assert.deepEqual(decided.map((a) => a.instructions), [['Name the scope.', 'Keep it short.'], []]);
+});
+
+test('instructions of a proposed ADR, or of an accepted ADR without traits, are not printed', async () => {
+  const root = makeTree({
+    'docs/adr/local/A.md': adr('A', 'status: proposed', 'instructions:', '  - Not printed.', 'traits:', '  a:'),
+    'docs/adr/local/B.md': adr('B', 'status: accepted', 'instructions:', '  - Not printed either.'),
+  });
+  const r = await instructions(root);
+  assert.doesNotMatch(r.stdout, /printed/);
+  assert.equal(r.code, 0);
+});
+
+test('inline instructions on an accepted ADR: exit 1, E208, the file is named', async () => {
+  const root = makeTree({ 'docs/adr/A.md': adr('A', 'status: accepted', 'instructions: Write in French') });
+  const r = await instructions(root);
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /E208/);
+  assert.match(r.stderr, /docs\/adr\/A\.md/);
 });

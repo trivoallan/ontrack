@@ -5,12 +5,12 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import type { Link } from './links.ts';
 import { OWN, markdownFiles } from './plan.ts';
-import { frontmatter, readTitle } from './revision.ts';
+import { frontmatter, readInstructions, readTitle } from './revision.ts';
 import { OntrackError } from './errors.ts';
 
 type AdrFile = { dir: string; ns: string; file: string };
 
-/** An ADR as read from docs/adr/. `traits` and `check` are null unless it is `accepted`. */
+/** An ADR as read from docs/adr/. `traits` and `check` are null, and `instructions` empty, unless it is `accepted`. */
 export type Adr = {
   ref: string;
   path: string;
@@ -21,6 +21,7 @@ export type Adr = {
   supersedes: string[];
   traits: string[] | null;
   check: string | null;
+  instructions: string[];
 };
 export type DecidedAdr = Adr & { traits: string[] };
 export type Instructions = { decided: DecidedAdr[]; pending: Adr[] };
@@ -104,6 +105,7 @@ function readAdr(root: string, { dir, ns, file }: AdrFile): Adr | null {
     supersedes: status === 'accepted' ? readSupersedes(lines) : [],
     traits,
     check: status === 'accepted' ? topValue(lines, 'check') || null : null,
+    instructions: status === 'accepted' ? readInstructions(text, path.relative(root, full)) : [],
   };
 }
 
@@ -200,6 +202,46 @@ export function unresolvedSupersedes(root: string): Unresolved[] {
     .sort((a, b) => a.ref.localeCompare(b.ref));
 }
 
+/**
+ * The repository's own ADRs, those of docs/adr/local/, in reference order:
+ * no track ships them, so the plan holds none. Empty when the ADRs cannot be
+ * read: `plan` reports that through AGENTS.md.
+ */
+export function ownAdrs(root: string): Adr[] {
+  let adrs: Adr[];
+  try {
+    adrs = readAdrs(root);
+  } catch {
+    return [];
+  }
+  return adrs.filter((adr) => adr.ns === 'local').sort((a, b) => a.ref.localeCompare(b.ref));
+}
+
+/** The values of `status:` that ontrack reads (see docs/file-formats.md). */
+const STATUSES = ['proposed', 'accepted', 'rejected'];
+
+/** An ADR whose `status:` is none of STATUSES; null when it has none. */
+export type UnknownStatus = { ref: string; status: string | null };
+
+/**
+ * The ADRs that every command ignores because of their status, sorted by
+ * reference: a typo such as `acepted` would otherwise drop an ADR from the
+ * instructions block, from review and from check without a word. Empty when
+ * the ADRs cannot be read: `plan` reports that through AGENTS.md.
+ */
+export function unknownStatuses(root: string): UnknownStatus[] {
+  let adrs: Adr[];
+  try {
+    adrs = readAdrs(root);
+  } catch {
+    return [];
+  }
+  return adrs
+    .filter((adr) => !STATUSES.includes(adr.status ?? ''))
+    .map(({ ref, status }) => ({ ref, status }))
+    .sort((a, b) => a.ref.localeCompare(b.ref));
+}
+
 // Resolves supersession and trait conflicts once for instructions and check.
 function resolve(root: string) {
   const adrs = readAdrs(root);
@@ -261,7 +303,10 @@ export const REVIEW_HINT = 'When asked to review, rule on or supersede an ADR, r
 /** The contract output (see docs/commands.md). */
 export function formatInstructions({ decided, pending }: Instructions): string {
   const lines = ['<!-- ontrack:begin -->', '## Project instructions (ontrack)', '', REVIEW_HINT, ''];
-  for (const adr of decided) lines.push(`### ${heading(adr)}`, '', '```yaml', ...adr.traits, '```', '');
+  for (const adr of decided) {
+    lines.push(`### ${heading(adr)}`, '', '```yaml', ...adr.traits, '```', '');
+    if (adr.instructions.length > 0) lines.push(...adr.instructions.map((i) => `- ${i}`), '');
+  }
   if (pending.length > 0) {
     lines.push('### Not yet decided', '', ...pending.map((adr) => `- ${heading(adr)}`), '');
   }

@@ -18,9 +18,10 @@ the agent took about a minute to propose a ruling.
 ## Before you start
 
 - Node 22.18 or later.
-- A git repository with a `package.json`. Use an existing one: the agent
-  draws its proposal from what the repository contains, and has little to
-  say about an empty one.
+- A git repository with a `package.json`, new or existing. In an existing
+  one, the agent draws its proposal from what the repository contains. In a
+  new one, there is nothing to draw from yet: the agent proposes what the
+  track recommends, and asks you about the values that depend on your plans.
 - A coding agent on the command line. The examples use `claude`.
 
 <Aside type="tip">
@@ -158,10 +159,13 @@ it did, and you can discard it.
    looks in your repository for evidence, proposes a status and a value for each
    key, then stops and asks for your agreement.
 
-   In the empty repository this tutorial was tested on, there was nothing to
-   draw from, and the agent proposed `accepted` with `scopes: []` and
-   `tool: none`. In a repository with a history, expect the scopes you already
-   use.
+   In the empty repository this tutorial was tested on, the agent said there
+   was no practice to read yet. It proposed `accepted` with `tool: commitlint`,
+   the track's recommendation, marked `adopted`, and asked whether versions
+   would be generated from commit messages, the condition that recommendation
+   rests on. It left the scopes to you, since the track recommends none and a
+   new repository has no areas to observe yet. In a repository with a history,
+   expect the scopes you already use, marked `observed`.
 
    Agree, or change a value. The agent then fills the keys, sets the status and
    runs `npx ontrack apply`, which moves the ADR from "Not yet decided" to an instruction

@@ -168,18 +168,48 @@ test('prompt: both forms start from the practice, and compare with the recommend
     const step = out.match(/^2\. .*$/m)?.[0] ?? '';
     assert.ok(step.startsWith('2. Start from what this repository does today'));
     assert.ok(step.includes('an absence is evidence too'));
+    assert.ok(step.indexOf('an absence is evidence too') < step.indexOf('no practice of its own to read'));
     assert.ok(step.includes('not as the other `proposed` ADRs would make it'));
     assert.ok(step.indexOf('does today') < step.indexOf('compare with the recommendation'));
   }
 });
 
-test('prompt: both forms mark every value observed or absent, and present the mark', () => {
+test('prompt: both forms mark every value observed, absent or adopted, and present the mark', () => {
   for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
     const choose = out.match(/^4\. .*$/m)?.[0] ?? '';
     assert.ok(choose.includes('mark it `observed` when the repository does it today'));
     assert.ok(choose.includes('`absent` when it does not and the ruling would make it do so'));
+    assert.ok(choose.includes('`adopted` when the repository has no practice to read and the value is the one the ADR recommends'));
+    assert.ok(choose.includes('Only a recommended value can be `adopted`: where the ADR recommends no value, ask the user for it.'));
     const present = out.match(/^6\. .*$/m)?.[0] ?? '';
-    assert.ok(present.includes('one line per trait key with its value, marked observed or absent, and its evidence'));
+    assert.ok(present.includes('one line per trait key with its value, marked observed, absent or adopted, and its evidence'));
+  }
+});
+
+test('prompt: both forms take the recommendation in a repository with no practice to read', () => {
+  for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
+    const step = out.match(/^2\. .*$/m)?.[0] ?? '';
+    assert.ok(step.includes('its files and history hold nothing beyond what setting up the project, ontrack and its tracks wrote'));
+    assert.ok(step.includes('say so in one line'));
+    assert.ok(step.includes('an absence is not evidence, since nobody has decided yet'));
+    assert.ok(step.includes('the recommendation is the value to propose'));
+  }
+});
+
+test('prompt: both forms leave conditions and rejection to the user in a repository with no practice', () => {
+  for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
+    const condition = out.match(/^3\. .*$/m)?.[0] ?? '';
+    assert.ok(condition.includes('In a repository with no practice to read'));
+    assert.ok(condition.includes('ask the user about the condition instead'));
+    const reject = out.match(/^5\. .*$/m)?.[0] ?? '';
+    assert.ok(reject.includes('In a repository with no practice to read, propose it only when the user says the convention will not apply'));
+  }
+});
+
+test('prompt: both forms record adopted values in the ADR', () => {
+  for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
+    const write = out.match(/^7\. .*$/m)?.[0] ?? '';
+    assert.ok(write.includes("when values are marked `adopted`, that they were adopted from the track's recommendation with no practice to observe"));
   }
 });
 
@@ -415,7 +445,7 @@ test('command: nothing to print and tracks that cannot be read is an error, not 
   const r = await review(root);
   assert.equal(r.code, 1);
   assert.equal(r.stdout, '');
-  assert.equal(r.stderr, `ontrack[E101]: cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project\n`);
+  assert.equal(r.stderr, `ontrack[E101]: cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project, or create one there with \`npm init -y\`\n`);
 });
 
 test('command: a proposed ADR gets its prompt without a package.json', async () => {
@@ -488,6 +518,17 @@ test('revised prompt: names both copies and both revisions, seven steps, the tra
   assert.ok(!out.includes(RECORD));
   assert.deepEqual(out.match(/^\d\./gm), ['1.', '2.', '3.', '4.', '5.', '6.', '7.']);
   assert.ok(out.includes('Once the review ends'));
+});
+
+test('prompts: step 6 asks for the reason of a departure the user chose, and never makes one up', () => {
+  const [, delivery] = revisedAdrs(stale());
+  const prompts = [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree())), formatRevision(delivery)];
+  for (const out of prompts) {
+    const present = out.match(/^6\. .*$/m)?.[0] ?? '';
+    assert.ok(present.includes('When the user departs from the recommendation without saying why, ask for their reason before writing'));
+    assert.ok(present.includes('if they give none, the ADR says that no reason was given'));
+    assert.ok(present.includes('Never write a reason of your own for a departure the user chose.'));
+  }
 });
 
 test('command: a revised name prints the prompt to rule again, even rejected, and leaves the tree unchanged', async () => {
@@ -591,4 +632,41 @@ test('supersession: the reference it gives does supersede the ADR', () => {
   writeFileSync(path.join(root, 'docs/adr/local/ADR-0001-own.md'), ['---', 'adr: ADR-0001', 'status: accepted', `supersedes: [${ref}]`, '---', ''].join('\n'));
   const by = supersededBy(readAdrs(root));
   assert.equal([...by.keys()].find((a) => a.ref === old.ref)?.ref, old.ref);
+});
+
+// E301: a name that matches no ADR says which one was meant, or where the names are
+
+test('E301 suggests the ADRs a name that matches none was meant for', async () => {
+  const proposed = ['---', 'status: proposed', '---', '', 'Body.', ''].join('\n');
+  const root = makeTree({
+    'package.json': '{}',
+    'docs/adr/engineering/ADR-0006-commits.md': proposed,
+    'docs/adr/local/ADR-0006-scopes.md': proposed,
+    'docs/adr/local/ADR-0007-commit-signing.md': proposed,
+  });
+  const error = async (name: string) => {
+    const r = await review(root, name);
+    assert.equal(r.code, 1);
+    return r.stderr;
+  };
+  const prefix = (name: string) => `ontrack[E301]: no ADR named "${name}" under docs/adr/; `;
+  // The same number wins, in reference order, whatever the namespace.
+  assert.equal(await error('ADR-6'), `${prefix('ADR-6')}did you mean engineering/ADR-0006-commits, local/ADR-0006-scopes?\n`);
+  assert.equal(await error('local/ADR-006'), `${prefix('local/ADR-006')}did you mean engineering/ADR-0006-commits, local/ADR-0006-scopes?\n`);
+  // Without a number, the slug as a substring.
+  assert.equal(await error('commit'), `${prefix('commit')}did you mean engineering/ADR-0006-commits, local/ADR-0007-commit-signing?\n`);
+  assert.equal(await error('ADR-0006-commit.md'), `${prefix('ADR-0006-commit.md')}did you mean engineering/ADR-0006-commits, local/ADR-0006-scopes?\n`);
+  // Nothing close: where the names are.
+  assert.equal(await error('ADR-9999'), `${prefix('ADR-9999')}run \`npx ontrack plan --all\` to list them\n`);
+  assert.equal(await error('ADR-'), `${prefix('ADR-')}run \`npx ontrack plan --all\` to list them\n`);
+});
+
+test('E301 suggests at most three ADRs', async () => {
+  const proposed = ['---', 'status: proposed', '---', '', 'Body.', ''].join('\n');
+  const root = makeTree({
+    'package.json': '{}',
+    ...Object.fromEntries(['a', 'b', 'c', 'd'].map((ns) => [`docs/adr/${ns}/ADR-0001-x.md`, proposed])),
+  });
+  const r = await review(root, 'ADR-1');
+  assert.equal(r.stderr, 'ontrack[E301]: no ADR named "ADR-1" under docs/adr/; did you mean a/ADR-0001-x, b/ADR-0001-x, c/ADR-0001-x?\n');
 });

@@ -31,7 +31,7 @@ async function run(root: string, argv: string[], commands?: Command[]) {
   };
 }
 
-const planned = (name: string, category: string, rest: object = {}) => ({ name, title: null, category, status: null, revision: null, check: null, ...rest });
+const planned = (name: string, category: string, rest: object = {}) => ({ name, title: null, category, status: null, revision: null, check: null, instructions: null, ...rest });
 
 // One revised ADR the repository accepted, one new, one up to date.
 const mixed = () =>
@@ -45,7 +45,7 @@ test('plan --json: every ADR of every track, the unchanged ones too, and the exi
   assert.equal(r.code, 2);
   assert.equal(r.stderr, '');
   const doc = r.json();
-  assert.deepEqual(Object.keys(doc), ['$schema', 'tracks', 'unresolved', 'agents', 'pending']);
+  assert.deepEqual(Object.keys(doc), ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'agents', 'pending']);
   assert.equal(doc.$schema, 'https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/plan.schema.json');
   assert.deepEqual(doc.tracks, [
     {
@@ -65,7 +65,7 @@ test('plan --json: every ADR of every track, the unchanged ones too, and the exi
 
 test('plan --json with no track: no track, and no hint on standard error', async () => {
   const r = await run(makeTree({ 'package.json': '{}' }), ['plan', '--json']);
-  assert.deepEqual(r.json(), { $schema: schemaOf('plan'), tracks: [], unresolved: [], agents: [], pending: false });
+  assert.deepEqual(r.json(), { $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], agents: [], pending: false });
   assert.equal(r.stderr, '');
   assert.equal(r.code, 0);
 });
@@ -155,7 +155,7 @@ test('instructions --json: the decided traits, the pending ADRs, and the block a
   const text = await run(reviewTree(proposed), ['instructions']);
   const doc = (await run(reviewTree(proposed), ['instructions', '--json'])).json();
   assert.deepEqual(Object.keys(doc), ['$schema', 'hint', 'decided', 'pending', 'block']);
-  assert.deepEqual(doc.decided, [{ ...A, traits: 'commits:\n  tool: commitlint' }]);
+  assert.deepEqual(doc.decided, [{ ...A, traits: 'commits:\n  tool: commitlint', instructions: [] }]);
   assert.deepEqual(doc.pending, [B]);
   assert.equal(doc.block, text.stdout);
   assert.ok(doc.block.includes(doc.hint));
@@ -201,7 +201,7 @@ test('--json: a failure is one document on standard error, with its code and the
   assert.equal(r.stdout, '');
   assert.deepEqual(r.error(), {
     code: 'E101',
-    message: `cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project`,
+    message: `cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project, or create one there with \`npm init -y\``,
     docs: 'https://trivoallan.github.io/ontrack/error-messages/#e101',
   });
   assert.equal(r.code, 1);
@@ -236,10 +236,10 @@ test('schemas: each published file is the one derived from its model, and schema
 test('schemas: every key is required, and a key a later version adds is let through', async () => {
   const { documentJsonSchema } = await import('../src/documents.ts');
   const schema = documentJsonSchema('plan') as any;
-  assert.deepEqual(schema.required, ['$schema', 'tracks', 'unresolved', 'agents', 'pending']);
+  assert.deepEqual(schema.required, ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'agents', 'pending']);
   assert.doesNotMatch(JSON.stringify(schema), /additionalProperties/);
   // The model itself refuses the unknown key: that is what the tests above rely on.
-  assert.equal(documents.plan.model.safeParse({ $schema: schemaOf('plan'), tracks: [], unresolved: [], agents: [], pending: false, extra: 1 }).success, false);
+  assert.equal(documents.plan.model.safeParse({ $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], agents: [], pending: false, extra: 1 }).success, false);
 });
 
 test('$schema: a document names its own schema, whose $id is that address, and no other schema takes it', async () => {

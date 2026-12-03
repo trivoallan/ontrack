@@ -2,15 +2,15 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Link } from './links.ts';
-import { checkLines, formatPlan, hasPendingChanges, label, row, stem } from './plan.ts';
-import type { CheckChange, Plan, PlannedAdr, TrackPlan } from './plan.ts';
-import { setCheckLine, setRevision } from './revision.ts';
+import { changeLines, formatPlan, hasPendingChanges, label, row, stem } from './plan.ts';
+import type { Plan, PlannedAdr, TrackPlan } from './plan.ts';
+import { setCheckLine, setInstructionLines, setRevision } from './revision.ts';
 import { OntrackError } from './errors.ts';
 
 // An undetermined ADR whose upstream copy carries a revision to adopt.
 type ConfirmableAdr = PlannedAdr & { to: number };
-// An up-to-date ADR whose check line differs from its track's.
-type SyncableAdr = PlannedAdr & { check: CheckChange };
+// An up-to-date ADR whose check line or instructions differ from its track's.
+type SyncableAdr = PlannedAdr;
 type Target = { track: TrackPlan; to: string };
 export type Action =
   | (Target & { kind: 'renamed'; from: string })
@@ -22,7 +22,7 @@ export type Action =
 type Kind = Action['kind'];
 
 const KINDS: Kind[] = ['renamed', 'imported', 'moved', 'confirmed', 'synced', 'pruned'];
-const syncable = (adr: PlannedAdr): adr is SyncableAdr => adr.check !== undefined;
+const syncable = (adr: PlannedAdr): adr is SyncableAdr => adr.check !== undefined || adr.instructions !== undefined;
 const confirmable = (adr: PlannedAdr): adr is ConfirmableAdr =>
   adr.category === 'undetermined' && typeof adr.to === 'number';
 
@@ -92,7 +92,13 @@ export function runActions(root: string, actions: Action[]): void {
       if (!mv || mv.status !== 0) renameSync(a.from, a.to);
     }
     if (a.kind === 'confirmed') writeFileSync(a.to, setRevision(readFileSync(a.to, 'utf8'), a.adr.to));
-    if (a.kind === 'synced') writeFileSync(a.to, setCheckLine(readFileSync(a.to, 'utf8'), a.adr.check.to));
+    if (a.kind === 'synced') {
+      // The check line first: the instructions go after it when inserted.
+      let text = readFileSync(a.to, 'utf8');
+      if (a.adr.check) text = setCheckLine(text, a.adr.check.to);
+      if (a.adr.instructions) text = setInstructionLines(text, a.adr.instructions.to);
+      writeFileSync(a.to, text);
+    }
     if (a.kind === 'pruned') rmSync(a.to);
   }
 }
@@ -142,7 +148,7 @@ export function formatApply({
     const mine = actions.filter((a) => a.track.namespace === namespace);
     const counts = KINDS.map((k): [Kind, number] => [k, mine.filter((a) => a.kind === k).length]).filter(([, n]) => n > 0);
     lines.push(`${namespace}: ${counts.map(([k, n]) => `${n} ${k}`).join(', ')}`);
-    lines.push(...mine.flatMap((a) => [actionLine(a), ...(a.kind === 'synced' ? checkLines(a.adr) : [])]));
+    lines.push(...mine.flatMap((a) => [actionLine(a), ...(a.kind === 'synced' ? changeLines(a.adr) : [])]));
   }
   if (links.length > 0) {
     lines.push('links to update:');

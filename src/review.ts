@@ -4,7 +4,7 @@
 // track revised the convention; or, for a named `accepted` ADR, to supersede it. The prompt is fixed text plus paths, titles and references:
 // everything specific to a convention is in its ADR, which the agent reads.
 import path from 'node:path';
-import { readAdrs, supersededBy } from './instructions.ts';
+import { qualify, readAdrs, supersededBy } from './instructions.ts';
 import type { Adr } from './instructions.ts';
 import { buildPlan } from './plan.ts';
 import type { Plan } from './plan.ts';
@@ -14,13 +14,17 @@ const stem = (adr: Adr) => adr.ref.slice(adr.ns.length + 1);
 const sorted = (root: string) => readAdrs(root).sort((a, b) => a.ref.localeCompare(b.ref));
 const named = (adr: Adr) => `\`${adr.path}\`${adr.title ? ` (${adr.title})` : ''}`;
 
+// A reason written in an ADR is evidence the agent showed or words the user
+// gave, never one the agent makes up for a departure the user chose.
+const DEPARTURE_REASON = 'When the user departs from the recommendation without saying why, ask for their reason before writing; if they give none, the ADR says that no reason was given. Never write a reason of your own for a departure the user chose.';
+
 const STEPS = `1. Read its file in full. Do not edit any other ADR.
-2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other \`proposed\` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference.
-3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it.
-4. For every key under \`traits:\` that the ADR leaves to the repository, propose a value with its evidence, and mark it \`observed\` when the repository does it today, or \`absent\` when it does not and the ruling would make it do so.
-5. Propose \`rejected\` only on evidence that the convention does not apply here, and say what stands in for it.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked observed or absent, and its evidence, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees.
-7. Once the user agrees: fill the \`traits:\` keys, or remove the block when rejected; set the status; write in the ADR the reason for every departure from the recommendation; then run \`npx ontrack apply\` to update AGENTS.md.
+2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other \`proposed\` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference. When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the project, ontrack and its tracks wrote, say so in one line: there, an absence is not evidence, since nobody has decided yet, and the recommendation is the value to propose.
+3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it. In a repository with no practice to read, there is nothing to check it against: ask the user about the condition instead, as a question of what they intend.
+4. For every key under \`traits:\` that the ADR leaves to the repository, propose a value with its evidence, and mark it \`observed\` when the repository does it today, \`absent\` when it does not and the ruling would make it do so, or \`adopted\` when the repository has no practice to read and the value is the one the ADR recommends. Only a recommended value can be \`adopted\`: where the ADR recommends no value, ask the user for it.
+5. Propose \`rejected\` only on evidence that the convention does not apply here, and say what stands in for it. In a repository with no practice to read, propose it only when the user says the convention will not apply.
+6. Present the proposed ruling: the status, one line per trait key with its value, marked observed, absent or adopted, and its evidence, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
+7. Once the user agrees: fill the \`traits:\` keys, or remove the block when rejected; set the status; write in the ADR the reason for every departure from the recommendation and, when values are marked \`adopted\`, that they were adopted from the track's recommendation with no practice to observe; then run \`npx ontrack apply\` to update AGENTS.md.
 `;
 
 // Rulings ahead of the repository become tracking items, proposed once the
@@ -51,7 +55,7 @@ const RULE_AGAIN = `1. Read both files in full: the repository's copy, which hol
 3. For every trait key that did not move, keep the value this repository ruled, and the reason written for it where it departs from the recommendation.
 4. For every trait key that moved, start from the recommendation the track's copy makes. Look in this repository for evidence that it does not apply here, check every condition it states ("if this repository…"), and propose a value drawn from the repository, with its evidence.
 5. Keep the status, unless what moved settles whether the convention applies here. Propose \`rejected\` only on evidence that it does not, and say what stands in for it.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees.
+6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
 7. Once the user agrees: replace the repository's copy with the track's copy, which carries the new \`revision:\`; write the ruling in it: the agreed status, the \`traits:\` keys filled, or the block removed when rejected, and the reason for every departure from the recommendation; then run \`npx ontrack apply\` to update AGENTS.md.
 `;
 
@@ -123,12 +127,36 @@ export function pendingAdrs(root: string): Adr[] {
   return sorted(root).filter((a) => a.status === 'proposed');
 }
 
+// The number an ADR name carries (ADR-0006 → 6), or null.
+const numberOf = (name: string) => {
+  const digits = /\d+/.exec(name)?.[0];
+  return digits === undefined ? null : Number(digits);
+};
+
+// Up to three ADRs a name that matches none was likely meant for: same
+// number first (`ADR-6` for ADR-0006), else the slug as a substring
+// (`commits` for engineering/ADR-0006-commits).
+function closest(adrs: Adr[], name: string): Adr[] {
+  const wanted = name.slice(name.lastIndexOf('/') + 1).replace(/\.md$/, '').toLowerCase();
+  const n = numberOf(wanted);
+  const slug = wanted.replace(/^adr-?\d*-?/, '');
+  const byNumber = n === null ? [] : adrs.filter((a) => numberOf(a.id) === n);
+  const bySlug = slug === '' ? [] : adrs.filter((a) => stem(a).toLowerCase().includes(slug));
+  return (byNumber.length > 0 ? byNumber : bySlug).slice(0, 3);
+}
+
 // The one ADR `name` designates. Throws when it matches none, or several.
-function findAdr(adrs: Adr[], name: string): Adr {
+function findAdr(root: string, adrs: Adr[], name: string): Adr {
   const matches = name.includes('/')
     ? adrs.filter((a) => a.ref === name)
     : adrs.filter((a) => a.id === name || stem(a) === name);
-  if (matches.length === 0) throw new OntrackError('E301', `no ADR named "${name}" under docs/adr/`);
+  if (matches.length === 0) {
+    const near = closest(adrs, name);
+    const next = near.length > 0
+      ? `did you mean ${near.map((a) => a.ref).join(', ')}?`
+      : qualify(root, 'run `npx ontrack plan --all` to list them');
+    throw new OntrackError('E301', `no ADR named "${name}" under docs/adr/; ${next}`);
+  }
   if (matches.length > 1) {
     throw new OntrackError('E302', `"${name}" names several ADRs: ${matches.map((a) => a.ref).join(', ')}; name one by its reference`);
   }
@@ -142,7 +170,7 @@ function findAdr(adrs: Adr[], name: string): Adr {
  */
 export function selectAdr(root: string, name: string): Adr {
   const adrs = sorted(root);
-  const adr = findAdr(adrs, name);
+  const adr = findAdr(root, adrs, name);
   if (adr.status === 'proposed') return adr;
   if (adr.status !== 'accepted') {
     throw new OntrackError('E303', `${adr.ref} is ${adr.status ?? 'without a status'}, neither proposed nor accepted: nothing to review`);
@@ -190,7 +218,7 @@ ${TRACKING}`;
 
 /** The revised ADR `name` designates, if it is one. Throws like `selectAdr` on a name that matches none, or several. */
 export function selectRevised(root: string, name: string): Revised | undefined {
-  const { ref } = findAdr(sorted(root), name);
+  const { ref } = findAdr(root, sorted(root), name);
   return revisedAdrs(root).find((r) => r.adr.ref === ref);
 }
 

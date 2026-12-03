@@ -6,9 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { main } from '../src/cli.ts';
 import { formatApply, planActions } from '../src/apply.ts';
-import { buildPlan, formatPlan } from '../src/plan.ts';
+import { buildPlan, formatPlan, NO_TRACK_NEXT } from '../src/plan.ts';
 import type { PlannedAdr, TrackPlan } from '../src/plan.ts';
-import { adr, cleanup, makeProject, withAgents } from './helpers/project.ts';
+import { adr, cleanup, makeProject, makeTree, withAgents } from './helpers/project.ts';
 
 after(cleanup);
 
@@ -49,6 +49,13 @@ test('nothing to apply: same output as plan, exit 0', async () => {
   assert.equal(r.stdout, 'platform: 1 unchanged\n');
   assert.equal(r.code, 0);
   assert.deepEqual(snapshot(root), before);
+});
+
+test('no track: apply names the track to install, as plan does', async () => {
+  const r = await run(makeTree({ 'package.json': '{}' }), 'apply');
+  assert.equal(r.stdout, 'no track found\n');
+  assert.equal(r.stderr, NO_TRACK_NEXT);
+  assert.equal(r.code, 0);
 });
 
 // Importing new ADRs
@@ -492,4 +499,67 @@ test('a rename onto an existing folder aborts before any write', () => {
   const plan = buildPlan(root);
   mkdirSync(path.join(root, 'docs/adr/engineering'));
   assert.throws(() => planActions(root, plan), /docs\/adr\/engineering already exists, docs\/adr\/old cannot move there/);
+});
+
+// Synchronizing instructions
+
+test('instructions added after revision, then unchanged', async () => {
+  const root = synced(ruled(), shipped(1, 'instructions:', '  - Write in French from the first draft.'));
+  await run(root, 'apply');
+  assert.equal(read(root, FILE), ruled('instructions:', '  - Write in French from the first draft.'));
+  assert.equal(buildPlan(root)[0].adrs[0].category, 'unchanged');
+});
+
+test('instructions added after an existing check line', async () => {
+  const root = synced(ruled('check: exit 0'), shipped(1, 'check: exit 0', 'instructions:', '  - A.'));
+  await run(root, 'apply');
+  assert.equal(read(root, FILE), ruled('check: exit 0', 'instructions:', '  - A.'));
+});
+
+test('instructions replaced in place, and removed', async () => {
+  const replaced = synced(ruled('instructions:', '  - A.'), shipped(1, 'instructions:', '  - B.', '  - C.'));
+  await run(replaced, 'apply');
+  assert.equal(read(replaced, FILE), ruled('instructions:', '  - B.', '  - C.'));
+  const removed = synced(ruled('instructions:', '  - A.', '', '  - B.'), shipped(1));
+  await run(removed, 'apply');
+  assert.equal(read(removed, FILE), ruled());
+});
+
+test('check and instructions synchronized together, in one synced line', async () => {
+  const root = synced(ruled('check: exit 0', 'instructions:', '  - A.'), shipped(1, 'check: exit 1', 'instructions:', '  - B.'));
+  const r = await run(root, 'apply');
+  assert.equal(read(root, FILE), ruled('check: exit 1', 'instructions:', '  - B.'));
+  // The block of AGENTS.md follows the new instructions: its line comes after.
+  assert.ok(r.stdout.startsWith('trivoallan: 1 synced\n  synced        ADR-0006-commits\n    - check: exit 0\n    + check: exit 1\n    - A.\n    + B.\nAGENTS.md: '), r.stdout);
+});
+
+test('check added and instructions inserted after it, in one pass', async () => {
+  const root = synced(ruled(), shipped(1, 'check: exit 0', 'instructions:', '  - A.'));
+  await run(root, 'apply');
+  assert.equal(read(root, FILE), ruled('check: exit 0', 'instructions:', '  - A.'));
+});
+
+test('CRLF local copy: inserted instructions end with CRLF; flat copy moved first', async () => {
+  const crlf = synced(ruled().replaceAll('\n', '\r\n'), shipped(1, 'instructions:', '  - A.'));
+  await run(crlf, 'apply');
+  assert.equal(read(crlf, FILE), ruled('instructions:', '  - A.').replaceAll('\n', '\r\n'));
+  const flat = synced(ruled(), shipped(1, 'instructions:', '  - A.'), 'docs/adr/ADR-0006-commits.md');
+  await run(flat, 'apply');
+  assert.equal(read(flat, FILE), ruled('instructions:', '  - A.'));
+});
+
+test('revised ADR does not get the new instructions', async () => {
+  const root = synced(ruled(), shipped(2, 'instructions:', '  - A.'));
+  await run(root, 'apply');
+  assert.equal(read(root, FILE), ruled());
+});
+
+test('only instructions to synchronize: dry run writes nothing, apply writes them and AGENTS.md', async () => {
+  const root = withAgents(synced(ruled(), shipped(1, 'instructions:', '  - Write in French.')));
+  const before = snapshot(root);
+  const dry = await run(root, 'apply', '--dry-run');
+  assert.match(dry.stdout, /^dry run: nothing written\ntrivoallan: 1 synced\n {2}synced {8}ADR-0006-commits\n {4}\+ Write in French\.\n/);
+  assert.deepEqual(snapshot(root), before);
+  await run(root, 'apply');
+  assert.match(read(root, 'AGENTS.md'), /```\n\n- Write in French\.\n\n/);
 });

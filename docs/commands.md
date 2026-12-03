@@ -101,10 +101,11 @@ npx ontrack plan --json
 | --- | --- |
 | `name` | The file name without `.md` |
 | `title` | The title, or `null` |
-| `category` | `revised`, `new`, `removed`, `undetermined`, `unreadable`, `check` or `unchanged` |
+| `category` | `revised`, `new`, `removed`, `undetermined`, `unreadable`, `check`, `instructions` or `unchanged` |
 | `status` | The status of your copy, as `plan --all` prints it; `null` where it prints `-` |
 | `revision` | `{ "from", "to" }` for a `revised` or `undetermined` ADR, each a number or `null`; else `null` |
 | `check` | `{ "from", "to" }` for a `check` ADR: the line of your copy and the line of the track, each `null` when absent; else `null` |
+| `instructions` | `{ "from", "to" }` for a `check` or `instructions` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
 
 ### An ADR of the repository
 
@@ -123,7 +124,9 @@ same way:
 | Key | Value |
 | --- | --- |
 | `tracks` | One entry per track, then one for `local` when your own ADRs have to move: `namespace`, `adrs` (every ADR of the track, the unchanged ones too), `rename` (`{ "from", "to" }`, two folders, or `null`), `migration` (the files to move) |
+| `own` | Your own ADRs, those of `docs/adr/local/` that no track ships, sorted by reference, each [an ADR of the repository](#an-adr-of-the-repository) |
 | `unresolved` | One entry per `supersedes:` entry that designates no ADR: `ref` (the ADR that holds it), `name` (the entry, as written) |
+| `unknownStatus` | One entry per ADR whose status is not `proposed`, `accepted` or `rejected`: `ref` (the ADR), `status` (as written, or `null` when it has none) |
 | `agents` | The [lines about `AGENTS.md`](error-messages.md#lines-about-agentsmd), as the text prints them |
 | `pending` | `true` when the exit code is `2` |
 
@@ -231,10 +234,12 @@ What it does, per track:
 | `moved` | A flat-layout file | Moved from `docs/adr/` to `docs/adr/<alias>/`, or to `docs/adr/local/` for one of your own ADRs, under a `local:` line (`git mv` in a git repository, a plain rename otherwise) |
 | `pruned` | A `removed` ADR, with `--prune` | Deleted |
 | `confirmed` | An `undetermined` ADR, with `--confirm` | Gets the upstream `revision:`; nothing else changes |
-| `synced` | A `check` ADR | Gets the track's `check:` line, set, replaced or removed; nothing else changes. It needs no option |
+| `synced` | A `check` or `instructions` ADR | Gets the track's `check:` line and `instructions:` lines, set, replaced or removed; nothing else changes. It needs no option |
 
-The `check:` line of an imported ADR belongs to its track: to run a different
-check, supersede the ADR with one of your own.
+The `check:` line and the `instructions:` lines of an imported ADR belong to
+its track: to run a different check or give other instructions, supersede
+the ADR with one of your own. New instructions are inserted after the
+`check:` line, or after `revision:` when there is none.
 
 A `revised` or `unreadable` ADR is never written to or deleted (only moved by
 a migration): a person must rule again. For a `revised` one,
@@ -443,8 +448,8 @@ See [Record a decision](record-a-decision.md) for the steps from your side.
 
 ## `ontrack instructions`
 
-Prints the traits decided in the repository's ADRs as the instructions block of
-`AGENTS.md`. It is a preview: you do not paste it, `apply` writes it. It
+Prints the traits decided in the repository's ADRs, and their instructions, as
+the instructions block of `AGENTS.md`. It is a preview: you do not paste it, `apply` writes it. It
 never writes a file and makes no network call.
 
 ```bash
@@ -458,6 +463,7 @@ npx ontrack instructions
   shipped ADR holds a convention, not a ruling.
 - An ADR carries decided traits when it is `accepted`, is not superseded, and
   has a `traits:` block.
+- A decided ADR's instructions are printed under its traits.
 - `proposed` ADRs are listed under "Not yet decided".
 - Two decided ADRs that share a top-level trait key are an error that names
   both.
@@ -475,6 +481,8 @@ it fills the keys and switches `status:` to `accepted`.
 adr: ADR-0006
 title: Commits
 status: accepted
+instructions:
+  - Use a scope from commits.scopes in every commit message.
 traits:
   commits:
     scopes: [api, cli, docs]
@@ -498,6 +506,8 @@ commits:
   tool: commitlint
 ```
 
+- Use a scope from commits.scopes in every commit message.
+
 ### Not yet decided
 
 - Localization (trivoallan/ADR-0002-localization)
@@ -508,6 +518,7 @@ commits:
 - The ADRs read are the repository's: `docs/adr/*.md`, named `local/<file name without .md>`, and `docs/adr/<namespace>/*.md`, named `<namespace>/<file name without .md>`. Tracks in `node_modules` are not read, because a shipped ADR holds a convention, not a ruling.
 - An ADR carries decided traits when it is `accepted`, is not superseded, and has an indented `traits:` block. The block is copied verbatim, dedented, and its values are never interpreted. `traits: {}` declares nothing, and any other inline value is an error.
 - An `accepted` ADR supersedes the ADRs named in its `supersedes:` key (`[A, B]` or `- A` lines). A plain name matches an ADR's `adr:` value, or its file name, in the same directory. `<namespace>/<name>` and `local/<name>` reach another directory.
+- An ADR with decided traits is followed by its `instructions:` items, one `- ` line each, in order, then an empty line. They are copied as written, never templated: an instruction that depends on a trait names its key, and the agent reads the value just above. An ADR without decided traits prints no instruction. An inline value on the `instructions:` line, other than `[]`, is an error.
 - The line under the heading names [`review`](#ontrack-review-adr) and [`decide`](#ontrack-decide), so an agent asked to review an ADR, or to record a decision, runs the command instead of improvising.
 - `proposed` ADRs are listed under "Not yet decided". Every other status is ignored.
 - Two decided ADRs sharing a top-level trait key are an error that names both. Superseding one of them settles it.
@@ -535,6 +546,7 @@ Each ADR that is not up to date falls in one category:
 | `undetermined` | No usable `revision:` to compare |
 | `unreadable` | No recognizable frontmatter |
 | `check` | Up to date, but the track's `check:` line differs from yours |
+| `instructions` | Up to date, same `check:` line, but the track's `instructions:` lines differ from yours |
 
 `plan` also reports files to move from a flat `docs/adr/` layout: a track's
 ADRs to `docs/adr/<alias>/`, your own to `docs/adr/local/`. It reports the `supersedes:` entries that designate no ADR, and the state of the instructions block in `AGENTS.md`
@@ -547,7 +559,7 @@ all. `2` for any other category, a migration, a rename, a `supersedes:` entry th
 
 | Option | Effect |
 | --- | --- |
-| `--all` | Lists every ADR, the unchanged ones too, each with your status |
+| `--all` | Lists every ADR, the unchanged ones too, each with your status, then your own ADRs of `docs/adr/local/` |
 
 ```bash
 npx ontrack plan --all
@@ -558,7 +570,16 @@ trivoallan: 1 revised, 2 unchanged
   unchanged     accepted    ADR-0005-validation
   revised       accepted    ADR-0006-commits (revision 2 → 3)
   unchanged     rejected    ADR-0013-frontend
+local: 1 ADR of this repository
+  own           accepted    ADR-0001-a-track-ships-conventions
 ```
+
+Your own ADRs come after the last track: `local: <n> ADR(s) of this repository`,
+then one line per ADR, sorted by file name: two spaces, `own` in the
+12-character column, two spaces, its status in a 10-character column (`-`
+when it has none), two spaces, and its file name without `.md`, followed by
+its title when the name carries no slug. No track ships them, so they never
+count as a change.
 
 The exit code is the same with and without `--all`.
 
@@ -580,10 +601,10 @@ migration: 5 files docs/adr/ → docs/adr/platform/
   move          ADR-0010.md
 ```
 
-- Line 1, per track: `<alias>: <count per category>`, in the order revised, new, removed, undetermined, unreadable, check, unchanged. Zero counts are omitted, except "unchanged".
+- Line 1, per track: `<alias>: <count per category>`, in the order revised, new, removed, undetermined, unreadable, check, instructions, unchanged. Zero counts are omitted, except "unchanged".
 - Then one line per ADR that is not unchanged, sorted by name: two spaces, the category in a 12-character column, two spaces, the file name without `.md`, then two spaces and the ADR's title, unless the name already carries a slug (`ADR-0006-commits`). A `revised` line ends with `(revision <local> → <upstream>)`.
 - The title is the frontmatter `title:` key, or else the first `# ` heading, without a leading `<name>: ` that repeats the file name. It comes from the track's copy (the local copy for a `removed` ADR). An ADR without a title shows its name only.
-- Categories: `new` (not imported yet), `revised` (the convention moved upstream), `removed` (no longer shipped by the track), `undetermined` (no usable `revision:` to compare), `unreadable` (no recognizable frontmatter), `check` (up to date, but the track's `check:` line differs from yours).
+- Categories: `new` (not imported yet), `revised` (the convention moved upstream), `removed` (no longer shipped by the track), `undetermined` (no usable `revision:` to compare), `unreadable` (no recognizable frontmatter), `check` (up to date, but the track's `check:` line differs from yours), `instructions` (up to date, same `check:` line, but the track's `instructions:` lines differ from yours).
 - A `check` line is followed by the `check:` line that would go (four spaces, `- `) and the one that would come (four spaces, `+ `), so you read the command before `apply` writes it:
 
   ```
@@ -594,6 +615,17 @@ migration: 5 files docs/adr/ → docs/adr/platform/
   ```
 
   The `check:` line is the first one at column zero in the frontmatter. Only an ADR that is up to date can be `check`: a `revised` ADR gets its check once you have ruled again.
+- When the `instructions:` lines differ, the ADR line is followed, after any `check:` lines, by each instruction of your copy (four spaces, `- `), then each instruction of the track (four spaces, `+ `). An ADR whose `check:` line and instructions both differ is `check`, and shows both:
+
+  ```
+  engineering: 1 instructions, 26 unchanged
+    instructions  ADR-0002-localization
+      - Write in French.
+      + Write in French from the first draft.
+      + Restate the idea, do not follow the source sentence.
+  ```
+
+  The lines compared are the `instructions:` line and its `- ` items, as written; the lines shown are the instructions they hold.
 - A rename, when the track was installed under another alias before: the track has no `docs/adr/<alias>/`, and exactly one other folder of `docs/adr/` (not `local`, not the alias of an installed track) holds at least one file the track ships. The ADRs are classified against that folder, as if the rename were done, and the ADR lines are followed by `rename: docs/adr/<old>/ → docs/adr/<alias>/`. It counts as a change to make: exit code `2`. Two folders that could be the old one for a track, or one folder that could be the old one for two tracks, make `plan` fail with exit code `1`.
 - A flat-layout migration (`docs/adr/<file>` that belongs to the track but is not under `docs/adr/<alias>/`) is always shown: `migration: <n> file(s) docs/adr/ → docs/adr/<alias>/`, then one `move` line per file.
 - Your own ADRs live in `docs/adr/local/`. Those still placed directly in `docs/adr/` (the root files no track ships) are shown the same way, after the last track: `migration: <n> file(s) docs/adr/ → docs/adr/local/`, then one `move` line per file.
@@ -606,8 +638,15 @@ migration: 5 files docs/adr/ → docs/adr/platform/
     unresolved    local/ADR-0027-a-track-ships-conventions supersedes ADR-0022-a-package-of-questions-is-called-a-track
   ```
 
+- Then the ADRs whose `status:` is not `proposed`, `accepted` or `rejected`, a misspelling or a missing key, which every command ignores: `status: <n> ADR(s) ignored, not proposed, accepted or rejected`, then one line per ADR, sorted by reference: two spaces, `unknown` in the 12-character column, two spaces, its reference, then `(status: <value>)`, or `(no status)`. Each one counts as a change to make: exit code `2`.
+
+  ```
+  status: 1 ADR ignored, not proposed, accepted or rejected
+    unknown       engineering/ADR-0001-record-architecture-decisions (status: acepted)
+  ```
+
 - When there is nothing to do, one line per track (`platform: 14 unchanged`), and the exit code is `0`. Any other category, or a migration, gives `2`.
-- With no track at all, `plan` prints `no track found` and exits with `0`, or prints the migration of your own ADRs after that line and exits with `2`. It then names the next step on standard error, so that standard output keeps this format: `next: install a track`, then `  npm i -D <alias>@npm:<track-package>`.
+- With no track at all, `plan` prints `no track found` and exits with `0`, or prints the migration of your own ADRs after that line and exits with `2`. It then names the next step on standard error, so that standard output keeps this format: `next: install a track, for instance the public engineering track`, then `  npm i -D engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`. `apply` names the same step when there is no track.
 
 Any change to this format goes through this page first.
 
@@ -691,12 +730,12 @@ Then ask the user to agree to that order or give another, with a question tool s
 Then, for each ADR, in the agreed order:
 
 1. Read its file in full. Do not edit any other ADR.
-2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other `proposed` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference.
-3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it.
-4. For every key under `traits:` that the ADR leaves to the repository, propose a value with its evidence, and mark it `observed` when the repository does it today, or `absent` when it does not and the ruling would make it do so.
-5. Propose `rejected` only on evidence that the convention does not apply here, and say what stands in for it.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked observed or absent, and its evidence, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees.
-7. Once the user agrees: fill the `traits:` keys, or remove the block when rejected; set the status; write in the ADR the reason for every departure from the recommendation; then run `npx ontrack apply` to update AGENTS.md.
+2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other `proposed` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference. When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the project, ontrack and its tracks wrote, say so in one line: there, an absence is not evidence, since nobody has decided yet, and the recommendation is the value to propose.
+3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it. In a repository with no practice to read, there is nothing to check it against: ask the user about the condition instead, as a question of what they intend.
+4. For every key under `traits:` that the ADR leaves to the repository, propose a value with its evidence, and mark it `observed` when the repository does it today, `absent` when it does not and the ruling would make it do so, or `adopted` when the repository has no practice to read and the value is the one the ADR recommends. Only a recommended value can be `adopted`: where the ADR recommends no value, ask the user for it.
+5. Propose `rejected` only on evidence that the convention does not apply here, and say what stands in for it. In a repository with no practice to read, propose it only when the user says the convention will not apply.
+6. Present the proposed ruling: the status, one line per trait key with its value, marked observed, absent or adopted, and its evidence, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees. When the user departs from the recommendation without saying why, ask for their reason before writing; if they give none, the ADR says that no reason was given. Never write a reason of your own for a departure the user chose.
+7. Once the user agrees: fill the `traits:` keys, or remove the block when rejected; set the status; write in the ADR the reason for every departure from the recommendation and, when values are marked `adopted`, that they were adopted from the track's recommendation with no practice to observe; then run `npx ontrack apply` to update AGENTS.md.
 
 When you present a ruling, the user can also skip the ADR: leave its file untouched and take the next one. The user can stop the review at any time: then write nothing more for the open ADR.
 
@@ -716,12 +755,12 @@ Review one architecture decision record of this repository: `docs/adr/trivoallan
 It is `proposed`: a convention this repository has not ruled on yet, shipped with the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.
 
 1. Read its file in full. Do not edit any other ADR.
-2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other `proposed` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference.
-3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it.
-4. For every key under `traits:` that the ADR leaves to the repository, propose a value with its evidence, and mark it `observed` when the repository does it today, or `absent` when it does not and the ruling would make it do so.
-5. Propose `rejected` only on evidence that the convention does not apply here, and say what stands in for it.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked observed or absent, and its evidence, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees.
-7. Once the user agrees: fill the `traits:` keys, or remove the block when rejected; set the status; write in the ADR the reason for every departure from the recommendation; then run `npx ontrack apply` to update AGENTS.md.
+2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other `proposed` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference. When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the project, ontrack and its tracks wrote, say so in one line: there, an absence is not evidence, since nobody has decided yet, and the recommendation is the value to propose.
+3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it. In a repository with no practice to read, there is nothing to check it against: ask the user about the condition instead, as a question of what they intend.
+4. For every key under `traits:` that the ADR leaves to the repository, propose a value with its evidence, and mark it `observed` when the repository does it today, `absent` when it does not and the ruling would make it do so, or `adopted` when the repository has no practice to read and the value is the one the ADR recommends. Only a recommended value can be `adopted`: where the ADR recommends no value, ask the user for it.
+5. Propose `rejected` only on evidence that the convention does not apply here, and say what stands in for it. In a repository with no practice to read, propose it only when the user says the convention will not apply.
+6. Present the proposed ruling: the status, one line per trait key with its value, marked observed, absent or adopted, and its evidence, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees. When the user departs from the recommendation without saying why, ask for their reason before writing; if they give none, the ADR says that no reason was given. Never write a reason of your own for a departure the user chose.
+7. Once the user agrees: fill the `traits:` keys, or remove the block when rejected; set the status; write in the ADR the reason for every departure from the recommendation and, when values are marked `adopted`, that they were adopted from the track's recommendation with no practice to observe; then run `npx ontrack apply` to update AGENTS.md.
 
 Once the review ends, whether every ADR is ruled or the user stops, list the rulings this repository does not follow yet: a value its code, configuration or tooling does not match, or a tool the ruling names that is not set up. A ruling is identified by its ADR's reference without the slug, in brackets, and its trait key, as in `[trivoallan/ADR-0015] secrets.guard`. The tracker is the one named by the decided `tracking` trait in AGENTS.md. Before proposing, list the items in that tracker that carry the label `ontrack`, open and closed: propose nothing for a ruling whose identifier starts the title of one of those items, and say in one line which closed items name a ruling this repository still does not follow. When you cannot list the tracker's items, propose every ruling and say that duplicates were not checked. For each ruling left, propose a tracking item: its title starts with the ruling's identifier, as in `[trivoallan/ADR-0015] secrets.guard: install gitleaks`, and it names the ADR it serves. Create in the tracker (`tracking.tool`, in `tracking.project`) only the items the user agrees to, asked with a question tool such as `AskUserQuestion` when you have one, each with the label `ontrack`, creating the label first when the tracker requires it. When no `tracking` trait is decided, or `tracking.tool` is `none`, give the list in your reply and create nothing.
 ~~~
@@ -762,7 +801,7 @@ Its track has revised the convention: this repository ruled on revision 1, and `
 3. For every trait key that did not move, keep the value this repository ruled, and the reason written for it where it departs from the recommendation.
 4. For every trait key that moved, start from the recommendation the track's copy makes. Look in this repository for evidence that it does not apply here, check every condition it states ("if this repository…"), and propose a value drawn from the repository, with its evidence.
 5. Keep the status, unless what moved settles whether the convention applies here. Propose `rejected` only on evidence that it does not, and say what stands in for it.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees.
+6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees. When the user departs from the recommendation without saying why, ask for their reason before writing; if they give none, the ADR says that no reason was given. Never write a reason of your own for a departure the user chose.
 7. Once the user agrees: replace the repository's copy with the track's copy, which carries the new `revision:`; write the ruling in it: the agreed status, the `traits:` keys filled, or the block removed when rejected, and the reason for every departure from the recommendation; then run `npx ontrack apply` to update AGENTS.md.
 
 Once the review ends, whether every ADR is ruled or the user stops, list the rulings this repository does not follow yet: a value its code, configuration or tooling does not match, or a tool the ruling names that is not set up. A ruling is identified by its ADR's reference without the slug, in brackets, and its trait key, as in `[trivoallan/ADR-0015] secrets.guard`. The tracker is the one named by the decided `tracking` trait in AGENTS.md. Before proposing, list the items in that tracker that carry the label `ontrack`, open and closed: propose nothing for a ruling whose identifier starts the title of one of those items, and say in one line which closed items name a ruling this repository still does not follow. When you cannot list the tracker's items, propose every ruling and say that duplicates were not checked. For each ruling left, propose a tracking item: its title starts with the ruling's identifier, as in `[trivoallan/ADR-0015] secrets.guard: install gitleaks`, and it names the ADR it serves. Create in the tracker (`tracking.tool`, in `tracking.project`) only the items the user agrees to, asked with a question tool such as `AskUserQuestion` when you have one, each with the label `ontrack`, creating the label first when the tracker requires it. When no `tracking` trait is decided, or `tracking.tool` is `none`, give the list in your reply and create nothing.
@@ -786,7 +825,7 @@ For each ADR, in turn:
 3. For every trait key that did not move, keep the value this repository ruled, and the reason written for it where it departs from the recommendation.
 4. For every trait key that moved, start from the recommendation the track's copy makes. Look in this repository for evidence that it does not apply here, check every condition it states ("if this repository…"), and propose a value drawn from the repository, with its evidence.
 5. Keep the status, unless what moved settles whether the convention applies here. Propose `rejected` only on evidence that it does not, and say what stands in for it.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees.
+6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees. When the user departs from the recommendation without saying why, ask for their reason before writing; if they give none, the ADR says that no reason was given. Never write a reason of your own for a departure the user chose.
 7. Once the user agrees: replace the repository's copy with the track's copy, which carries the new `revision:`; write the ruling in it: the agreed status, the `traits:` keys filled, or the block removed when rejected, and the reason for every departure from the recommendation; then run `npx ontrack apply` to update AGENTS.md.
 
 Then take the next ADR in the list. Do not start an ADR before the previous one is ruled.
