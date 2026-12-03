@@ -138,7 +138,7 @@ The prompt SHALL be printed to standard output and follow the contract in the co
 3. check the condition of every conditional recommendation, and cite the evidence that settles it; on a repository with no practice to read, ask the user about the condition instead, as a question of what they intend;
 4. propose, with its evidence, a value for every trait key the ADR leaves to the repository, and mark it `observed` when the repository does it today, `absent` when it does not and the ruling would make it do so, or `adopted` when the repository has no practice to read and the value is the one the ADR recommends; only a recommended value can be `adopted`, and where the ADR recommends no value, ask the user for it;
 5. propose `rejected` only on evidence that the convention does not apply, and say what stands in for it; on a repository with no practice to read, only when the user says the convention will not apply;
-6. present the proposed ruling, each trait value with its mark, then stop, ask for the user's agreement with a question tool such as `AskUserQuestion` when the agent has one, and write nothing until the user agrees;
+6. present the proposed ruling, each trait value with its mark, then stop, ask for the user's agreement with a question tool such as `AskUserQuestion` when the agent has one, and write nothing until the user agrees; when the user departs from the recommendation without saying why, ask for their reason before writing, write that no reason was given when they give none, and never write a reason of its own for a departure the user chose;
 7. once the user agrees, fill the traits or remove the block when rejected, set the status, write in the ADR the reason for every departure from the recommendation and, when values are marked `adopted`, that they were adopted from the track's recommendation with no practice to observe, and run `npx ontrack apply`.
 
 After the seven steps, and in the sequence form after the instruction to take the next ADR, the prompt SHALL tell the agent, once the review ends, whether every ADR is ruled or the user stops, to list the rulings the repository does not follow yet, and to create in the tracker named by the decided `tracking` trait (`tracking.tool`, in `tracking.project`) only the items the user agrees to; when no `tracking` trait is decided or `tracking.tool` is `none`, to list them in its reply and create nothing. It SHALL identify a ruling by its ADR's reference without the slug, in brackets, and its trait key, as in `[trivoallan/ADR-0015] secrets.guard`, and tell the agent, before proposing:
@@ -275,6 +275,10 @@ The review prompt SHALL also say that an ADR's own instructions on how to rule p
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
 - **THEN** the survey instruction asks for a heading per group with its number of ADRs, one row per value in the first group (ADR, key, value, citation), and one row per value not shown in the second, none for the values shown (ADR, key, where the value lives or "unknown", any citation with its label)
 
+#### Scenario: No reason made up for a departure the user chose
+- **WHEN** `ontrack review` prints a prompt, in either form
+- **THEN** step 6 tells the agent, when the user departs from the recommendation without saying why, to ask for their reason before writing, to write that no reason was given when they give none, and never to write a reason of its own for a departure the user chose
+
 ### Requirement: Supersession prompt
 For a named `accepted` ADR that is not superseded, the prompt SHALL be the supersession prompt, printed to standard output and following the contract in the commands reference, `docs/commands.md`. It names the ADR by its path relative to the project root, with `/` separators, by its title when it has one, and by its reference. It names no other ADR. It SHALL say that the ADR is `accepted`, that its text is frozen, and that changing the decision takes a new ADR that supersedes it. It SHALL say that the repository's own rules on recording decisions prevail over the prompt. It SHALL tell the agent, in this order, to:
 1. read the ADR's file in full, and the repository's rules on recording decisions;
@@ -356,7 +360,7 @@ For revised ADRs, the prompt SHALL follow the contract in the commands reference
 3. keep the ruled value of every trait key that did not move, with the reason written for a departure;
 4. for every trait key that moved, start from the recommendation of the track's copy and propose a value drawn from the repository, with its evidence;
 5. keep the status unless what moved settles whether the convention applies, and propose `rejected` only on evidence;
-6. present the proposed ruling, each trait value marked kept or changed, then stop and ask for the user's agreement, writing nothing before it;
+6. present the proposed ruling, each trait value marked kept or changed, then stop and ask for the user's agreement, writing nothing before it; when the user departs from the recommendation without saying why, ask for their reason before writing, write that no reason was given when they give none, and never write a reason of its own for a departure the user chose;
 7. once the user agrees, replace the repository's copy with the track's copy, write the ruling in it, and run `npx ontrack apply`.
 
 It SHALL end with the tracking paragraph of the review prompt. For a named ADR, the prompt names that ADR alone. Without an argument, it lists every revised ADR and gives the steps once.
@@ -364,6 +368,10 @@ It SHALL end with the tracking paragraph of the review prompt. For a named ADR, 
 #### Scenario: One revised ADR
 - **WHEN** `ontrack review ADR-0012-delivery` selects the revised ADR `trivoallan/ADR-0012-delivery`, titled `Delivery`, ruled on revision `1`, whose track asks revision `2` in `node_modules/trivoallan/adr/ADR-0012-delivery.md`
 - **THEN** the prompt names `docs/adr/trivoallan/ADR-0012-delivery.md` (Delivery), that track path and both revisions, gives seven steps, and names no other ADR
+
+#### Scenario: No reason made up when ruling again
+- **WHEN** `ontrack review` prints the prompt to rule a revised ADR again
+- **THEN** step 6 holds the same instruction on departures the user chose as the review prompt
 
 ### Requirement: Exit codes
 `ontrack review` SHALL exit with `2` when it prints a prompt, because a ruling is pending. When no ADR is new, none is pending, none is revised and no argument is given, it SHALL exit with `0`, leave standard output empty, and say on standard error that no ADR is `proposed` or revised. Errors exit with `1`.

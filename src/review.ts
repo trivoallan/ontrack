@@ -14,12 +14,16 @@ const stem = (adr: Adr) => adr.ref.slice(adr.ns.length + 1);
 const sorted = (root: string) => readAdrs(root).sort((a, b) => a.ref.localeCompare(b.ref));
 const named = (adr: Adr) => `\`${adr.path}\`${adr.title ? ` (${adr.title})` : ''}`;
 
+// A reason written in an ADR is evidence the agent showed or words the user
+// gave, never one the agent makes up for a departure the user chose.
+const DEPARTURE_REASON = 'When the user departs from the recommendation without saying why, ask for their reason before writing; if they give none, the ADR says that no reason was given. Never write a reason of your own for a departure the user chose.';
+
 const STEPS = `1. Read its file in full. Do not edit any other ADR.
 2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other \`proposed\` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference. When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the project, ontrack and its tracks wrote, say so in one line: there, an absence is not evidence, since nobody has decided yet, and the recommendation is the value to propose.
 3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it. In a repository with no practice to read, there is nothing to check it against: ask the user about the condition instead, as a question of what they intend.
 4. For every key under \`traits:\` that the ADR leaves to the repository, propose a value with its evidence, and mark it \`observed\` when the repository does it today, \`absent\` when it does not and the ruling would make it do so, or \`adopted\` when the repository has no practice to read and the value is the one the ADR recommends. Only a recommended value can be \`adopted\`: where the ADR recommends no value, ask the user for it.
 5. Propose \`rejected\` only on evidence that the convention does not apply here, and say what stands in for it. In a repository with no practice to read, propose it only when the user says the convention will not apply.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked observed, absent or adopted, and its evidence, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees.
+6. Present the proposed ruling: the status, one line per trait key with its value, marked observed, absent or adopted, and its evidence, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
 7. Once the user agrees: fill the \`traits:\` keys, or remove the block when rejected; set the status; write in the ADR the reason for every departure from the recommendation and, when values are marked \`adopted\`, that they were adopted from the track's recommendation with no practice to observe; then run \`npx ontrack apply\` to update AGENTS.md.
 `;
 
@@ -51,7 +55,7 @@ const RULE_AGAIN = `1. Read both files in full: the repository's copy, which hol
 3. For every trait key that did not move, keep the value this repository ruled, and the reason written for it where it departs from the recommendation.
 4. For every trait key that moved, start from the recommendation the track's copy makes. Look in this repository for evidence that it does not apply here, check every condition it states ("if this repository…"), and propose a value drawn from the repository, with its evidence.
 5. Keep the status, unless what moved settles whether the convention applies here. Propose \`rejected\` only on evidence that it does not, and say what stands in for it.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees.
+6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
 7. Once the user agrees: replace the repository's copy with the track's copy, which carries the new \`revision:\`; write the ruling in it: the agreed status, the \`traits:\` keys filled, or the block removed when rejected, and the reason for every departure from the recommendation; then run \`npx ontrack apply\` to update AGENTS.md.
 `;
 
