@@ -1,7 +1,7 @@
 # decide Specification
 
 ## Purpose
-TBD - created by archiving change add-decide-command. Update Purpose after archive.
+`ontrack decide` prints a prompt that asks a coding agent to record, with the user, one new decision the user's request states: check that no ADR already decides it, propose it with its evidence and traits, and write it as an accepted ADR in `docs/adr/local/` only once the user agrees.
 
 ## Requirements
 
