@@ -46,16 +46,12 @@ A new ADR is one the `plan` capability reports as `new`: its track ships it and 
 - **WHEN** the user runs `ontrack review SDR-0015`, and the only ADR with that identifier is new
 - **THEN** standard error names `SDR-0015`, standard output is empty and the exit code is `1`
 
-### Requirement: Import prompt
+### Requirement: Import prompt output
 The import prompt SHALL be printed to standard output and follow the contract in the commands reference, `docs/commands.md`. It SHALL tell the agent, in this order, to:
 1. run `npx ontrack apply`, which imports the new ADRs as `proposed`;
 2. run `npx ontrack review` and follow the prompt it prints.
 
-Under the first step it SHALL list every new ADR, one per line, in reference order: the path its copy will have, `docs/adr/<namespace>/<file name>`, relative to the project root, with `/` separators, and its title when it has one. It SHALL say that `apply` writes nothing to an ADR the repository has ruled, that `review` exits with `2` when it prints a prompt and that this is not an error, and that the agent stops and reports the error when `apply` fails. It SHALL contain none of the seven steps of the review prompt. The output SHALL be the same for the same files, whatever the order the file system lists them in.
-
-#### Scenario: The ADRs to import are listed
-- **WHEN** the track installed as `platform` ships the new ADRs `SDR-0015-observability.md`, titled `Observability`, and `SDR-0002-localization.md`, titled `Localization`
-- **THEN** standard output lists `docs/adr/platform/SDR-0002-localization.md` (Localization), then `docs/adr/platform/SDR-0015-observability.md` (Observability)
+It SHALL contain none of the seven steps of the review prompt. The output SHALL be the same for the same files, whatever the order the file system lists them in.
 
 #### Scenario: Apply, then review
 - **WHEN** `ontrack review` prints the import prompt
@@ -65,6 +61,20 @@ Under the first step it SHALL list every new ADR, one per line, in reference ord
 #### Scenario: Nothing written
 - **WHEN** `ontrack review` prints the import prompt
 - **THEN** every file under the project is byte-identical before and after, and no file was added or removed
+
+### Requirement: ADRs to import listed
+Under the first step, the import prompt SHALL list every new ADR, one per line, in reference order: the path its copy will have, `docs/adr/<namespace>/<file name>`, relative to the project root, with `/` separators, and its title when it has one.
+
+#### Scenario: The ADRs to import are listed
+- **WHEN** the track installed as `platform` ships the new ADRs `SDR-0015-observability.md`, titled `Observability`, and `SDR-0002-localization.md`, titled `Localization`
+- **THEN** standard output lists `docs/adr/platform/SDR-0002-localization.md` (Localization), then `docs/adr/platform/SDR-0015-observability.md` (Observability)
+
+### Requirement: Import warnings
+The import prompt SHALL say that `apply` writes nothing to an ADR the repository has ruled, that `review` exits with `2` when it prints a prompt and that this is not an error, and that the agent stops and reports the error when `apply` fails.
+
+#### Scenario: Exit code 2 is not an error
+- **WHEN** `ontrack review` prints the import prompt
+- **THEN** it says that `apply` writes nothing to an ADR the repository has ruled, that the agent stops and reports the error when `apply` fails, and that `review` exits with `2` when it prints a prompt, which is not an error
 
 ### Requirement: Every pending ADR
 Without an argument, when no ADR is new (see New ADRs), `ontrack review` SHALL select every pending ADR, in reference order, the order `instructions` lists them in.
