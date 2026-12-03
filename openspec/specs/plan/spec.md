@@ -81,7 +81,7 @@ An ADR's check line SHALL be the first line of its recognized frontmatter (see `
 - **THEN** the ADR is `unchanged`
 
 ### Requirement: Instructions lines of an ADR
-An ADR's instructions lines SHALL be the first line of its recognized frontmatter that starts with `instructions:` at column zero, followed by the item lines read with it (see `instructions`, "Agent instructions"), each without its trailing whitespace. An ADR without such a line has no instructions lines. Two copies hold the same instructions lines when both are absent, or when both are present and hold the same lines in the same order. They are compared whatever the ADR's status.
+An ADR's instructions lines SHALL be the first line of its recognized frontmatter that starts with `instructions:` at column zero, followed by the item lines read with it (see `instructions`, "Instruction items"), each without its trailing whitespace. An ADR without such a line has no instructions lines. Two copies hold the same instructions lines when both are absent, or when both are present and hold the same lines in the same order. They are compared whatever the ADR's status.
 
 #### Scenario: Instructions added upstream
 - **WHEN** both copies have `revision: 1` and the same check line, the local copy has no `instructions:` line, and the track ships `instructions:` with one item
@@ -177,7 +177,7 @@ Step 3 SHALL start, after a `check` or `instructions` ADR's line and when the ch
 - **THEN** its ADR line is followed by `    - check: exit 0` only
 
 ### Requirement: Instructions lines after an ADR line
-Step 3 SHALL then hold, when the instructions lines differ: four spaces, `- ` and the instruction for each instruction of the local copy, in order; then four spaces, `+ ` and the instruction for each instruction of the track, in order. Instructions are read as in `instructions`, "Agent instructions", whatever the ADR's status.
+Step 3 SHALL then hold, when the instructions lines differ: four spaces, `- ` and the instruction for each instruction of the local copy, in order; then four spaces, `+ ` and the instruction for each instruction of the track, in order. Instructions are read as in `instructions`, "Instruction items", whatever the ADR's status.
 
 #### Scenario: Instructions changed upstream
 - **WHEN** track `engineering` ships 27 ADRs, 26 unchanged, and `ADR-0002-localization` (title `Localization`) is `instructions` with the local instruction `Write in French.` and the track's instructions `Write in French from the first draft.` and `Restate the idea.`
