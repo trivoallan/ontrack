@@ -297,8 +297,8 @@ export function qualify(root: string, text: string): string {
   return text.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack');
 }
 
-/** Tells the agent which command prepares a ruling, so it does not improvise one. */
-export const REVIEW_HINT = 'When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output.';
+/** Tells the agent which command prepares a ruling, so it does not improvise one, and to check before pushing, while a failure is still cheap to fix. */
+export const REVIEW_HINT = 'When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output. Before pushing, run `npx ontrack check` and fix what it reports.';
 
 /** The contract output (see docs/commands.md). */
 export function formatInstructions({ decided, pending }: Instructions): string {
