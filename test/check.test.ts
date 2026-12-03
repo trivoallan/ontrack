@@ -23,7 +23,7 @@ async function check(root: string) {
   return { code, stdout, stderr };
 }
 
-// ADRs carrying a check
+// "Which ADRs carry a check" and "The check command"
 
 test('accepted ADR with a check: comment and quotes removed', async () => {
   const root = makeTree({
@@ -65,7 +65,7 @@ test('empty check value: no check; traits without a check: unchecked', async () 
   assert.equal(r.code, 0);
 });
 
-// Running the commands
+// From "How a command runs" to "ontrack check changes nothing itself"
 
 test('exit 3 fails, true passes, and a failure does not stop the run', async () => {
   const root = makeTree({
@@ -138,7 +138,7 @@ test('trait conflict: exit 1, empty stdout, nothing ran', async () => {
   assert.equal(existsSync(path.join(root, 'marker')), false);
 });
 
-// Output format
+// "One line per reported ADR", "The lines after a failure" and "The count line"
 
 test('one of each: the commands reference example, byte for byte', async () => {
   const root = makeTree({

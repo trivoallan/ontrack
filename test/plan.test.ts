@@ -41,7 +41,7 @@ test('subdirectories of the track ADR directory are ignored', () => {
   assert.deepEqual(buildPlan(root)[0].adrs, []);
 });
 
-// Classification
+// From "Track ADR categories" to "Own ADRs in a historical layout"
 
 test('new, revised, unchanged, undetermined and unreadable', () => {
   const root = makeProject({
@@ -86,7 +86,7 @@ test("the project's own ADR is ignored", () => {
   assert.equal(out, 'platform: 1 unchanged\n');
 });
 
-// Own ADRs migration
+// From "Migration of own ADRs" to "Migration of own ADRs in the full listing"
 
 test('own ADRs directly in docs/adr/ are a migration to docs/adr/local/, after the tracks', async () => {
   const root = makeProject({
@@ -141,7 +141,7 @@ test('a single migrated file is singular', () => {
   assert.match(formatPlan(buildPlan(root)), /^migration: 1 file docs\/adr\//m);
 });
 
-// Output format
+// From "Output steps" to "AGENTS.md lines after the tracks"
 
 test('nothing to do', async () => {
   const tracks: Record<string, Files> = { platform: {} };
@@ -310,7 +310,7 @@ test('check output: added shows + only, removed shows - only', () => {
   assert.equal(formatPlan(buildPlan(one(ruled('check: exit 0'), shipped(1)))), 'trivoallan: 1 check, 0 unchanged\n  check         ADR-0006-commits\n    - check: exit 0\n');
 });
 
-// Full listing (--all)
+// From "Full listing option" to "No trailing spaces in the full listing"
 
 const fm = (status: string | null, revision = 1, ...extra: string[]) =>
   ['---', ...(status === null ? [] : [`status: ${status}`]), `revision: ${revision}`, ...extra, '---', '', 'Body.', ''].join('\n');
@@ -405,7 +405,7 @@ test('--all: the exit code is the one of plan', async () => {
   assert.equal((await plan(pending, '--all')).code, 2);
 });
 
-// Namespace rename
+// From "Rename of an orphan folder" to "Ambiguous orphan folders"
 
 test('alias changed: the old folder is a rename, classified in place', async () => {
   const root = makeProject({

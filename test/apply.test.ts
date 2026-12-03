@@ -146,7 +146,7 @@ test('links broken by the migration are listed, files untouched', async () => {
   assert.equal(read(root, 'docs/arc42.md'), arc42);
 });
 
-// Rulings are never overwritten
+// "Ruled ADRs left alone", "Lines apply may change" and "No commit"
 
 test('revised ADR left alone, exit 2, listed under remaining', async () => {
   const root = makeProject({
@@ -314,7 +314,7 @@ test('apply twice: the second run writes nothing and exits like plan', () => {
   assert.equal(second.stdout, plan.stdout);
 });
 
-// Synchronizing checks
+// From "Check line synchronized" to "Check line of a flat-layout copy"
 
 const ruled = (...extra: string[]) => ['---', 'status: accepted', 'revision: 1', ...extra, 'traits:', '  commits:', '    tool: commitlint', '---', '', 'Body.', ''].join('\n');
 const shipped = (revision: number, ...extra: string[]) => ['---', 'status: proposed', `revision: ${revision}`, ...extra, 'traits:', '  commits:', '    tool:', '---', '', 'Body.', ''].join('\n');
@@ -377,7 +377,7 @@ test('only a check to synchronize: synced with its lines, exit 0; dry run writes
   assert.equal(r.code, 0);
 });
 
-// Own ADRs migration
+// From "Own ADRs moved to local" to "Own ADRs migration in a dry run"
 
 const git = (root: string, ...args: string[]) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
 
@@ -428,7 +428,7 @@ test('an own ADR already in docs/adr/local/ stops apply before any write', async
   assert.ok(!existsSync(path.join(root, 'docs/adr/platform/ADR-0006.md')));
 });
 
-// Namespace rename
+// From "Old folder moved as a whole" to "Rename in a dry run"
 
 const renamed = () =>
   makeProject({
@@ -501,7 +501,7 @@ test('a rename onto an existing folder aborts before any write', () => {
   assert.throws(() => planActions(root, plan), /docs\/adr\/engineering already exists, docs\/adr\/old cannot move there/);
 });
 
-// Synchronizing instructions
+// From "Instructions lines synchronized" to "Instructions on an unrecognized frontmatter"
 
 test('instructions added after revision, then unchanged', async () => {
   const root = synced(ruled(), shipped(1, 'instructions:', '  - Write in French from the first draft.'));
