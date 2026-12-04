@@ -15,4 +15,4 @@
 
 ## Repository-Level ADRs Created
 
-- None yet. If the proposal is accepted, the choice of declaring a repository's visibility rather than inferring it may deserve a local ADR; to be decided in review.
+- To be created during implementation (task 4.1), with `npx ontrack decide`: docs/adr/local/ADR-NNNN - ontrack reads what a repository declares about itself, and never guesses it.
