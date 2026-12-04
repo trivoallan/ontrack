@@ -78,7 +78,7 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 - **THEN** its result has `"result": "fail"` and `"output": ["no"]`, `counts.fail` is `1`, and the exit code is `2`
 
 ### Requirement: The instructions document
-`instructions --json` SHALL print the keys `hint`, `decided`, `pending` and `block`. A decided ADR SHALL hold `ref`, `title`, `status`, `path`, `traits`, its YAML as one text, and `instructions`, the list of its instructions (empty when it has none). `block` SHALL be the text `ontrack instructions` prints.
+`instructions --json` SHALL print the keys `hint`, `decided`, `pending` and `block`. A decided ADR, one with a section in the block, SHALL hold `ref`, `title`, `status`, `path`, `traits`, its YAML as one text (empty when it carries no decided traits), and `instructions`, the list of its instructions (empty when it has none). `block` SHALL be the text `ontrack instructions` prints.
 
 #### Scenario: Block unchanged
 - **WHEN** `ontrack instructions --json` and `ontrack instructions` run on the same repository
@@ -87,6 +87,10 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 #### Scenario: Decided ADR with instructions
 - **WHEN** `engineering/ADR-0002-localization` is decided with the instruction `Write in French from the first draft.`
 - **THEN** its entry has `"instructions": ["Write in French from the first draft."]`
+
+#### Scenario: Instructions without traits
+- **WHEN** `local/ADR-0003-c` is `accepted` with the instruction `Do it.` and no `traits:` line
+- **THEN** its entry has `"traits": ""` and `"instructions": ["Do it."]`
 
 ### Requirement: The review document
 `review --json` SHALL print the keys `kind`, `adrs` and `prompt`. `kind` SHALL name the prompt: `import`, `sequence`, `review`, `revision`, `revisions` or `supersession`. `prompt` SHALL be the text the text form prints. When there is nothing to review, the document SHALL hold `"kind": "none"`, `"adrs": []` and `"prompt": null`, with exit code `0`.

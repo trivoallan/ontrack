@@ -23,8 +23,7 @@ export type Adr = {
   check: string | null;
   instructions: string[];
 };
-export type DecidedAdr = Adr & { traits: string[] };
-export type Instructions = { decided: DecidedAdr[]; pending: Adr[] };
+export type Instructions = { decided: Adr[]; pending: Adr[] };
 
 const stem = (file: string) => file.replace(/\.md$/, '');
 const byRef = (a: Adr, b: Adr) => a.ref.localeCompare(b.ref);
@@ -248,10 +247,12 @@ function resolve(root: string) {
   const superseded = supersededBy(adrs);
 
   const inForce = adrs.filter((a) => a.status === 'accepted' && !superseded.has(a)).sort(byRef);
-  const decided = inForce.filter((a): a is DecidedAdr => a.traits !== null);
+  // An ADR reaches AGENTS.md with traits, instructions, or both.
+  const decided = inForce.filter((a) => a.traits !== null || a.instructions.length > 0);
   const pathOwner = new Map<string, string>();
   const leafOwner = new Map<string, string>();
   for (const adr of decided) {
+    if (adr.traits === null) continue;
     const { paths, leaves } = keyPaths(adr.traits);
     // A leaf of one ADR clashes with any path of the other: same key, or a
     // value one sets where the other nests keys.
@@ -271,8 +272,8 @@ function resolve(root: string) {
 }
 
 /**
- * { decided, pending }: the ADRs whose traits are in force, and those still
- * `proposed`, each sorted by reference. Throws when two decided ADRs decide
+ * { decided, pending }: the ADRs in force with traits or instructions, and
+ * those still `proposed`, each sorted by reference. Throws when two decided ADRs decide
  * the same trait key. Reads docs/adr/ only.
  */
 export function buildInstructions(root: string): Instructions {
@@ -304,7 +305,8 @@ export const REVIEW_HINT = 'When asked to review, rule on or supersede an ADR, r
 export function formatInstructions({ decided, pending }: Instructions): string {
   const lines = ['<!-- ontrack:begin -->', '## Project instructions (ontrack)', '', REVIEW_HINT, ''];
   for (const adr of decided) {
-    lines.push(`### ${heading(adr)}`, '', '```yaml', ...adr.traits, '```', '');
+    lines.push(`### ${heading(adr)}`, '');
+    if (adr.traits !== null) lines.push('```yaml', ...adr.traits, '```', '');
     if (adr.instructions.length > 0) lines.push(...adr.instructions.map((i) => `- ${i}`), '');
   }
   if (pending.length > 0) {

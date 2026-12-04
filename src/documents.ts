@@ -98,7 +98,7 @@ export const instructionsDocument = document('instructions', {
   hint: z.string(),
   decided: z.array(
     adr.extend({
-      traits: z.string().describe('The decided traits, as YAML.'),
+      traits: z.string().describe('The decided traits, as YAML; empty when it has none.'),
       instructions: z.array(z.string()).describe('The instructions for coding agents, in order; empty when it has none.'),
     }),
   ),

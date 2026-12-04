@@ -158,7 +158,7 @@ same way:
 | Key | Value |
 | --- | --- |
 | `hint` | The sentence that sends an agent to `review` |
-| `decided` | The ADRs in force that decide traits: the ADR of the repository, then `traits`, its YAML as one text |
+| `decided` | The ADRs in force that decide traits or give instructions: the ADR of the repository, then `traits`, its YAML as one text (empty when it has none), and `instructions` |
 | `pending` | The ADRs not yet decided |
 | `block` | The whole block, as the text form prints it |
 
@@ -435,9 +435,9 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 2. Establish the decision from the user's request; ask the user what is decided when the request does not say. Name the alternative it rules out. When no credible alternative exists, say that a fact with no alternative is not a decision, and stop.
 3. When an `accepted` ADR in force already decides it, stop: name that ADR, and propose `npx ontrack review <its reference>` to supersede it. When the ADR that decides it is `proposed`, or among the ADRs to import, stop and say that `npx ontrack review` rules it.
 4. Start from what this repository does today on the subject: its files, configuration, CI and history. Cite the evidence as a file and line, a commit, or a review comment. Where it does nothing, say so.
-5. Propose the traits that state the decision (keys under a top-level key that no ADR in force uses), or say that it has none: an ADR without traits does not reach AGENTS.md. Propose a check command when one can verify it.
+5. Propose the traits that state the decision (keys under a top-level key that no ADR in force uses), or say that it has none: an ADR with neither traits nor `instructions:` does not reach AGENTS.md. Propose a check command when one can verify it.
 6. Present the proposal: a title, the decision in one sentence, the alternative it rules out, the traits, the check, the evidence, and the file name the new ADR would take, in `docs/adr/local/` and numbered after the highest number ever used in that directory, by a file there or one the git history shows deleted, and after the repository's own ADRs still placed directly in `docs/adr/`, from 0001 when there is none. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees.
-7. Once the user agrees: write the new ADR in `docs/adr/local/`, in the format the repository's rules prescribe, with `status: accepted`, `supersedes: []`, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR without traits does not reach it.
+7. Once the user agrees: write the new ADR in `docs/adr/local/`, in the format the repository's rules prescribe, with `status: accepted`, `supersedes: []`, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.
 ~~~
 
 - The lists, and the line that follows them, are those of the [`suggest` prompt](#suggest-prompt-contract), with the same text.
@@ -465,7 +465,9 @@ npx ontrack instructions
   shipped ADR holds a convention, not a ruling.
 - An ADR carries decided traits when it is `accepted`, is not superseded, and
   has a `traits:` block.
-- A decided ADR's instructions are printed under its traits.
+- A decided ADR's instructions are printed under its traits. An ADR in force
+  with instructions and no traits gets its heading and its instructions,
+  without a YAML block.
 - `proposed` ADRs are listed under "Not yet decided".
 - Two decided ADRs that share a top-level trait key are an error that names
   both.
@@ -520,7 +522,7 @@ commits:
 - The ADRs read are the repository's: `docs/adr/*.md`, named `local/<file name without .md>`, and `docs/adr/<namespace>/*.md`, named `<namespace>/<file name without .md>`. Tracks in `node_modules` are not read, because a shipped ADR holds a convention, not a ruling.
 - An ADR carries decided traits when it is `accepted`, is not superseded, and has an indented `traits:` block. The block is copied verbatim, dedented, and its values are never interpreted. `traits: {}` declares nothing, and any other inline value is an error.
 - An `accepted` ADR supersedes the ADRs named in its `supersedes:` key (`[A, B]` or `- A` lines). A plain name matches an ADR's `adr:` value, or its file name, in the same directory. `<namespace>/<name>` and `local/<name>` reach another directory.
-- An ADR with decided traits is followed by its `instructions:` items, one `- ` line each, in order, then an empty line. They are copied as written, never templated: an instruction that depends on a trait names its key, and the agent reads the value just above. An ADR without decided traits prints no instruction. An inline value on the `instructions:` line, other than `[]`, is an error.
+- An ADR with decided traits is followed by its `instructions:` items, one `- ` line each, in order, then an empty line. They are copied as written, never templated: an instruction that depends on a trait names its key, and the agent reads the value just above. An `accepted` ADR not superseded that has instructions and no traits gets its heading, an empty line, then its instructions, with no YAML block: a rule can be prose and a `check:`, with no value to decide. An inline value on the `instructions:` line, other than `[]`, is an error.
 - The line under the heading names [`review`](#ontrack-review-adr) and [`decide`](#ontrack-decide), so an agent asked to review an ADR, or to record a decision, runs the command instead of improvising.
 - `proposed` ADRs are listed under "Not yet decided". Every other status is ignored.
 - Two decided ADRs sharing a top-level trait key are an error that names both. Superseding one of them settles it.
@@ -911,7 +913,7 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 4. Drop a candidate that an `accepted` ADR in force already covers. When the ADR that covers it is `proposed`, or among the ADRs to import, drop it and say that `npx ontrack review` rules it. An ADR that only mentions a fact in passing does not cover it.
 5. Merge into one the candidates a single decision explains. Keep at most five candidates, the weightiest first. For each: a title, the decision in one sentence, the alternative it rules out, the traits that state it (keys under a top-level key that no ADR in force uses), a check command when one can verify it, and its evidence, each piece cited as a file and line, a commit, or a review comment. When none is left, say so and stop.
 6. Present the candidates, with their traits and checks and the file name each new ADR would take, in `docs/adr/local/` and numbered after the highest number ever used in that directory, by a file there or one the git history shows deleted, and after the repository's own ADRs still placed directly in `docs/adr/`, from 0001 when there is none. Then stop and ask the user which ones to record, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees.
-7. For each candidate the user agrees to: write the new ADR in `docs/adr/local/`, in the format the repository's rules prescribe, with `status: accepted`, `supersedes: []`, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR without traits does not reach it.
+7. For each candidate the user agrees to: write the new ADR in `docs/adr/local/`, in the format the repository's rules prescribe, with `status: accepted`, `supersedes: []`, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.
 ~~~
 
 - The ADRs here are those of `instructions`, in reference order, each with its path, its title when it has one, and its status. The ADRs to import are those `plan` reports as `new`, by the path `apply` would give them. An empty list is one line: "The repository holds no ADR.", "Its tracks would import no ADR.".

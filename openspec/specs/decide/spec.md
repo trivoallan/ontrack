@@ -76,11 +76,11 @@ Step 4 SHALL tell the agent to start from what the repository does today on the 
 - **THEN** step 4 tells the agent to start from what the repository does today, to cite each piece of evidence as a file and line, a commit, or a review comment, and to say so where it does nothing
 
 ### Requirement: Decision traits
-Step 5 SHALL tell the agent to propose the traits that state the decision, under a top-level key that no ADR in force uses, or to say that it has none, since an ADR without traits does not reach AGENTS.md; and to propose a check command when one can verify it.
+Step 5 SHALL tell the agent to propose the traits that state the decision, under a top-level key that no ADR in force uses, or to say that it has none, since an ADR with neither traits nor `instructions:` does not reach AGENTS.md; and to propose a check command when one can verify it.
 
 #### Scenario: Traits so the decision reaches AGENTS.md
 - **WHEN** `ontrack decide` prints its prompt
-- **THEN** it asks for traits under a top-level key that no ADR in force uses, and says that an ADR without traits does not reach AGENTS.md
+- **THEN** it asks for traits under a top-level key that no ADR in force uses, and says that an ADR with neither traits nor `instructions:` does not reach AGENTS.md
 
 ### Requirement: Decision proposal
 Step 6 SHALL tell the agent to present the proposal: a title, the decision in one sentence, the alternative it rules out, the traits, the check, the evidence, and the file name the new ADR would take, with the numbering text the supersession prompt and the `suggest` prompt share; then to stop, ask the user for agreement with a question tool such as `AskUserQuestion` when the agent has one, and write nothing until the user agrees.
