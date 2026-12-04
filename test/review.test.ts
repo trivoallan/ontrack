@@ -483,7 +483,7 @@ const stale = (local: Record<string, string> = {}) =>
       trivoallan: {
         'ADR-0001-record-architecture-decisions.md': asked('Record architecture decisions', 3),
         'ADR-0002-localization.md': asked('Localization', 2),
-        'ADR-0012-delivery.md': asked('Delivery', 2),
+        'ADR-0012-delivery.md': `${asked('Delivery', 2)}\n**Revisions.**\n\n- Revision 2: a new key, \`delivery.release_notes\`.\n  Rule on it.\n`,
       },
     },
     local: {
@@ -496,7 +496,7 @@ const stale = (local: Record<string, string> = {}) =>
 
 test('revised: ruled ADRs behind their track, in reference order, with the track copy and both revisions', () => {
   assert.deepEqual(
-    revisedAdrs(stale()).map(({ adr: a, ...rest }) => ({ ref: a.ref, ...rest })),
+    revisedAdrs(stale()).map(({ adr: a, notes, ...rest }) => ({ ref: a.ref, ...rest })),
     [
       { ref: 'trivoallan/ADR-0001-record-architecture-decisions', track: 'node_modules/trivoallan/adr/ADR-0001-record-architecture-decisions.md', from: 1, to: 3 },
       { ref: 'trivoallan/ADR-0012-delivery', track: 'node_modules/trivoallan/adr/ADR-0012-delivery.md', from: 1, to: 2 },
@@ -518,6 +518,18 @@ test('revised prompt: names both copies and both revisions, seven steps, the tra
   assert.ok(!out.includes(RECORD));
   assert.deepEqual(out.match(/^\d\./gm), ['1.', '2.', '3.', '4.', '5.', '6.', '7.']);
   assert.ok(out.includes('Once the review ends'));
+});
+
+test('revised prompt: what changed, from the track copy\'s Revisions list, before the steps', () => {
+  const [record, delivery] = revisedAdrs(stale());
+  const out = formatRevision(delivery);
+  const list = "What changed in the convention, as the track's copy lists it:\n\n- Revision 2: a new key, `delivery.release_notes`. Rule on it.\n\n1. ";
+  assert.ok(out.includes(list));
+  assert.ok(out.indexOf(list) > out.indexOf('asks revision 2'));
+  // A revision the track's copy does not list is said so, one line each.
+  assert.match(formatRevision(record), /:\n\n- Revision 2: the track's copy does not say; read it in full\.\n- Revision 3: the track's copy does not say; read it in full\.\n\n1\. /);
+  // The prompt for every revised ADR carries no list.
+  assert.ok(!formatRevisions([record, delivery]).includes('What changed in the convention'));
 });
 
 test('prompts: step 6 asks for the reason of a departure the user chose, and never makes one up', () => {

@@ -143,6 +143,28 @@ owns. A different `check` line makes the ADR `check`. Otherwise, different
 `instructions` lines make it `instructions`. `apply` copies the track's
 lines in both cases, without a new ruling.
 
+### What changed at each revision
+
+When a track raises `revision`, the repository that ruled must rule again,
+and needs to know what moved. A track says it in the body of its copy, with
+one list item per revision, at the start of a line:
+
+```markdown
+**Revisions.** What changed in the convention at each revision, and what
+a repository that already ruled must rule on again.
+
+- Revision 2: a new key, `delivery.release_notes` (`changelog`, `highlights`
+  or `none`, recommended `highlights`). Rule on it.
+- Revision 3: …
+```
+
+`ontrack review <adr>` prints, for a revised ADR, the items between the
+revision the repository ruled and the one the track asks, before the steps of
+its prompt. An item starts with `- Revision <N>:` (or `* Revision <N>:`) at
+column zero; the indented lines that follow it continue it. The heading above
+the list is free. A revision with no item is printed as one the track's copy
+does not say. Nothing else reads these items.
+
 ### How the frontmatter is read
 
 ontrack does not use a YAML parser. It reads the frontmatter line by line,
