@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.0](https://github.com/trivoallan/ontrack/compare/v0.9.0...v0.10.0) (2026-12-04)
+
+
+### Features
+
+* **instructions:** tell agents to run ontrack check before pushing ([#287](https://github.com/trivoallan/ontrack/issues/287)) ([384f8ff](https://github.com/trivoallan/ontrack/commit/384f8ff0e10c9108b656efe6c10a2d795ee984e8)), closes [#286](https://github.com/trivoallan/ontrack/issues/286)
+* **review:** list what changed at each revision before ruling again ([#290](https://github.com/trivoallan/ontrack/issues/290)) ([74c02c8](https://github.com/trivoallan/ontrack/commit/74c02c823cb0183168c8294b08e9c6d956614484))
+
+
+### Bug Fixes
+
+* **openspec:** align the check, apply and plan specs with the code ([#283](https://github.com/trivoallan/ontrack/issues/283)) ([3f06354](https://github.com/trivoallan/ontrack/commit/3f06354734ec662bd33c640bc31e374b57ec2b5a))
+* quiet npm notices in check and write instructions of ADRs without traits ([#289](https://github.com/trivoallan/ontrack/issues/289)) ([78738ad](https://github.com/trivoallan/ontrack/commit/78738ad0348584b318ba70606938da1aa042259b))
+
 ## [0.9.0](https://github.com/trivoallan/ontrack/compare/v0.8.0...v0.9.0) (2026-12-03)
 
 
