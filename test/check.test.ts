@@ -126,6 +126,35 @@ test('ONTRACK_ADR: each command gets the path of its own ADR, and the caller\'s 
   }
 });
 
+/** Runs `body` with `npm_config_loglevel` set to `value`, or unset when undefined, then restores it. */
+async function withLoglevel<T>(value: string | undefined, body: () => Promise<T>): Promise<T> {
+  const saved = process.env.npm_config_loglevel;
+  if (value === undefined) delete process.env.npm_config_loglevel;
+  else process.env.npm_config_loglevel = value;
+  try {
+    return await body();
+  } finally {
+    if (saved === undefined) delete process.env.npm_config_loglevel;
+    else process.env.npm_config_loglevel = saved;
+  }
+}
+
+// A stand-in for npx on npm 12: a notice unless the log level is warn.
+const npmNotice = 'check: test "$npm_config_loglevel" = warn || echo "npm notice run x"; echo "the useful line"; exit 1';
+
+test('npm_config_loglevel: warn by default, so npm notices stay out of a failure', async () => {
+  const root = makeTree({ 'docs/adr/ADR-0001-a.md': adr('A', 'status: accepted', npmNotice) });
+  const r = await withLoglevel(undefined, () => check(root));
+  assert.doesNotMatch(r.stdout, /^ {2}\| npm notice/m);
+  assert.match(r.stdout, /^ {2}\| the useful line$/m);
+});
+
+test('npm_config_loglevel: a level the caller set is kept', async () => {
+  const root = makeTree({ 'docs/adr/ADR-0001-a.md': adr('A', 'status: accepted', npmNotice) });
+  const r = await withLoglevel('notice', () => check(root));
+  assert.match(r.stdout, /^ {2}\| npm notice run x$/m);
+});
+
 test('trait conflict: exit 1, empty stdout, nothing ran', async () => {
   const root = makeTree({
     'docs/adr/trivoallan/ADR-0006-commits.md': adr('Commits', 'status: accepted', 'check: touch marker', ...traits('commits')),

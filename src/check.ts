@@ -24,7 +24,9 @@ export function runChecks(root: string): CheckResult[] {
         shell: true,
         cwd: root,
         // The command learns which ADR it enforces: the path of the `adr:` line.
-        env: { ...process.env, ONTRACK_ADR: adr.path },
+        // npm 12 prints `npm notice run` lines on every npx call; warn keeps
+        // them out of a failure's output, unless the caller chose a level.
+        env: { ...process.env, npm_config_loglevel: process.env.npm_config_loglevel ?? 'warn', ONTRACK_ADR: adr.path },
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
       });
