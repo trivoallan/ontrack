@@ -161,6 +161,14 @@ test('instructions --json: the decided traits, the pending ADRs, and the block a
   assert.ok(doc.block.includes(doc.hint));
 });
 
+test('instructions --json: an ADR with instructions and no traits has empty traits', async () => {
+  const root = makeTree({ 'docs/adr/local/ADR-0003-c.md': record('C', 'status: accepted', 'instructions:', '  - Do it.') });
+  const doc = (await run(root, ['instructions', '--json'])).json();
+  assert.deepEqual(doc.decided, [
+    { ref: 'local/ADR-0003-c', title: 'C', status: 'accepted', path: 'docs/adr/local/ADR-0003-c.md', traits: '', instructions: ['Do it.'] },
+  ]);
+});
+
 test('review --json: the kind of prompt, the ADRs it names, and the prompt of the text form', async () => {
   for (const [args, kind, adrs] of [
     [['ADR-0002-b'], 'review', [B]],

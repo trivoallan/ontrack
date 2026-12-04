@@ -57,7 +57,7 @@ export const adrJson = (adr: Adr): AdrJson => ({ ref: adr.ref, title: adr.title,
 export const instructionsJson = ({ decided, pending }: Instructions, hint: string, block: string): InstructionsDocument => ({
   $schema: schemaOf('instructions'),
   hint,
-  decided: decided.map((adr) => ({ ...adrJson(adr), traits: adr.traits.join('\n'), instructions: adr.instructions })),
+  decided: decided.map((adr) => ({ ...adrJson(adr), traits: (adr.traits ?? []).join('\n'), instructions: adr.instructions })),
   pending: pending.map(adrJson),
   block,
 });

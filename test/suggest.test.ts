@@ -78,8 +78,8 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
   assert.match(stdout, /Merge into one the candidates a single decision explains/);
   assert.match(stdout, /the highest number ever used in that directory, by a file there or one the git history shows deleted/);
   assert.match(stdout, /keys under a top-level key that no ADR in force uses/);
-  assert.match(stdout, /an ADR without traits does not reach it/);
-  assert.ok(stdout.endsWith('Then run `npx ontrack apply` to update AGENTS.md: an ADR without traits does not reach it.\n'));
+  assert.match(stdout, /an ADR with neither traits nor `instructions:` does not reach it/);
+  assert.ok(stdout.endsWith('Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.\n'));
 });
 
 test('suggest: the prompt matches the commands reference contract', () => {

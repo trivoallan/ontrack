@@ -316,14 +316,36 @@ test('a decided ADR prints its instructions under its YAML; json lists them', as
   assert.deepEqual(decided.map((a) => a.instructions), [['Name the scope.', 'Keep it short.'], []]);
 });
 
-test('instructions of a proposed ADR, or of an accepted ADR without traits, are not printed', async () => {
+test('instructions of a proposed ADR are not printed', async () => {
   const root = makeTree({
     'docs/adr/local/A.md': adr('A', 'status: proposed', 'instructions:', '  - Not printed.', 'traits:', '  a:'),
-    'docs/adr/local/B.md': adr('B', 'status: accepted', 'instructions:', '  - Not printed either.'),
   });
   const r = await instructions(root);
   assert.doesNotMatch(r.stdout, /printed/);
   assert.equal(r.code, 0);
+});
+
+test('an accepted ADR with instructions and no traits: heading then instructions, no YAML; json has empty traits', async () => {
+  const root = makeTree({
+    'docs/adr/local/A.md': adr('A', 'status: accepted', 'check: exit 0', 'instructions:', '  - Keep it in devDependencies.'),
+    'docs/adr/local/B.md': adr('B', 'status: accepted', 'instructions: []'),
+  });
+  const r = await instructions(root);
+  assert.match(r.stdout, /\n### A \(local\/A\)\n\n- Keep it in devDependencies\.\n\n<!-- ontrack:end -->/);
+  assert.doesNotMatch(r.stdout, /```|local\/B/);
+  assert.equal(r.code, 0);
+  const { decided } = buildInstructions(root);
+  assert.deepEqual(decided.map((a) => [a.ref, a.traits, a.instructions]), [['local/A', null, ['Keep it in devDependencies.']]]);
+});
+
+test('an ADR with instructions and no traits takes no part in trait conflicts', async () => {
+  const root = makeTree({
+    'docs/adr/local/A.md': adr('A', 'status: accepted', 'instructions:', '  - First.'),
+    'docs/adr/local/B.md': adr('B', 'status: accepted', 'instructions:', '  - Second.', 'traits:', '  b: x'),
+  });
+  const r = await instructions(root);
+  assert.equal(r.code, 0);
+  assert.match(r.stdout, /### A \(local\/A\)\n\n- First\.\n\n### B \(local\/B\)\n\n```yaml\nb: x\n```\n\n- Second\.\n/);
 });
 
 test('inline instructions on an accepted ADR: exit 1, E208, the file is named', async () => {

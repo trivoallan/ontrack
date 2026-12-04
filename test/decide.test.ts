@@ -76,7 +76,7 @@ test('decide: the steps, in order', async () => {
   assert.match(stdout, /`AskUserQuestion`/);
   assert.match(stdout, /`status: accepted`, `supersedes: \[\]`/);
   assert.match(stdout, /keys under a top-level key that no ADR in force uses/);
-  assert.match(stdout, /an ADR without traits does not reach AGENTS.md/);
+  assert.match(stdout, /an ADR with neither traits nor `instructions:` does not reach AGENTS.md/);
   assert.match(stdout, /a fact with no alternative is not a decision/);
   assert.ok(stdout.includes(NUMBERING));
 });

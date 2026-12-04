@@ -38,7 +38,7 @@
           },
           "traits": {
             "type": "string",
-            "description": "The decided traits, as YAML."
+            "description": "The decided traits, as YAML; empty when it has none."
           },
           "instructions": {
             "type": "array",
