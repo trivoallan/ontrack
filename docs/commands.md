@@ -791,14 +791,22 @@ Once the review ends, whether every ADR is ruled or the user stops, list the rul
 When a track revises a convention you already ruled, `plan` reports the ADR
 as `revised`, and the ruling must be taken again. Naming that ADR prints the
 prompt for it: the agent compares your copy with the track's, keeps the
-ruling where the convention did not move, and proposes one where it did. It is
-the same text for every ADR, apart from its path, its title, the path of the
-track's copy and the two revisions:
+ruling where the convention did not move, and proposes one where it did.
+Before the steps, it lists what changed at each revision, as the track's copy
+says in its `- Revision N:` items (see
+[File formats](file-formats.md#what-changed-at-each-revision)), so you can
+read what to rule on again without opening the ADR. A revision the copy does
+not list is said so. The rest is the same text for every ADR, apart from its
+path, its title, the path of the track's copy and the two revisions:
 
 ~~~
 Rule again one architecture decision record of this repository: `docs/adr/trivoallan/ADR-0012-delivery.md` (Delivery).
 
 Its track has revised the convention: this repository ruled on revision 1, and `node_modules/trivoallan/adr/ADR-0012-delivery.md` asks revision 2. The ruling stands until it is taken again. Propose the new ruling; the user decides. Where the track's copy itself says how to rule, it prevails over this prompt.
+
+What changed in the convention, as the track's copy lists it:
+
+- Revision 2: a new key, `delivery.release_notes`. Rule on it.
 
 1. Read both files in full: the repository's copy, which holds the ruling, and the track's copy, which holds the convention as it stands now. Edit neither the track's copy nor any other ADR.
 2. List what moved in the convention between the two: every key under `traits:` added, removed or renamed, every set of allowed values that changed, and every recommendation that changed. Leave out what only the ruling changed. If nothing that moved touches the ruling, say so in one line.

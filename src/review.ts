@@ -3,12 +3,14 @@
 // repository does not hold yet; to rule again the ruled ADRs whose
 // track revised the convention; or, for a named `accepted` ADR, to supersede it. The prompt is fixed text plus paths, titles and references:
 // everything specific to a convention is in its ADR, which the agent reads.
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { qualify, readAdrs, supersededBy } from './instructions.ts';
 import type { Adr } from './instructions.ts';
 import { buildPlan } from './plan.ts';
 import type { Plan } from './plan.ts';
 import { OntrackError } from './errors.ts';
+import { revisionNotes } from './revision.ts';
 
 const stem = (adr: Adr) => adr.ref.slice(adr.ns.length + 1);
 const sorted = (root: string) => readAdrs(root).sort((a, b) => a.ref.localeCompare(b.ref));
@@ -99,8 +101,11 @@ ${adrs.map(({ path: file, title }) => `   - \`${file}\`${title ? ` (${title})` :
 `;
 }
 
-/** A ruled ADR whose track ships a later revision of the convention. */
-export type Revised = { adr: Adr; track: string; from: number; to: number };
+/**
+ * A ruled ADR whose track ships a later revision of the convention. `notes`
+ * holds what the track's copy says changed at each revision after `from`.
+ */
+export type Revised = { adr: Adr; track: string; from: number; to: number; notes: ReturnType<typeof revisionNotes> };
 
 /**
  * The ruled ADRs whose track has revised the convention, in reference order.
@@ -115,8 +120,10 @@ export function revisedAdrs(root: string, plan: Plan = tracksPlan(root)): Revise
         const paths = [`docs/adr/${track.namespace}/${planned.name}`, `docs/adr/${planned.name}`];
         const adr = adrs.find((a) => paths.includes(a.path) && a.status !== 'proposed');
         if (!adr) return [];
-        const copy = path.relative(root, path.join(track.adrDir, planned.name)).split(path.sep).join('/');
-        return [{ adr, track: copy, from: planned.from as number, to: planned.to as number }];
+        const file = path.join(track.adrDir, planned.name);
+        const copy = path.relative(root, file).split(path.sep).join('/');
+        const [from, to] = [planned.from as number, planned.to as number];
+        return [{ adr, track: copy, from, to, notes: revisionNotes(readFileSync(file, 'utf8'), from, to) }];
       }),
     )
     .sort((a, b) => a.adr.ref.localeCompare(b.adr.ref));
@@ -191,10 +198,15 @@ ${TRACKING}`;
 }
 
 /** The contract prompt to rule one revised ADR again (see docs/commands.md). */
-export function formatRevision({ adr, track, from, to }: Revised): string {
+export function formatRevision({ adr, track, from, to, notes }: Revised): string {
+  const changes = notes.map(({ revision, note }) => `- Revision ${revision}: ${note ?? "the track's copy does not say; read it in full."}`);
   return `Rule again one architecture decision record of this repository: ${named(adr)}.
 
 Its track has revised the convention: this repository ruled on revision ${from}, and \`${track}\` asks revision ${to}. The ruling stands until it is taken again. Propose the new ruling; the user decides. Where the track's copy itself says how to rule, it prevails over this prompt.
+
+What changed in the convention, as the track's copy lists it:
+
+${changes.join('\n')}
 
 ${RULE_AGAIN}
 ${TRACKING}`;

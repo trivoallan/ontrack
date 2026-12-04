@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readRevision, compareRevision, readTitle, setRevision } from '../src/revision.ts';
 import { instructionTexts, readCheckLine, readInstructionLines, readInstructions, setInstructionLines } from '../src/revision.ts';
+import { revisionNotes } from '../src/revision.ts';
 
 const adr = (...frontmatter: string[]) => ['---', ...frontmatter, '---', '', '# Title', ''].join('\n');
 
@@ -235,4 +236,25 @@ test('setInstructionLines: replace, insert after check or revision, remove; E209
   assert.equal(setInstructionLines(adr('revision: 1', 'instructions:', '  - A.', 'traits:'), null), adr('revision: 1', 'traits:'));
   assert.equal(readCheckLine(setInstructionLines(adr('check: exit 0'), lines)), 'check: exit 0');
   assert.throws(() => setInstructionLines('no frontmatter', lines), (e: Error & { code?: string }) => e.code === 'E209');
+});
+
+test('revisionNotes: the items after from, up to to, joined with their indented continuation', () => {
+  const text = [
+    '---', 'revision: 4', '---', '', '# T', '',
+    '**Revisions.**', '',
+    '- Revision 2: two.',
+    '- Revision 3: three,',
+    '  continued.',
+    '- Revision 3: a second item for 3 is ignored.',
+    '* Revision 4: four.',
+    '',
+    '  - Revision 5: indented, not an item.',
+    '',
+  ].join('\n');
+  assert.deepEqual(revisionNotes(text, 2, 4), [
+    { revision: 3, note: 'three, continued.' },
+    { revision: 4, note: 'four.' },
+  ]);
+  assert.deepEqual(revisionNotes(text, 4, 5), [{ revision: 5, note: null }]);
+  assert.deepEqual(revisionNotes('no list', 1, 2), [{ revision: 2, note: null }]);
 });
