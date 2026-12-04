@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { main } from '../src/cli.ts';
 import type { Command } from '../src/cli.ts';
@@ -45,7 +45,7 @@ test('plan --json: every ADR of every track, the unchanged ones too, and the exi
   assert.equal(r.code, 2);
   assert.equal(r.stderr, '');
   const doc = r.json();
-  assert.deepEqual(Object.keys(doc), ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'agents', 'pending']);
+  assert.deepEqual(Object.keys(doc), ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'agents', 'visibility', 'pending']);
   assert.equal(doc.$schema, 'https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/plan.schema.json');
   assert.deepEqual(doc.tracks, [
     {
@@ -57,15 +57,17 @@ test('plan --json: every ADR of every track, the unchanged ones too, and the exi
       ],
       rename: null,
       migration: [],
+      visibility: null,
     },
   ]);
+  assert.equal(doc.visibility, null);
   assert.equal(doc.pending, true);
   assert.ok(doc.agents.every((line: string) => line.startsWith('AGENTS.md: ')));
 });
 
 test('plan --json with no track: no track, and no hint on standard error', async () => {
   const r = await run(makeTree({ 'package.json': '{}' }), ['plan', '--json']);
-  assert.deepEqual(r.json(), { $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], agents: [], pending: false });
+  assert.deepEqual(r.json(), { $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], agents: [], visibility: null, pending: false });
   assert.equal(r.stderr, '');
   assert.equal(r.code, 0);
 });
@@ -77,7 +79,18 @@ test('plan --json: a rename and a migration are told as data', async () => {
   });
   const [track, own] = (await run(root, ['plan', '--json'])).json().tracks;
   assert.deepEqual(track.rename, { from: 'docs/adr/old/', to: 'docs/adr/engineering/' });
-  assert.deepEqual(own, { namespace: 'local', adrs: [], rename: null, migration: ['mine.md'] });
+  assert.deepEqual(own, { namespace: 'local', adrs: [], rename: null, migration: ['mine.md'], visibility: null });
+});
+
+test('plan --json: the visibility of each track and of the repository', async () => {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr(1) } } });
+  const manifest = `${root}/node_modules/platform/package.json`;
+  writeFileSync(manifest, JSON.stringify({ name: 'platform', ontrack: { adr: 'adr', visibility: 'private' } }));
+  const doc = (await run(root, ['plan', '--json'])).json();
+  assert.equal(doc.tracks[0].visibility, 'private');
+  assert.equal(doc.visibility, null);
+  writeFileSync(`${root}/package.json`, JSON.stringify({ devDependencies: { platform: '1' }, ontrack: { visibility: 'public' } }));
+  assert.equal((await run(root, ['plan', '--json'])).json().visibility, 'public');
 });
 
 test('apply --json: the actions, what remains, and what is left to rule', async () => {
@@ -244,10 +257,10 @@ test('schemas: each published file is the one derived from its model, and schema
 test('schemas: every key is required, and a key a later version adds is let through', async () => {
   const { documentJsonSchema } = await import('../src/documents.ts');
   const schema = documentJsonSchema('plan') as any;
-  assert.deepEqual(schema.required, ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'agents', 'pending']);
+  assert.deepEqual(schema.required, ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'agents', 'visibility', 'pending']);
   assert.doesNotMatch(JSON.stringify(schema), /additionalProperties/);
   // The model itself refuses the unknown key: that is what the tests above rely on.
-  assert.equal(documents.plan.model.safeParse({ $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], agents: [], pending: false, extra: 1 }).success, false);
+  assert.equal(documents.plan.model.safeParse({ $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], agents: [], visibility: null, pending: false, extra: 1 }).success, false);
 });
 
 test('$schema: a document names its own schema, whose $id is that address, and no other schema takes it', async () => {

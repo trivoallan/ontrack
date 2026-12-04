@@ -4,6 +4,7 @@ import { compareRevision, instructionTexts, readCheckLine, readInstructionLines,
 import type { Comparison } from './revision.ts';
 import { discoverTracks } from './tracks.ts';
 import type { Track } from './tracks.ts';
+import type { Visibility } from './schemas.ts';
 import { OntrackError } from './errors.ts';
 
 /** The namespace of the ADRs a repository writes for itself. */
@@ -42,8 +43,11 @@ export type PlannedAdr = {
   instructions?: InstructionsChange;
   status?: string | null;
 };
-/** `rename` is the namespace of the folder `apply` moves to `docs/adr/<namespace>/`, when the alias changed. */
-export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string };
+/**
+ * `rename` is the namespace of the folder `apply` moves to `docs/adr/<namespace>/`,
+ * when the alias changed. `visibility` is the one the track declares.
+ */
+export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string; visibility?: Visibility | null };
 export type Plan = TrackPlan[];
 
 const ORDER: Category[] = ['revised', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged'];
@@ -111,7 +115,7 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     adrs.push({ name: file, category: 'removed', title: readTitle(local, stem(file)), status: readStatus(local) });
   }
   adrs.sort((a, b) => a.name.localeCompare(b.name));
-  return { namespace: track.namespace, adrDir: track.adrDir, adrs, migration, ...(rename ? { rename } : {}) };
+  return { namespace: track.namespace, adrDir: track.adrDir, adrs, migration, ...(rename ? { rename } : {}), visibility: track.visibility };
 }
 
 const rel = (dir: string) => `docs/adr/${dir}/`;
@@ -172,6 +176,20 @@ export function hasPendingChanges(plan: { adrs: { category: Category }[]; migrat
   );
 }
 
+/**
+ * What `plan` says of a track's visibility against the repository's, or null
+ * when there is nothing to say: only a private track in a repository that is
+ * public, or that declares nothing, is reported.
+ */
+export function visibilityNote(track: { visibility?: Visibility | null }, repository: Visibility | null): string | null {
+  if (track.visibility !== 'private' || repository === 'private') return null;
+  return repository === 'public' ? 'private track, public repository' : "private track; declare this repository's visibility in its package.json";
+}
+
+/** True when a private track is imported into a public repository: a finding that makes `plan` exit with 2. */
+export const exposed = (plan: { visibility?: Visibility | null }[], repository: Visibility | null): boolean =>
+  repository === 'public' && plan.some((t) => t.visibility === 'private');
+
 export const stem = (file: string) => file.replace(/\.md$/, '');
 export const row = (category: string, text: string) => `  ${category.padEnd(12)}  ${text}`;
 /** An ADR's name, followed by its title when the name carries no slug of its own. */
@@ -195,9 +213,11 @@ export const changeLines = (adr: PlannedAdr): string[] => [
 
 /**
  * The contract output (see docs/commands.md). With `all`, the unchanged ADRs
- * get a line too and every ADR line carries the repository's status.
+ * get a line too and every ADR line carries the repository's status. With
+ * `visibility`, the repository's, a track's lines end with its visibility line
+ * when it has one; `apply` leaves it out of its standard output.
  */
-export function formatPlan(plan: Plan, { all = false } = {}): string {
+export function formatPlan(plan: Plan, { all = false, visibility }: { all?: boolean; visibility?: { repository: Visibility | null } } = {}): string {
   const lines: string[] = plan.some((s) => s.namespace !== OWN) ? [] : ['no track found'];
   for (const track of plan) {
     const counts = ORDER.map((category): [Category, number] => [
@@ -219,6 +239,8 @@ export function formatPlan(plan: Plan, { all = false } = {}): string {
       lines.push(`migration: ${n} file${n === 1 ? '' : 's'} docs/adr/ → docs/adr/${track.namespace}/`);
       for (const file of track.migration) lines.push(row('move', file));
     }
+    const note = visibility && visibilityNote(track, visibility.repository);
+    if (note) lines.push(`  visibility: ${note}`);
   }
   return `${lines.join('\n')}\n`;
 }

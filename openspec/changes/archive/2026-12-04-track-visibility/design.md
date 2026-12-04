@@ -48,7 +48,7 @@ Alternative considered: `internal` as a third value. It reads like `private` for
 Alternatives considered: leaving `apply` silent, as for `plan`'s other findings, which leaves the case of someone who runs `apply` alone; refusing to copy unless forced, the only place ontrack would refuse a write the user asked for.
 
 ### A local ADR: a repository's properties are declared, not guessed
-The rule above is broader than this change: any later property ontrack needs about a repository (who can read it, where it is published) is read from what the repository declares, and `plan` stays offline. It is recorded as an ADR of `docs/adr/local/`, through `npx ontrack decide`, with an instruction so that agents see it in `AGENTS.md`, rather than only in this archived design.
+The rule above is broader than this change: any later property ontrack needs about a repository (who can read it, where it is published) is read from what the repository declares, and `plan` stays offline. It is recorded as an ADR of `docs/adr/local/`, through `npx ontrack decide`, rather than only in this archived design. It carries no instruction: it guides ontrack's own design, not the agents working in the repository.
 
 ### The line comes last in the track's lines
 It is about the whole track, not one ADR, and appears after the ADR, check, instructions, rename and migration lines so that the summary line stays first and unchanged.

@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ZodError } from 'zod';
-import { ontrackKey, projectManifest, trackManifest } from './schemas.ts';
+import { ontrackKey, projectManifest, projectOntrack, trackManifest } from './schemas.ts';
+import type { Visibility } from './schemas.ts';
 import { OntrackError } from './errors.ts';
 
 /** An installed package that ships ADRs. The npm alias is the namespace. */
 export type Track = {
   namespace: string;
   declaredNamespace: string | null;
+  /** Who can read the track's ADRs, as its `ontrack` key declares it. */
+  visibility: Visibility | null;
   packageName: string;
   adrDir: string;
 };
@@ -69,7 +72,7 @@ export function discoverTracks(projectRoot: string): Track[] {
       const field = key.error.issues[0].path.join('.');
       throw new OntrackError('E109', `track "${alias}" has no "${field}" string in its ontrack key`);
     }
-    const { adr, namespace } = key.data;
+    const { adr, namespace, visibility } = key.data;
     const adrDir = path.resolve(pkgDir, adr);
     const inside = path.relative(pkgDir, adrDir);
     if (inside.startsWith('..') || path.isAbsolute(inside)) {
@@ -79,10 +82,25 @@ export function discoverTracks(projectRoot: string): Track[] {
     tracks.push({
       namespace: alias,
       declaredNamespace: namespace ?? null,
+      visibility: visibility ?? null,
       packageName: pkg.data.name,
       adrDir,
     });
   }
 
   return tracks.sort((a, b) => a.namespace.localeCompare(b.namespace));
+}
+
+/**
+ * Who can read the repository, as the `ontrack` key of its own package.json
+ * declares it; null when it declares nothing, or when the file cannot be read
+ * (discoverTracks reports that). Never guessed from anything else.
+ */
+export function repositoryVisibility(projectRoot: string): Visibility | null {
+  try {
+    const parsed = projectOntrack.safeParse(readJson(path.join(projectRoot, 'package.json')));
+    return (parsed.success && parsed.data.ontrack?.visibility) || null;
+  } catch {
+    return null;
+  }
 }
