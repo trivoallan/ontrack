@@ -19,19 +19,24 @@ In-force ADRs read: engineering/ADR-0003 (monolithic), ADR-0005 (zod at the boun
 
 ## Decisions
 
-### One key, `ontrack.audience`, on both sides
+### One key, `ontrack.visibility`, on both sides
 The track declares it in the `ontrack` key it already has. The repository declares it in an `ontrack` key in its own `package.json`. The meaning is the same on both sides: who can read this package's content. A repository that is itself a track, and imports others, declares it once.
 
 Alternatives considered:
 - A separate `.ontrack.json` or a field outside `ontrack` for the repository: one more file or key to learn, for one value.
 - A trait in an ADR, such as `docs.audience`: governance reads traits without interpreting them, and the track that would carry it is not ontrack's.
 
+### Named `visibility`
+It is the word GitHub and GitLab use for a public or private repository, so a maintainer meets it at the moment that matters: when they make a repository public. Its values are theirs.
+
+Alternatives considered: `audience`, which echoes the engineering track's `docs.audience` but reads as an intended readership rather than a confidentiality; `readers`, exact but unusual; `confidentiality`, which calls for other values (`internal`, `confidential`).
+
 ### Values `public` and `private`, anything else undeclared
 Two values cover the question, which is whether content can leave the organisation. Like `namespace`, a value that is not one of them counts as undeclared rather than failing discovery, so a typo cannot stop `plan`.
 
 Alternative considered: `internal` as a third value. It reads like `private` for this check, and adds a value nobody compares yet.
 
-### The repository's audience is declared, never guessed
+### The repository's visibility is declared, never guessed
 `"private": true` in `package.json` only stops `npm publish`; many public applications set it. A licence says who may reuse, not who can read. A git remote needs the network to tell its visibility. A wrong guess would either warn every public application or stay silent on the case that matters.
 
 ### A private track in a public repository exits with `2`; an undeclared repository does not
@@ -42,8 +47,8 @@ It is about the whole track, not one ADR, and appears after the ADR, check, inst
 
 ## Risks / Trade-offs
 
-- [A repository declares `private` and is later made public] → `plan` cannot see it. The docs say to change the key when the visibility changes, and a public track's audience costs nothing to declare.
-- [Tracks do not declare an audience] → nothing changes for them. `docs/file-formats.md` recommends declaring it, and the engineering track can lead by example.
+- [A repository declares `private` and is later made public] → `plan` cannot see it. The docs say to change the key when the visibility changes, and a public track's visibility costs nothing to declare.
+- [Tracks do not declare a visibility] → nothing changes for them. `docs/file-formats.md` recommends declaring it, and the engineering track can lead by example.
 - [The line asking an undeclared repository to declare is ignored] → it is printed on every run. If it proves too easy to ignore, a later change can make it exit `2`.
 
 ## Migration Plan
@@ -52,5 +57,4 @@ None: both keys are optional, and their absence keeps today's behaviour.
 
 ## Open Questions
 
-- Is `audience` the right name, next to the engineering track's `docs.audience`, which also uses `public`? It is the same idea, so the name helps.
-- Should `apply` print the audience line too, since it is where the copy actually happens? This design keeps `apply` unchanged.
+- Should `apply` print the visibility line too, since it is where the copy actually happens? This design keeps `apply` unchanged.

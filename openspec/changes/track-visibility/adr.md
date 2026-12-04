@@ -4,7 +4,7 @@
 
 - Date: 2026-12-04
 - Reviewer: Tristan Rivoallan
-- Change: track-audience
+- Change: track-visibility
 
 ## In-Force ADR Context Reviewed
 
@@ -15,4 +15,4 @@
 
 ## Repository-Level ADRs Created
 
-- None yet. If the proposal is accepted, the choice of declaring a repository's audience rather than inferring it may deserve a local ADR; to be decided in review.
+- None yet. If the proposal is accepted, the choice of declaring a repository's visibility rather than inferring it may deserve a local ADR; to be decided in review.
