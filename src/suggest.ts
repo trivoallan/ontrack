@@ -6,6 +6,7 @@ import { readAdrs } from './instructions.ts';
 import type { Adr } from './instructions.ts';
 import { NUMBERING, newAdrs, tracksPlan } from './review.ts';
 import type { NewAdr } from './review.ts';
+import { repositoryVisibility } from './tracks.ts';
 
 const titled = (file: string, title: string | null) => `\`${file}\`${title ? ` (${title})` : ''}`;
 
@@ -25,12 +26,34 @@ const STEPS = `1. ${READ_RULES}
 7. For each candidate the user agrees to: ${WRITE_ADR}
 `;
 
-/** What the prompt lists: the ADRs here, in reference order, and those the tracks would import. Unreadable tracks give none to import. */
-export function suggestInputs(root: string): { held: Adr[]; fresh: NewAdr[] } {
+/**
+ * What the prompt lists: the ADRs here, in reference order, and those the
+ * tracks would import. Unreadable tracks give none to import. `undeclared`
+ * names the tracks that declare themselves private while the repository
+ * declares no visibility, in alias order; empty when it declares one.
+ */
+export function suggestInputs(root: string): { held: Adr[]; fresh: NewAdr[]; undeclared: string[] } {
+  const plan = tracksPlan(root);
   return {
     held: readAdrs(root).sort((a, b) => a.ref.localeCompare(b.ref)),
-    fresh: newAdrs(root, tracksPlan(root)),
+    fresh: newAdrs(root, plan),
+    undeclared:
+      repositoryVisibility(root) === null
+        ? plan.filter((t) => t.visibility === 'private').map((t) => t.namespace).sort((a, b) => a.localeCompare(b))
+        : [],
   };
+}
+
+/**
+ * The paragraph that asks the agent to propose the repository's visibility,
+ * when private tracks are imported and the repository declares none
+ * (trivoallan/ontrack#296). ontrack guesses nothing (local/ADR-0031): the
+ * agent finds out, and the user agrees.
+ */
+export function visibilityRequest(undeclared: string[]): string {
+  const names = undeclared.map((n) => `\`${n}\``).join(', ');
+  const [subject, whose] = undeclared.length === 1 ? [`The track ${names} declares itself`, 'its'] : [`The tracks ${names} declare themselves`, 'their'];
+  return `${subject} private, and this repository's package.json declares no visibility: until it does, \`npx ontrack plan\` cannot tell whether ${whose} ADRs become public here. Find out who can read this repository, from the forge for instance, and propose to the user, apart from the candidates and even when none is left, to declare it under the \`ontrack\` key of its package.json: \`"visibility": "public"\` or \`"visibility": "private"\`, with your evidence. Write it only when the user agrees, then run \`npx ontrack plan\`.`;
 }
 
 /** The lists of ADRs here and to import, and what they mean, shared by `suggest` and `decide`. */
@@ -51,10 +74,11 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 }
 
 /** The contract prompt of `suggest` (see docs/commands.md). */
-export function formatSuggest(held: Adr[], fresh: NewAdr[]): string {
+export function formatSuggest(held: Adr[], fresh: NewAdr[], undeclared: string[] = []): string {
+  const request = undeclared.length === 0 ? '' : `${visibilityRequest(undeclared)}\n\n`;
   return `Audit this repository for the decisions it holds and has not recorded as architecture decision records, then record the ones the user agrees to. This is done once, when the repository adopts ontrack: a decision taken from now on is recorded by the change that takes it.
 
 ${adrLists(held, fresh)}
 
-${STEPS}`;
+${request}${STEPS}`;
 }

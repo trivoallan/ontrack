@@ -939,6 +939,19 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 - The ADRs here are those of `instructions`, in reference order, each with its path, its title when it has one, and its status. The ADRs to import are those `plan` reports as `new`, by the path `apply` would give them. An empty list is one line: "The repository holds no ADR.", "Its tracks would import no ADR.".
 - When the tracks cannot be read (no `package.json`, a dependency not installed), there is no ADR to import, and no error.
 - At most five candidates: run `suggest` again for the next ones.
-- The prompt names no convention, tool or value of its own: it is fixed text, paths, titles and statuses.
+- When a track declares itself private and the repository's package.json
+  declares no `visibility` under its `ontrack` key, one more paragraph comes
+  before step 1. It names the private tracks and asks the agent to find out
+  who can read the repository, from the forge for instance, and to propose the
+  key to you with its evidence, even when there is no candidate. The agent
+  writes it only once you agree, then runs `npx ontrack plan`, which then
+  knows whether the track's ADRs become public here. ontrack guesses nothing
+  (local/ADR-0031):
+
+  ~~~
+  The track `platform` declares itself private, and this repository's package.json declares no visibility: until it does, `npx ontrack plan` cannot tell whether its ADRs become public here. Find out who can read this repository, from the forge for instance, and propose to the user, apart from the candidates and even when none is left, to declare it under the `ontrack` key of its package.json: `"visibility": "public"` or `"visibility": "private"`, with your evidence. Write it only when the user agrees, then run `npx ontrack plan`.
+  ~~~
+
+- The prompt names no convention, tool or value of its own: it is fixed text, paths, titles and statuses, and the aliases of the private tracks.
 
 Any change to this prompt goes through this page first.
