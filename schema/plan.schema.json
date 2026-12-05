@@ -180,13 +180,29 @@
               "type": "string"
             },
             "description": "The files to move into the folder of the namespace."
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "private"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who can read the track, as its `ontrack` key declares it; null when undeclared."
           }
         },
         "required": [
           "namespace",
           "adrs",
           "rename",
-          "migration"
+          "migration",
+          "visibility"
         ]
       }
     },
@@ -276,6 +292,21 @@
       },
       "description": "The lines about AGENTS.md, as the text form prints them."
     },
+    "visibility": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Who can read the repository, as the `ontrack` key of its package.json declares it; null when undeclared."
+    },
     "pending": {
       "type": "boolean",
       "description": "True when the exit code is 2."
@@ -288,6 +319,7 @@
     "unresolved",
     "unknownStatus",
     "agents",
+    "visibility",
     "pending"
   ]
 }

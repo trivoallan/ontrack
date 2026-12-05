@@ -420,13 +420,29 @@
               "type": "string"
             },
             "description": "The files to move into the folder of the namespace."
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "private"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who can read the track, as its `ontrack` key declares it; null when undeclared."
           }
         },
         "required": [
           "namespace",
           "adrs",
           "rename",
-          "migration"
+          "migration",
+          "visibility"
         ]
       },
       "description": "The tracks of `plan --json`, once the actions are done."

@@ -123,11 +123,12 @@ same way:
 
 | Key | Value |
 | --- | --- |
-| `tracks` | One entry per track, then one for `local` when your own ADRs have to move: `namespace`, `adrs` (every ADR of the track, the unchanged ones too), `rename` (`{ "from", "to" }`, two folders, or `null`), `migration` (the files to move) |
+| `tracks` | One entry per track, then one for `local` when your own ADRs have to move: `namespace`, `adrs` (every ADR of the track, the unchanged ones too), `rename` (`{ "from", "to" }`, two folders, or `null`), `migration` (the files to move), `visibility` (`public`, `private`, or `null` when the track declares none) |
 | `own` | Your own ADRs, those of `docs/adr/local/` that no track ships, sorted by reference, each [an ADR of the repository](#an-adr-of-the-repository) |
 | `unresolved` | One entry per `supersedes:` entry that designates no ADR: `ref` (the ADR that holds it), `name` (the entry, as written) |
 | `unknownStatus` | One entry per ADR whose status is not `proposed`, `accepted` or `rejected`: `ref` (the ADR), `status` (as written, or `null` when it has none) |
 | `agents` | The [lines about `AGENTS.md`](error-messages.md#lines-about-agentsmd), as the text prints them |
+| `visibility` | Your repository's visibility, as the `ontrack` key of its `package.json` declares it: `public`, `private`, or `null` |
 | `pending` | `true` when the exit code is `2` |
 
 `--all` changes nothing: the document always holds every ADR. With no track,
@@ -308,6 +309,15 @@ next: 3 proposed ADRs, ruled when you choose: the repository works as it is
 
 Once no ADR is `proposed`, the first line counts the ruled ADRs that remain
 `revised` instead, without the `check` line: `next: 2 revised ADRs to rule again`.
+
+Before anything else, `apply` warns on stderr about each track that declares
+`"visibility": "private"` while your repository declares `public`, or nothing
+(see [File formats](file-formats.md#visibility)). It still copies the ADRs,
+in a dry run too, and standard output and the exit code are unchanged:
+
+```
+warning: platform: private track, public repository
+```
 
 ## `ontrack check`
 
@@ -553,11 +563,12 @@ Each ADR that is not up to date falls in one category:
 | `instructions` | Up to date, same `check:` line, but the track's `instructions:` lines differ from yours |
 
 `plan` also reports files to move from a flat `docs/adr/` layout: a track's
-ADRs to `docs/adr/<alias>/`, your own to `docs/adr/local/`. It reports the `supersedes:` entries that designate no ADR, and the state of the instructions block in `AGENTS.md`
-(`missing` or `out of date`).
+ADRs to `docs/adr/<alias>/`, your own to `docs/adr/local/`. It reports the `supersedes:` entries that designate no ADR, the state of the instructions block in `AGENTS.md`
+(`missing` or `out of date`), and a private track imported into a repository that is public or does not declare its
+[visibility](file-formats.md#visibility).
 
 **Exit code.** `0` when every ADR is unchanged, or when there is no track at
-all. `2` for any other category, a migration, a rename, a `supersedes:` entry that designates no ADR, or a instructions block to write.
+all. `2` for any other category, a migration, a rename, a `supersedes:` entry that designates no ADR, an instructions block to write, or a private track in a public repository.
 
 **Options.**
 
@@ -633,6 +644,7 @@ migration: 5 files docs/adr/ → docs/adr/platform/
 - A rename, when the track was installed under another alias before: the track has no `docs/adr/<alias>/`, and exactly one other folder of `docs/adr/` (not `local`, not the alias of an installed track) holds at least one file the track ships. The ADRs are classified against that folder, as if the rename were done, and the ADR lines are followed by `rename: docs/adr/<old>/ → docs/adr/<alias>/`. It counts as a change to make: exit code `2`. Two folders that could be the old one for a track, or one folder that could be the old one for two tracks, make `plan` fail with exit code `1`.
 - A flat-layout migration (`docs/adr/<file>` that belongs to the track but is not under `docs/adr/<alias>/`) is always shown: `migration: <n> file(s) docs/adr/ → docs/adr/<alias>/`, then one `move` line per file.
 - Your own ADRs live in `docs/adr/local/`. Those still placed directly in `docs/adr/` (the root files no track ships) are shown the same way, after the last track: `migration: <n> file(s) docs/adr/ → docs/adr/local/`, then one `move` line per file.
+- The last line of a track whose `ontrack` key declares `"visibility": "private"` (see [File formats](file-formats.md#visibility)): `  visibility: private track, public repository` when your `package.json` declares `"ontrack": { "visibility": "public" }`, which counts as a change to make (exit code `2`); `  visibility: private track; declare this repository's visibility in its package.json` when it declares none, which does not change the exit code. Nothing when your repository declares `private`, or the track does not declare `private`. With or without `--all`.
 - With `--all`, the unchanged ADRs get a line too, so every ADR has one, sorted by name whatever its category. Each ADR line then carries a status between the category and the name: the category in its 12-character column, two spaces, the verdict in a 10-character column, two spaces, then the name and the rest of the line as above. The summary line, the `- ` and `+ ` lines, the migration lines and the exit code do not change.
 - The status is the `status:` of your copy, never the track's: the first `status:` line at column zero in its frontmatter, without a trailing `# comment`. It is `-` when you have no copy yet (a `new` ADR), when the copy has no recognizable frontmatter, or when it states no status.
 - After the last track, the `supersedes:` entries of your `accepted` ADRs that designate no ADR: `supersedes: <n> reference(s) to no ADR`, then one line per entry, sorted by reference: two spaces, `unresolved` in the 12-character column, two spaces, the reference of the ADR that holds it, ` supersedes `, and the entry as written. An entry designates an ADR by its `adr:` identifier, or else its file name without `.md`, prefixed by `<namespace>/` when it is not in the same folder: `ADR-0022` or `local/ADR-0022`, not `ADR-0022-a-package-of-questions-is-called-a-track`. Each one counts as a change to make: exit code `2`.

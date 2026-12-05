@@ -563,3 +563,37 @@ test('only instructions to synchronize: dry run writes nothing, apply writes the
   await run(root, 'apply');
   assert.match(read(root, 'AGENTS.md'), /```\n\n- Write in French\.\n\n/);
 });
+
+// "Visibility warning"
+
+/** Track `platform` ships two new ADRs and declares `track`; the project declares `repository` (undefined: nothing). */
+function visible(track: string, repository: string | undefined) {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr(1), 'B.md': adr(1) } } });
+  writeFileSync(path.join(root, 'node_modules/platform/package.json'), JSON.stringify({ name: 'platform', ontrack: { adr: 'adr', visibility: track } }));
+  const manifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+  if (repository !== undefined) manifest.ontrack = { visibility: repository };
+  writeFileSync(path.join(root, 'package.json'), JSON.stringify(manifest));
+  return root;
+}
+
+test('visibility: a private track in a public repository is warned about first; the ADRs are still written', async () => {
+  const warned = visible('private', 'public');
+  const r = await run(warned, 'apply');
+  assert.ok(r.stderr.startsWith('warning: platform: private track, public repository\n'), r.stderr);
+  assert.ok(existsSync(path.join(warned, 'docs/adr/platform/A.md')) && existsSync(path.join(warned, 'docs/adr/platform/B.md')));
+  // Standard output and the exit code are those of the same run without the warning.
+  const quiet = await run(visible('private', 'private'), 'apply');
+  assert.equal(r.stdout, quiet.stdout);
+  assert.equal(r.code, quiet.code);
+});
+
+test('visibility: an undeclared repository is asked to declare, in a dry run too', async () => {
+  const r = await run(visible('private', undefined), 'apply', '--dry-run');
+  assert.ok(r.stderr.startsWith("warning: platform: private track; declare this repository's visibility in its package.json\n"), r.stderr);
+});
+
+test('visibility: no warning for a private repository or a public track', async () => {
+  for (const [track, repository] of [['private', 'private'], ['public', 'public'], ['public', undefined]] as const) {
+    assert.doesNotMatch((await run(visible(track, repository), 'apply')).stderr, /warning:/, `${track} in ${repository}`);
+  }
+});
