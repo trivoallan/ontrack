@@ -6,6 +6,9 @@ status: accepted
 date: 2026-12-04
 authors: [Tristan Rivoallan]
 supersedes: []
+instructions:
+  - When an ontrack command needs a property of the repository it runs in, read it from the `ontrack` key of that repository's package.json. Never infer it from `"private"`, a licence, a git remote, a forge API or any other signal.
+  - Treat an absent or unknown value as undeclared, and have the command say which key to declare rather than guess.
 ---
 
 # A repository declares its properties, ontrack never guesses them
@@ -31,8 +34,10 @@ every public application or stays silent in the one case that matters.
 ontrack already reads declarations rather than inferring: a track's
 namespace is the alias the repository installs it under, not its package
 name (`src/tracks.ts`). [ADR-0029](ADR-0029-ontrack-prints-the-prompt-the-agent-reads-the-repository.md)
-keeps ontrack from inspecting a repository on an agent's behalf, but it
-covers the prompts ontrack prints, not the facts its own commands rely on.
+already keeps ontrack from inspecting a repository when it hands judgement
+to an agent: the agent reads the repository, and the user rules. This
+decision carries the same line to the facts ontrack's own commands rely on,
+where no agent and no user rule in between.
 
 ## Decision
 
@@ -61,6 +66,11 @@ guessing.
   take effect.
 
 ### Neutral
+
+- An agent may still propose a declaration, for instance when `suggest`
+  reads the forge and finds the repository public. The user accepts it, and
+  ontrack reads the key from then on: the inference stays with the agent,
+  under [ADR-0029](ADR-0029-ontrack-prints-the-prompt-the-agent-reads-the-repository.md).
 
 - A later property follows the same rule: a key in `ontrack`, and
   undeclared on any value ontrack does not know.
