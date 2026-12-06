@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { buildPlan, formatPlan, hasPendingChanges, NO_TRACK_NEXT } from '../src/plan.ts';
 import type { Plan } from '../src/plan.ts';
 import { main } from '../src/cli.ts';
@@ -639,4 +639,52 @@ test('plan --json: the instructions that go and come', async () => {
   assert.equal(entry.category, 'instructions');
   assert.equal(entry.check, null);
   assert.deepEqual(entry.instructions, { from: ['A.'], to: ['B.', 'C.'] });
+});
+
+// "Visibility line" and "Visibility and the exit code"
+
+/** One unchanged ADR of track `platform`, declared `track`; the project declares `repository` (undefined: nothing). */
+function visible(track: string | undefined, repository: string | undefined) {
+  const root = makeProject({
+    tracks: { platform: { 'A.md': adr(1, 'accepted') } },
+    local: { 'docs/adr/platform/A.md': adr(1, 'accepted') },
+  });
+  const set = (file: string, patch: (json: Record<string, unknown>) => void) => {
+    const json = JSON.parse(readFileSync(`${root}/${file}`, 'utf8'));
+    patch(json);
+    writeFileSync(`${root}/${file}`, JSON.stringify(json));
+  };
+  if (track !== undefined) set('node_modules/platform/package.json', (j) => { (j.ontrack as Record<string, unknown>).visibility = track; });
+  if (repository !== undefined) set('package.json', (j) => { j.ontrack = { visibility: repository }; });
+  return withAgents(root);
+}
+
+test('visibility: a private track in a public repository is a finding, last in its lines', async () => {
+  const r = await plan(visible('private', 'public'));
+  assert.equal(r.stdout, 'platform: 1 unchanged\n  visibility: private track, public repository\n');
+  assert.equal(r.code, 2);
+});
+
+test('visibility: a private track in an undeclared repository asks to declare, exit unchanged', async () => {
+  const r = await plan(visible('private', undefined));
+  assert.equal(r.stdout, "platform: 1 unchanged\n  visibility: private track; declare this repository's visibility in its package.json\n");
+  assert.equal(r.code, 0);
+  assert.match((await plan(visible('private', undefined), '--all')).stdout, /\n {2}visibility: private track; declare/);
+});
+
+test('visibility: nothing to say for a private repository, or a public or undeclared track', async () => {
+  for (const [track, repository] of [['private', 'private'], ['public', 'public'], [undefined, 'public'], ['internal', 'public']]) {
+    const r = await plan(visible(track, repository));
+    assert.equal(r.stdout, 'platform: 1 unchanged\n', `${track} in ${repository}`);
+    assert.equal(r.code, 0);
+  }
+});
+
+test('visibility: the line comes after the migration lines of its track', () => {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/A.md': adr(1, 'accepted') } });
+  const [track] = buildPlan(root);
+  const out = formatPlan([{ ...track, visibility: 'private' }], { visibility: { repository: 'public' } });
+  assert.ok(out.endsWith('  move          A.md\n  visibility: private track, public repository\n'), out);
+  // Without the repository's visibility, as apply calls it, no line.
+  assert.doesNotMatch(formatPlan([{ ...track, visibility: 'private' }]), /visibility/);
 });

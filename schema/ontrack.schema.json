@@ -12,13 +12,20 @@
         },
         "namespace": {
           "type": "string"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "public",
+            "private"
+          ]
         }
       },
       "required": [
         "adr"
       ],
       "additionalProperties": {},
-      "description": "Declares this package as a track. `adr` is the directory holding the ADRs, as a path relative to the package: it must stay inside the package, a rule ontrack enforces and JSON Schema cannot state. `namespace` is the alias the track proposes."
+      "description": "Declares this package as a track. `adr` is the directory holding the ADRs, as a path relative to the package: it must stay inside the package, a rule ontrack enforces and JSON Schema cannot state. `namespace` is the alias the track proposes. `visibility` says who can read the package: `private` makes `plan` report a repository that is public, or that does not declare its own visibility, in the `ontrack` key of its package.json."
     }
   },
   "additionalProperties": {}

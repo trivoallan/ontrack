@@ -11,12 +11,28 @@ export const projectManifest = z.looseObject({
 });
 
 /**
+ * Who can read a package or a repository. Any other value counts as
+ * undeclared rather than refused: a typo must not stop discovery.
+ */
+export const visibility = z.enum(['public', 'private']).optional().catch(undefined);
+export type Visibility = 'public' | 'private';
+
+/**
+ * The `ontrack` key of the project's own package.json: only `visibility`,
+ * which the repository declares about itself. A key that is not an object
+ * declares nothing.
+ */
+export const projectOntrack = z.looseObject({ ontrack: z.looseObject({ visibility }).optional().catch(undefined) });
+
+/**
  * The `ontrack` key of a track's package.json. Unknown keys are kept, and a
- * `namespace` that is not a string counts as undeclared rather than refused.
+ * `namespace` or `visibility` that is not valid counts as undeclared rather
+ * than refused.
  */
 export const ontrackKey = z.looseObject({
   adr: z.string(),
   namespace: z.string().optional().catch(undefined),
+  visibility,
 });
 
 /**
@@ -54,7 +70,7 @@ export const adrFrontmatter = z.object({
  */
 export function ontrackJsonSchema(): Record<string, unknown> {
   const key = ontrackKey.describe(
-    'Declares this package as a track. `adr` is the directory holding the ADRs, as a path relative to the package: it must stay inside the package, a rule ontrack enforces and JSON Schema cannot state. `namespace` is the alias the track proposes.',
+    'Declares this package as a track. `adr` is the directory holding the ADRs, as a path relative to the package: it must stay inside the package, a rule ontrack enforces and JSON Schema cannot state. `namespace` is the alias the track proposes. `visibility` says who can read the package: `private` makes `plan` report a repository that is public, or that does not declare its own visibility, in the `ontrack` key of its package.json.',
   );
   return {
     $id: 'https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/ontrack.schema.json',

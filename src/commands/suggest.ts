@@ -10,8 +10,8 @@ export const describe = 'Print the prompt a coding agent follows to find the dec
 
 export function handler({ io, json }: { io: Io; json: boolean }): number {
   const root = io.cwd();
-  const { held, fresh } = suggestInputs(root);
-  const prompt = qualify(root, formatSuggest(held, fresh));
+  const { held, fresh, undeclared } = suggestInputs(root);
+  const prompt = qualify(root, formatSuggest(held, fresh, undeclared));
   if (json) {
     const document: SuggestDocument = { $schema: schemaOf('suggest'), adrs: held.map(adrJson), new: fresh, prompt };
     printJson(io.stdout, document);
