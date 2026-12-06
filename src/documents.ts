@@ -40,12 +40,14 @@ const adr = z.strictObject({
   path: z.string(),
 });
 
+const visibility = z.enum(['public', 'private']).nullable();
 const tracks = z.array(
   z.strictObject({
     namespace: z.string(),
     adrs: z.array(plannedAdr).describe('Every ADR of the track, the unchanged ones too.'),
     rename: z.strictObject({ from: z.string(), to: z.string() }).nullable(),
     migration: z.array(z.string()).describe('The files to move into the folder of the namespace.'),
+    visibility: visibility.describe('Who can read the track, as its `ontrack` key declares it; null when undeclared.'),
   }),
 );
 const agents = z.array(z.string()).describe('The lines about AGENTS.md, as the text form prints them.');
@@ -62,7 +64,15 @@ const unknownStatus = z
 
 const own = z.array(adr).describe("The repository's own ADRs, those of docs/adr/local/, which no track ships.");
 
-export const planDocument = document('plan', { tracks, own, unresolved, unknownStatus, agents, pending });
+export const planDocument = document('plan', {
+  tracks,
+  own,
+  unresolved,
+  unknownStatus,
+  agents,
+  visibility: visibility.describe("Who can read the repository, as the `ontrack` key of its package.json declares it; null when undeclared."),
+  pending,
+});
 
 export const applyDocument = document('apply', {
   dryRun: z.boolean(),

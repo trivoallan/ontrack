@@ -207,6 +207,11 @@ admission:
   install_scripts: ignored
 ```
 
+### A repository declares its properties, ontrack never guesses them (local/ADR-0031-a-repository-declares-its-properties-ontrack-never-guesses-them)
+
+- When an ontrack command needs a property of the repository it runs in, read it from the `ontrack` key of that repository's package.json. Never infer it from `"private"`, a licence, a git remote, a forge API or any other signal.
+- Treat an absent or unknown value as undeclared, and have the command say which key to declare rather than guess.
+
 ### Not yet decided
 
 - Infrastructure (engineering/ADR-0027-infrastructure)

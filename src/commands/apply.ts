@@ -8,7 +8,8 @@ import { actionJson, planJson, printJson } from '../json.ts';
 import path from 'node:path';
 import type { Argv } from 'yargs';
 import { findLinks } from '../links.ts';
-import { buildPlan, formatPlan, hasPendingChanges, markdownFiles, NO_TRACK_NEXT, noTrack } from '../plan.ts';
+import { buildPlan, formatPlan, hasPendingChanges, markdownFiles, NO_TRACK_NEXT, noTrack, visibilityNote } from '../plan.ts';
+import { repositoryVisibility } from '../tracks.ts';
 import type { Plan } from '../plan.ts';
 import { qualify, supersedesNaming } from '../instructions.ts';
 import { pendingAdrs, revisedAdrs } from '../review.ts';
@@ -87,6 +88,14 @@ export function handler({
 }): number {
   const root = io.cwd();
   const plan = buildPlan(root);
+  // apply is what copies a track's ADRs: warn before anything else, on
+  // stderr, so that stdout and the exit code stay what they are.
+  const repository = repositoryVisibility(root);
+  for (const track of plan) {
+    const note = visibilityNote(track, repository);
+    if (note) io.stderr.write(`warning: ${track.namespace}: ${note}
+`);
+  }
   const actions = planActions(root, plan, { prune, confirm });
   // A renamed folder moves each of its files.
   const moves = actions.flatMap((a) =>
