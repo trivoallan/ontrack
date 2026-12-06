@@ -17,7 +17,7 @@ export const OWN = 'local';
  */
 export const NO_TRACK_NEXT =
   'next: install a track, for instance the public engineering track\n' +
-  '  npm i -D engineering@npm:@trivoallan/ontrack-engineering\n' +
+  '  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering\n' +
   '  other tracks: https://trivoallan.github.io/ontrack/find-a-track/\n';
 
 /** Whether the plan holds no track, only the repository's own ADRs. */

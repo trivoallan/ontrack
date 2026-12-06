@@ -61,7 +61,7 @@ from it later. ontrack looks at both moments.
 Once a review is ruled, the agent lists the rulings the code, configuration
 or tooling does not match, and proposes one issue for each. It creates only
 the ones you agree to, in the tracker the repository named when it ruled on
-the convention on [work tracking](adr/engineering/ADR-0014-work-tracking.md).
+the convention on [work tracking](adr/ontrack-engineering/ADR-0014-work-tracking.md).
 
 The repository of ontrack ruled `fail_on: critical` on the convention on
 vulnerabilities. The scan ran, but nothing required it. This is the issue

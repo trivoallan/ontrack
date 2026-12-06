@@ -130,12 +130,17 @@ export default defineConfig({
     // Pages renamed when a question became a convention.
     '/revise-a-question': `${base}/revise-a-convention/`,
     '/ontrack-engineering/questions': `${base}/ontrack-engineering/conventions/`,
-    // The rulings on the track, once under the alias trivoallan.
+    // The rulings on the track, once under the aliases trivoallan and engineering.
     ...Object.fromEntries(
-      readdirSync(new URL('../docs/adr/engineering/', import.meta.url))
+      readdirSync(new URL('../docs/adr/ontrack-engineering/', import.meta.url))
         .filter((file) => file.endsWith('.md'))
         .map((file) => file.replace(/\.md$/, '').toLowerCase())
-        .map((name) => [`/adr/trivoallan/${name}`, `${base}/adr/engineering/${name}/`]),
+        .flatMap((name) =>
+          ['trivoallan', 'engineering'].map((alias) => [
+            `/adr/${alias}/${name}`,
+            `${base}/adr/ontrack-engineering/${name}/`,
+          ]),
+        ),
     ),
   },
   // The logo is the favicon too: serve docs/assets as static files.

@@ -13,14 +13,14 @@ conventions. It assumes ontrack is installed: see the
 ### 1. Install the track under its alias
 
 ```bash
-npm i -D engineering@npm:@trivoallan/ontrack-engineering
+npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering
 ```
 
-The alias, `engineering`, is the track's namespace: its conventions land in
-`docs/adr/engineering/`, and `AGENTS.md` names them `engineering/ADR-…`.
-It is the package name without its scope and without `ontrack-`. If another
-track you install would get the same alias, prefix it with the author:
-`acme-engineering`.
+The alias, `ontrack-engineering`, is the track's namespace: its conventions
+land in `docs/adr/ontrack-engineering/`, and `AGENTS.md` names them
+`ontrack-engineering/ADR-…`. It is the package name without its scope. You
+may pick another alias; if another track you install would get the same one,
+prefix it with the author: `acme-ontrack-engineering`.
 
 ### 2. Check where it was built
 
@@ -65,7 +65,7 @@ To be told when the track moves, rather than remember to update it, see
 > If you accept the track's
 > [ADR-0018](https://github.com/trivoallan/ontrack-engineering/blob/main/adr/ADR-0018-dependencies.md), its cooldown also delays the track's
 > own releases. ontrack exempts the track from it in
-> [local/ADR-0026](../adr/local/ADR-0026-the-engineering-track-skips-the-cooldown-under-its-new-alias.md).
+> [local/ADR-0033](../adr/local/ADR-0033-the-engineering-track-skips-the-cooldown-under-its-package-name.md).
 
 ## Change the alias
 
@@ -74,16 +74,16 @@ install the track under another one, `eng` for example, reinstall it and let
 ontrack move the folder:
 
 ```bash
-npm uninstall engineering
+npm uninstall ontrack-engineering
 npm i -D eng@npm:@trivoallan/ontrack-engineering
 npx ontrack plan
 npx ontrack apply
 ```
 
 `plan` reads the old folder as the track's and ends with
-`rename: docs/adr/engineering/ → docs/adr/eng/`. `apply` moves it as a
+`rename: docs/adr/ontrack-engineering/ → docs/adr/eng/`. `apply` moves it as a
 whole, so your rulings stay. It then lists the links and the `supersedes:`
-entries that still name `engineering`: edit them, and run
+entries that still name `ontrack-engineering`: edit them, and run
 `npx ontrack apply` again to write `AGENTS.md`.
 
 ## Reject a convention

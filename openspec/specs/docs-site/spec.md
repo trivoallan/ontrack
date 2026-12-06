@@ -9,7 +9,7 @@ Publishes the Markdown pages kept under `docs/` as a documentation site, so that
 The documentation site SHALL build one page for every Markdown file under `docs/`, read in place, and one catalogue page for every Markdown file of the ADR directory of each catalogued track, read in place where npm installed it. A file is never copied or moved to become a page, and building the site MUST NOT modify any file under `docs/`.
 
 #### Scenario: An ADR becomes a page
-- **WHEN** the site is built while `docs/adr/engineering/ADR-0008-documentation.md` exists
+- **WHEN** the site is built while `docs/adr/ontrack-engineering/ADR-0008-documentation.md` exists
 - **THEN** the built site holds a page with the title "Documentation" and the content of that file
 
 #### Scenario: The build leaves docs/ untouched
@@ -223,11 +223,11 @@ The pages `revise-a-question` and `ontrack-engineering/questions` SHALL redirect
 - **THEN** the reader arrives at `/ontrack/ontrack-engineering/conventions/`
 
 ### Requirement: Former ADR namespace redirects
-Each page once served under `adr/trivoallan/` SHALL redirect to the page of the same name under `adr/engineering/`.
+Each page once served under `adr/trivoallan/` or `adr/engineering/` SHALL redirect to the page of the same name under `adr/ontrack-engineering/`.
 
 #### Scenario: A link to an ADR under its former namespace
-- **WHEN** a reader opens `/ontrack/adr/trivoallan/adr-0006-commits/`
-- **THEN** the reader arrives at `/ontrack/adr/engineering/adr-0006-commits/`
+- **WHEN** a reader opens `/ontrack/adr/trivoallan/adr-0006-commits/` or `/ontrack/adr/engineering/adr-0006-commits/`
+- **THEN** the reader arrives at `/ontrack/adr/ontrack-engineering/adr-0006-commits/`
 
 ### Requirement: GitHub alerts render as asides
 A blockquote of a Markdown page that opens with a GitHub alert marker SHALL
