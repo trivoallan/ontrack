@@ -46,12 +46,12 @@ it did, and you can discard it.
    is a public one, published as `@trivoallan/ontrack-engineering`:
 
    ```bash
-   npm i -D engineering@npm:@trivoallan/ontrack-engineering
+   npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering
    ```
 
-   `engineering@npm:` is npm's alias syntax: the package is installed under
-   the name `engineering`, which becomes its namespace. The alias is the
-   package name without its scope and without `ontrack-`.
+   `ontrack-engineering@npm:` is npm's alias syntax: the package is installed
+   under the name `ontrack-engineering`, which becomes its namespace. The
+   alias is the package name without its scope.
    [Use the ontrack-engineering track](ontrack-engineering/use-it.md) says
    how to check the package and take its later releases.
 
@@ -62,7 +62,7 @@ it did, and you can discard it.
    ```
 
    ```
-   engineering: 26 new, 0 unchanged
+   ontrack-engineering: 26 new, 0 unchanged
      new           ADR-0001-record-architecture-decisions
      new           ADR-0002-localization
      new           ADR-0003-architecture
@@ -80,7 +80,7 @@ it did, and you can discard it.
    ```
 
    ```
-   engineering: 26 imported
+   ontrack-engineering: 26 imported
      imported      ADR-0001-record-architecture-decisions
      imported      ADR-0002-localization
      …
@@ -94,14 +94,14 @@ it did, and you can discard it.
 
    The last four lines name the next step. Step 4 takes it for one convention.
 
-   The ADRs are now in `docs/adr/engineering/`, and `AGENTS.md` has a block that
+   The ADRs are now in `docs/adr/ontrack-engineering/`, and `AGENTS.md` has a block that
    belongs to ontrack:
 
    <FileTree>
    - AGENTS.md the instructions block, created
    - docs/
      - adr/
-       - engineering/
+       - ontrack-engineering/
          - ADR-0001-record-architecture-decisions.md
          - ADR-0002-localization.md
          - …
@@ -116,7 +116,7 @@ it did, and you can discard it.
 
    When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output. Before pushing, run `npx ontrack check` and fix what it reports.
 
-   ### Record architecture decisions (engineering/ADR-0001-record-architecture-decisions)
+   ### Record architecture decisions (ontrack-engineering/ADR-0001-record-architecture-decisions)
 
    ```yaml
    record-architecture-decisions:
@@ -125,10 +125,10 @@ it did, and you can discard it.
 
    ### Not yet decided
 
-   - Localization (engineering/ADR-0002-localization)
-   - Software architecture (engineering/ADR-0003-architecture)
+   - Localization (ontrack-engineering/ADR-0002-localization)
+   - Software architecture (ontrack-engineering/ADR-0003-architecture)
    - …
-   - Agent identity (engineering/ADR-0026-agent-identity)
+   - Agent identity (ontrack-engineering/ADR-0026-agent-identity)
 
    <!-- ontrack:end -->
    ````
@@ -138,7 +138,7 @@ it did, and you can discard it.
 
 4. **Rule on one convention**
 
-   Open `docs/adr/engineering/ADR-0006-commits.md`. It is the convention on commit
+   Open `docs/adr/ontrack-engineering/ADR-0006-commits.md`. It is the convention on commit
    scopes and the tool that enforces them, and it leaves two keys empty:
 
    ```yaml
@@ -173,7 +173,7 @@ it did, and you can discard it.
    reads:
 
    ````markdown
-   ### Commits (engineering/ADR-0006-commits)
+   ### Commits (ontrack-engineering/ADR-0006-commits)
 
    ```yaml
    commits:

@@ -207,12 +207,12 @@ Step 5 SHALL be the migration lines, when there are any: `migration: <n> file(s)
 - **THEN** the output holds `migration: 1 file docs/adr/ → docs/adr/platform/`, then `  move          SDR-0006.md`
 
 ### Requirement: Output without a track
-When the project has no track, `plan` SHALL print `no track found`, and SHALL write to stderr `next: install a track, for instance the public engineering track`, then `  npm i -D engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`; standard output and the exit code are what they are without it.
+When the project has no track, `plan` SHALL print `no track found`, and SHALL write to stderr `next: install a track, for instance the public engineering track`, then `  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`; standard output and the exit code are what they are without it.
 
 #### Scenario: No track
 - **WHEN** the project has no dependency carrying an `ontrack` key
 - **THEN** the output starts with `no track found`
-- **AND** stderr reads `next: install a track, for instance the public engineering track`, then `  npm i -D engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`
+- **AND** stderr reads `next: install a track, for instance the public engineering track`, then `  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`
 - **AND** the exit code is `0` when the project has no ADR of its own
 
 ### Requirement: AGENTS.md lines after the tracks

@@ -147,5 +147,5 @@ use it.
 
 ontrack documents itself this way because the track it imports proposes a
 convention on documenting the architecture, and
-[this is how it ruled](adr/engineering/ADR-0010-architecture-documentation.md).
+[this is how it ruled](adr/ontrack-engineering/ADR-0010-architecture-documentation.md).
 Another repository, given the same convention, may rule otherwise.
