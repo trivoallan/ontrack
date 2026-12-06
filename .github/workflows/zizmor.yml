@@ -29,7 +29,7 @@ jobs:
           version=$(sed -n 's/^zizmor = "\(.*\)"$/\1/p' mise.toml)
           [ -n "$version" ] || { echo "no zizmor version in mise.toml" >&2; exit 1; }
           echo "zizmor=$version" >> "$GITHUB_OUTPUT"
-      - uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           version: ${{ steps.pin.outputs.zizmor }}
           # The files ADR-0011 names, the ones `ontrack check` audits offline.
