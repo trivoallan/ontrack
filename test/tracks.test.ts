@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { discoverTracks } from '../src/tracks.ts';
+import { discoverTracks, repositoryVisibility } from '../src/tracks.ts';
 
 const roots: string[] = [];
 after(() => {
@@ -18,18 +18,20 @@ function project({
   devDeps = {},
   installed = {},
   manifest = true,
+  ontrack,
 }: {
   deps?: Record<string, string>;
   devDeps?: Record<string, string>;
   installed?: Record<string, unknown>;
   manifest?: boolean;
+  ontrack?: unknown;
 } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'ontrack-tracks-'));
   roots.push(root);
   if (manifest) {
     writeFileSync(
       path.join(root, 'package.json'),
-      JSON.stringify({ name: 'project', dependencies: deps, devDependencies: devDeps }),
+      JSON.stringify({ name: 'project', dependencies: deps, devDependencies: devDeps, ...(ontrack === undefined ? {} : { ontrack }) }),
     );
   }
   for (const [alias, pkg] of Object.entries(installed)) {
@@ -40,7 +42,7 @@ function project({
   return root;
 }
 
-const track = (name: string, ontrack: { namespace?: string; adr?: string } = { namespace: name, adr: 'docs/adr' }) => ({ name, ontrack });
+const track = (name: string, ontrack: { namespace?: string; adr?: string; visibility?: unknown } = { namespace: name, adr: 'docs/adr' }) => ({ name, ontrack });
 
 test('one track among other dependencies', () => {
   const root = project({
@@ -51,6 +53,7 @@ test('one track among other dependencies', () => {
   assert.deepEqual(discoverTracks(root), [{
     namespace: 'platform',
     declaredNamespace: 'platform',
+    visibility: null,
     packageName: 'platform',
     adrDir: path.join(root, 'node_modules', 'platform', 'docs', 'adr'),
   }]);
@@ -144,4 +147,32 @@ test('an installed manifest without a name is rejected', () => {
 test('a namespace that is not a string is undeclared', () => {
   const root = project({ deps: { platform: '1' }, installed: { platform: { name: 'platform', ontrack: { adr: 'docs/adr', namespace: 3 } } } });
   assert.equal(discoverTracks(root)[0].declaredNamespace, null);
+});
+
+// "Visibility of a track" and "Visibility of the repository"
+
+test('visibility: a track declares public or private; any other value is undeclared', () => {
+  const root = project({
+    deps: { a: '1', b: '1', c: '1' },
+    installed: {
+      a: track('a', { adr: 'adr', visibility: 'private' }),
+      b: track('b', { adr: 'adr', visibility: 'public' }),
+      c: track('c', { adr: 'adr', visibility: 'internal' }),
+    },
+  });
+  assert.deepEqual(discoverTracks(root).map((t) => t.visibility), ['private', 'public', null]);
+});
+
+test('visibility: the repository declares its own in its package.json, never guessed', () => {
+  assert.equal(repositoryVisibility(project({ ontrack: { visibility: 'public' } })), 'public');
+  assert.equal(repositoryVisibility(project({ ontrack: { visibility: 'private' } })), 'private');
+  assert.equal(repositoryVisibility(project({ ontrack: { visibility: 'secret' } })), null);
+  assert.equal(repositoryVisibility(project({ ontrack: 'public' })), null);
+  assert.equal(repositoryVisibility(project()), null);
+  assert.equal(repositoryVisibility(project({ manifest: false })), null);
+});
+
+test('visibility: the project\'s own ontrack key does not make it a track of itself', () => {
+  const root = project({ ontrack: { adr: 'adr', visibility: 'public' } });
+  assert.deepEqual(discoverTracks(root), []);
 });

@@ -24,7 +24,7 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 - **THEN** its action is `{ "kind": "moved", "track": "local", "adr": null, "from": "docs/adr/mine.md", "to": "docs/adr/local/mine.md" }`
 
 ### Requirement: The plan document keys
-`plan --json` SHALL print the keys `tracks`, `unresolved`, `agents` and `pending`. A track SHALL hold `namespace`, `adrs`, `rename` and `migration`; an ADR SHALL hold `name`, `title`, `category`, `status`, `revision`, `check` and `instructions`. `adrs` SHALL hold every ADR of the track, the unchanged ones too, whether or not `--all` is given.
+`plan --json` SHALL print the keys `tracks`, `unresolved`, `agents`, `pending` and `visibility`, the repository's visibility (`public`, `private`, or `null` when undeclared). A track SHALL hold `namespace`, `adrs`, `rename`, `migration` and `visibility`, the track's visibility, likewise; an ADR SHALL hold `name`, `title`, `category`, `status`, `revision`, `check` and `instructions`. `adrs` SHALL hold every ADR of the track, the unchanged ones too, whether or not `--all` is given.
 
 #### Scenario: A revised ADR
 - **WHEN** the track ships `A.md` at revision 2 and the repository accepted it at revision 1
@@ -33,6 +33,10 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 #### Scenario: A rename
 - **WHEN** a rename from `docs/adr/old/` is pending for track `engineering`
 - **THEN** the track has `"rename": { "from": "docs/adr/old/", "to": "docs/adr/engineering/" }`
+
+#### Scenario: Visibilities
+- **WHEN** track `platform` declares `"visibility": "private"` and the project declares none
+- **THEN** the track's entry has `"visibility": "private"` and the document has `"visibility": null`
 
 ### Requirement: The plan instructions entry
 `instructions` SHALL be `{ "from", "to" }` when the instructions lines differ for a `check` or `instructions` ADR, each the list of that copy's instructions (empty when it has none), and `null` otherwise.
