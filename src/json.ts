@@ -42,6 +42,7 @@ export const planJson = (plan: Plan): PlanDocument['tracks'] =>
     adrs: track.adrs.map(plannedJson),
     rename: track.rename === undefined ? null : { from: folder(track.rename), to: folder(track.namespace) },
     migration: track.migration,
+    visibility: track.visibility ?? null,
   }));
 
 export const actionJson = (root: string, a: Action): ApplyDocument['actions'][number] => ({
