@@ -85,6 +85,7 @@ test('ontrackJsonSchema: constrains the ontrack property of a package.json, and 
   assert.deepEqual(key.required, ['adr']);
   assert.equal(key.properties.adr.type, 'string');
   assert.equal(key.properties.namespace.type, 'string');
+  assert.deepEqual(key.properties.visibility.enum, ['public', 'private']);
   assert.notEqual(key.additionalProperties, false);
   assert.match(key.description, /inside the package/);
 });

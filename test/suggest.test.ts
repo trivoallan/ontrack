@@ -1,10 +1,10 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { main } from '../src/cli.ts';
 import { documents, schemaOf } from '../src/documents.ts';
-import { formatSuggest, suggestInputs } from '../src/suggest.ts';
+import { formatSuggest, suggestInputs, visibilityRequest } from '../src/suggest.ts';
 import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
 
 after(cleanup);
@@ -100,4 +100,57 @@ test('suggest --json: the ADRs here, those to import, and the prompt of the text
     prompt: (await suggest(root)).stdout,
   });
   documents.suggest.model.parse(doc);
+});
+
+// "Visibility to declare"
+
+/** Track `platform` declared `track`, one more track `b` declared `other`; the project declares `repository` (undefined: nothing). */
+function visible(track: string | undefined, repository: string | undefined, other?: string) {
+  const root = makeProject({
+    tracks: { platform: { 'A.md': adr(1, 'accepted') }, ...(other ? { b: { 'B.md': adr(1, 'accepted') } } : {}) },
+  });
+  const set = (file: string, patch: (json: Record<string, unknown>) => void) => {
+    const json = JSON.parse(readFileSync(`${root}/${file}`, 'utf8'));
+    patch(json);
+    writeFileSync(`${root}/${file}`, JSON.stringify(json));
+  };
+  if (track !== undefined) set('node_modules/platform/package.json', (j) => { (j.ontrack as Record<string, unknown>).visibility = track; });
+  if (other !== undefined) set('node_modules/b/package.json', (j) => { (j.ontrack as Record<string, unknown>).visibility = other; });
+  if (repository !== undefined) set('package.json', (j) => { j.ontrack = { visibility: repository }; });
+  return root;
+}
+
+test('suggest: a private track and no declared visibility ask the agent to propose one, before the steps', async () => {
+  const root = visible('private', undefined);
+  const before = snapshot(root);
+  const r = await suggest(root);
+  assert.equal(r.code, 2);
+  assert.deepEqual(snapshot(root), before);
+  const request = visibilityRequest(['platform']);
+  assert.ok(request.startsWith('The track `platform` declares itself private'));
+  assert.match(request, /Write it only when the user agrees/);
+  assert.match(request, /"visibility": "public"/);
+  assert.ok(r.stdout.includes(`do not record it again.\n\n${request}\n\n1. `), r.stdout);
+});
+
+test('suggest: no visibility request for a declared repository, or a track that is not private', async () => {
+  for (const [track, repository] of [['private', 'public'], ['private', 'private'], ['public', undefined], [undefined, undefined]]) {
+    const { stdout } = await suggest(visible(track, repository));
+    assert.doesNotMatch(stdout, /declares itself private/, `${track} ${repository}`);
+  }
+});
+
+test('suggest: several private tracks are named in one request, in alias order', async () => {
+  const { stdout } = await suggest(visible('private', undefined, 'private'));
+  assert.ok(stdout.includes('The tracks `b`, `platform` declare themselves private'), stdout);
+});
+
+test('suggest --json: the prompt carries the visibility request', async () => {
+  const { stdout } = await suggest(visible('private', undefined), '--json');
+  assert.match(JSON.parse(stdout).prompt, /declares itself private/);
+});
+
+test('suggest: the visibility paragraph matches the commands reference contract', () => {
+  const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
+  assert.ok(reference.includes(`  ~~~\n  ${visibilityRequest(['platform'])}\n  ~~~`));
 });

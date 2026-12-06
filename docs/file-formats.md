@@ -1,14 +1,15 @@
 ---
 title: File formats
-description: What ontrack reads and writes in the three files it works on - the ontrack key of a track, the frontmatter of an ADR, and the instructions block of AGENTS.md.
+description: What ontrack reads and writes in the four files it works on - the ontrack key of a track and of a repository, the frontmatter of an ADR, and the instructions block of AGENTS.md.
 ---
 
-ontrack works on three files. This page says what it reads in each, what it
+ontrack works on four files. This page says what it reads in each, what it
 writes, and what it leaves to you.
 
 | File | Where | Written by |
 | --- | --- | --- |
 | [`package.json`](#the-ontrack-key-of-a-track) of a track | The track's repository | The track's author |
+| [`package.json`](#visibility) of a repository, its `ontrack` key | Each repository | The repository |
 | [An ADR](#the-frontmatter-of-an-adr) | The track, then `docs/adr/` in each repository | The track, then the repository |
 | [`AGENTS.md`](#the-instructions-block-in-agentsmd) | The root of each repository | ontrack, between two markers |
 
@@ -27,6 +28,7 @@ A track is an npm package whose `package.json` has an `ontrack` object.
 | --- | --- | --- | --- |
 | `adr` | string | Yes | The directory that holds the ADRs, relative to the package. It must stay inside the package. |
 | `namespace` | string | No | The alias the track proposes to be installed under. A value that is not a string counts as absent. |
+| `visibility` | `public` or `private` | No | Who can read the track's ADRs. Any other value counts as absent. See [Visibility](#visibility). |
 
 - Unknown properties are accepted and ignored.
 - A dependency whose `ontrack` is absent, or is not an object, is not a
@@ -37,6 +39,41 @@ A track is an npm package whose `package.json` has an `ontrack` object.
   the namespace of the repository's own ADRs.
 - Every `.md` file directly in the `adr` directory is an ADR. Subdirectories
   are not read.
+
+### Visibility
+
+ontrack copies each ADR of a track whole, Context and Alternatives included,
+into every repository that imports it. A private track's ADRs are therefore
+only as private as the most public repository that imports them.
+
+A track declares who can read it with `visibility`. A repository declares
+who can read it the same way, in an `ontrack` key of its own `package.json`;
+this key does not make the repository a track:
+
+```json
+{
+  "name": "my-service",
+  "ontrack": { "visibility": "public" }
+}
+```
+
+ontrack never guesses a repository's visibility: `"private": true` only stops
+`npm publish`, and a licence says nothing about who can read. Update the key
+when the repository changes visibility.
+
+When a track declares `private`, `plan` adds a line to its output and `apply`
+warns on stderr:
+
+| Repository | `plan` | `apply` |
+| --- | --- | --- |
+| `public` | `visibility: private track, public repository`, exit code `2` | `warning: <alias>: private track, public repository` |
+| Undeclared | Asks the repository to declare its visibility; the exit code is unchanged | The same request, as a warning |
+| `private` | Nothing | Nothing |
+
+The check does not read the ADRs. A track meant for an organisation's eyes
+stays safer when its ADRs state what a project must do, never what the
+organisation lacks: no names of people, internal systems or unsettled
+positions. A track can lint itself for that in its own CI.
 
 ontrack publishes a JSON Schema for this key,
 [`schema/ontrack.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/ontrack.schema.json),
