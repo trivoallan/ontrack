@@ -192,9 +192,17 @@ export default defineConfig({
       // either set of guides. Automate is what a repository runs on GitHub
       // Actions, with or without a track.
       sidebar: [
+        // A page that holds more than two minutes of reading (ADR-0028) is a
+        // group: its overview, then its pages.
         // Why, then what ontrack does, come before the tutorial: they are read
         // to decide whether to follow it.
-        { label: 'Start here', items: ['why-ontrack', 'features', 'tutorial', 'concepts', 'how-it-works'] },
+        { label: 'Start here', items: [
+          'why-ontrack',
+          'features',
+          { label: 'Get started', collapsed: true, items: [{ slug: 'tutorial', label: 'Overview' }, 'tutorial/rule-on-one-convention'] },
+          { label: 'Concepts', collapsed: true, items: [{ slug: 'concepts', label: 'Overview' }, 'concepts/a-convention-and-a-track', 'concepts/a-ruling-and-its-instructions', 'concepts/names-you-will-meet-on-this-site'] },
+          { label: 'How it works', collapsed: true, items: [{ slug: 'how-it-works', label: 'Overview' }, 'how-it-works/proposed-not-imposed', 'how-it-works/the-life-of-one-convention', 'how-it-works/the-decisions-no-track-ships', 'how-it-works/over-time'] },
+        ] },
         // The tracks this repository depends on, next to the tutorial that
         // installs one: for each, what it is, how to use it, and its
         // conventions as the installed release asks them.
@@ -213,10 +221,21 @@ export default defineConfig({
         },
         // The decisions a repository takes without a track: those it never
         // recorded, once, then each new one.
-        { label: 'Your repository', items: ['record-the-decisions-you-never-wrote-down', 'record-a-decision'] },
+        { label: 'Your repository', items: [
+          { label: 'Record the decisions you never wrote down', collapsed: true, items: [{ slug: 'record-the-decisions-you-never-wrote-down', label: 'Overview' }, 'record-the-decisions-you-never-wrote-down/read-and-agree'] },
+          { label: 'Record a decision', collapsed: true, items: [{ slug: 'record-a-decision', label: 'Overview' }, 'record-a-decision/read-and-agree'] },
+        ] },
         // Any other track: find one, or write and revise your own.
-        { label: 'Tracks', items: ['find-a-track', 'write-your-own-track', 'revise-a-convention'] },
-        { label: 'GitHub Actions', items: ['run-ontrack-in-ci', 'draft-a-change-from-an-issue', 'why-you-call-ontracks-workflows'] },
+        { label: 'Tracks', items: [
+          'find-a-track',
+          { label: 'Write your own track', collapsed: true, items: [{ slug: 'write-your-own-track', label: 'Overview' }, 'write-your-own-track/publish-it', 'write-your-own-track/instructions-and-revisions'] },
+          'revise-a-convention',
+        ] },
+        { label: 'GitHub Actions', items: [
+          'run-ontrack-in-ci',
+          { label: 'Draft a change from a labelled issue', collapsed: true, items: [{ slug: 'draft-a-change-from-an-issue', label: 'Overview' }, 'draft-a-change-from-an-issue/set-it-up', 'draft-a-change-from-an-issue/label-an-issue', 'draft-a-change-from-an-issue/label-the-approved-pull-request', 'draft-a-change-from-an-issue/when-a-run-fails'] },
+          { label: "Why you call ontrack's workflows", collapsed: true, items: [{ slug: 'why-you-call-ontracks-workflows', label: 'Overview' }, 'why-you-call-ontracks-workflows/what-a-caller-decides'] },
+        ] },
         {
           label: 'Reference',
           items: [
@@ -241,7 +260,15 @@ export default defineConfig({
                 { slug: 'commands/suggest', label: 'suggest' },
               ],
             },
-            'file-formats',
+            { label: 'File formats', collapsed: true, items: [
+              { slug: 'file-formats', label: 'Overview' },
+              'file-formats/the-ontrack-key-of-a-track',
+              'file-formats/visibility',
+              'file-formats/the-frontmatter-of-an-adr',
+              'file-formats/status-and-revision',
+              'file-formats/how-the-frontmatter-is-read',
+              'file-formats/the-instructions-block-in-agentsmd',
+            ] },
             'propose-and-apply-workflows',
             // What each version changed is on the forge, written by the release.
             { label: 'Release notes', link: 'https://github.com/trivoallan/ontrack/releases' },

@@ -1,0 +1,58 @@
+---
+title: Visibility
+description: How a track and a repository declare their visibility, and what ontrack does with it.
+---
+
+Part of [File formats](../file-formats.md).
+
+ontrack copies each ADR of a track whole, Context and Alternatives included,
+into every repository that imports it. A private track's ADRs are therefore
+only as private as the most public repository that imports them.
+
+A track declares who can read it with `visibility`. A repository declares
+who can read it the same way, in an `ontrack` key of its own `package.json`;
+this key does not make the repository a track:
+
+```json
+{
+  "name": "my-service",
+  "ontrack": { "visibility": "public" }
+}
+```
+
+ontrack never guesses a repository's visibility: `"private": true` only stops
+`npm publish`, and a licence says nothing about who can read. Update the key
+when the repository changes visibility.
+
+When a track declares `private`, `plan` adds a line to its output and `apply`
+warns on stderr:
+
+| Repository | `plan` | `apply` |
+| --- | --- | --- |
+| `public` | `visibility: private track, public repository`, exit code `2` | `warning: <alias>: private track, public repository` |
+| Undeclared | Asks the repository to declare its visibility; the exit code is unchanged | The same request, as a warning |
+| `private` | Nothing | Nothing |
+
+The check does not read the ADRs. A track meant for an organisation's eyes
+stays safer when its ADRs state what a project must do, never what the
+organisation lacks: no names of people, internal systems or unsettled
+positions. A track can lint itself for that in its own CI.
+
+ontrack publishes a JSON Schema for this key,
+[`schema/ontrack.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/ontrack.schema.json),
+derived from the model it validates with. It applies to a whole
+`package.json` and constrains its `ontrack` property only. In VS Code, add it
+in `.vscode/settings.json`:
+
+```json
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["package.json"],
+      "url": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/ontrack.schema.json"
+    }
+  ]
+}
+```
+
+The schema cannot state one rule: `adr` must resolve inside the package.
