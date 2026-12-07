@@ -81,6 +81,7 @@ and runs nothing from the pull request.
 | Variable | `APPLY_ROUTINE_ID` | `apply` |
 | Secret | `APPLY_FIRE_TOKEN` | `apply` |
 | Setting | Actions may create pull requests | `propose` |
+| Setting | On a public repository, an Actions policy that allows `pull_request_target` for `.github/workflows/apply.yml` ([step 5](draft-a-change-from-an-issue.md#5-call-apply)) | `apply` |
 
 ## The files in full
 

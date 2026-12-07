@@ -152,6 +152,20 @@ nothing and runs nothing from the pull request. It reads the reviews, and
 starts the session only when a person with write access approved the head
 commit.
 
+On a public repository, GitHub blocks `pull_request_target` unless an
+Actions policy allows it, and every `apply` run ends in "Startup failure".
+In Settings, Actions, Policies, add a policy that allows the event
+`pull_request_target` for the workflow `.github/workflows/apply.yml` only.
+The same policy through the API:
+
+```sh
+gh api -X POST repos/<owner>/<repo>/actions/policies --input - <<'JSON'
+{"name": "apply: allow pull_request_target", "enforcement": "active",
+ "conditions": {"workflow_path": {"include": [".github/workflows/apply.yml"], "exclude": []}},
+ "rules": [{"type": "restrict_action_events", "parameters": {"allowed_events": ["pull_request_target"]}}]}
+JSON
+```
+
 ## 6. Label an issue
 
 Pick an open issue that says what it asks for, and add the label. The label
@@ -204,6 +218,7 @@ Open the run linked in the comment.
 | The step after the agent lists `denied:` lines | A tool call the permission rules refused | The agent needed a command or a path outside the rules; the run summary says what stopped it |
 | `refused: <status> <mode> <path>` in `publish` | The agent wrote something other than a new file of an enabled entry | Nothing to fix: the filter did its job. Label again, or write the proposal by hand |
 | `publish` fails on `gh pr create` | Actions may not open pull requests | Step 2 |
+| The `apply` run ends in "Startup failure", with no job and no comment | GitHub blocks `pull_request_target` on a public repository | The policy of step 5 |
 
 ## Keep it up to date
 
