@@ -113,7 +113,7 @@ prompt for it: the agent compares your copy with the track's, keeps the
 ruling where the convention did not move, and proposes one where it did.
 Before the steps, it lists what changed at each revision, as the track's copy
 says in its `- Revision N:` items (see
-[File formats](../file-formats.md#what-changed-at-each-revision)), so you can
+[File formats](../file-formats/status-and-revision.md#what-changed-at-each-revision)), so you can
 read what to rule on again without opening the ADR. A revision the copy does
 not list is said so. The rest is the same text for every ADR, apart from its
 path, its title, the path of the track's copy and the two revisions:

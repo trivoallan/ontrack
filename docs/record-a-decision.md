@@ -11,13 +11,10 @@ so the next agent follows it.
 It needs a version of ontrack later than 0.6.0, and a coding agent that
 takes a prompt. The examples use Claude Code.
 
-## Pick the command
-
-| To | Run |
-| --- | --- |
-| Record a decision you take now | `npx ontrack decide` |
-| Find the decisions the repository took and never recorded, once, at adoption | `npx ontrack suggest`, see [Record the decisions you never wrote down](record-the-decisions-you-never-wrote-down.md) |
-| Change a decision already recorded | `npx ontrack review <its reference>` |
+To change a decision already recorded, run
+`npx ontrack review <its reference>` instead. To find the decisions the
+repository never recorded, see
+[Record the decisions you never wrote down](record-the-decisions-you-never-wrote-down.md).
 
 ## 1. Ask the agent
 
@@ -37,21 +34,11 @@ when the agent asks:
 claude "$(npx ontrack decide)"
 ```
 
-`decide` prints the prompt and exits with `2`: there is always a prompt to
-follow. It writes nothing itself. It gives the agent the ADRs the repository
-holds and those its tracks would import, and the agent reads the rest.
-
 ## 2. Read the proposal
 
-The agent first checks that the decision is new:
-
-- when an `accepted` ADR already decides it, the agent stops and proposes
-  `npx ontrack review <its reference>`, to supersede that ADR instead of
-  writing a second one;
-- when the ADR that decides it is still `proposed`, or among those to
-  import, the agent stops: `npx ontrack review` rules it.
-
-Otherwise it starts from what the repository does today, then presents
+The agent first checks that no ADR decides it already. If one does, it
+stops and proposes `npx ontrack review`, to supersede that ADR or to rule
+it. Otherwise it starts from what the repository does today, then presents
 the ADR it would write. For example:
 
 ```
@@ -81,15 +68,9 @@ Before you agree, check three things:
 The agent writes nothing until you answer. You can agree, ask for a
 change to the title, a trait or the check, or drop it.
 
-Once you agree, the agent writes the ADR in `docs/adr/local/`:
-
-- its status is `accepted` and its `supersedes:` is empty;
-- its number follows the highest number ever used in that directory,
-  deleted ADRs included, so a number is never reused;
-- its format is the one your repository's rules on recording decisions
-  prescribe.
-
-Then it runs `npx ontrack apply`, which adds its traits to `AGENTS.md`.
+Once you agree, the agent writes the ADR in `docs/adr/local/`, `accepted`,
+in the format your repository's rules prescribe. Then it runs
+`npx ontrack apply`, which adds its traits to `AGENTS.md`.
 
 ## 4. Check, then commit
 
@@ -106,4 +87,4 @@ that change, or right before it.
 ## Related
 
 - [`ontrack decide`](commands/decide.md) gives the full prompt and its contract.
-- [How it works](how-it-works.md#the-decisions-no-track-ships) says where these decisions fit in the life of a repository.
+- [How it works](how-it-works/the-decisions-no-track-ships.md) says where these decisions fit in the life of a repository.

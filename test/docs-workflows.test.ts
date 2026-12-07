@@ -8,7 +8,8 @@ import { readWorkflow } from './helpers/workflow.ts';
 
 const page = (name: string) => readFileSync(new URL(`../docs/${name}`, import.meta.url), 'utf8');
 const reference = page('propose-and-apply-workflows.md');
-const guide = page('draft-a-change-from-an-issue.md');
+// The callers are in steps 4 and 5 of the guide.
+const guide = page('draft-a-change-from-an-issue/set-it-up.md');
 
 /** The fenced YAML block of a page that starts with `# .github/workflows/<name>`. */
 function callerIn(text: string, name: string): string {

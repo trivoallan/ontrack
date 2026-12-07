@@ -25,7 +25,7 @@ Each ADR that is not up to date falls in one category:
 `plan` also reports files to move from a flat `docs/adr/` layout: a track's
 ADRs to `docs/adr/<alias>/`, your own to `docs/adr/local/`. It reports the `supersedes:` entries that designate no ADR, the state of the instructions block in `AGENTS.md`
 (`missing` or `out of date`), and a private track imported into a repository that is public or does not declare its
-[visibility](../file-formats.md#visibility).
+[visibility](../file-formats/visibility.md).
 
 **Exit code.** `0` when every ADR is unchanged, or when there is no track at
 all. `2` for any other category, a migration, a rename, a `supersedes:` entry that designates no ADR, an instructions block to write, or a private track in a public repository.

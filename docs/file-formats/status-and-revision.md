@@ -1,0 +1,62 @@
+---
+title: Status and revision
+description: What the status of an ADR decides, how its revision is compared with the track's, and how a track lists what changed.
+---
+
+Part of [File formats](../file-formats.md).
+
+## What `status` decides
+
+| `status` | Instructions block | `review` | `check` |
+| --- | --- | --- | --- |
+| `proposed` | Listed under "Not yet decided" | Prepares a ruling | Not run |
+| `accepted` | Its traits and instructions are written, unless it is superseded | Drafts an ADR that supersedes it | Run, unless it is superseded |
+| `rejected` | Absent | Refused, with an error | Not run |
+
+With any other value, or without a `status`, the ADR is neither decided nor listed as pending, and `check` does not run it. `plan` lists it with `unknown` and exits with `2`, so that a misspelling such as `acepted` does not go unnoticed.
+
+`check`, `instructions`, `supersedes` and `traits` are read only when the
+status is `accepted`.
+
+## How `revision` is compared
+
+`plan` compares the `revision` of the repository's copy with the track's.
+
+| Repository's copy | Track | Category in `plan` |
+| --- | --- | --- |
+| Lower than the track's | An integer | `revised` |
+| Equal or higher | An integer | Up to date |
+| Absent, `0`, or not an integer | Any | `undetermined` |
+| Any | Absent or not an integer | `undetermined` |
+
+Nothing else decides whether a ruling must be taken again: not the status,
+not the traits, not the text. `apply --confirm` writes the track's
+`revision` into an `undetermined` copy. It is the only case where ontrack
+writes this key.
+
+When the copy is up to date, `plan` also compares the two keys the track
+owns. A different `check` line makes the ADR `check`. Otherwise, different
+`instructions` lines make it `instructions`. `apply` copies the track's
+lines in both cases, without a new ruling.
+
+## What changed at each revision
+
+When a track raises `revision`, the repository that ruled must rule again,
+and needs to know what moved. A track says it in the body of its copy, with
+one list item per revision, at the start of a line:
+
+```markdown
+**Revisions.** What changed in the convention at each revision, and what
+a repository that already ruled must rule on again.
+
+- Revision 2: a new key, `delivery.release_notes` (`changelog`, `highlights`
+  or `none`, recommended `highlights`). Rule on it.
+- Revision 3: …
+```
+
+`ontrack review <adr>` prints, for a revised ADR, the items between the
+revision the repository ruled and the one the track asks, before the steps of
+its prompt. An item starts with `- Revision <N>:` (or `* Revision <N>:`) at
+column zero; the indented lines that follow it continue it. The heading above
+the list is free. A revision with no item is printed as one the track's copy
+does not say. Nothing else reads these items.

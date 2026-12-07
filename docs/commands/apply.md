@@ -42,7 +42,7 @@ a migration): a person must rule again. For a `revised` one,
 [`ontrack review`](review.md) prints the prompt that asks a coding
 agent to do it with you.
 
-`apply` also writes the [instructions block](../file-formats.md#the-instructions-block-in-agentsmd) of
+`apply` also writes the [instructions block](../file-formats/the-instructions-block-in-agentsmd.md) of
 `AGENTS.md`. Every check runs before the first write, so an error never
 leaves a half-applied repository.
 

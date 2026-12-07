@@ -1,0 +1,61 @@
+---
+title: Domain modules
+---
+
+# Domain modules
+
+The domain modules of the [Building Block View](05-building-block-view.mdx): the files of `src/` that do the work, beside the entry point and the commands.
+
+**`src/schemas.ts`** holds the zod models of everything ontrack reads from
+outside: the project's `package.json`, a dependency's `package.json`, the
+`ontrack` key of a track, and the frontmatter values `revision` and
+`title`.
+
+**`src/tracks.ts`** lists the project's tracks. It reads the project's
+`package.json`, then the `package.json` of each installed dependency, and
+keeps those with an `ontrack` key. It returns, per track, the namespace
+(the npm alias) and the directory of its ADRs.
+
+**`src/revision.ts`** reads the frontmatter of an ADR without a YAML
+parser: where it starts and ends, its `revision:` and its `title:`. It
+classifies a local copy against the track's copy, and can set the
+`revision:` line of a file while leaving every other byte as it was.
+
+**`src/plan.ts`** builds the plan: for each track, each ADR and its
+category (`new`, `revised`, `removed`, `undetermined`, `unreadable`,
+`unchanged`), and the files waiting to move out of a flat layout. It reads
+only. It also formats the plan as the text `ontrack plan` prints.
+
+**`src/apply.ts`** turns a plan into actions (`imported`, `moved`,
+`confirmed`, `pruned`), checks all of them before any write, executes them,
+and formats the result. It is the only module that writes under
+`docs/adr/`. It runs `git mv` when the project is a git work tree.
+
+**`src/links.ts`** finds the Markdown links a flat-layout migration breaks,
+in every Markdown file of the project. It reads only and imports no other
+module.
+
+**`src/instructions.ts`** reads the ADRs the repository holds under
+`docs/adr/`, resolves which are in force (accepted and not superseded),
+refuses two ADRs that decide the same trait key, and formats the decided
+traits as the instructions block.
+
+**`src/agents.ts`** compares the instructions block with what `AGENTS.md` holds
+between the two markers, reports its state, and writes it. It is the only
+module that writes `AGENTS.md`.
+
+**`src/review.ts`** selects the ADRs to review and formats the three
+prompts: every proposed ADR in sequence, one proposed ADR, or the
+supersession of one accepted ADR.
+
+**`src/suggest.ts`** formats the audit prompt: the ADRs the repository
+holds, those its tracks would import, and the steps an agent follows to
+find the decisions never recorded. It reuses `review`'s listing of the ADRs
+to import and its numbering sentence.
+
+**`src/decide.ts`** formats the prompt that records one decision the user
+states. It reuses `suggest`'s lists of ADRs, its steps that read the rules
+and write the ADR, and `review`'s numbering sentence.
+
+**`src/check.ts`** runs, through the shell, the `check:` command of each
+ADR in force and formats the outcome.

@@ -107,5 +107,5 @@ None of these needs a new revision.
 
 - To have each repository told that the track moved, without anyone
   remembering step 4, see [Run ontrack in CI](run-ontrack-in-ci.md).
-- [File formats](file-formats.md#how-revision-is-compared) says how `plan`
+- [File formats](file-formats/status-and-revision.md#how-revision-is-compared) says how `plan`
   compares two revisions.
