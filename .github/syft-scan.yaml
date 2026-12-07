@@ -1,0 +1,8 @@
+# What the vulnerability scan reads (ADR-0019, rule 2): every dependency of
+# both lockfiles, the root's and the documentation site's, development
+# dependencies included, since they run in CI and on contributors'
+# machines. Read by the `grype` job of .github/workflows/scan.yml, named
+# there so that Syft does not read .syft.yaml, which describes the release.
+
+javascript:
+  include-dev-dependencies: true

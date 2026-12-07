@@ -26,11 +26,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Nothing is installed: Grype reads the two lockfiles, the root's and
-      # the documentation site's.
-      - uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+      # Nothing is installed: Syft reads the two lockfiles, the root's and
+      # the documentation site's, development dependencies included (rule
+      # 2), as .github/syft-scan.yaml sets. Grype alone would leave them out.
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
+          config: .github/syft-scan.yaml
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          sbom: sbom.cdx.json
           # vulnerabilities.fail_on
           severity-cutoff: critical
           # Only a vulnerability with a fixed version fails the check: one
