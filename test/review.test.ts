@@ -331,7 +331,7 @@ test('prompt: tracking items are labelled ontrack, titled by ruling, and checked
 });
 
 test('prompt: every form matches the commands reference contract', () => {
-  const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
+  const reference = readFileSync(new URL('../docs/commands/review-prompt.md', import.meta.url), 'utf8');
   assert.ok(reference.includes(`~~~\n${formatReview(selectAdr(tree(), 'ADR-0006'))}~~~`));
   assert.ok(reference.includes(`~~~\n${formatSequence(pendingAdrs(tree()))}~~~`));
   assert.ok(reference.includes(`~~~\n${formatSupersession(selectAdr(tree(), 'ADR-0001'))}~~~`));

@@ -1,0 +1,89 @@
+---
+title: JSON output
+description: What every command prints under --json, and the schema of each document.
+---
+
+Every command takes `--json`. It then prints one JSON document on standard
+output, in place of the text, with the same facts. Like the text, the
+document is a contract: its keys change here before they change in the code.
+
+- A document starts with `$schema`, the address of its own schema (see the
+  table below). A validator or an editor finds the schema from the document
+  alone. The tables of keys, on the page of each command, do not repeat it.
+- Every key of these tables is always present. Where the text prints nothing, the value
+  is `null`, or an empty list.
+- A path is relative to the repository, with forward slashes.
+- The exit codes do not change.
+- Nothing else is printed: the lines the text form writes on standard error
+  (the next step of `apply` and of `plan`, the `nothing to review` line of
+  `review`) are keys of the document.
+- A key may be added in a later version. A key is not removed or given
+  another meaning without a breaking change.
+
+Each document has a JSON Schema, published in the repository and shipped in
+the package under `schema/`:
+
+| Document | Schema |
+| --- | --- |
+| [`plan --json`](plan.md#plan---json) | [`schema/plan.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/plan.schema.json) |
+| [`apply --json`](apply.md#apply---json) | [`schema/apply.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/apply.schema.json) |
+| [`check --json`](check.md#check---json) | [`schema/check.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/check.schema.json) |
+| [`instructions --json`](instructions.md#instructions---json) | [`schema/instructions.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/instructions.schema.json) |
+| [`review --json`](review.md#review---json) | [`schema/review.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/review.schema.json) |
+| [`suggest --json`](suggest.md#suggest---json) | [`schema/suggest.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/suggest.schema.json) |
+| An error | [`schema/error.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/error.schema.json) |
+
+A validator reads one from
+`https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/<name>.schema.json`,
+or from `node_modules/@trivoallan/ontrack/schema/`, which is the one of the
+version you run. A schema requires every key of its table and refuses none: a
+document of a later version, with a key more, is still valid.
+
+```bash
+npx ontrack plan --json
+```
+
+## An ADR of a track
+
+`plan` and `apply` describe an ADR of a track the same way:
+
+| Key | Value |
+| --- | --- |
+| `name` | The file name without `.md` |
+| `title` | The title, or `null` |
+| `category` | `revised`, `new`, `removed`, `undetermined`, `unreadable`, `check`, `instructions` or `unchanged` |
+| `status` | The status of your copy, as `plan --all` prints it; `null` where it prints `-` |
+| `revision` | `{ "from", "to" }` for a `revised` or `undetermined` ADR, each a number or `null`; else `null` |
+| `check` | `{ "from", "to" }` for a `check` ADR: the line of your copy and the line of the track, each `null` when absent; else `null` |
+| `instructions` | `{ "from", "to" }` for a `check` or `instructions` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
+
+## An ADR of the repository
+
+`check`, `instructions` and `review` describe an ADR under `docs/adr/` the
+same way:
+
+| Key | Value |
+| --- | --- |
+| `ref` | The reference: `<namespace>/<file name without .md>` |
+| `title` | The title, or `null` |
+| `status` | The `status:` of the file, or `null` |
+| `path` | The file |
+
+## An error, with `--json`
+
+On exit code `1`, standard output is empty and standard error holds one
+document:
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/error.schema.json",
+  "error": {
+    "code": "E105",
+    "message": "dependency \"platform\" is not installed; run npm install",
+    "docs": "https://trivoallan.github.io/ontrack/error-messages/#e105"
+  }
+}
+```
+
+`code` is the [code of the error](../error-messages.md), and `docs` the address
+of its row. Both are `null` for a failure ontrack did not foresee.

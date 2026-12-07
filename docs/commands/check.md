@@ -1,0 +1,41 @@
+---
+title: ontrack check
+description: Runs the check command of each decided ADR, with its statuses and its exit code.
+---
+
+Runs the check command of each decided ADR and reports one line per ADR.
+ontrack judges nothing itself: an ADR names the command that does, in the
+`check:` key of its frontmatter.
+
+```bash
+npx ontrack check
+```
+
+| Status | Meaning |
+| --- | --- |
+| `pass` | The command exited with `0` |
+| `fail` | The command exited with anything else, including a program that is not installed |
+| `unchecked` | The ADR has decided traits and no `check:`, or its command exited with `78` |
+
+- An ADR carries a check when it is `accepted`, is not superseded, and has a
+  non-empty `check:` value.
+- Commands run through the shell, from the project root, with your
+  environment, one at a time. A failure does not stop the run.
+- Each command gets `ONTRACK_ADR`: the path of its ADR's file, relative to
+  the project root. It also gets `npm_config_loglevel=warn`, unless you set
+  that variable yourself, so that the notices of `npx` stay out of a failure.
+- Only ADRs committed under `docs/adr/` are read, never `node_modules`. A
+  track's command runs only once `apply` has written it into your copy and
+  your repository holds the ADR as `accepted`.
+
+**Exit code.** `2` when at least one check failed, `0` otherwise, `1` on an
+error. `unchecked` ADRs do not change it.
+
+## `check --json`
+
+The document follows the rules of [JSON output](json-output.md).
+
+| Key | Value |
+| --- | --- |
+| `results` | One entry per ADR checked: the ADR of the repository, then `check` (the command, or `null`), `result` (`pass`, `fail` or `unchecked`) and `output` (the lines a failed command printed) |
+| `counts` | `{ "fail", "pass", "unchecked" }` |

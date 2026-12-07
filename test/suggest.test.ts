@@ -28,7 +28,7 @@ function snapshot(dir: string, base = dir): [string, string][] {
   });
 }
 
-// The example of docs/commands.md: one ADR here, one to import.
+// The example of docs/commands/suggest.md: one ADR here, one to import.
 const example = () =>
   makeProject({
     tracks: { platform: { 'ADR-0006-commits.md': adr(1, 'proposed', 'Commits') } },
@@ -83,7 +83,7 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
 });
 
 test('suggest: the prompt matches the commands reference contract', () => {
-  const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
+  const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
   const { held, fresh } = suggestInputs(example());
   assert.ok(reference.includes(`~~~\n${formatSuggest(held, fresh)}~~~`));
 });
@@ -151,6 +151,6 @@ test('suggest --json: the prompt carries the visibility request', async () => {
 });
 
 test('suggest: the visibility paragraph matches the commands reference contract', () => {
-  const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
+  const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
   assert.ok(reference.includes(`  ~~~\n  ${visibilityRequest(['platform'])}\n  ~~~`));
 });

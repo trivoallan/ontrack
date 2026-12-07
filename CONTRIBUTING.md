@@ -28,7 +28,8 @@ pages have none: a decided ADR is superseded by a new one, not edited.
    `openspec/changes/`
    ([ADR-0016](docs/adr/ontrack-engineering/ADR-0016-changes.md)). The format of what a
    command prints is a contract: it changes in
-   [`docs/commands.md`](docs/commands.md) before it changes in the code.
+   [`docs/commands.md`](docs/commands.md) and the pages under
+   `docs/commands/` before it changes in the code.
 5. Run `npm test` and `npm run typecheck`. The tests fail below 95% coverage
    ([ADR-0007](docs/adr/ontrack-engineering/ADR-0007-tests.md)).
 6. Open a pull request. It is merged by squashing, so its title is the commit

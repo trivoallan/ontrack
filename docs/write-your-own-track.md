@@ -201,7 +201,7 @@ repository that rules again.
 - Read [how ontrack works](how-it-works.md) for the model behind these
   steps: the pieces, the life of a convention, and the cycle.
 - Have a convention name the command that verifies its ruling, in a `check`
-  key. [`ontrack check`](commands.md#ontrack-check) runs it in each
+  key. [`ontrack check`](commands/check.md) runs it in each
   repository that accepted the ADR.
 - Let your editor check the `ontrack` key as you type, with the
   [published JSON Schema](file-formats.md#the-ontrack-key-of-a-track).

@@ -1,0 +1,40 @@
+---
+title: ontrack review
+description: Prints the prompt that asks a coding agent to rule on the ADRs with you, with its forms and its exit code.
+---
+
+Prints a prompt that asks a coding agent to rule on ADRs with you: the agent
+proposes, you agree, and only then does it write. It never writes a file and
+makes no network call.
+
+```bash
+claude "$(npx ontrack review)"           # import the new ADRs, then every proposed ADR, in sequence
+claude "$(npx ontrack review ADR-0006)"  # this one alone
+claude "$(npx ontrack review ADR-0001)"  # an accepted one: supersede it
+```
+
+| Argument | Prompt |
+| --- | --- |
+| None, and the track ships ADRs not imported yet | Run `apply` to import them, then `review` again |
+| None | Sort the `proposed` ADRs, then rule them one at a time, in the order you agree; skip one or stop at any time |
+| A `proposed` ADR | Rule that ADR alone |
+| An `accepted` ADR | Write a new ADR that supersedes it |
+
+The argument is a reference (`trivoallan/ADR-0006-commits`), a file name
+without `.md` (`ADR-0006-commits`) or an `adr:` identifier (`ADR-0006`). It
+must name exactly one ADR.
+
+**Exit code.** `2` when it prints a prompt, because a ruling is pending. `0`
+when no ADR is new, `proposed` or revised: it then says so on standard error
+and prints nothing. `1` for an unknown or ambiguous name, a `rejected` ADR, or one
+already superseded.
+
+## `review --json`
+
+The document follows the rules of [JSON output](json-output.md).
+
+| Key | Value |
+| --- | --- |
+| `kind` | `import`, `sequence`, `review`, `revision`, `revisions` or `supersession`: which prompt; `none` when there is nothing to review |
+| `adrs` | The ADRs the prompt names. For `import`, `{ "path", "title" }` of each new ADR; else the ADR of the repository, with `revision` (`{ "from", "to" }`) for `revision` and `revisions` |
+| `prompt` | The prompt, as the text form prints it; `null` for `none` |

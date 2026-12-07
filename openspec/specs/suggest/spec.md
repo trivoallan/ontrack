@@ -123,11 +123,11 @@ Step 7 SHALL tell the agent, for each candidate the user agrees to, to write the
 - **THEN** the prompt ends the writing step with `npx ontrack apply`
 
 ### Requirement: Contract documented
-`docs/commands.md` SHALL have a section `ontrack suggest` that states what the command prints, its exit code, and the steps of its prompt.
+`docs/commands/suggest.md` SHALL be the page `ontrack suggest`, and state what the command prints, its exit code, and the steps of its prompt.
 
 #### Scenario: Section present
 - **WHEN** the documentation is built
-- **THEN** `docs/commands.md` has a heading `ontrack suggest`
+- **THEN** `docs/commands/suggest.md` has the title `ontrack suggest`
 
 ### Requirement: Visibility to declare
 When at least one track `plan` reads declares `visibility: private`, and the repository's package.json declares no visibility under its `ontrack` key, the prompt SHALL hold one paragraph between the line that follows the lists of ADRs and step 1. It names those tracks by alias, in alias order, and says that until the repository declares its visibility, `npx ontrack plan` cannot tell whether their ADRs become public here. Otherwise the prompt SHALL hold no such paragraph.

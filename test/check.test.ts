@@ -178,7 +178,7 @@ test('one of each: the commands reference example, byte for byte', async () => {
     'docs/adr/trivoallan/ADR-0009-branching.md': adr('Branching', 'status: accepted', 'check: true'),
   });
   const r = await check(root);
-  const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
+  const reference = readFileSync(new URL('../docs/commands/check-output.md', import.meta.url), 'utf8');
   const example = /```\n(unchecked  [\s\S]*?unchecked\n)```/.exec(reference)?.[1];
   assert.equal(r.stdout, example);
   assert.equal(r.code, 2);

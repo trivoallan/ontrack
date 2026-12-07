@@ -220,7 +220,7 @@ test('the commands reference example: one decided, one pending', async () => {
     'docs/adr/trivoallan/ADR-0006-commits.md': commits('instructions:', '  - Use a scope from commits.scopes in every commit message.'),
     'docs/adr/trivoallan/ADR-0002-localization.md': adr('Localization', 'status: proposed'),
   });
-  const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
+  const reference = readFileSync(new URL('../docs/commands/instructions-output.md', import.meta.url), 'utf8');
   const example = /~~~\n(<!-- ontrack:begin -->[\s\S]*?)~~~/.exec(reference)?.[1];
   const r = await instructions(root);
   assert.equal(r.stdout, example);
