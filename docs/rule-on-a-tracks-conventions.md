@@ -83,7 +83,7 @@ together.
 ## Related
 
 - [`ontrack review`](commands/review.md) gives its forms, and the
-  [prompt contract](commands/review-prompt.md) the full prompts.
+  [sequence prompt](commands/review-sequence.md) the full prompt.
 - [Change a ruling](change-a-ruling.md) when a ruling stops fitting.
 - [Revise a convention](revise-a-convention.md#in-each-repository) when
   the track revises one you ruled on.

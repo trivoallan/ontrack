@@ -69,7 +69,7 @@ when there is one.
 ## Related
 
 - [`ontrack review`](commands/review.md) and its
-  [prompt contract](commands/review-prompt.md).
+  [supersession prompt](commands/review-supersession.md).
 - [Status and revision](file-formats/status-and-revision.md) says what
   supersession does to an ADR.
 - [Record a decision](record-a-decision.md) when the decision is new.
