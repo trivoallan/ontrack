@@ -227,10 +227,9 @@ export default defineConfig({
             { label: 'Release notes', link: 'https://github.com/trivoallan/ontrack/releases' },
             // Upgrading ontrack itself, next to what each version changed.
             'upgrade-ontrack',
-            // The glossary is section 12 of the arc42 document, listed here
-            // because users need its terms too. Its frontmatter hides it from
-            // the Architecture group, so it has one entry.
-            'architecture/arc42/12-glossary',
+            // The one glossary (ADR-0028). Section 12 of the arc42 document
+            // links to it.
+            'glossary',
             'error-messages',
             // This repository's own decisions and architecture: how ontrack
             // is made, after what a reader looks up to use it. The decisions

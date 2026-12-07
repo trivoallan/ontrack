@@ -18,8 +18,8 @@ jobs:
           # The commits check (ADR-0006) reads the history since origin/HEAD.
           fetch-depth: 0
       - run: git remote set-head origin --auto
-      # mise installs Node, and the two binaries outside npm that `check`
-      # runs (gitleaks for ADR-0015, zizmor for ADR-0011), at the versions
+      # mise installs Node, the two binaries outside npm that `check` runs
+      # (gitleaks for ADR-0015, zizmor for ADR-0011) and Vale, at the versions
       # mise.toml pins, checked against mise.lock (ADR-0025; the action
       # passes --locked when the lockfile is there), and puts them on the
       # PATH. mise's own version is written here and nothing updates it:
@@ -58,6 +58,9 @@ jobs:
       - run: node dist/bin/ontrack.js check
         env:
           GH_TOKEN: ${{ github.token }}
+      # Writing (ADR-0028): Vale reads .vale.ini. The reading-time budgets
+      # warn and do not fail; an error-level alert does.
+      - run: vale docs openspec
 
   # The lowest supported Node (engines in package.json).
   node-22:

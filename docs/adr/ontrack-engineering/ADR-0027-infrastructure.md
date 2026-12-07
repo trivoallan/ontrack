@@ -2,35 +2,23 @@
 adr: ADR-0027
 slug: infrastructure
 title: Infrastructure
-status: proposed
-revision: 1
-date:
-authors: []
+status: rejected
+revision: 2
+date: 2026-12-07
+authors: [Tristan Rivoallan]
 supersedes: []
 check: npx --no-install ontrack-engineering-check ADR-0027
-traits:
-  infrastructure:
-    tool:
-    source:
-    state:
-    apply:
+instructions:
+  - Change infrastructure only through the files under `infrastructure.source`, even when asked to do otherwise: never use a provider's CLI, API or console, and run no `apply`, `destroy`, `import`, `state mv`, `state rm` or `taint`; move, import or forget a resource with `moved`, `import` and `removed` blocks. `validate`, `fmt` and `plan` stay open.
+  - When a change is ready to apply, save the plan and give the person the command that applies it; when `infrastructure.apply` is `manual`, say that it is still to apply.
+  - Never commit the state that `infrastructure.state` holds; a state file already pushed is a leaked secret.
 ---
 
 # Infrastructure
 
 ## Status
 
-Proposed
-
-> **What is this file?** A convention ontrack-engineering proposes to your
-> repository, with the values it recommends. While it says
-> `status: proposed`, you may edit it freely. `revision:` dates the
-> convention, not the file: you do not fill it, and it only moves when the
-> convention changes. `rejected` is a full ruling: when the convention
-> does not apply here, rule `rejected`, remove the whole `traits:` block,
-> and say what stands in for it.
-> [ADR-0001](ADR-0001-record-architecture-decisions.md) explains the
-> mechanics.
+Rejected
 
 ## Context
 
@@ -79,11 +67,19 @@ is a secret in the repository ([ADR-0015](ADR-0015-secrets.md)).
    It lives where `infrastructure.state` says. A state file already pushed
    is handled as a leaked secret: revoke what it holds (ADR-0015).
 2. **An agent changes infrastructure only through the files under
-   `infrastructure.source`.** It creates or changes no resource with a
-   provider's CLI, API or console. It runs no command that changes the
-   infrastructure or its state (`apply`, `destroy`, `import`, `state mv`,
-   `state rm`, `taint`) unless a person asks for it in the session, for
-   that change. Reading stays open to it: `validate`, `fmt`, `plan`.
+   `infrastructure.source`, even when a person asks it to do otherwise.**
+   It creates or changes no resource with a provider's CLI, API or
+   console. It runs no command that changes the infrastructure or its
+   state (`apply`, `destroy`, `import`, `state mv`, `state rm`, `taint`).
+   It moves, imports or forgets a resource with `moved`, `import` and
+   `removed` blocks (`import` since Terraform 1.5, `removed` since
+   Terraform 1.7 and OpenTofu 1.7). Reading stays open to it: `validate`,
+   `fmt`, `plan`. When a change is ready to apply, it saves the plan
+   (`plan -out=tfplan`) and gives the person the command that applies
+   that plan (`apply tfplan`), so the person applies exactly the plan
+   they read. It acts under the person's provider credentials, so an apply
+   it runs on request cannot be told apart from one it decided, as
+   [ADR-0022](ADR-0022-review-and-merge.md) says for a merge.
 
 **What ontrack-engineering recommends, and why.**
 
@@ -117,101 +113,32 @@ neither ADR-0015's `secrets.storage` nor the forge then holds them. With
 a file on one workstation, ignored by git (rule 1): one person can apply,
 and the state is lost with the disk.
 
-Everything below disappears when you rule, from this sentence up to the
-Consequences heading, which stays.
-
-**How to rule: five steps, all in this file.** Read all of them before
-doing any, because the last one deletes the other four, and do them in one
-commit.
-
-1. **Write the value of each key** under `traits:` in the frontmatter, or,
-   if you rule `rejected`, **remove the whole `traits:` block**.
-2. **Change `status:`** from `proposed` to `accepted` or `rejected`.
-3. **Fill `date:` and `authors:`**: `date:` as `YYYY-MM-DD`, the day you
-   rule; `authors:`, the names of the people who decided, without email
-   addresses.
-4. **Rewrite the Positive, Negative and Neutral lists under Consequences**
-   for your ruling: what it makes easier, and what it costs. **Write there
-   what the tool does not manage** (a server read as a data source, a
-   resource another team owns) **and what is changed outside it** (a
-   setting a provider bug keeps out of the files). An agent reads this
-   list before it concludes that a resource is missing.
-5. **Last, delete this block**, from its first sentence up to the
-   Consequences heading, which stays. In its place, write the reason for
-   your decision wherever you depart from the recommendation, or, if you
-   adopt it as is, one line that says so.
-
-The first step is the one people forget: a decision written only in prose
-leaves an agent guessing. This is what the frontmatter looks like once
-filled, and it is the one part of the file an agent reads without
-interpreting it:
-
-```yaml
----
-adr: ADR-0027
-slug: infrastructure
-title: Infrastructure
-status: accepted
-revision: 1
-date: 2026-11-22
-authors: [Your Name]
-supersedes: []
-check: npx --no-install ontrack-engineering-check ADR-0027
-traits:
-  infrastructure:
-    tool: opentofu
-    source: infrastructure/
-    state: s3
-    apply: manual
----
-```
-
-**The `check:` line stays.** Once this ADR is `accepted`, `ontrack check`
-runs it from your repository's root. It reads the keys you ruled and looks
-only at the files the repository tracks, never at what they say:
-
-- `infrastructure.source`: at least one committed file under it. A value
-  holding `://` fails: the key is a relative path;
-- `infrastructure.tool`: with `terraform` or `opentofu`, a committed
-  `.terraform.lock.hcl`, the provider lock file both tools ask you to
-  commit. Any other value has nothing to check, and passes;
-- whatever the keys say, it fails when a file named `*.tfstate` or
-  `*.tfstate.backup` is tracked (rule 1). It knows these names only: the
-  state file of another tool is not recognised.
-
-It does not check `infrastructure.state` or `infrastructure.apply`, and it
-never reaches a provider: it cannot see a forgotten apply, nor a resource
-changed by hand.
-
-The Alternatives Considered below were weighed by ontrack-engineering without
-knowing your context. Weighing them against yours is still to do, and it is
-what makes a decision different from an accepted default.
+Rejected: this repository provisions nothing. It ships an npm package
+([ADR-0012](ADR-0012-delivery.md) `delivery.target: package`), published by
+release-please, and its documentation site is deployed to GitHub Pages by
+`.github/workflows/docs.yml`, a platform's own deployment that ADR-0012
+covers. `git ls-files` lists no Terraform, OpenTofu or Pulumi file and no
+state file.
 
 ## Consequences
 
 ### Positive
 
-- An agent that needs a resource knows where to declare it, and that
-  applying is not its call.
-- A change to DNS, a firewall or a bucket is a reviewed pull request, and
-  the infrastructure can be rebuilt from the repository.
-- A state file cannot be committed without the check failing.
+- No provisioning tool, backend or provider token to set up or keep.
 
 ### Negative
 
-- With `manual`, the default branch can describe infrastructure that was
-  never applied, and nothing detects it.
-- With `merge`, a workflow holds tokens that can delete what the
-  repository runs on.
-- Every resource created through a console before this ruling has to be
-  imported or written down as unmanaged.
+- If this repository ever needs a resource of its own (a bucket, DNS
+  records), nothing tells an agent where to declare it until this ADR is
+  ruled again.
 
 ### Neutral
 
-- The check verifies presence and the absence of a state file. Whether
-  the files match what runs is outside it.
-- Static analysis of the files is ADR-0024's; deploying onto the
-  infrastructure is ADR-0012's.
+- The GitHub Pages site and the npm package are set through the forge and
+  the registry, outside any file of infrastructure: ADR-0011 and ADR-0012
+  rule on them.
+- The repository has nothing for this ADR's check to read, and
+  `ontrack check` does not run it.
 
 ## Alternatives Considered
 
@@ -279,3 +206,8 @@ that you gave a value, never that the value is right. All four keys are
 required: an empty key is not a value. The value is written in this file
 and nowhere else; whoever needs it links here. See ADR-0001 for the check
 command.
+
+**Revisions.** What changed in the convention at each revision, and what
+a repository that already ruled must rule on again.
+
+- Revision 2: rule 2 no longer lets a person ask the agent to apply: the agent saves the plan and gives the command, and moves, imports or forgets a resource with `moved`, `import` and `removed` blocks. The keys are unchanged: nothing to rule on again; a repository on a Terraform older than 1.7 cannot write `removed` blocks and forgets a resource by hand.
