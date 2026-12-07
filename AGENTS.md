@@ -31,6 +31,14 @@ admission:
   install_scripts: ignored
 ```
 
+### Each release records a devex review (local/ADR-0034-each-release-records-a-devex-review)
+
+- Before the release pull request is merged, commit `docs/devex/v<version>.md` on its branch, `<version>` being the one its `package.json` carries.
+- In it, record the adopter journey replayed on an empty repository (install, `npx ontrack decide`, `npx ontrack check`) and what changed since the previous version.
+- Record the agent journey from a fresh subagent given only the CLI's output, with where it hesitated or went astray; never run it from a session that knows the change.
+- End with a findings section that the maintainer, not the agent, fills in, each finding fixed in a pull request, moved to an issue, or none.
+- Once five versions carry a record and none lists a finding fixed before its tag, propose `npx ontrack review` on this ADR.
+
 ### Localization (ontrack-engineering/ADR-0002-localization)
 
 ```yaml
