@@ -233,9 +233,21 @@ agent:
   identity: maintainer
 ```
 
-### Not yet decided
+### Writing (ontrack-engineering/ADR-0028-writing)
 
-- Infrastructure (ontrack-engineering/ADR-0027-infrastructure)
-- Writing (ontrack-engineering/ADR-0028-writing)
+```yaml
+writing:
+  glossary: docs/glossary.md
+  loanwords: keep
+  reading_time:
+    adr: 2
+    change: 2
+    docs: 2
+    pull_request: 1
+```
+
+- Write the term of the glossary at `writing.glossary`, never a form from the `avoid <language>` column of the language you are writing, in documentation, code comments, commit messages and pull requests.
+- For a technical term the glossary lacks, follow `writing.loanwords`, and propose an entry in a pull request, which a person accepts.
+- Keep each document within its `writing.reading_time` budget, at 200 words a minute; move what does not fit to the layer it belongs to instead of compressing it.
 
 <!-- ontrack:end -->
