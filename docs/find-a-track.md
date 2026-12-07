@@ -68,7 +68,7 @@ You cannot install part of a track. You rule on each convention instead:
 - When the author revises a convention, it comes back for a ruling, even when
   you rejected it.
 
-[How ontrack works](how-it-works.md#the-life-of-one-convention) follows a
+[How ontrack works](how-it-works/the-life-of-one-convention.md) follows a
 convention from its arrival to its revision. A repository may install
-[several tracks](how-it-works.md#several-tracks), each under its own
+[several tracks](how-it-works/over-time.md#several-tracks), each under its own
 alias.

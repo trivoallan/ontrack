@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-import { Aside, CardGrid, FileTree, LinkCard, Steps } from '@astrojs/starlight/components';
+import { Aside, FileTree, Steps } from '@astrojs/starlight/components';
 
 In this tutorial you import a public track of conventions, each written as
 an architecture decision record (ADR), into one repository, let a coding
@@ -13,7 +13,8 @@ agent propose a ruling on one of them, and read the resulting instruction in
 `AGENTS.md`.
 
 **Time.** On a fresh repository, steps 1 to 3 ran in 14 seconds. In step 4,
-the agent took about a minute to propose a ruling.
+on the [next page](tutorial/rule-on-one-convention.mdx), the agent took
+about a minute to propose a ruling.
 
 ## Before you start
 
@@ -136,76 +137,10 @@ it did, and you can discard it.
    One ADR came already decided by its track. The others are conventions your
    repository has not ruled on yet.
 
-4. **Rule on one convention**
-
-   Open `docs/adr/ontrack-engineering/ADR-0006-commits.md`. It is the convention on commit
-   scopes and the tool that enforces them, and it leaves two keys empty:
-
-   ```yaml
-   status: proposed
-   traits:
-     commits:
-       scopes:
-       tool:
-   ```
-
-   Ask a coding agent to propose the ruling:
-
-   ```bash
-   claude "$(npx ontrack review ADR-0006)"
-   ```
-
-   `ontrack review` prints a prompt and the agent follows it: it reads the ADR,
-   looks in your repository for evidence, proposes a status and a value for each
-   key, then stops and asks for your agreement.
-
-   In the empty repository this tutorial was tested on, the agent said there
-   was no practice to read yet. It proposed `accepted` with `tool: commitlint`,
-   the track's recommendation, marked `adopted`, and asked whether versions
-   would be generated from commit messages, the condition that recommendation
-   rests on. It left the scopes to you, since the track recommends none and a
-   new repository has no areas to observe yet. In a repository with a history,
-   expect the scopes you already use, marked `observed`.
-
-   Agree, or change a value. The agent then fills the keys, sets the status and
-   runs `npx ontrack apply`, which moves the ADR from "Not yet decided" to an instruction
-   of its own in `AGENTS.md`. In the repository of ontrack itself, that instruction
-   reads:
-
-   ````markdown
-   ### Commits (ontrack-engineering/ADR-0006-commits)
-
-   ```yaml
-   commits:
-     scopes: [apply, check, cli, governance, instructions, openspec, plan, review, revision, tracks]
-     tool: commitlint
-   ```
-   ````
-
-   Your repository now holds a decision it took for itself, in a file coding
-   agents read.
-
 </Steps>
 
-## Where to go next
+## Next
 
-Rule on more conventions when you choose, with
-`claude "$(npx ontrack review)"`. The agent starts with those your history
-already answers, and you can skip one or stop at any time.
-
-Then record the decisions your repository took on its own, which no track
-ships, with `claude "$(npx ontrack suggest)"`. The agent proposes at most
-five, with their evidence, and writes only those you agree to. A decision
-you take later goes through `npx ontrack decide`, which `AGENTS.md` points
-your agent to.
-
-<CardGrid>
-  <LinkCard title="Record a decision" href="../record-a-decision/" description="An agent records a decision you take now, with traits that reach AGENTS.md." />
-  <LinkCard title="Record the decisions you never wrote down" href="../record-the-decisions-you-never-wrote-down/" description="An agent finds the decisions your repository took without a track, and records those you agree to." />
-  <LinkCard title="Run ontrack in CI" href="../run-ontrack-in-ci/" description="plan exits with 2 when the track ships a new convention or changes one you ruled on." />
-  <LinkCard title="Write your own track" href="../write-your-own-track/" description="A package.json with an ontrack key that points to a directory of ADRs." />
-  <LinkCard title="Concepts" href="../concepts/" description="One notion at a time: an ADR, a convention, a track, a ruling, the instructions block." />
-  <LinkCard title="How it works" href="../how-it-works/" description="The pieces, the life of a convention, and the cycle." />
-  <LinkCard title="Commands" href="../commands/" description="Every command, its options and its exit codes." />
-  <LinkCard title="File formats" href="../file-formats/" description="What ontrack reads in a track and in a repository." />
-</CardGrid>
+The repository now holds the track's conventions, all but one waiting for a
+ruling. [Rule on one convention](tutorial/rule-on-one-convention.mdx) with a
+coding agent, in step 4.

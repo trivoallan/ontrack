@@ -105,4 +105,4 @@ pending.
 
 - [Conventions](conventions.mdx): the conventions of the installed release, by
   domain.
-- [Concepts](../concepts.md#a-ruling): what a ruling is.
+- [Concepts](../concepts/a-ruling-and-its-instructions.md#a-ruling): what a ruling is.

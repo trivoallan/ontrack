@@ -3,23 +3,6 @@ title: check output contract
 description: The format of what ontrack check prints, a contract.
 ---
 
-`instructions` tells an agent what the repository decided. `check` tells it
-when its work departs from a decision. ontrack judges nothing itself: an ADR
-names the command that does, in a top-level `check:` key of its frontmatter.
-
-```yaml
----
-adr: ADR-0006
-title: Commits
-status: accepted
-check: npx commitlint --from origin/main
-traits:
-  commits:
-    scopes: [api, cli, docs]
-    tool: commitlint
----
-```
-
 `check` runs each command and reports one line per ADR:
 
 ```
