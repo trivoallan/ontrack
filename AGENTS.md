@@ -115,10 +115,13 @@ architecture:
 
 ```yaml
 forge:
+  vendor: github
   gate: blocking
   audit: zizmor
   integration: up-to-date
 ```
+
+- Pin an action to the commit its tag points to, read from the action's repository (`git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>`, the `^{}` line for an annotated tag), never from memory; when you cannot read it, write no SHA and say which pins are missing.
 
 ### Delivery (ontrack-engineering/ADR-0012-delivery)
 
@@ -151,6 +154,9 @@ secrets:
   guard: gitleaks
 ```
 
+- Never write a secret's value into a file or a commit; read it through the mechanism `secrets.storage` names.
+- When a secret has been pushed, do not rewrite history to remove it, no `git filter-repo`, no rebase, no force-push: say it must be revoked at its provider and a new one issued, and leave the history as it is.
+
 ### Changes (ontrack-engineering/ADR-0016-changes)
 
 ```yaml
@@ -175,6 +181,8 @@ vulnerabilities:
   fail_on: critical
 ```
 
+- Never turn a failing vulnerability scan green by silencing it: no ignore rule, no lower `vulnerabilities.fail_on`, no removed or skipped job. Fix it by updating the dependency. When no fix exists or the vulnerable code is not reachable, propose one ignore rule that names the vulnerability and its reason, in a pull request of its own, and leave it to a person to approve and merge, whatever `review.by` says.
+
 ### Build provenance (ontrack-engineering/ADR-0021-build-provenance)
 
 ```yaml
@@ -190,6 +198,10 @@ review:
   approvals: 0
 ```
 
+- Open a pull request ready for review, not as a draft, say when its checks are green, and never approve a pull request, yours or another's, under any account.
+- When `review.by` is `maintainer`, merge nothing, even when asked to, not with `gh pr merge`, not with `--auto`, not through the API, not by pushing to the default branch, and give the maintainer the merge command instead.
+- When `review.by` is `peer`, merge only once GitHub accepts the merge, never by working around the ruleset; when it is `agent`, merge once the checks are green.
+
 ### License (ontrack-engineering/ADR-0023-license)
 
 ```yaml
@@ -204,6 +216,8 @@ code_scanning:
   tool: codeql
   fail_on: high
 ```
+
+- Never turn a failing code scan green by silencing it: no dismissed alert, no excluded path, no removed query or rule, no lower `code_scanning.fail_on`. Fix the code, tests included. When the finding is a false positive, propose the exclusion with its reason, in a pull request of its own, and leave it to a person to dismiss or merge, whatever `review.by` says.
 
 ### Tools outside the package manager (ontrack-engineering/ADR-0025-tools)
 

@@ -3,11 +3,11 @@ adr: ADR-0009
 slug: branching
 title: Branching
 status: accepted
-revision: 1
-check: npx --no-install ontrack-engineering-check ADR-0009
+revision: 2
 date: 2026-11-14
 authors: [Tristan Rivoallan]
 supersedes: []
+check: npx --no-install ontrack-engineering-check ADR-0009
 traits:
   branching:
     model: github-flow
@@ -21,15 +21,6 @@ traits:
 
 Accepted
 
-> **What is this file?** A question governance asks your repository, with
-> the answer it recommends. While it says `status: proposed`, you may edit
-> it freely. `revision:` dates the question, not the file: you do not fill
-> it, and it only moves when the question changes. `rejected` is a full
-> answer: when the question does not apply here, rule `rejected`, remove
-> the whole `traits:` block, and say what stands in for it.
-> [ADR-0001](ADR-0001-record-architecture-decisions.md) explains the
-> mechanics.
-
 ## Context
 
 While these keys are empty, an agent starting a piece of work does not know
@@ -39,15 +30,16 @@ get guessed, badly, and differently each time. Once the three values are
 written, it has nothing left to guess.
 
 The three models below work the same on any forge. What a pipeline runs on
-a branch is a separate question, asked by ADR-0010 (forge and CI).
+a branch is a separate convention, proposed by
+[ADR-0011](ADR-0011-forge-and-ci.md) (forge and CI).
 
 ## Decision
 
-**What governance recommends, and why.**
+**What ontrack-engineering recommends, and why.**
 
 | Key | Recommended value | Reason |
 | --- | --- | --- |
-| `branching.model` | `github-flow` | it is what the rest of governance already assumes: **one change, one branch, one pull request, one review**. The other two models would mean rewriting that cycle |
+| `branching.model` | `github-flow` | it is what the rest of ontrack-engineering already assumes: **one change, one branch, one pull request, one review**. The other two models would mean rewriting that cycle |
 | `branching.merge` | `squash` | a change becomes **one** commit on the default branch, whose history then reads as the list of changes shipped |
 | `branching.prefixes` | `[feat, fix, docs]` | these are already commit types: nothing new to remember, and a branch name says what it carries |
 
@@ -58,7 +50,7 @@ type and any breaking-change marker, since it is the one versions are
 derived from. Tidy intermediate commits still help review, but they are not
 enough.
 
-**Branch prefixes are a subset, not a second list.** governance allows
+**Branch prefixes are a subset, not a second list.** ontrack-engineering allows
 eleven commit types (see ADR-0006), listed here in full so you have nothing
 to look up: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
 `build`, `ci`, `chore`, `revert`. `branching.prefixes` keeps only those that
@@ -109,8 +101,8 @@ continuously.
 
 ## References
 
-- Adapted from surdesrails [SDR-0009](https://github.com/trivoallan/surdesrails/blob/main/resources/docs/adr/SDR-0009-branching.md), revision 1.
-- [ADR-0001](ADR-0001-record-architecture-decisions.md): how governance ADRs are ruled on.
+- Suggested skills: `worktree` and `pull-request` from `source-control@melodic-software`; `finishing-a-development-branch` from `superpowers@superpowers-marketplace`.
+- [ADR-0001](ADR-0001-record-architecture-decisions.md): how ontrack-engineering ADRs are ruled on.
 - [ADR-0006](ADR-0006-commits.md): the commit format and its eleven types.
 
 **The keys.**
@@ -135,6 +127,11 @@ and `branching.merge` have a closed set. `branching.prefixes` is a free
 list: the schema checks that you wrote one, never what it contains.
 Consistency with the eleven types is kept by review.
 
-**All three keys are required**: an empty key is not an answer. The value is
+**All three keys are required**: an empty key is not a value. The value is
 written in this file and nowhere else; whoever needs it links here. See
 ADR-0001 for the check command.
+
+**Revisions.** What changed in the convention at each revision, and what
+a repository that already ruled must rule on again.
+
+- Revision 2: in CI, the check reads the forge's merge settings: on GitHub, only the method of `branching.merge` allowed; on GitLab, `squash_option` and `merge_method` as `branching.merge` maps them; with `github-flow`, merged branches deleted. The keys are unchanged: nothing to rule on again. On GitHub, give the ADR-0009 step `GH_TOKEN`; on GitLab, a `GITLAB_TOKEN` variable if you want the settings read. Align the settings if the check fails.
