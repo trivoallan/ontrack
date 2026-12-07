@@ -21,7 +21,7 @@ traits:
 ---
 ```
 
-`instructions` prints the decided traits as the instructions block of `AGENTS.md`. You do not paste it: `ontrack apply` writes it (see [File formats](../file-formats.md#the-instructions-block-in-agentsmd)), and `instructions` only previews it:
+`instructions` prints the decided traits as the instructions block of `AGENTS.md`. You do not paste it: `ontrack apply` writes it (see [File formats](../file-formats/the-instructions-block-in-agentsmd.md)), and `instructions` only previews it:
 
 ~~~
 <!-- ontrack:begin -->

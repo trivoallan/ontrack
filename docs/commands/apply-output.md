@@ -59,7 +59,7 @@ Once no ADR is `proposed`, the first line counts the ruled ADRs that remain
 
 Before anything else, `apply` warns on stderr about each track that declares
 `"visibility": "private"` while your repository declares `public`, or nothing
-(see [File formats](../file-formats.md#visibility)). It still copies the ADRs,
+(see [File formats](../file-formats/visibility.md)). It still copies the ADRs,
 in a dry run too, and standard output and the exit code are unchanged:
 
 ```

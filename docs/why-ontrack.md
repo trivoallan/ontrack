@@ -21,7 +21,7 @@ departs from it, or rejects it, and writes down why. Its rulings become the
 instructions coding agents read. When a convention changes, every repository
 that ruled on it is told.
 
-[How it works](how-it-works.md#proposed-not-imposed) says what this costs,
+[How it works](how-it-works/proposed-not-imposed.md) says what this costs,
 and when a shared configuration does better.
 
 ## Next to what you already have
