@@ -33,12 +33,12 @@ You need:
   federation, and the right to create a service account in it;
 - admin rights on the repository.
 
-## Read on
+## Next step
 
-- [Set up the propose and apply workflows](draft-a-change-from-an-issue/set-it-up.md): steps 1 to 5, once per repository.
+- [Set up the propose and apply workflows](draft-a-change-from-an-issue/set-it-up.md): steps 1 to 5, once per repository, and keeping them up to date.
 - [Label an issue](draft-a-change-from-an-issue/label-an-issue.md): step 6, for each change.
 - [Label the approved pull request](draft-a-change-from-an-issue/label-the-approved-pull-request.md): step 7, once the change is approved.
-- [When a run fails](draft-a-change-from-an-issue/when-a-run-fails.md): what to do when a run fails, and how to keep the workflows up to date.
+- [When a run fails](draft-a-change-from-an-issue/when-a-run-fails.md): what to do when a run fails.
 
 ## Related
 

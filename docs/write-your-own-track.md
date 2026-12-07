@@ -107,10 +107,11 @@ convention the way a repository will.
 npm installs a `file:` dependency as a link. Each change you make in the
 track shows in the next `npx ontrack plan`, with no reinstall.
 
-## Read on
+## Next step
 
 - [Publish your track](write-your-own-track/publish-it.md): step 4, and what the README says.
-- [Instructions and revisions](write-your-own-track/instructions-and-revisions.md): instructions for agents, and changing a convention.
+- [Tell agents how to apply a convention](write-your-own-track/tell-agents-how-to-apply-a-convention.md), with instructions beside its traits.
+- [Revise a convention](revise-a-convention.md) once repositories have ruled on it.
 
 ## Go further
 

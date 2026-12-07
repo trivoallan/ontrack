@@ -137,3 +137,10 @@ gh api -X POST repos/<owner>/<repo>/actions/policies --input - <<'JSON'
  "rules": [{"type": "restrict_action_events", "parameters": {"allowed_events": ["pull_request_target"]}}]}
 JSON
 ```
+
+## Keep it up to date
+
+Pin both calls to a commit SHA, with the tag in a comment, and let
+Dependabot propose the updates: the
+[reference](../propose-and-apply-workflows.md#the-files-in-full) gives the
+`dependabot.yml`.

@@ -11,13 +11,10 @@ so the next agent follows it.
 It needs a version of ontrack later than 0.6.0, and a coding agent that
 takes a prompt. The examples use Claude Code.
 
-## Pick the command
-
-| To | Run |
-| --- | --- |
-| Record a decision you take now | `npx ontrack decide` |
-| Find the decisions the repository took and never recorded, once, at adoption | `npx ontrack suggest`, see [Record the decisions you never wrote down](record-the-decisions-you-never-wrote-down.md) |
-| Change a decision already recorded | `npx ontrack review <its reference>` |
+To change a decision already recorded, run
+`npx ontrack review <its reference>` instead. To find the decisions the
+repository never recorded, see
+[Record the decisions you never wrote down](record-the-decisions-you-never-wrote-down.md).
 
 ## 1. Ask the agent
 
@@ -37,13 +34,55 @@ when the agent asks:
 claude "$(npx ontrack decide)"
 ```
 
-`decide` prints the prompt and exits with `2`: there is always a prompt to
-follow. It writes nothing itself. It gives the agent the ADRs the repository
-holds and those its tracks would import, and the agent reads the rest.
+## 2. Read the proposal
 
-## Read on
+The agent first checks that no ADR decides it already. If one does, it
+stops and proposes `npx ontrack review`, to supersede that ADR or to rule
+it. Otherwise it starts from what the repository does today, then presents
+the ADR it would write. For example:
 
-- [Read the proposal and agree](record-a-decision/read-and-agree.md): steps 2 to 4.
+```
+We use pnpm
+  → docs/adr/local/ADR-0031-we-use-pnpm.md
+  Decision: dependencies are installed and scripts run with pnpm.
+  Rules out: npm or Yarn.
+  Traits:
+    package_manager:
+      tool: pnpm
+  Check: test -f pnpm-lock.yaml && test ! -f package-lock.json
+  Evidence: package-lock.json is present today; the switch is new.
+```
+
+Before you agree, check three things:
+
+- **Is there an alternative?** If nobody would ever do otherwise, the ADR
+  protects nothing. The agent says so and stops.
+- **Do the traits say it?** Only the traits reach `AGENTS.md`. They sit
+  under a top-level key that no ADR in force uses. A decision with no
+  traits is recorded, but no agent reads it.
+- **Does the check verify it?** It exits with `0` when the repository
+  follows the decision, and `npx ontrack check` runs it from now on.
+
+## 3. Agree, or not
+
+The agent writes nothing until you answer. You can agree, ask for a
+change to the title, a trait or the check, or drop it.
+
+Once you agree, the agent writes the ADR in `docs/adr/local/`, `accepted`,
+in the format your repository's rules prescribe. Then it runs
+`npx ontrack apply`, which adds its traits to `AGENTS.md`.
+
+## 4. Check, then commit
+
+```bash
+npx ontrack plan
+npx ontrack check
+```
+
+`plan` exits with `0` once `AGENTS.md` is up to date. `check` runs the new
+ADR's check with the others. When the decision is ahead of the repository,
+the check fails until the change that applies it lands: commit the ADR with
+that change, or right before it.
 
 ## Related
 

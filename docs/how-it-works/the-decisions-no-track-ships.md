@@ -16,6 +16,11 @@ agree to become ADRs of the repository in `docs/adr/local/`, and reach
 by the change that takes it. See
 [Record the decisions you never wrote down](../record-the-decisions-you-never-wrote-down.md).
 
+The audit comes after the track's conventions are ruled, for a reason. A
+decision that a track's ADR covers belongs to the track: the audit drops it,
+or sends it back to `review` while that ADR is still `proposed`. The fewer
+open conventions there are, the less it has to set aside.
+
 A decision taken after that has its own prompt. `ontrack decide` has a
 coding agent record the one decision you state: it sends a decision an ADR
 already covers to `review`, proposes traits and a check, and writes the ADR

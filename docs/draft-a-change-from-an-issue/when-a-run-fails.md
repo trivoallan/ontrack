@@ -1,6 +1,6 @@
 ---
 title: When a run fails
-description: What to do when a propose or apply run fails, and how to keep the workflows up to date.
+description: What to do when a propose or apply run fails.
 ---
 
 Part of [Draft a change from a labelled issue](../draft-a-change-from-an-issue.md).
@@ -15,10 +15,3 @@ Open the run linked in the comment.
 | `refused: <status> <mode> <path>` in `publish` | The agent wrote something other than a new file of an enabled entry | Nothing to fix: the filter did its job. Label again, or write the proposal by hand |
 | `publish` fails on `gh pr create` | Actions may not open pull requests | Step 2 |
 | The `apply` run ends in "Startup failure", with no job and no comment | GitHub blocks `pull_request_target` on a public repository | The policy of step 5 |
-
-## Keep it up to date
-
-Pin both calls to a commit SHA, with the tag in a comment, and let
-Dependabot propose the updates: the
-[reference](../propose-and-apply-workflows.md#the-files-in-full) gives the
-`dependabot.yml`.
