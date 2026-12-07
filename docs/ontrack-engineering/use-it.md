@@ -40,8 +40,8 @@ npx ontrack apply
 claude "$(npx ontrack review)"
 ```
 
-The [tutorial](../tutorial.mdx) takes these steps one at a time, from
-step 2.
+[Rule on a track's conventions](../rule-on-a-tracks-conventions.md) takes
+these steps one at a time.
 
 ## Take a new release
 

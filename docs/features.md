@@ -38,7 +38,7 @@ To see most of it at work in one repository, follow the
 | Start from what the repository already does | Each proposed value is marked observed or absent, with its evidence | [`ontrack review`](commands/review-prompt.md) |
 | Depart from the recommendation | The ADR is yours to edit while it is `proposed`, and records why | [A ruling](concepts/a-ruling-and-its-instructions.md#a-ruling) |
 | Say a convention does not apply here | `rejected`, a full ruling | [A ruling](concepts/a-ruling-and-its-instructions.md#a-ruling) |
-| Change a ruling you already made | A new ADR that supersedes the first | [`ontrack review`](commands/review.md) |
+| Change a ruling you already made | A new ADR that supersedes the first | [Change a ruling](change-a-ruling.md) |
 | Record a decision you take now | `ontrack decide` prints the prompt; the agent checks no ADR decides it already, proposes traits and a check, and writes only once you agree | [Record a decision](record-a-decision.md) |
 | Record the decisions the repository took without a track | `ontrack suggest` prints the prompt; the agent proposes at most five, with their evidence, and writes only those you agree to | [Record the decisions you never wrote down](record-the-decisions-you-never-wrote-down.md) |
 
@@ -53,47 +53,10 @@ To see most of it at work in one repository, follow the
 
 ## Keep the repository true to its rulings
 
-A ruling can be ahead of the repository, or the repository can move away
-from it later. ontrack looks at both moments.
-
-### When you rule: a compliance backlog
-
-Once a review is ruled, the agent lists the rulings the code, configuration
-or tooling does not match, and proposes one issue for each. It creates only
-the ones you agree to, in the tracker the repository named when it ruled on
-the convention on [work tracking](adr/ontrack-engineering/ADR-0014-work-tracking.md).
-
-The repository of ontrack ruled `fail_on: critical` on the convention on
-vulnerabilities. The scan ran, but nothing required it. This is the issue
-the agent proposed:
-
-```
-[engineering/ADR-0019] vulnerabilities.fail_on: require the grype check
-
-`fail_on` is "the lowest severity of a fixable vulnerability that fails the
-required check". The `grype` job in `.github/workflows/scan.yml` fails on a
-fixable critical, but the ruleset "main requires test" requires only test,
-node-22 and commitlint, so a red `grype` does not stop a merge.
-
-Done when `grype` is a required status check in the default-branch ruleset.
-```
-
-[The issue](https://github.com/trivoallan/ontrack/issues/193) was closed the
-same day, by a change to the ruleset. No linter would have found it: the gap
-was in the repository's settings, not in its code.
-
-- Each issue carries the label `ontrack` and starts with the ruling it
-  serves, so the next review proposes nothing for a ruling already tracked.
-- A repository that ruled `none` on work tracking gets the list in the
-  agent's reply, and no issue.
-
-The [`review` prompt contract](commands/review-prompt.md) specifies
-this step.
-
-### From then on: a check
-
 | You want to | ontrack gives you | Specified in |
 | --- | --- | --- |
+| Rule on every convention a track brings | `ontrack review` rules them one at a time, in the order you agree | [Rule on a track's conventions](rule-on-a-tracks-conventions.md) |
+| Know which rulings the repository does not follow yet | After a review, one issue per ruling, created only once you agree | [Rule on a track's conventions](rule-on-a-tracks-conventions.md#4-track-what-the-repository-does-not-follow-yet) |
 | Verify the repository still follows a decision | `ontrack check` runs the command the ADR names | [`ontrack check`](commands/check.md) |
 | Use the check a track ships with its convention | `apply` writes the track's `check:` line into your copy | [`ontrack apply`](commands/apply.md) |
 | Fail a build that breaks a decision | A job to copy | [Run ontrack in CI](run-ontrack-in-ci.md#2-fail-when-the-work-breaks-a-decision) |
