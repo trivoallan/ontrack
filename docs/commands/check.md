@@ -11,6 +11,21 @@ ontrack judges nothing itself: an ADR names the command that does, in the
 npx ontrack check
 ```
 
+The `check:` key is a top-level key of the ADR's frontmatter:
+
+```yaml
+---
+adr: ADR-0006
+title: Commits
+status: accepted
+check: npx commitlint --from origin/main
+traits:
+  commits:
+    scopes: [api, cli, docs]
+    tool: commitlint
+---
+```
+
 | Status | Meaning |
 | --- | --- |
 | `pass` | The command exited with `0` |

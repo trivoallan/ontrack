@@ -35,7 +35,7 @@ To see most of it at work in one repository, follow the
 | You want to | ontrack gives you | Specified in |
 | --- | --- | --- |
 | Let a coding agent propose the ruling | `ontrack review` prints the prompt; the agent proposes, and writes only once you agree | [`ontrack review`](commands/review.md) |
-| Start from what the repository already does | Each proposed value is marked observed or absent, with its evidence | [`ontrack review`](commands/review-prompt.md) |
+| Start from what the repository already does | Each proposed value is marked observed or absent, with its evidence | [`ontrack review`](commands/review-sequence.md) |
 | Depart from the recommendation | The ADR is yours to edit while it is `proposed`, and records why | [A ruling](concepts/a-ruling-and-its-instructions.md#a-ruling) |
 | Say a convention does not apply here | `rejected`, a full ruling | [A ruling](concepts/a-ruling-and-its-instructions.md#a-ruling) |
 | Change a ruling you already made | A new ADR that supersedes the first | [`ontrack review`](commands/review.md) |
