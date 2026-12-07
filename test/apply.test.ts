@@ -272,7 +272,7 @@ test('dry run of confirm all names both ADRs and writes nothing', async () => {
 });
 
 test('the commands reference example is what formatApply prints', () => {
-  const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
+  const reference = readFileSync(new URL('../docs/commands/apply-output.md', import.meta.url), 'utf8');
   const example = /```\n(dry run: [\s\S]*?)```/.exec(reference)?.[1];
   const track: TrackPlan = { namespace: 'platform', adrDir: 'node_modules/platform/adr', adrs: [], migration: [] };
   const unchanged = (name: string): PlannedAdr => ({ name, category: 'unchanged', title: null });

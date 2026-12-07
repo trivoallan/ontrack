@@ -105,5 +105,5 @@ that change, or right before it.
 
 ## Related
 
-- [`ontrack decide`](commands.md#ontrack-decide) gives the full prompt and its contract.
+- [`ontrack decide`](commands/decide.md) gives the full prompt and its contract.
 - [How it works](how-it-works.md#the-decisions-no-track-ships) says where these decisions fit in the life of a repository.

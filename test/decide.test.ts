@@ -30,7 +30,7 @@ function snapshot(dir: string, base = dir): [string, string][] {
   });
 }
 
-// The example of docs/commands.md: one ADR here, one to import.
+// The example of docs/commands/decide.md: one ADR here, one to import.
 const example = () =>
   makeProject({
     tracks: { platform: { 'ADR-0006-commits.md': adr(1, 'proposed', 'Commits') } },
@@ -111,7 +111,7 @@ test('decide: unreadable ADRs fail with E201', async () => {
 });
 
 test('decide: the prompt matches the commands reference contract', () => {
-  const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
+  const reference = readFileSync(new URL('../docs/commands/decide.md', import.meta.url), 'utf8');
   const { held, fresh } = suggestInputs(example());
   assert.ok(reference.includes(`~~~\n${formatDecide(held, fresh)}~~~`));
 });

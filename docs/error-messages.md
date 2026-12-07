@@ -21,7 +21,7 @@ code, not the sentence. Each code below is an address on this page
 
 With `--json`, the same error is a JSON document on standard error, which
 carries the code and the address of its row: see
-[JSON output](commands.md#an-error-with---json).
+[JSON output](commands/json-output.md#an-error-with---json).
 
 Nothing was written: `apply` runs every check before its first write. In the
 messages below, `<…>` stands for a name or a path of your repository.

@@ -113,7 +113,7 @@ ones: the ADRs you just recorded now cover the first.
 
 ## Related
 
-- [`ontrack suggest`](commands.md#ontrack-suggest) gives the full prompt and
+- [`ontrack suggest`](commands/suggest.md) gives the full prompt and
   its contract.
 - [How it works](how-it-works.md#the-decisions-no-track-ships) says where
   these decisions fit in the life of a repository.

@@ -53,7 +53,7 @@ With an argument, `ontrack review` SHALL NOT consider new ADRs.
 - **THEN** standard error names `SDR-0015`, standard output is empty and the exit code is `1`
 
 ### Requirement: Import prompt output
-The import prompt SHALL be printed to standard output and follow the contract in the commands reference, `docs/commands.md`. It SHALL tell the agent, in this order, to:
+The import prompt SHALL be printed to standard output and follow the contract in the commands reference, `docs/commands/review-prompt.md`. It SHALL tell the agent, in this order, to:
 1. run `npx ontrack apply`, which imports the new ADRs as `proposed`;
 2. run `npx ontrack review` and follow the prompt it prints.
 
@@ -150,7 +150,7 @@ A revised ADR SHALL yield the prompt to rule again, whatever its status and whet
 - **THEN** standard output holds the supersession prompt for the named ADR
 
 ### Requirement: Prompt output
-The prompt SHALL be printed to standard output and follow the contract in the commands reference, `docs/commands.md`. It names each selected ADR by its path relative to the project root, with `/` separators, and by its title when it has one. For a named ADR, it names that ADR alone; without an argument, it lists the selected ADRs in order, one per line. It SHALL say that an ADR's own instructions on how to rule prevail over the prompt.
+The prompt SHALL be printed to standard output and follow the contract in the commands reference, `docs/commands/review-prompt.md`. It names each selected ADR by its path relative to the project root, with `/` separators, and by its title when it has one. For a named ADR, it names that ADR alone; without an argument, it lists the selected ADRs in order, one per line. It SHALL say that an ADR's own instructions on how to rule prevail over the prompt.
 
 #### Scenario: One ADR named
 - **WHEN** `ontrack review ADR-0006` selects `trivoallan/ADR-0006-commits`, titled `Commits`
@@ -400,7 +400,7 @@ Before proposing tracking items, the prompt SHALL tell the agent:
 - **THEN** the tracking-items text tells the agent, when it cannot list the tracker's items, to propose every ruling and say that duplicates were not checked
 
 ### Requirement: Supersession prompt output
-For a named `accepted` ADR that is not superseded, the prompt SHALL be the supersession prompt, printed to standard output and following the contract in the commands reference, `docs/commands.md`. It names the ADR by its path relative to the project root, with `/` separators, by its title when it has one, and by its reference. It names no other ADR.
+For a named `accepted` ADR that is not superseded, the prompt SHALL be the supersession prompt, printed to standard output and following the contract in the commands reference, `docs/commands/review-prompt.md`. It names the ADR by its path relative to the project root, with `/` separators, by its title when it has one, and by its reference. It names no other ADR.
 
 #### Scenario: Names the ADR and its reference
 - **WHEN** `ontrack review ADR-0006` selects the `accepted` ADR `trivoallan/ADR-0006-commits`, titled `Commits`
@@ -529,7 +529,7 @@ A revised ADR is one the `plan` capability reports as `revised` and whose copy u
 - **THEN** standard output is empty and the exit code is `0`
 
 ### Requirement: Rule-again prompt output
-For revised ADRs, the prompt SHALL follow the contract in the commands reference, `docs/commands.md`. It names each ADR by its path relative to the project root, with `/` separators, and by its title when it has one; next to it, the path of the track's copy, relative to the project root, the revision the repository ruled on and the revision the track asks. For a named ADR, the prompt names that ADR alone. Without an argument, it lists every revised ADR and gives the steps once.
+For revised ADRs, the prompt SHALL follow the contract in the commands reference, `docs/commands/review-prompt.md`. It names each ADR by its path relative to the project root, with `/` separators, and by its title when it has one; next to it, the path of the track's copy, relative to the project root, the revision the repository ruled on and the revision the track asks. For a named ADR, the prompt names that ADR alone. Without an argument, it lists every revised ADR and gives the steps once.
 
 #### Scenario: One revised ADR
 - **WHEN** `ontrack review ADR-0012-delivery` selects the revised ADR `trivoallan/ADR-0012-delivery`, titled `Delivery`, ruled on revision `1`, whose track asks revision `2` in `node_modules/trivoallan/adr/ADR-0012-delivery.md`

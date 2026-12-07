@@ -115,8 +115,8 @@ Step 7 SHALL tell the agent, once the user agrees, to write the new ADR in `docs
 - **THEN** standard error carries the code `E201` and the exit code is `1`
 
 ### Requirement: Contract documented
-`docs/commands.md` SHALL have a section `ontrack decide` that states what the command prints, its exit code, and the steps of its prompt.
+`docs/commands/decide.md` SHALL be the page `ontrack decide`, and state what the command prints, its exit code, and the steps of its prompt.
 
 #### Scenario: Section present
-- **WHEN** `docs/commands.md` is read
-- **THEN** it has a section `ontrack decide` with the exit code and the seven steps
+- **WHEN** `docs/commands/decide.md` is read
+- **THEN** it has the title `ontrack decide`, with the exit code and the seven steps

@@ -187,7 +187,7 @@ test('no track', async () => {
 });
 
 test('the commands reference example is what formatPlan prints', () => {
-  const reference = readFileSync(new URL('../docs/commands.md', import.meta.url), 'utf8');
+  const reference = readFileSync(new URL('../docs/commands/plan-output.md', import.meta.url), 'utf8');
   const example = /```\n(platform: [\s\S]*?)```/.exec(reference)?.[1];
   const p: Plan = [{
     namespace: 'platform',

@@ -168,8 +168,8 @@ export default defineConfig({
       customCss: ['./src/theme.css', './src/adr.css'],
       // Search ranks the guides and the reference before the ADRs and the
       // architecture document: see src/search.mjs. A long page is not a worse
-      // answer: the commands reference is the longest, and the one most
-      // searches are for. And a word that only starts like the one searched
+      // answer: the output contracts of the commands are the longest, and
+      // among those most searches are for. And a word that only starts like the one searched
       // counts for less: "track" is not "tracking", the subject of an ADR.
       pagefind: { ranking: { pageLength: 0.1, termSimilarity: 5 } },
       components: {
@@ -220,7 +220,27 @@ export default defineConfig({
         {
           label: 'Reference',
           items: [
-            'commands',
+            // One page per command, and one per long output contract (ADR-0028:
+            // each page reads in two minutes). The contracts follow their command.
+            {
+              label: 'Commands',
+              items: [
+                { slug: 'commands', label: 'Overview and exit codes' },
+                { slug: 'commands/json-output', label: 'JSON output' },
+                { slug: 'commands/apply', label: 'apply' },
+                { slug: 'commands/apply-output', label: 'apply output' },
+                { slug: 'commands/check', label: 'check' },
+                { slug: 'commands/check-output', label: 'check output' },
+                { slug: 'commands/decide', label: 'decide' },
+                { slug: 'commands/instructions', label: 'instructions' },
+                { slug: 'commands/instructions-output', label: 'instructions output' },
+                { slug: 'commands/plan', label: 'plan' },
+                { slug: 'commands/plan-output', label: 'plan output' },
+                { slug: 'commands/review', label: 'review' },
+                { slug: 'commands/review-prompt', label: 'review prompt' },
+                { slug: 'commands/suggest', label: 'suggest' },
+              ],
+            },
             'file-formats',
             'propose-and-apply-workflows',
             // What each version changed is on the forge, written by the release.
