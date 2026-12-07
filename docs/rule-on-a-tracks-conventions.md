@@ -1,0 +1,89 @@
+---
+title: Rule on a track's conventions
+description: Have a coding agent rule with you on the conventions a track brings into your repository, then track what the repository does not follow yet.
+---
+
+This guide shows how to rule on the conventions of a track you installed,
+as many as you choose, in one review. It starts once the track is a
+dependency of your repository: [Find a track](find-a-track.md) gets you
+there. The [tutorial](tutorial.mdx) does the same with one convention, step
+by step.
+
+It needs a coding agent that takes a prompt. The examples use Claude Code.
+
+## 1. Import the conventions
+
+```bash
+npx ontrack plan
+npx ontrack apply
+```
+
+`plan` lists the conventions the track would add, and changes no file.
+`apply` copies them under `docs/adr/<alias>/`, each `proposed`, and lists
+them in `AGENTS.md` under "Not yet decided". You can skip this step: when
+conventions are left to import, the review has the agent run `apply` first.
+
+## 2. Start the review
+
+```bash
+claude "$(npx ontrack review)"
+```
+
+The agent first reads every `proposed` ADR and the repository, and writes
+nothing. It sorts the conventions into two groups: those the repository
+already answers, each value with a file that shows it, then those that need
+a discussion. It asks you to agree to that order.
+
+## 3. Rule, one convention at a time
+
+For each convention, the agent proposes a status and a value for each
+trait, marked `observed`, `absent` or `adopted`, with its evidence. You can:
+
+- agree, and the agent writes the ruling and runs `npx ontrack apply`;
+- change a value. Give your reason: the ADR records it;
+- reject the convention. The agent proposes it only on evidence that the
+  convention does not apply, and the ADR says what stands in for it;
+- skip it, and it stays `proposed`;
+- stop. The agent sums up what you ruled and what is still open.
+
+You do not have to rule every convention. The repository works with some
+open: `plan` and `check` pass, and `npx ontrack review` picks them up again
+later.
+
+## 4. Track what the repository does not follow yet
+
+Once the review ends, the agent lists the rulings your code, configuration
+or tooling does not match, and proposes one issue for each, in the tracker
+your repository ruled on. For example:
+
+```
+[engineering/ADR-0019] vulnerabilities.fail_on: require the grype check
+
+The `grype` job fails on a fixable critical, but the ruleset requires only
+test, node-22 and commitlint, so a red `grype` does not stop a merge.
+
+Done when `grype` is a required status check in the default-branch ruleset.
+```
+
+It creates only the issues you agree to, each with the label `ontrack`, so
+the next review proposes nothing for a ruling already tracked. With no
+tracker ruled, you get the list in its reply.
+
+## 5. Check, then commit
+
+```bash
+npx ontrack plan
+npx ontrack check
+```
+
+`plan` exits with `0` once `AGENTS.md` is up to date. `check` runs the
+check of each convention you accepted. Commit the ADRs and `AGENTS.md`
+together.
+
+## Related
+
+- [`ontrack review`](commands/review.md) gives its forms, and the
+  [sequence prompt](commands/review-sequence.md) the full prompt.
+- [Change a ruling](change-a-ruling.md) when a ruling stops fitting.
+- [Revise a convention](revise-a-convention.md#in-each-repository) when
+  the track revises one you ruled on.

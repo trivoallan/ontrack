@@ -130,6 +130,8 @@ export default defineConfig({
     // Pages renamed when a question became a convention.
     '/revise-a-question': `${base}/revise-a-convention/`,
     '/ontrack-engineering/questions': `${base}/ontrack-engineering/conventions/`,
+    // A page about how this site documents ontrack, moved next to it.
+    '/concepts/names-you-will-meet-on-this-site': `${base}/architecture/names-you-will-meet-on-this-site/`,
     // The rulings on the track, once under the aliases trivoallan and engineering.
     ...Object.fromEntries(
       readdirSync(new URL('../docs/adr/ontrack-engineering/', import.meta.url))
@@ -200,7 +202,7 @@ export default defineConfig({
           'why-ontrack',
           'features',
           { label: 'Get started', collapsed: true, items: [{ slug: 'tutorial', label: '1. Import a track' }, { slug: 'tutorial/rule-on-one-convention', label: '2. Rule on one convention' }] },
-          { label: 'Concepts', collapsed: true, items: [{ slug: 'concepts', label: 'Overview' }, 'concepts/a-convention-and-a-track', 'concepts/a-ruling-and-its-instructions', 'concepts/names-you-will-meet-on-this-site'] },
+          { label: 'Concepts', collapsed: true, items: [{ slug: 'concepts', label: 'Overview' }, 'concepts/a-convention-and-a-track', 'concepts/a-ruling-and-its-instructions'] },
           { label: 'How it works', collapsed: true, items: [{ slug: 'how-it-works', label: 'Overview' }, 'how-it-works/proposed-not-imposed', 'how-it-works/the-life-of-one-convention', 'how-it-works/the-decisions-no-track-ships', 'how-it-works/over-time'] },
         ] },
         // The tracks this repository depends on, next to the tutorial that
@@ -219,9 +221,11 @@ export default defineConfig({
             ],
           })),
         },
-        // The decisions a repository takes without a track: those it never
-        // recorded, once, then each new one.
+        // The decisions of a repository: its rulings on a track's conventions
+        // and how to change one, then those it takes without a track.
         { label: 'Your repository', items: [
+          'rule-on-a-tracks-conventions',
+          'change-a-ruling',
           'record-the-decisions-you-never-wrote-down',
           'record-a-decision',
         ] },
@@ -292,7 +296,7 @@ export default defineConfig({
             // subgroup per namespace: `local`, the repository's own ADRs,
             // then each imported track.
             { label: 'Example: how ontrack ruled', collapsed: true, items: [{ autogenerate: { directory: 'adr', collapsed: true } }] },
-            { label: 'Architecture', collapsed: true, items: [{ autogenerate: { directory: 'architecture/arc42' } }] },
+            { label: 'Architecture', collapsed: true, items: ['architecture/names-you-will-meet-on-this-site', { autogenerate: { directory: 'architecture/arc42' } }] },
           ],
         },
       ],

@@ -53,9 +53,8 @@ npm i -D <alias>@npm:<package>
 npx ontrack plan
 ```
 
-`plan` lists the conventions and changes no file. `npx ontrack apply` then
-imports them. The [tutorial](tutorial.mdx) goes through these steps with a
-track.
+`plan` lists the conventions and changes no file. Then
+[rule on the track's conventions](rule-on-a-tracks-conventions.md).
 
 ## Keep what applies, reject the rest
 

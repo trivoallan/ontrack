@@ -1,6 +1,6 @@
 ---
 title: Concepts
-description: The few notions ontrack is built on - an ADR, a convention, a track, a ruling, the instructions block - and the names this site borrows from elsewhere, such as arc42 and C4.
+description: The few notions ontrack is built on - an ADR, a convention, a track, a ruling, the instructions block.
 ---
 
 These pages explain the notions the rest of the documentation takes for
@@ -44,4 +44,3 @@ decided before.
 
 - [A convention and a track](concepts/a-convention-and-a-track.md): the recommendation a track ships, and the package that ships it.
 - [A ruling and its instructions](concepts/a-ruling-and-its-instructions.md): what a repository decides, how agents read it, and how a check verifies it.
-- [Names you will meet on this site](concepts/names-you-will-meet-on-this-site.md): arc42 and C4, which the architecture pages use.

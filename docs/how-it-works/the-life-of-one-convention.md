@@ -19,6 +19,15 @@ convention does not apply here, and the ADR says what stands in for it.
 `ontrack review` has a coding agent prepare the ruling from the evidence in
 the repository. The agent proposes and writes nothing until you agree.
 
+**The ruling can be ahead of the repository.** A ruling says what the
+repository decided, not what it does yet: after a review, the agent
+proposes an issue for each ruling not followed. The repository of ontrack ruled that a critical vulnerability fails
+the build: the scan ran, but the ruleset did not require it, so a red scan
+did not stop a merge. The
+[issue](https://github.com/trivoallan/ontrack/issues/193) was closed the
+same day, by a change to the ruleset. No linter would have found it: the
+gap was in the repository's settings, not in its code.
+
 **The track revises the convention.** Each ADR carries an integer `revision`.
 The track raises it when the convention changes. `ontrack plan` compares the
 repository's value with the track's and reports the ADR as `revised`.
