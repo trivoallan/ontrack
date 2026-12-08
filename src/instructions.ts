@@ -286,16 +286,25 @@ export const adrsInForce = (root: string) => resolve(root).inForce;
 
 export const heading = (adr: Adr) => (adr.title ? `${adr.title} (${adr.ref})` : adr.ref);
 
+const isOntrack = (root: string) => {
+  const manifest = path.join(root, 'package.json');
+  return existsSync(manifest) && (JSON.parse(readFileSync(manifest, 'utf8')) as { name?: unknown }).name === '@trivoallan/ontrack';
+};
+
 /**
- * `npx ontrack` runs the bin the project installs, or its own when the project
- * is ontrack. Otherwise npx fetches the unrelated `ontrack` package from the
- * registry, so the commands ontrack prints name the package instead.
+ * Names the package in `npx ontrack`, since npx otherwise fetches the
+ * unrelated `ontrack` package from the registry. The ontrack repository keeps
+ * `npx ontrack`: npx runs its own bin.
+ */
+export const qualifyAlways = (root: string, text: string) =>
+  isOntrack(root) ? text : text.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack');
+
+/**
+ * For a command printed now: `npx ontrack` runs the bin the project installs,
+ * so it stays short when there is one.
  */
 export function qualify(root: string, text: string): string {
-  if (existsSync(path.join(root, 'node_modules', '.bin', 'ontrack'))) return text;
-  const manifest = path.join(root, 'package.json');
-  if (existsSync(manifest) && (JSON.parse(readFileSync(manifest, 'utf8')) as { name?: unknown }).name === '@trivoallan/ontrack') return text;
-  return text.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack');
+  return existsSync(path.join(root, 'node_modules', '.bin', 'ontrack')) ? text : qualifyAlways(root, text);
 }
 
 /** Tells the agent which command prepares a ruling, so it does not improvise one, and to check before pushing, while a failure is still cheap to fix. */

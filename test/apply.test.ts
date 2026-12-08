@@ -95,6 +95,15 @@ test('next step names the package when the project does not install ontrack, sin
   assert.ok(read(root, 'AGENTS.md').includes('run `npx -p @trivoallan/ontrack ontrack review [adr]`'));
 });
 
+test('AGENTS.md names the package even when the project installs ontrack: agents read it in checkouts without node_modules', async () => {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr(1) } } });
+  const r = await run(root, 'apply');
+  assert.match(r.stderr, /Run `npx ontrack review`/);
+  const agents = read(root, 'AGENTS.md');
+  for (const cmd of ['review [adr]', 'decide', 'check']) assert.ok(agents.includes(`run \`npx -p @trivoallan/ontrack ontrack ${cmd}\``));
+  assert.doesNotMatch(agents, /npx ontrack/);
+});
+
 test('next step once nothing is proposed: the revised ADRs to rule again', async () => {
   const root = withAgents(makeProject({ tracks: { platform: { 'A.md': adr(2), 'B.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1, 'accepted') } }));
   assert.match((await run(root, 'apply')).stderr, /^next: 1 proposed ADR, ruled when you choose: the repository works as it is$/m);
