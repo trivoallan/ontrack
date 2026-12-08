@@ -237,10 +237,8 @@ test('an ADR without a title is headed by its reference', () => {
   assert.match(out, /^- local\/B$/m);
 });
 
-test('without ontrack installed, the review hint names the package', async () => {
-  const root = makeTree({ 'README.md': '' });
-  rmSync(path.join(root, 'node_modules/.bin/ontrack'));
-  const r = await instructions(root);
+test('the review hint names the package even with ontrack installed: agents read AGENTS.md in checkouts without node_modules', async () => {
+  const r = await instructions(makeTree({ 'README.md': '' }));
   assert.ok(r.stdout.includes('\n\nWhen asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports.\n\n'));
 });
 
@@ -252,7 +250,7 @@ test('in the ontrack repository itself, the review hint stays short: npx runs it
 
 test('nothing decided, nothing pending: the block is still printed', async () => {
   const r = await instructions(makeTree({ 'README.md': '' }));
-  assert.equal(r.stdout, `<!-- ontrack:begin -->\n## Project instructions (ontrack)\n\n${REVIEW_HINT}\n\n<!-- ontrack:end -->\n`);
+  assert.equal(r.stdout, `<!-- ontrack:begin -->\n## Project instructions (ontrack)\n\n${REVIEW_HINT.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack')}\n\n<!-- ontrack:end -->\n`);
   assert.equal(r.code, 0);
 });
 

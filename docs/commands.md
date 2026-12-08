@@ -20,11 +20,13 @@ The files these commands read and write are described in
 
 Every command accepts `-h`, `--help` and `-v`, `--version`.
 
-The commands ontrack prints, in the next step of `apply`, the instructions block and
-the `review` prompts, say `npx ontrack`. When the project does not install
-ontrack (there is no `node_modules/.bin/ontrack`), they say
-`npx -p @trivoallan/ontrack ontrack` instead: there, `npx ontrack` would
-download and run the unrelated `ontrack` package from the registry.
+The commands ontrack prints, in the next step of `apply` and the `review`
+prompts, say `npx ontrack`. When the project does not install ontrack (there
+is no `node_modules/.bin/ontrack`), they say `npx -p @trivoallan/ontrack ontrack`
+instead: there, `npx ontrack` would download and run the unrelated `ontrack`
+package from the registry. The instructions block always says
+`npx -p @trivoallan/ontrack ontrack`, since agents read `AGENTS.md` in
+checkouts where nothing is installed yet.
 
 The page of each command says what it does and what it prints. The exact
 format of each output is a contract, on a page of its own when it is long:

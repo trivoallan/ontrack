@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { agentsStatus, writeAgents } from '../src/agents.ts';
-import { buildInstructions, formatInstructions } from '../src/instructions.ts';
+import { buildInstructions, formatInstructions, qualifyAlways } from '../src/instructions.ts';
 import { main } from '../src/cli.ts';
 import { adr, cleanup, makeProject, makeTree, withAgents } from './helpers/project.ts';
 
@@ -11,7 +11,7 @@ after(cleanup);
 
 const decided = (key = 'commits') =>
   ['---', 'status: accepted', 'revision: 1', 'traits:', `  ${key}:`, '    tool: commitlint', '---', '', '# Commits', ''].join('\n');
-const block = (root: string) => formatInstructions(buildInstructions(root));
+const block = (root: string) => qualifyAlways(root, formatInstructions(buildInstructions(root)));
 const read = (root: string, rel = 'AGENTS.md') => readFileSync(path.join(root, rel), 'utf8');
 const WARNING = 'AGENTS.md: not read by Claude Code while CLAUDE.md exists; add a line "@AGENTS.md" to CLAUDE.md';
 
