@@ -37,7 +37,10 @@ traits:
 - Commands run through the shell, from the project root, with your
   environment, one at a time. A failure does not stop the run.
 - Each command gets `ONTRACK_ADR`: the path of its ADR's file, relative to
-  the project root. It also gets `npm_config_loglevel=warn`, unless you set
+  the project root, and `ONTRACK_TRAITS`: the decided traits of every ADR in
+  force, merged into one JSON object, `{}` when none is decided. A traits
+  block that is not valid YAML stops the run with
+  [`E210`](../error-messages.md#e210). It also gets `npm_config_loglevel=warn`, unless you set
   that variable yourself, so that the notices of `npx` stay out of a failure.
 - Only ADRs committed under `docs/adr/` are read, never `node_modules`. A
   track's command runs only once `apply` has written it into your copy and

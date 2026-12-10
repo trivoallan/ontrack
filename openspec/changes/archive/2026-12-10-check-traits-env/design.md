@@ -61,10 +61,10 @@ hand, older ontrack) from a repository that decided nothing.
 
 ## Risks / Trade-offs
 
-- [The parse rejects a block that `instructions` accepts today] → parse
-  every block during `resolve()`, report it as an error naming the file, the
-  same way for `instructions` and `check`, and cover it with a test on every
-  ADR ontrack-engineering ships.
+- [The parse rejects a block that `instructions` accepts today] → only
+  `check` parses, before any command runs, reporting the file with E210;
+  `instructions` keeps copying blocks verbatim. A test parses every ADR
+  ontrack-engineering ships.
 - [A check comes to rely on the variable and is run by hand, without
   ontrack] → documented: a check falls back to its own reading, or says it
   must run through `ontrack check`.
