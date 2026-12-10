@@ -38,37 +38,22 @@ ontrack exits with `2` after printing this prompt: that means there is a prompt 
 ## The `decide` prompt
 
 As for `suggest`, ontrack gives the agent only the ADRs here and those the
-tracks would import (see local/ADR-0029). The agent reads the repository,
-and its history to number the new file. With one ADR here and one to
-import, the prompt is:
+tracks would import (see local/ADR-0029). The prompt lists both, then asks the
+agent to:
 
-~~~
-Record, with the user, the decision their request states as a new architecture decision record of this repository. To change a decision already recorded, run `npx ontrack review <adr>` instead.
+1. read the repository's rules on recording decisions, writing nothing yet;
+2. establish the decision from your request, and the alternative it rules out;
+3. stop when an ADR already decides it, and send you to `review`;
+4. start from what the repository does today, with its evidence;
+5. propose the traits that state the decision, and a check;
+6. present the proposal with the file name the new ADR would take, and wait
+   for your agreement;
+7. write the ADR in `docs/adr/local/`, then run `apply`.
 
-The repository holds these ADRs:
-
-- `docs/adr/local/ADR-0001-release.md` (Release), accepted
-
-Its tracks would import these ADRs:
-
-- `docs/adr/platform/ADR-0006-commits.md` (Commits)
-
-A decision one of them covers is already recorded, or awaits a ruling: do not record it again.
-
-1. Read the rules of this repository on recording decisions, in AGENTS.md and in the ADR they come from. Write nothing yet.
-2. Establish the decision from the user's request; ask the user what is decided when the request does not say. Name the alternative it rules out. When no credible alternative exists, say that a fact with no alternative is not a decision, and stop.
-3. When an `accepted` ADR in force already decides it, stop: name that ADR, and propose `npx ontrack review <its reference>` to supersede it. When the ADR that decides it is `proposed`, or among the ADRs to import, stop and say that `npx ontrack review` rules it.
-4. Start from what this repository does today on the subject: its files, configuration, CI and history. Cite the evidence as a file and line, a commit, or a review comment. Where it does nothing, say so.
-5. Propose the traits that state the decision (keys under a top-level key that no ADR in force uses; when the user names a track that decides the subject, the keys that track uses for it), or say that it has none: an ADR with neither traits nor `instructions:` does not reach AGENTS.md. Propose a check command when one can verify it. A check verifies the decision from now on: when files or history the repository already holds would fail it, say so with the proposal and let the user choose to fix them, narrow the check, or record none; never pin a commit hash in it.
-6. Present the proposal: a title, the decision in one sentence, the alternative it rules out, the traits, the check, the evidence, and the file name the new ADR would take, in `docs/adr/local/` and numbered after the highest number ever used in that directory, by a file there or one the git history shows deleted, and after the repository's own ADRs still placed directly in `docs/adr/`, from 0001 when there is none. Then stop and ask for the user's agreement, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user agrees.
-7. Once the user agrees: write the new ADR in `docs/adr/local/`, in the format the repository's rules prescribe, with `status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one (without one, `npx ontrack check` lists the ADR as unchecked, which is fine), its context drawn from the evidence. Write it in the language the rules in force give the documentation, or else in the language of the user's request. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.
-~~~
-
-- The lists, the line that follows them, and the paragraph on the format when the repository holds no ADR, are those of the [`suggest` prompt](suggest.md#the-suggest-prompt), with the same text.
-- Step 1 and what follows "Once the user agrees:" in step 7 are the text of steps 1 and 7 of the `suggest` prompt, with or without ADRs here. The numbering in step 6 is the text of the supersession prompt of `review` and of the `suggest` prompt.
-- The prompt names no convention, tool or value of its own: it is fixed text, paths, titles and statuses.
-
-Any change to this prompt goes through this page first.
+Its lists, and the format it gives a repository with no ADR, are those of the
+[`suggest` prompt](suggest.md#the-suggest-prompt). Its full text, with one
+ADR here and one to import, is [a test fixture](https://github.com/trivoallan/ontrack/blob/main/test/fixtures/decide/prompt.txt), and
+it may change in a minor version.
 
 See [Record a decision](../record-a-decision.md) for the steps from your side.
 

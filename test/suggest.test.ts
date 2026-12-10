@@ -30,7 +30,7 @@ function snapshot(dir: string, base = dir): [string, string][] {
   });
 }
 
-// The example of docs/commands/suggest.md: one ADR here, one to import.
+// The example of the prompt fixture: one ADR here, one to import.
 const example = () =>
   makeProject({
     tracks: { platform: { 'ADR-0006-commits.md': adr(1, 'proposed', 'Commits') } },
@@ -106,10 +106,9 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
   assert.ok(stdout.endsWith(`Then run \`npx -p @trivoallan/ontrack ontrack apply\` to update AGENTS.md: an ADR with neither traits nor \`instructions:\` does not reach it.\n\n${EXIT_NOTE}\n`));
 });
 
-test('suggest: the prompt matches the commands reference', () => {
-  const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
+test('suggest: the prompt is its fixture, byte for byte', () => {
   const { held, fresh } = suggestInputs(example());
-  assert.ok(reference.includes(`~~~\n${formatSuggest(held, fresh)}~~~`));
+  assert.equal(formatSuggest(held, fresh), readFileSync(new URL('fixtures/suggest/prompt.txt', import.meta.url), 'utf8'));
 });
 
 test('suggest --json: the ADRs here, those to import, and the prompt of the text form', async () => {
@@ -175,14 +174,12 @@ test('suggest --json: the prompt carries the visibility request', async () => {
   assert.match(JSON.parse(stdout).prompt, /declares itself private/);
 });
 
-test('suggest: the visibility paragraph matches the commands reference', () => {
-  const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
-  assert.ok(reference.includes(`  ~~~\n  ${visibilityRequest(['platform'])}\n  ~~~`));
+test('suggest: the visibility paragraph is its fixture', () => {
+  assert.equal(`${visibilityRequest(['platform'])}\n`, readFileSync(new URL('fixtures/suggest/visibility.txt', import.meta.url), 'utf8'));
 });
 
-test('suggest: the format paragraph matches the commands reference', () => {
-  const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
-  assert.ok(reference.includes(`  ~~~\n  ${NO_RULES}\n  ~~~`));
+test('suggest: the format paragraph is its fixture', () => {
+  assert.equal(`${NO_RULES}\n`, readFileSync(new URL('fixtures/suggest/no-adr.txt', import.meta.url), 'utf8'));
 });
 
 test('decide, review, suggest: the exit note matches each commands reference page', () => {
