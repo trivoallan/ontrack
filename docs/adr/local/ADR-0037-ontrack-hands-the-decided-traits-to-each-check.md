@@ -2,7 +2,7 @@
 adr: ADR-0037
 slug: ontrack-hands-the-decided-traits-to-each-check
 title: ontrack hands the decided traits to each check
-status: proposed
+status: accepted
 date: 2026-12-10
 authors: [Tristan Rivoallan]
 supersedes: []
@@ -12,7 +12,7 @@ supersedes: []
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
