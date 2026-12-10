@@ -15,13 +15,16 @@ The page of a command that prints a report or a prompt SHALL show one example of
 - **THEN** the page `commands/plan/` shows the new example
 - **AND** it links to `schema/plan.schema.json` and holds no table of the document's keys
 
-### Requirement: Former contract pages redirect
-The pages `commands/plan-output`, `commands/plan-all`, `commands/plan-sync-lines` and `commands/plan-moves-and-warnings` SHALL redirect to `commands/plan/`; `commands/apply-output` to `commands/apply/`; `commands/check-output` to `commands/check/`; `commands/instructions-output` to `commands/instructions/`; `commands/review-prompt`, `commands/review-import`, `commands/review-sequence`, `commands/review-revision`, `commands/review-one-adr` and `commands/review-supersession` to `how-it-works/what-the-agent-does-during-a-review/`.
-
-#### Scenario: A link to a former prompt page
-- **WHEN** a reader opens `/ontrack/commands/review-sequence/`
-- **THEN** the reader arrives at `/ontrack/how-it-works/what-the-agent-does-during-a-review/`
+### Requirement: Former output pages redirect
+Each former output page of a command SHALL redirect to the page of that command: `commands/plan-output`, `commands/plan-all`, `commands/plan-sync-lines` and `commands/plan-moves-and-warnings` to `commands/plan/`, `commands/apply-output` to `commands/apply/`, `commands/check-output` to `commands/check/`, and `commands/instructions-output` to `commands/instructions/`.
 
 #### Scenario: A link to a former output page
 - **WHEN** a reader opens `/ontrack/commands/plan-all/`
 - **THEN** the reader arrives at `/ontrack/commands/plan/`
+
+### Requirement: Former prompt pages redirect
+The pages `commands/review-prompt`, `commands/review-import`, `commands/review-sequence`, `commands/review-revision`, `commands/review-one-adr` and `commands/review-supersession` SHALL redirect to `how-it-works/what-the-agent-does-during-a-review/`.
+
+#### Scenario: A link to a former prompt page
+- **WHEN** a reader opens `/ontrack/commands/review-sequence/`
+- **THEN** the reader arrives at `/ontrack/how-it-works/what-the-agent-does-during-a-review/`
