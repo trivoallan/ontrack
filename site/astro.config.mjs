@@ -131,7 +131,7 @@ export default defineConfig({
     '/revise-a-question': `${base}/revise-a-convention/`,
     '/ontrack-engineering/questions': `${base}/ontrack-engineering/conventions/`,
     // The output contract pages, gone once --json became the only contract
-    // (local/ADR-0037): each sends its reader to its command.
+    // (local/ADR-0038): each sends its reader to its command.
     ...Object.fromEntries(
       [
         ['plan-output', 'commands/plan'], ['plan-all', 'commands/plan'], ['plan-sync-lines', 'commands/plan'],

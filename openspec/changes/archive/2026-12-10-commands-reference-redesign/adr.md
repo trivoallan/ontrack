@@ -16,8 +16,8 @@
 
 ## Repository-Level ADRs Created
 
-- docs/adr/local/ADR-0037-only-the-json-output-is-a-contract.md: the `--json` documents and their schemas are the only output contract. Text output and prompts may change in a minor version.
+- docs/adr/local/ADR-0038-only-the-json-output-is-a-contract.md: the `--json` documents and their schemas are the only output contract. Text output and prompts may change in a minor version.
 
 ## Notes
 
-- The check of ADR-0037 fails until the 13 contract pages are removed by this change.
+- The check of ADR-0038 fails until the 13 contract pages are removed by this change.
