@@ -20,15 +20,13 @@ The files these commands read and write are described in
 
 Every command accepts `-h`, `--help` and `-v`, `--version`.
 
-The commands ontrack prints, in the next step of `apply` and the `review`
-prompts, say `npx ontrack`. When the project does not install ontrack (there
-is no `node_modules/.bin/ontrack`), they say `npx -p @trivoallan/ontrack ontrack`
-instead: there, `npx ontrack` would download and run the unrelated `ontrack`
-package from the registry. The instructions block always says
-`npx -p @trivoallan/ontrack ontrack`, since agents read `AGENTS.md` in
-checkouts where nothing is installed yet. It ends its first paragraph with a
-sentence saying that the prompts may print the short form, which runs the
-same command.
+Every command ontrack prints, in its prompts, in the next step of `apply`,
+in its errors and in the instructions block, names the package:
+`npx -p @trivoallan/ontrack ontrack`. A bare `npx ontrack` would download and
+run the unrelated `ontrack` package where the project does not install
+ontrack, and one form spares an agent wondering whether two forms differ.
+Only the ontrack repository itself prints `npx ontrack`, to run its own bin;
+the prompt examples on these pages show that short form.
 
 The page of each command says what it does and what it prints. The exact
 format of each output is a contract, on a page of its own when it is long:

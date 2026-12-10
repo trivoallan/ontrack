@@ -1,5 +1,5 @@
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { buildInstructions, formatInstructions, qualifyAlways } from '../../src/instructions.ts';
+import { buildInstructions, formatInstructions, qualify } from '../../src/instructions.ts';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -71,7 +71,7 @@ export const adr = (revision?: number, status = 'proposed', title?: string) =>
 
 /** Writes a current instructions block into the project's AGENTS.md; returns the root. */
 export function withAgents(root: string, { before = '', after = '' }: { before?: string; after?: string } = {}): string {
-  const block = qualifyAlways(root, formatInstructions(buildInstructions(root)));
+  const block = qualify(root, formatInstructions(buildInstructions(root)));
   writeFileSync(path.join(root, 'AGENTS.md'), before + block + after);
   return root;
 }
