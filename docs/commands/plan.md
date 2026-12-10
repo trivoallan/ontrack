@@ -23,7 +23,7 @@ Each ADR that is not up to date falls in one category:
 | `instructions` | Up to date, same `check:` line, but the track's `instructions:` lines differ from yours |
 
 `plan` also reports files to move from a flat `docs/adr/` layout: a track's
-ADRs to `docs/adr/<alias>/`, your own to `docs/adr/local/`. It reports the `supersedes:` entries that designate no ADR, the state of the instructions block in `AGENTS.md`
+ADRs to `docs/adr/<alias>/`, your own to `docs/adr/local/`. It reports the `supersedes:` entries that designate no ADR, the trait keys that ADRs of two tracks declare, the state of the instructions block in `AGENTS.md`
 (`missing` or `out of date`), and a private track imported into a repository that is public or does not declare its
 [visibility](../file-formats/visibility.md).
 
@@ -68,6 +68,7 @@ The document follows the rules of [JSON output](json-output.md).
 | `own` | Your own ADRs, those of `docs/adr/local/` that no track ships, sorted by reference, each [an ADR of the repository](json-output.md#an-adr-of-the-repository) |
 | `unresolved` | One entry per `supersedes:` entry that designates no ADR: `ref` (the ADR that holds it), `name` (the entry, as written) |
 | `unknownStatus` | One entry per ADR whose status is not `proposed`, `accepted` or `rejected`: `ref` (the ADR), `status` (as written, or `null` when it has none) |
+| `shared` | One entry per trait key that ADRs of more than one track declare, sorted by key: `key` (dotted), `refs` (the ADRs, sorted). A warning: it does not change `pending` |
 | `agents` | The [lines about `AGENTS.md`](../error-messages.md#lines-about-agentsmd), as the text prints them |
 | `visibility` | Your repository's visibility, as the `ontrack` key of its `package.json` declares it: `public`, `private`, or `null` |
 | `pending` | `true` when the exit code is `2` |

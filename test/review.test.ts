@@ -685,3 +685,46 @@ test('E301 suggests at most three ADRs', async () => {
   const r = await review(root, 'ADR-1');
   assert.equal(r.stderr, 'ontrack[E301]: no ADR named "ADR-1" under docs/adr/; did you mean a/ADR-0001-x, b/ADR-0001-x, c/ADR-0001-x?\n');
 });
+
+// Trait keys shared by two tracks
+
+/** Two tracks whose proposed copies declare `forge.vendor`; `platform` also ships an ADR of its own. */
+const sharing = () => {
+  const forge = (title: string, id: string) =>
+    ['---', `adr: ${id}`, 'status: proposed', 'revision: 1', 'traits:', '  forge:', '    vendor:', '---', '', `# ${title}`, '', 'Body.', ''].join('\n');
+  const copies = {
+    'engineering/ADR-0011-forge.md': forge('Forge', 'ADR-0011'),
+    'platform/ADR-0004-forge.md': forge('Forge and CI', 'ADR-0004'),
+    'platform/ADR-0005-observability.md': adr('Observability', 'adr: ADR-0005', 'status: proposed', 'revision: 1'),
+  };
+  return makeProject({
+    tracks: {
+      engineering: { 'ADR-0011-forge.md': copies['engineering/ADR-0011-forge.md'] },
+      platform: { 'ADR-0004-forge.md': copies['platform/ADR-0004-forge.md'], 'ADR-0005-observability.md': copies['platform/ADR-0005-observability.md'] },
+    },
+    local: Object.fromEntries(Object.entries(copies).map(([file, text]) => [`docs/adr/${file}`, text])),
+  });
+};
+
+test('sequence: an ADR that shares a key names the other, and the prompt keeps them together', async () => {
+  const r = await review(sharing());
+  assert.ok(r.stdout.includes(
+    '- `docs/adr/engineering/ADR-0011-forge.md` (Forge); `forge.vendor` is also declared by `platform/ADR-0004-forge`\n' +
+    '- `docs/adr/platform/ADR-0004-forge.md` (Forge and CI); `forge.vendor` is also declared by `engineering/ADR-0011-forge`\n' +
+    '- `docs/adr/platform/ADR-0005-observability.md` (Observability)\n\n' +
+    'An ADR whose line names a trait key shares it with an ADR of another track: once both are accepted, two rulings decide that key and ontrack fails with E203. Keep them next to each other in the order, and rule them so that only one of them decides each key.\n\n' +
+    'Each is a convention',
+  ), r.stdout);
+});
+
+test('one ADR: a shared key is named before the steps; an ADR that shares none is unchanged', async () => {
+  const root = sharing();
+  const r = await review(root, 'engineering/ADR-0011-forge');
+  assert.ok(r.stdout.includes(
+    'shipped with the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.\n\n' +
+    'It shares trait keys with ADRs of another track: `forge.vendor` is also declared by `platform/ADR-0004-forge`. Read them too: once both are accepted, two rulings decide that key and ontrack fails with E203. Propose a ruling in which only one of them decides each key.\n\n' +
+    '1. Read its file in full.',
+  ), r.stdout);
+  const plain = await review(root, 'platform/ADR-0005-observability');
+  assert.equal(plain.stdout, formatReview(selectAdr(root, 'platform/ADR-0005-observability')));
+});

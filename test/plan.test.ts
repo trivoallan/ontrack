@@ -1,7 +1,8 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { buildPlan, formatPlan, hasPendingChanges, NO_TRACK_NEXT } from '../src/plan.ts';
+import { buildPlan, formatPlan, formatShared, hasPendingChanges, NO_TRACK_NEXT } from '../src/plan.ts';
+import { sharedTraitKeys } from '../src/instructions.ts';
 import type { Plan } from '../src/plan.ts';
 import { main } from '../src/cli.ts';
 import { adr, cleanup, makeProject, makeTree, withAgents } from './helpers/project.ts';
@@ -740,4 +741,64 @@ test('visibility: the line comes after the migration lines of its track', () => 
   assert.ok(out.endsWith('  move          A.md\n  visibility: private track, public repository\n'), out);
   // Without the repository's visibility, as apply calls it, no line.
   assert.doesNotMatch(formatPlan([{ ...track, visibility: 'private' }]), /visibility/);
+});
+
+// "Trait keys shared by two tracks"
+
+/** A track ADR whose traits declare these dotted keys, each a leaf. */
+const declaring = (status: string, ...keys: string[]) => {
+  const lines = ['---', `status: ${status}`, 'revision: 1', 'traits:'];
+  for (const key of keys) key.split('.').forEach((part, depth) => {
+    const line = `${'  '.repeat(depth + 1)}${part}:`;
+    if (!lines.includes(line)) lines.push(line);
+  });
+  return [...lines, '---', '', 'Body.', ''].join('\n');
+};
+const twoTracks = (engineering: Record<string, string>, platform: Record<string, string>, local: Record<string, string> = {}) =>
+  makeProject({ tracks: { engineering, platform }, local });
+
+test('shared: a key two tracks declare is a warning after the tracks; exit code unchanged', async () => {
+  const root = twoTracks(
+    { 'ADR-0011-forge.md': declaring('proposed', 'forge.vendor', 'forge.gate') },
+    { 'ADR-0004-forge.md': declaring('proposed', 'forge.vendor'), 'ADR-0005-ci.md': declaring('proposed', 'ci.tool') },
+    {
+      'docs/adr/engineering/ADR-0011-forge.md': declaring('proposed', 'forge.vendor', 'forge.gate'),
+      'docs/adr/platform/ADR-0004-forge.md': declaring('proposed', 'forge.vendor'),
+      'docs/adr/platform/ADR-0005-ci.md': declaring('proposed', 'ci.tool'),
+    },
+  );
+  withAgents(root);
+  const r = await plan(root);
+  assert.ok(
+    r.stdout.endsWith('traits: 1 key declared by more than one track, rule on them together\n  shared        forge.vendor in engineering/ADR-0011-forge, platform/ADR-0004-forge\n'),
+    r.stdout,
+  );
+  assert.equal(r.code, 0);
+  const json = JSON.parse((await plan(root, '--json')).stdout);
+  assert.deepEqual(json.shared, [{ key: 'forge.vendor', refs: ['engineering/ADR-0011-forge', 'platform/ADR-0004-forge'] }]);
+});
+
+test('shared: a new ADR counts, a leaf against a parent key clashes, keys of one track do not', () => {
+  const plan = buildPlan(twoTracks(
+    { 'A.md': declaring('proposed', 'forge'), 'B.md': declaring('proposed', 'ci.tool'), 'C.md': declaring('proposed', 'ci.tool') },
+    { 'D.md': declaring('proposed', 'forge.vendor') },
+  ));
+  assert.deepEqual(sharedTraitKeys(plan), [{ key: 'forge', refs: ['engineering/A', 'platform/D'] }]);
+  assert.deepEqual(formatShared([]), []);
+});
+
+test('shared: left out once one copy is rejected, or once every copy is accepted', () => {
+  const tracks = [{ 'A.md': declaring('proposed', 'forge.vendor') }, { 'B.md': declaring('proposed', 'forge.vendor') }] as const;
+  const copies = (a: string, b: string) => ({ 'docs/adr/engineering/A.md': declaring(a, 'forge.vendor'), 'docs/adr/platform/B.md': declaring(b, 'forge.vendor') });
+  assert.deepEqual(sharedTraitKeys(buildPlan(twoTracks(...tracks, copies('rejected', 'proposed')))), []);
+  assert.deepEqual(sharedTraitKeys(buildPlan(twoTracks(...tracks, copies('accepted', 'accepted')))), []);
+  assert.equal(sharedTraitKeys(buildPlan(twoTracks(...tracks, copies('accepted', 'proposed')))).length, 1);
+});
+
+test('shared: a copy without traits, an unreadable one or inline traits share nothing', () => {
+  const plan = buildPlan(twoTracks(
+    { 'A.md': declaring('proposed', 'forge.vendor'), 'B.md': adr(1) },
+    { 'C.md': '---\nstatus: proposed\ntraits: { forge: 1 }\n---\n', 'D.md': 'no frontmatter\n' },
+  ));
+  assert.deepEqual(sharedTraitKeys(plan), []);
 });

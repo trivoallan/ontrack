@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import type { Link } from './links.ts';
+import type { Plan } from './plan.ts';
 import { OWN, markdownFiles } from './plan.ts';
 import { frontmatter, readInstructions, readTitle } from './revision.ts';
 import { OntrackError } from './errors.ts';
@@ -154,6 +155,48 @@ function keyPaths(traits: string[]) {
     paths.add(p);
   }
   return { paths, leaves: new Set([...paths].filter((p) => !parents.has(p))) };
+}
+
+/** A trait key that ADRs of more than one track declare, with their references, sorted. */
+export type SharedKey = { key: string; refs: string[] };
+
+/**
+ * The trait keys that ADRs of two tracks or more declare, as the tracks ship
+ * them, sorted by key: the repository would meet them as E203 once it accepts
+ * both. A copy the repository rejected is left out, and so is a key every
+ * holder of which is accepted, which E203 reports already. Clashes are
+ * found as E203 finds them: a leaf of one ADR is a key path of the other.
+ */
+export function sharedTraitKeys(plan: Plan): SharedKey[] {
+  const held = plan.flatMap((track) =>
+    track.adrs.flatMap((adr) => {
+      if (adr.category === 'removed' || adr.status === 'rejected') return [];
+      let traits: string[] | null = null;
+      try {
+        const lines = frontmatter(readFileSync(path.join(track.adrDir, adr.name), 'utf8'));
+        traits = lines && readTraitsBlock(lines, adr.name);
+      } catch {
+        // An unreadable copy or inline traits: plan and E202 report those.
+      }
+      if (traits === null) return [];
+      return [{ ref: `${track.namespace}/${stem(adr.name)}`, ns: track.namespace, accepted: adr.status === 'accepted', ...keyPaths(traits) }];
+    }),
+  );
+  const shared = new Map<string, Set<(typeof held)[number]>>();
+  for (const a of held) {
+    for (const b of held) {
+      if (a.ns === b.ns) continue;
+      for (const leaf of a.leaves) {
+        if (!b.paths.has(leaf)) continue;
+        const holders = shared.get(leaf) ?? new Set();
+        shared.set(leaf, holders.add(a).add(b));
+      }
+    }
+  }
+  return [...shared]
+    .filter(([, holders]) => [...holders].some((h) => !h.accepted))
+    .map(([key, holders]) => ({ key, refs: [...holders].map((h) => h.ref).sort() }))
+    .sort((a, b) => a.key.localeCompare(b.key));
 }
 
 /** Every readable ADR of the repository, unsorted. Reads docs/adr/ only. */

@@ -18,7 +18,7 @@ import { schemaOf } from '../documents.ts';
 import type { ReviewDocument } from '../documents.ts';
 import { adrJson, printJson } from '../json.ts';
 import type { Revised } from '../review.ts';
-import { qualify } from '../instructions.ts';
+import { qualify, sharedTraitKeys } from '../instructions.ts';
 import type { Argv } from 'yargs';
 
 export const command = 'review [adr]';
@@ -39,7 +39,7 @@ function find(root: string, adr: string | undefined): Found | null {
     const selected = selectAdr(root, adr);
     return selected.status === 'accepted'
       ? { kind: 'supersession', adrs: [adrJson(selected)], prompt: formatSupersession(selected) }
-      : { kind: 'review', adrs: [adrJson(selected)], prompt: formatReview(selected) };
+      : { kind: 'review', adrs: [adrJson(selected)], prompt: formatReview(selected, sharedTraitKeys(tracksPlan(root))) };
   }
   // Imported first: a new ADR has no copy to rule yet, and `apply` may move
   // the copies the other prompts name.
@@ -47,7 +47,7 @@ function find(root: string, adr: string | undefined): Found | null {
   const fresh = newAdrs(root, plan);
   if (fresh.length > 0) return { kind: 'import', adrs: fresh, prompt: formatImport(fresh) };
   const pending = pendingAdrs(root);
-  if (pending.length > 0) return { kind: 'sequence', adrs: pending.map(adrJson), prompt: formatSequence(pending) };
+  if (pending.length > 0) return { kind: 'sequence', adrs: pending.map(adrJson), prompt: formatSequence(pending, sharedTraitKeys(plan)) };
   const revised = revisedAdrs(root, plan);
   if (revised.length > 0) return { kind: 'revisions', adrs: revised.map(revisedJson), prompt: formatRevisions(revised) };
   // "Nothing to review" holds only when the tracks were read: when they

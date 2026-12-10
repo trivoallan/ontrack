@@ -60,5 +60,6 @@ Once the review ends, whether every ADR is ruled or the user stops, list the rul
 
 - The ADRs read are those of `instructions`. Without an argument, and once no ADR is new, the prompt lists every `proposed` ADR in reference order, the order of "Not yet decided", even when there is only one.
 - A `proposed` ADR whose track revised the convention gets the review prompt, like any other `proposed` one.
+- An ADR that declares a trait key another track's ADR declares too (see [plan moves and warnings](plan-moves-and-warnings.md)) has its line followed by `; ` and `` `<key>` is also declared by `<reference>` ``, once per key. The list is then followed by a blank line and: `An ADR whose line names a trait key shares it with an ADR of another track: once both are accepted, two rulings decide that key and ontrack fails with E203. Keep them next to each other in the order, and rule them so that only one of them decides each key.`
 
 Any change to this prompt goes through this page first.

@@ -24,5 +24,11 @@ lines when they apply. The ADR lines are in the [plan output contract](plan-outp
     unknown       engineering/ADR-0001-record-architecture-decisions (status: acepted)
   ```
 
+- Then the trait keys that ADRs of more than one track declare, which the repository would meet as [E203](../error-messages.md#e203) once it accepts them both: `traits: <n> key(s) declared by more than one track, rule on them together`, then one line per key, sorted: two spaces, `shared` in the 12-character column, two spaces, the dotted key, ` in `, and the references of the ADRs, sorted and separated by `, `. The keys are read from the track's copy; a leaf of one ADR clashes with any key path of the other, as in E203. An ADR whose copy you `rejected` is left out, and so is a key every ADR of which you `accepted`. A warning: the exit code does not change.
+
+  ```
+  traits: 1 key declared by more than one track, rule on them together
+    shared        forge.vendor in engineering/ADR-0011-forge, platform/ADR-0004-forge
+  ```
 
 Any change to this format goes through this page first.
