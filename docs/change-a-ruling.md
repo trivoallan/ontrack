@@ -24,11 +24,11 @@ claude "Supersede ADR-0006: commits may now use the scope deps."
 ```
 
 The instructions block of `AGENTS.md` tells the agent to run
-`npx ontrack review <adr>`. Without that block, start from the prompt
+`npx -p @trivoallan/ontrack ontrack review <adr>`. Without that block, start from the prompt
 itself:
 
 ```bash
-claude "$(npx ontrack review ADR-0006)"
+claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0006)"
 ```
 
 When the ADR is already superseded, `review` stops and names the ADR that
@@ -53,13 +53,13 @@ change, or drop it.
 Once you agree, the agent writes the new ADR, `accepted`, with the first in
 its `supersedes:`. It marks the first ADR only when your rules on recording
 decisions say how; otherwise its file stays untouched. Then it runs
-`npx ontrack apply`: `AGENTS.md` now carries the new decision.
+`npx -p @trivoallan/ontrack ontrack apply`: `AGENTS.md` now carries the new decision.
 
 ## 4. Check, then commit
 
 ```bash
-npx ontrack plan
-npx ontrack check
+npx -p @trivoallan/ontrack ontrack plan
+npx -p @trivoallan/ontrack ontrack check
 ```
 
 `check` runs the new ADR's check, and no longer the first's. Commit the new

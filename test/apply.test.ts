@@ -5,7 +5,6 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { main } from '../src/cli.ts';
-import { SHORT_FORM } from '../src/instructions.ts';
 import { formatApply, planActions } from '../src/apply.ts';
 import { buildPlan, formatPlan, NO_TRACK_NEXT } from '../src/plan.ts';
 import type { PlannedAdr, TrackPlan } from '../src/plan.ts';
@@ -75,7 +74,7 @@ test('next step on stderr while ADRs are proposed, in a shell form and a prompt 
   const first = await run(root, 'apply');
   assert.equal(
     first.stderr,
-    'next: 2 proposed ADRs, ruled when you choose: the repository works as it is\n  check runs only the decided ADRs. Start with a few:\n  from a shell:  claude "$(npx ontrack review)"\n  as a prompt:   Run `npx ontrack review` and follow its output.\n',
+    'next: 2 proposed ADRs, ruled when you choose: the repository works as it is\n  check runs only the decided ADRs. Start with a few:\n  from a shell:  claude "$(npx -p @trivoallan/ontrack ontrack review)"\n  as a prompt:   Run `npx -p @trivoallan/ontrack ontrack review` and follow its output.\n',
   );
   assert.doesNotMatch(first.stdout, /next:/);
   writeFileSync(path.join(root, 'docs/adr/platform/A.md'), adr(1, 'accepted'));
@@ -99,12 +98,10 @@ test('next step names the package when the project does not install ontrack, sin
 test('AGENTS.md names the package even when the project installs ontrack: agents read it in checkouts without node_modules', async () => {
   const root = makeProject({ tracks: { platform: { 'A.md': adr(1) } } });
   const r = await run(root, 'apply');
-  assert.match(r.stderr, /Run `npx ontrack review`/);
+  assert.match(r.stderr, /Run `npx -p @trivoallan\/ontrack ontrack review`/);
   const agents = read(root, 'AGENTS.md');
   for (const cmd of ['review [adr]', 'decide', 'check']) assert.ok(agents.includes(`run \`npx -p @trivoallan/ontrack ontrack ${cmd}\``));
-  // Every command is qualified; the short form appears only in the note that explains it.
-  assert.doesNotMatch(agents.replace(SHORT_FORM, ''), /npx ontrack/);
-  assert.ok(agents.includes(SHORT_FORM));
+  assert.doesNotMatch(agents, /npx ontrack/);
 });
 
 test('next step once nothing is proposed: the revised ADRs to rule again', async () => {

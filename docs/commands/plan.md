@@ -7,7 +7,7 @@ Shows what importing the tracks would change in the repository. It never
 modifies a file and makes no network call.
 
 ```bash
-npx ontrack plan
+npx -p @trivoallan/ontrack ontrack plan
 ```
 
 Each ADR that is not up to date falls in one category:
@@ -37,7 +37,7 @@ all. `2` for any other category, a migration, a rename, a `supersedes:` entry th
 | `--all` | Lists every ADR, the unchanged ones too, each with your status, then your own ADRs of `docs/adr/local/` |
 
 ```bash
-npx ontrack plan --all
+npx -p @trivoallan/ontrack ontrack plan --all
 ```
 
 ```

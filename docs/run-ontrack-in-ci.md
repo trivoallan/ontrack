@@ -20,7 +20,7 @@ Add `plan` to the workflow that runs on pull requests:
 
 ```yaml
       - run: npm ci
-      - run: npx ontrack plan
+      - run: npx -p @trivoallan/ontrack ontrack plan
 ```
 
 `plan` fails the job when the installed track ships a convention the
@@ -33,7 +33,7 @@ are imported and ruled.
 Add `check` after it:
 
 ```yaml
-      - run: npx ontrack check
+      - run: npx -p @trivoallan/ontrack ontrack check
 ```
 
 `check` runs the command each accepted ADR names, and fails the job when one
@@ -76,7 +76,7 @@ jobs:
       - run: npm ci
       # The alias of each track the repository imports.
       - run: npm update platform
-      - run: npx ontrack plan
+      - run: npx -p @trivoallan/ontrack ontrack plan
 ```
 
 The job fails when the updated track has something new for the repository.
@@ -86,7 +86,7 @@ It changes nothing: the checkout is discarded. The failed run is the notice.
 
 | Job | It means | Do |
 | --- | --- | --- |
-| `plan`, on a pull request | The installed track is ahead of the repository | Rule with `review`: its prompt has the agent run `npx ontrack apply` first when the track ships new conventions |
+| `plan`, on a pull request | The installed track is ahead of the repository | Rule with `review`: its prompt has the agent run `npx -p @trivoallan/ontrack ontrack apply` first when the track ships new conventions |
 | `check` | The work breaks a decision | Fix the work, or supersede the decision |
 | The weekly job | The track has moved upstream | Follow [Revise a convention](revise-a-convention.md#in-each-repository), from step 4 |
 

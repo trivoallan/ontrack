@@ -27,7 +27,7 @@ ruling.
    Ask a coding agent to propose the ruling:
 
    ```bash
-   claude "$(npx ontrack review ADR-0006)"
+   claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0006)"
    ```
 
    `ontrack review` prints a prompt and the agent follows it: it reads the ADR,
@@ -43,7 +43,7 @@ ruling.
    expect the scopes you already use, marked `observed`.
 
    Agree, or change a value. The agent then fills the keys, sets the status and
-   runs `npx ontrack apply`, which moves the ADR from "Not yet decided" to an instruction
+   runs `npx -p @trivoallan/ontrack ontrack apply`, which moves the ADR from "Not yet decided" to an instruction
    of its own in `AGENTS.md`. In the repository of ontrack itself, that instruction
    reads:
 
@@ -65,13 +65,13 @@ ruling.
 ## Where to go next
 
 Rule on more conventions when you choose, with
-`claude "$(npx ontrack review)"`. The agent starts with those your history
+`claude "$(npx -p @trivoallan/ontrack ontrack review)"`. The agent starts with those your history
 already answers, and you can skip one or stop at any time.
 
 Then record the decisions your repository took on its own, which no track
-ships, with `claude "$(npx ontrack suggest)"`. The agent proposes at most
+ships, with `claude "$(npx -p @trivoallan/ontrack ontrack suggest)"`. The agent proposes at most
 five, with their evidence, and writes only those you agree to. A decision
-you take later goes through `npx ontrack decide`, which `AGENTS.md` points
+you take later goes through `npx -p @trivoallan/ontrack ontrack decide`, which `AGENTS.md` points
 your agent to.
 
 <CardGrid>

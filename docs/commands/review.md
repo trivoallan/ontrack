@@ -8,9 +8,9 @@ proposes, you agree, and only then does it write. It never writes a file and
 makes no network call.
 
 ```bash
-claude "$(npx ontrack review)"           # import the new ADRs, then every proposed ADR, in sequence
-claude "$(npx ontrack review ADR-0006)"  # this one alone
-claude "$(npx ontrack review ADR-0001)"  # an accepted one: supersede it
+claude "$(npx -p @trivoallan/ontrack ontrack review)"           # import the new ADRs, then every proposed ADR, in sequence
+claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0006)"  # this one alone
+claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0001)"  # an accepted one: supersede it
 ```
 
 | Argument | Prompt |

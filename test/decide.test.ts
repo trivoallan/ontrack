@@ -72,9 +72,9 @@ test('decide: the steps, in order', async () => {
   const { stdout } = await decide(example());
   before(stdout, 'already decides it', 'Propose the traits');
   before(stdout, 'Write nothing until the user agrees', 'write the new ADR');
-  before(stdout, 'write the new ADR', 'Then run `npx ontrack apply`');
-  assert.match(stdout, /propose `npx ontrack review <its reference>` to supersede it/);
-  assert.match(stdout, /say that `npx ontrack review` rules it/);
+  before(stdout, 'write the new ADR', 'Then run `npx -p @trivoallan/ontrack ontrack apply`');
+  assert.match(stdout, /propose `npx -p @trivoallan\/ontrack ontrack review <its reference>` to supersede it/);
+  assert.match(stdout, /say that `npx -p @trivoallan\/ontrack ontrack review` rules it/);
   assert.match(stdout, /`AskUserQuestion`/);
   assert.match(stdout, /`status: accepted`, `supersedes: \[\]`/);
   assert.match(stdout, /keys under a top-level key that no ADR in force uses/);

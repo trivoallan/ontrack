@@ -24,7 +24,7 @@ below version 1.0: until then a change that breaks arrives in a minor version
 See which version you have:
 
 ```bash
-npx ontrack --version
+npx -p @trivoallan/ontrack ontrack --version
 ```
 
 ## 2. Install the new version
@@ -42,7 +42,7 @@ else: no ADR, no track, and not `AGENTS.md`.
 ## 3. See what the new version reports
 
 ```bash
-npx ontrack plan
+npx -p @trivoallan/ontrack ontrack plan
 ```
 
 `plan` writes nothing. If it reports what it reported before, you are done.
@@ -51,7 +51,7 @@ If it reports something new, the new version found work the old one did not
 look for. See what `apply` would write before it writes it:
 
 ```bash
-npx ontrack apply --dry-run
+npx -p @trivoallan/ontrack ontrack apply --dry-run
 ```
 
 ## 4. Check what reads ontrack's output

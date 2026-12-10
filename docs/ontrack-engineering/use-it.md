@@ -35,9 +35,9 @@ built.
 ### 3. Import and rule on its conventions
 
 ```bash
-npx ontrack plan
-npx ontrack apply
-claude "$(npx ontrack review)"
+npx -p @trivoallan/ontrack ontrack plan
+npx -p @trivoallan/ontrack ontrack apply
+claude "$(npx -p @trivoallan/ontrack ontrack review)"
 ```
 
 [Rule on a track's conventions](../rule-on-a-tracks-conventions.md) takes
@@ -50,12 +50,12 @@ checked. Update it, then see what moved:
 
 ```bash
 npm update engineering
-npx ontrack plan
+npx -p @trivoallan/ontrack ontrack plan
 ```
 
 `plan` says, for each convention, what changed and what to do: rule a `new`
-or `revised` convention with `npx ontrack review`, then run
-`npx ontrack apply`. [Revise a convention](../revise-a-convention.md#in-each-repository)
+or `revised` convention with `npx -p @trivoallan/ontrack ontrack review`, then run
+`npx -p @trivoallan/ontrack ontrack apply`. [Revise a convention](../revise-a-convention.md#in-each-repository)
 walks through a revised convention, from step 4.
 
 To be told when the track moves, rather than remember to update it, see
@@ -76,15 +76,15 @@ ontrack move the folder:
 ```bash
 npm uninstall ontrack-engineering
 npm i -D eng@npm:@trivoallan/ontrack-engineering
-npx ontrack plan
-npx ontrack apply
+npx -p @trivoallan/ontrack ontrack plan
+npx -p @trivoallan/ontrack ontrack apply
 ```
 
 `plan` reads the old folder as the track's and ends with
 `rename: docs/adr/ontrack-engineering/ → docs/adr/eng/`. `apply` moves it as a
 whole, so your rulings stay. It then lists the links and the `supersedes:`
 entries that still name `ontrack-engineering`: edit them, and run
-`npx ontrack apply` again to write `AGENTS.md`.
+`npx -p @trivoallan/ontrack ontrack apply` again to write `AGENTS.md`.
 
 ## Reject a convention
 
@@ -92,12 +92,12 @@ A convention that does not fit your repository is ruled on by rejecting it: a
 rejection is a full ruling. Ask the agent to rule on it:
 
 ```bash
-claude "$(npx ontrack review ADR-0013)"
+claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0013)"
 ```
 
 It proposes `rejected` only on evidence that the convention does not apply.
 Once you agree, it sets the status, removes the `traits:` block, writes in
-the ADR what stands in for the convention, and runs `npx ontrack apply`.
+the ADR what stands in for the convention, and runs `npx -p @trivoallan/ontrack ontrack apply`.
 `AGENTS.md` then carries no instruction for it, and `plan` no longer lists it as
 pending.
 

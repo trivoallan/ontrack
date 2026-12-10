@@ -50,7 +50,7 @@ the namespace of your own ADRs.
 
 ```bash
 npm i -D <alias>@npm:<package>
-npx ontrack plan
+npx -p @trivoallan/ontrack ontrack plan
 ```
 
 `plan` lists the conventions and changes no file. Then

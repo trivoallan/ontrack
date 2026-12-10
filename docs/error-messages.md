@@ -33,8 +33,8 @@ See [exit codes](commands.md#exit-codes).
 
 | Code | Message | It means | Do |
 | --- | --- | --- | --- |
-| <a id="e001"></a>`E001` | `Unknown argument: <word>` | The command or the option does not exist | Run `npx ontrack --help`, or `npx ontrack <command> --help`. The [commands reference](commands.md) lists every option |
-| `E001` | `Not enough arguments following: confirm` | `--confirm` came without a name | Give the name of an `undetermined` ADR, or `all`: `npx ontrack apply --confirm ADR-0003` |
+| <a id="e001"></a>`E001` | `Unknown argument: <word>` | The command or the option does not exist | Run `npx -p @trivoallan/ontrack ontrack --help`, or `npx -p @trivoallan/ontrack ontrack <command> --help`. The [commands reference](commands.md) lists every option |
+| `E001` | `Not enough arguments following: confirm` | `--confirm` came without a name | Give the name of an `undetermined` ADR, or `all`: `npx -p @trivoallan/ontrack ontrack apply --confirm ADR-0003` |
 | <a id="e101"></a>`E101` | `` cannot read <directory>/package.json; run ontrack from the root of an npm project, or create one there with `npm init -y` `` | There is no `package.json` in the directory ontrack runs in | Run ontrack from the root of the npm project. In a new directory, create one with `npm init -y` |
 | <a id="e102"></a>`E102` | `cannot read <directory>/package.json: it is not valid JSON (<reason>)` | The `package.json` does not parse; `<reason>` is what the parser found, with the position | Correct the file where `<reason>` points |
 | <a id="e103"></a>`E103` | `cannot read <directory>/package.json: "<field>" must map names to versions` | `dependencies` or `devDependencies` is not a map of names to versions | Correct `<field>`, or let npm rewrite it: `npm install` |
@@ -65,10 +65,10 @@ ontrack reads the ADRs under `docs/adr/`. These errors come from `apply`,
 | Code | Message | It means | Do |
 | --- | --- | --- | --- |
 | <a id="e202"></a>`E202` | `<file>: write traits: as an indented block, not "<value>"` | The frontmatter holds `traits:` and a value on the same line | Write the keys under `traits:`, indented, one per line: see [the frontmatter of an ADR](file-formats/the-frontmatter-of-an-adr.md) |
-| <a id="e203"></a>`E203` | `trait "<key>" is decided by both <reference> and <reference>; supersede one of them (supersedes:) to settle it` | Two ADRs in force decide the same key, so a coding agent would read two rules | Decide which one stands. `npx ontrack review <reference>` prints the prompt that supersedes an accepted ADR |
+| <a id="e203"></a>`E203` | `trait "<key>" is decided by both <reference> and <reference>; supersede one of them (supersedes:) to settle it` | Two ADRs in force decide the same key, so a coding agent would read two rules | Decide which one stands. `npx -p @trivoallan/ontrack ontrack review <reference>` prints the prompt that supersedes an accepted ADR |
 | <a id="e201"></a>`E201` | `docs/adr/<file> and docs/adr/local/<file> are the same ADR; keep one` | The same file is in the former layout and in the current one | Compare them, and delete the one under `docs/adr/` |
 | <a id="e204"></a>`E204` | `<path> already exists; nothing was written` | `apply` has a file to import or to move, and another file holds its place | Compare the two files, remove or rename the one that should not be there, and run `apply` again |
-| <a id="e205"></a>`E205` | `cannot confirm "<name>": it is not an undetermined ADR with an upstream revision` | `--confirm` names an ADR that `plan` does not report as `undetermined`, or whose track gives it no `revision:` | Run `npx ontrack plan` and copy the name of an `undetermined` line |
+| <a id="e205"></a>`E205` | `cannot confirm "<name>": it is not an undetermined ADR with an upstream revision` | `--confirm` names an ADR that `plan` does not report as `undetermined`, or whose track gives it no `revision:` | Run `npx -p @trivoallan/ontrack ontrack plan` and copy the name of an `undetermined` line |
 | <a id="e206"></a>`E206` | `cannot set revision: no recognizable frontmatter` | `apply --confirm` has a `revision:` to write in an ADR whose frontmatter it cannot find | Open the ADR, and restore the `---` lines around its frontmatter |
 | <a id="e207"></a>`E207` | `cannot set check: no recognizable frontmatter` | `apply` has a `check:` line to write in an ADR whose frontmatter it cannot find | Open the ADR, and restore the `---` lines around its frontmatter |
 | <a id="e208"></a>`E208` | `<file>: write instructions: as a list of "- " lines, not "<value>"` | The frontmatter of an accepted ADR holds `instructions:` and a value on the same line | Write each instruction under `instructions:` on its own `- ` line: see [the frontmatter of an ADR](file-formats/the-frontmatter-of-an-adr.md) |
@@ -78,7 +78,7 @@ ontrack reads the ADRs under `docs/adr/`. These errors come from `apply`,
 
 | Code | Message | It means | Do |
 | --- | --- | --- | --- |
-| <a id="e301"></a>`E301` | `no ADR named "<name>" under docs/adr/; did you mean <references>?`, or, with no ADR close to the name, `` …; run `npx ontrack plan --all` to list them `` | No file under `docs/adr/` matches the name. The message suggests up to three ADRs: those with the same number (`ADR-6` for `ADR-0006`), or else those whose file name holds the name | Take a suggested reference, or give the identifier (`ADR-0006`), the file name, or the reference (`<namespace>/<file name without .md>`). If the ADR is not imported yet, run `npx ontrack apply` first |
+| <a id="e301"></a>`E301` | `no ADR named "<name>" under docs/adr/; did you mean <references>?`, or, with no ADR close to the name, `` …; run `npx -p @trivoallan/ontrack ontrack plan --all` to list them `` | No file under `docs/adr/` matches the name. The message suggests up to three ADRs: those with the same number (`ADR-6` for `ADR-0006`), or else those whose file name holds the name | Take a suggested reference, or give the identifier (`ADR-0006`), the file name, or the reference (`<namespace>/<file name without .md>`). If the ADR is not imported yet, run `npx -p @trivoallan/ontrack ontrack apply` first |
 | <a id="e302"></a>`E302` | `"<name>" names several ADRs: <references>; name one by its reference` | Two namespaces hold an ADR of that name | Give one of the references the message lists |
 | <a id="e303"></a>`E303` | `<reference> is <status>, neither proposed nor accepted: nothing to review` | The ADR is `rejected`, or its `status:` is one ontrack does not know: there is nothing to rule, and nothing to supersede | To decide again, write a new ADR of your own under `docs/adr/local/` |
 | <a id="e304"></a>`E304` | `<reference> is already superseded by <reference>: name that one` | Another ADR replaced the one you named | Run `review` on the second reference |
@@ -102,4 +102,4 @@ A line that starts with `ontrack:`, without a code, is a failure ontrack did
 not foresee.
 
 Open an [issue](https://github.com/trivoallan/ontrack/issues) with the
-command, what it printed, and the output of `npx ontrack --version`.
+command, what it printed, and the output of `npx -p @trivoallan/ontrack ontrack --version`.

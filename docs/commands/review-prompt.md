@@ -8,10 +8,10 @@ asks a coding agent to rule them with you, one at a time: the agent proposes,
 you agree, and only then does it write.
 
 ```bash
-claude "$(npx ontrack review)"           # every proposed ADR, in sequence
-claude "$(npx ontrack review ADR-0006)"  # this one alone
-claude "$(npx ontrack review ADR-0001)"  # an accepted one: supersede it
-claude "$(npx ontrack review ADR-0012)"  # a revised one: rule it again
+claude "$(npx -p @trivoallan/ontrack ontrack review)"           # every proposed ADR, in sequence
+claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0006)"  # this one alone
+claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0001)"  # an accepted one: supersede it
+claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0012)"  # a revised one: rule it again
 ```
 
 Which prompt `review` prints depends on its argument and on the ADRs:

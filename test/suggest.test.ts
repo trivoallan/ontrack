@@ -92,7 +92,7 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
   assert.match(stdout, /`AskUserQuestion`/);
   assert.match(stdout, /at most five candidates/);
   assert.match(stdout, /the alternative it rules out, the traits that state it/);
-  assert.match(stdout, /say that `npx ontrack review` rules it/);
+  assert.match(stdout, /say that `npx -p @trivoallan\/ontrack ontrack review` rules it/);
   assert.match(stdout, /`status: accepted`, `supersedes: \[\]`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:`/);
   assert.match(stdout, /design notes and change proposals, archived ones included/);
   assert.match(stdout, /or holds no review comment, say so in one line/);
@@ -103,7 +103,7 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
   assert.match(stdout, /when the user names a track that decides the subject, the keys that track uses for it/);
   assert.match(stdout, /Write it in the language the rules in force give the documentation, or else in the language of the user's request\./);
   assert.match(stdout, /an ADR with neither traits nor `instructions:` does not reach it/);
-  assert.ok(stdout.endsWith(`Then run \`npx ontrack apply\` to update AGENTS.md: an ADR with neither traits nor \`instructions:\` does not reach it.\n\n${EXIT_NOTE}\n`));
+  assert.ok(stdout.endsWith(`Then run \`npx -p @trivoallan/ontrack ontrack apply\` to update AGENTS.md: an ADR with neither traits nor \`instructions:\` does not reach it.\n\n${EXIT_NOTE}\n`));
 });
 
 test('suggest: the prompt matches the commands reference contract', () => {
@@ -154,7 +154,8 @@ test('suggest: a private track and no declared visibility ask the agent to propo
   assert.ok(request.startsWith('The track `platform` declares itself private'));
   assert.match(request, /Write it only when the user agrees/);
   assert.match(request, /"visibility": "public"/);
-  assert.ok(r.stdout.includes(`do not record it again.\n\n${NO_RULES}\n\n${request}\n\n1. `), r.stdout);
+  const canonical = (t: string) => t.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack');
+  assert.ok(r.stdout.includes(canonical(`do not record it again.\n\n${NO_RULES}\n\n${request}\n\n1. `)), r.stdout);
 });
 
 test('suggest: no visibility request for a declared repository, or a track that is not private', async () => {
