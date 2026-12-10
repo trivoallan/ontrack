@@ -56,7 +56,7 @@ export function visibilityRequest(undeclared: string[]): string {
   return `${subject} private, and this repository's package.json declares no visibility: until it does, \`npx ontrack plan\` cannot tell whether ${whose} ADRs become public here. Find out who can read this repository, from the forge for instance, and propose to the user, apart from the candidates and even when none is left, to declare it under the \`ontrack\` key of its package.json: \`"visibility": "public"\` or \`"visibility": "private"\`, with your evidence. Write it only when the user agrees, then run \`npx ontrack plan\`.`;
 }
 
-/** The lists of ADRs here and to import, and what they mean, shared by `suggest` and `decide`. */
+/** The lists of ADRs here and to import, and what they mean when there is one, shared by `suggest` and `decide`. */
 export function adrLists(held: Adr[], fresh: NewAdr[]): string {
   const heldList =
     held.length === 0
@@ -66,11 +66,11 @@ export function adrLists(held: Adr[], fresh: NewAdr[]): string {
     fresh.length === 0
       ? 'Its tracks would import no ADR.'
       : `Its tracks would import these ADRs:\n\n${fresh.map((a) => `- ${titled(a.path, a.title)}`).join('\n')}`;
+  // With no ADR at all, the line on decisions they cover would name nothing.
+  const covered = held.length === 0 && fresh.length === 0 ? '' : '\n\nA decision one of them covers is already recorded, or awaits a ruling: do not record it again.';
   return `${heldList}
 
-${freshList}
-
-A decision one of them covers is already recorded, or awaits a ruling: do not record it again.`;
+${freshList}${covered}`;
 }
 
 /** The contract prompt of `suggest` (see docs/commands.md). */

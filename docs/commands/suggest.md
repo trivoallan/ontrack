@@ -45,7 +45,7 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 7. For each candidate the user agrees to: write the new ADR in `docs/adr/local/`, in the format the repository's rules prescribe, with `status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.
 ~~~
 
-- The ADRs here are those of `instructions`, in reference order, each with its path, its title when it has one, and its status. The ADRs to import are those `plan` reports as `new`, by the path `apply` would give them. An empty list is one line: "The repository holds no ADR.", "Its tracks would import no ADR.".
+- The ADRs here are those of `instructions`, in reference order, each with its path, its title when it has one, and its status. The ADRs to import are those `plan` reports as `new`, by the path `apply` would give them. An empty list is one line: "The repository holds no ADR.", "Its tracks would import no ADR.". When both are empty, the line that follows them, on decisions already covered, is left out.
 - When the tracks cannot be read (no `package.json`, a dependency not installed), there is no ADR to import, and no error.
 - At most five candidates: run `suggest` again for the next ones.
 - When a track declares itself private and the repository's package.json
