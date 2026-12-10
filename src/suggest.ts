@@ -25,7 +25,7 @@ export const writeAdr = (noRules: boolean): string =>
   `write the new ADR in \`docs/adr/local/\`, ${noRules ? 'in the format above' : "in the format the repository's rules prescribe"}, with ${WRITE_FIELDS}`;
 
 const WRITE_FIELDS =
-  '`status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.';
+  '`status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one (without one, `npx ontrack check` lists the ADR as unchecked, which is fine), its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.';
 
 const steps = (noRules: boolean) => `1. ${readRules(noRules)}
 2. Look for the decisions this repository made, in this order of weight: review comments a maintainer repeats on pull requests; reversals in the git history, where a dependency, a tool or a pattern was replaced by another; rules written by hand in AGENTS.md or CLAUDE.md that no ADR backs; design notes and change proposals, archived ones included, where a choice was argued; then configuration and dependencies, which show what is, not what was chosen. When the forge cannot be read, or holds no review comment, say so in one line and go on with the other sources.
@@ -68,7 +68,7 @@ export function visibilityRequest(undeclared: string[]): string {
 
 /** What the prompts that write a new ADR say when the repository holds none, so no rule says how to write it. */
 export const NO_RULES =
-  'With no ADR here, no rule says how this repository records a decision: until one does, name the file `ADR-NNNN-<slug>.md`, `<slug>` being the title in lowercase, accents dropped, with only the letters a to z, digits and hyphens; give it the frontmatter keys ontrack reads, described at https://trivoallan.github.io/ontrack/file-formats/the-frontmatter-of-an-adr/, and a body that gives the context, the decision and the alternative it rules out, and its consequences. A track can rule the format instead: https://trivoallan.github.io/ontrack/find-a-track/';
+  'With no ADR here, no rule says how this repository records a decision: until one does, name the file `ADR-NNNN-<slug>.md`, `<slug>` being the title in lowercase, accents dropped, with only the letters a to z, digits and hyphens; give it the frontmatter keys ontrack reads: `title`, `status`, `supersedes` (a list of ADRs), `traits` (a YAML block), `check` (one shell command on one line) and `instructions` (a list of sentences for coding agents), described at https://trivoallan.github.io/ontrack/file-formats/the-frontmatter-of-an-adr/, and a body that gives the context, the decision and the alternative it rules out, and its consequences. A track can rule the format instead: https://trivoallan.github.io/ontrack/find-a-track/';
 
 /** The lists of ADRs here and to import, and what they mean when there is one, shared by `suggest` and `decide`. */
 export function adrLists(held: Adr[], fresh: NewAdr[]): string {

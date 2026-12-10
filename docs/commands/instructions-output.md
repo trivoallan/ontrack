@@ -27,7 +27,7 @@ traits:
 <!-- ontrack:begin -->
 ## Project instructions (ontrack)
 
-When asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports.
+When asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports. Where the project installs ontrack, the prompts it prints say `npx ontrack`, which runs the same command.
 
 ### Commits (trivoallan/ADR-0006-commits)
 

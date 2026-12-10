@@ -1,7 +1,7 @@
 import type { Argv } from 'yargs';
 import { agentsPending, agentsReport, agentsStatus } from '../agents.ts';
 import { ownAdrs, sharedTraitKeys, unknownStatuses, unresolvedSupersedes } from '../instructions.ts';
-import { buildPlan, exposed, formatOwn, formatPlan, formatShared, formatUnknownStatus, formatUnresolved, hasPendingChanges, NO_TRACK_NEXT, noTrack } from '../plan.ts';
+import { buildPlan, exposed, formatOwn, formatPlan, formatShared, formatUnknownStatus, formatSettled, formatUnresolved, hasPendingChanges, NO_TRACK_NEXT, noTrack } from '../plan.ts';
 import { repositoryVisibility } from '../tracks.ts';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
@@ -37,7 +37,8 @@ export function handler({ io, all, json }: { io: Io; all: boolean; json: boolean
     ...formatShared(shared),
     ...agentsReport(agents),
   ];
-  io.stdout.write(formatPlan(plan, { all, visibility: { repository } }) + lines.map((l) => `${l}\n`).join(''));
+  const body = formatPlan(plan, { all, visibility: { repository } }) + lines.map((l) => `${l}\n`).join('');
+  io.stdout.write(body === 'no track found\n' ? body + formatSettled(own.length, agents.state === 'current') : body);
   // On stderr, so that stdout keeps its documented format (as apply's `next:`).
   if (noTrack(plan)) io.stderr.write(NO_TRACK_NEXT);
   return pending ? 2 : 0;
