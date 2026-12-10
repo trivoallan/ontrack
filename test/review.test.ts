@@ -16,7 +16,7 @@ import {
 } from '../src/review.ts';
 import { main } from '../src/cli.ts';
 import type { Adr } from '../src/instructions.ts';
-import { readAdrs, supersededBy } from '../src/instructions.ts';
+import { readAdrs, supersededBy, withExitNote } from '../src/instructions.ts';
 import { cleanup, makeProject, makeTree } from './helpers/project.ts';
 
 after(cleanup);
@@ -412,7 +412,7 @@ test('command: prints the sequence prompt, exits 2, leaves the tree unchanged', 
   const before = snapshot(root);
   const r = await review(root);
   assert.equal(r.code, 2);
-  assert.equal(r.stdout, formatSequence(pendingAdrs(root)));
+  assert.equal(r.stdout, withExitNote(formatSequence(pendingAdrs(root))));
   assert.equal(r.stderr, '');
   assert.deepEqual(snapshot(root), before);
 });
@@ -422,7 +422,7 @@ test('command: without ontrack installed, every command in the prompt names the 
   rmSync(path.join(root, 'node_modules/.bin/ontrack'));
   const r = await review(root);
   assert.equal(r.code, 2);
-  assert.equal(r.stdout, formatImport(newAdrs(root)).replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack'));
+  assert.equal(r.stdout, withExitNote(formatImport(newAdrs(root))).replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack'));
   assert.ok(r.stdout.includes('`npx -p @trivoallan/ontrack ontrack apply`') && r.stdout.includes('`npx -p @trivoallan/ontrack ontrack review`'));
   assert.doesNotMatch(r.stdout, /npx ontrack/);
 });
@@ -431,7 +431,7 @@ test('command: a named ADR', async () => {
   const root = tree();
   const r = await review(root, 'ADR-0006');
   assert.equal(r.code, 2);
-  assert.equal(r.stdout, formatReview(selectAdr(root, 'ADR-0006')));
+  assert.equal(r.stdout, withExitNote(formatReview(selectAdr(root, 'ADR-0006'))));
 });
 
 test('command: nothing to review exits 0 with an empty stdout', async () => {
@@ -462,7 +462,7 @@ test('command: an accepted name prints the supersession prompt, exits 2, leaves 
   const before = snapshot(root);
   const r = await review(root, 'ADR-0001');
   assert.equal(r.code, 2);
-  assert.equal(r.stdout, formatSupersession(selectAdr(root, 'ADR-0001')));
+  assert.equal(r.stdout, withExitNote(formatSupersession(selectAdr(root, 'ADR-0001'))));
   assert.equal(r.stderr, '');
   assert.deepEqual(snapshot(root), before);
 });
@@ -550,22 +550,22 @@ test('command: a revised name prints the prompt to rule again, even rejected, an
   const root = stale();
   const before = snapshot(root);
   const [record, delivery] = revisedAdrs(root);
-  assert.deepEqual(await review(root, 'ADR-0001-record-architecture-decisions'), { code: 2, stdout: formatRevision(record), stderr: '' });
-  assert.deepEqual(await review(root, 'trivoallan/ADR-0012-delivery'), { code: 2, stdout: formatRevision(delivery), stderr: '' });
+  assert.deepEqual(await review(root, 'ADR-0001-record-architecture-decisions'), { code: 2, stdout: withExitNote(formatRevision(record)), stderr: '' });
+  assert.deepEqual(await review(root, 'trivoallan/ADR-0012-delivery'), { code: 2, stdout: withExitNote(formatRevision(delivery)), stderr: '' });
   assert.deepEqual(snapshot(root), before);
 });
 
 test('command: an accepted name that is not revised still prints the supersession prompt', async () => {
   const root = stale();
   const r = await review(root, 'ADR-0002-localization');
-  assert.equal(r.stdout, formatSupersession(selectAdr(root, 'ADR-0002-localization')));
+  assert.equal(r.stdout, withExitNote(formatSupersession(selectAdr(root, 'ADR-0002-localization'))));
 });
 
 test('command: without an argument, the revised ADRs come once no ADR is proposed', async () => {
   const root = stale();
-  assert.deepEqual(await review(root), { code: 2, stdout: formatRevisions(revisedAdrs(root)), stderr: '' });
+  assert.deepEqual(await review(root), { code: 2, stdout: withExitNote(formatRevisions(revisedAdrs(root))), stderr: '' });
   const mixed = stale({ [LOCALIZATION]: asked('Localization', 2) });
-  assert.equal((await review(mixed)).stdout, formatSequence(pendingAdrs(mixed)));
+  assert.equal((await review(mixed)).stdout, withExitNote(formatSequence(pendingAdrs(mixed))));
 });
 
 // "New ADRs found", "New ADRs imported first" and "New ADRs not named"
@@ -609,11 +609,11 @@ test('import prompt: lists paths and titles, apply before review, none of the ru
 test('command: new ADRs come first, before revised and before proposed ones, and the tree is unchanged', async () => {
   const root = behind();
   const before = snapshot(root);
-  assert.deepEqual(await review(root), { code: 2, stdout: formatImport(newAdrs(root)), stderr: '' });
+  assert.deepEqual(await review(root), { code: 2, stdout: withExitNote(formatImport(newAdrs(root))), stderr: '' });
   assert.deepEqual(snapshot(root), before);
   const mixed = behind({ [LOCALIZATION]: asked('Localization', 1) });
   const r = await review(mixed);
-  assert.equal(r.stdout, formatImport(newAdrs(mixed)));
+  assert.equal(r.stdout, withExitNote(formatImport(newAdrs(mixed))));
   assert.ok(!r.stdout.includes(LOCALIZATION));
   assert.ok(!r.stdout.includes(RECORD));
 });
@@ -627,7 +627,7 @@ test('command: new ADRs alone, in a repository without docs/adr, print the impor
 
 test('command: without tracks, a proposed ADR still gets the sequence prompt', async () => {
   const root = makeTree({ [LOCALIZATION]: asked('Localization', 1) });
-  assert.equal((await review(root)).stdout, formatSequence(pendingAdrs(root)));
+  assert.equal((await review(root)).stdout, withExitNote(formatSequence(pendingAdrs(root))));
 });
 
 test('command: a named ADR that is not imported is unknown, and a named one ignores new ADRs', async () => {
@@ -636,7 +636,7 @@ test('command: a named ADR that is not imported is unknown, and a named one igno
   assert.equal(unknown.code, 1);
   assert.equal(unknown.stdout, '');
   assert.match(unknown.stderr, /ADR-0015/);
-  assert.equal((await review(root, 'ADR-0002-localization')).stdout, formatReview(selectAdr(root, 'ADR-0002-localization')));
+  assert.equal((await review(root, 'ADR-0002-localization')).stdout, withExitNote(formatReview(selectAdr(root, 'ADR-0002-localization'))));
 });
 
 test('supersession: the reference it gives does supersede the ADR', () => {
@@ -726,5 +726,5 @@ test('one ADR: a shared key is named before the steps; an ADR that shares none i
     '1. Read its file in full.',
   ), r.stdout);
   const plain = await review(root, 'platform/ADR-0005-observability');
-  assert.equal(plain.stdout, formatReview(selectAdr(root, 'platform/ADR-0005-observability')));
+  assert.equal(plain.stdout, withExitNote(formatReview(selectAdr(root, 'platform/ADR-0005-observability'))));
 });

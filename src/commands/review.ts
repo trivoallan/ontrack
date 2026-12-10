@@ -18,7 +18,7 @@ import { schemaOf } from '../documents.ts';
 import type { ReviewDocument } from '../documents.ts';
 import { adrJson, printJson } from '../json.ts';
 import type { Revised } from '../review.ts';
-import { qualify, sharedTraitKeys } from '../instructions.ts';
+import { qualify, sharedTraitKeys, withExitNote } from '../instructions.ts';
 import type { Argv } from 'yargs';
 
 export const command = 'review [adr]';
@@ -59,7 +59,7 @@ function find(root: string, adr: string | undefined): Found | null {
 export function handler({ io, adr, json }: { io: Io; adr?: string; json: boolean }): number {
   const root = io.cwd();
   const found = find(root, adr);
-  const prompt = found && qualify(root, found.prompt);
+  const prompt = found && qualify(root, withExitNote(found.prompt));
   if (json) {
     // `none`, not a sentence on standard error: the document says it.
     const document: ReviewDocument = { $schema: schemaOf('review'), kind: found?.kind ?? 'none', adrs: found?.adrs ?? [], prompt };

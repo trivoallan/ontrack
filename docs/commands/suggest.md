@@ -16,6 +16,13 @@ claude "$(npx ontrack suggest)"
 
 **Exit code.** Always `2`, because there is always a prompt to follow.
 
+Every prompt ends with a line, left out of the examples, that says so, so that
+an agent does not read `2` as a failure:
+
+~~~
+ontrack exits with `2` after printing this prompt: that means there is a prompt to follow, not an error.
+~~~
+
 ## `suggest` prompt contract
 
 ontrack does not read the repository itself: the agent does, and ontrack
