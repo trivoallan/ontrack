@@ -194,3 +194,10 @@ Step 5 SHALL say that a check verifies the decision from now on: when files or h
 #### Scenario: The repository already fails the check
 - **WHEN** `ontrack decide` prints its prompt
 - **THEN** step 5 says that a check verifies the decision from now on, that what fails it goes to the user to fix, narrow the check, or record none, and that a check never pins a commit hash
+
+### Requirement: A check reads the decided traits
+Step 5 SHALL say that a check reads the decided traits from `ONTRACK_TRAITS`, one JSON object, instead of repeating their values or parsing an ADR.
+
+#### Scenario: A prompt is printed
+- **WHEN** `ontrack decide` prints its prompt
+- **THEN** step 5 names `ONTRACK_TRAITS` as what a check reads
