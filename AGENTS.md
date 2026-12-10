@@ -31,14 +31,14 @@ admission:
   install_scripts: ignored
 ```
 
-### Each release commits its devex review and highlights (local/ADR-0035-each-release-commits-its-devex-review-and-highlights)
+### Each release commits its highlights, and a devex review when the CLI changed (local/ADR-0036-each-release-commits-its-highlights-and-a-devex-review-when-the-cli-changed)
 
-- Before the release pull request is merged, land `docs/releases/v<version>/devex.md` and `docs/releases/v<version>/highlights.md` on the default branch, `<version>` being the one its `package.json` carries.
+- Before the release pull request is merged, land `docs/releases/v<version>/highlights.md` on the default branch, `<version>` being the one its `package.json` carries, and `docs/releases/v<version>/devex.md` beside it when `src/` or `bin/` changed since the previous tag.
+- In `highlights.md`, write for the consumer what the release brings, what they must do, and every ADR it ships or revises, under a frontmatter `title:` and with no heading of its own; the release workflow puts it at the head of the GitHub release.
 - In `devex.md`, record the adopter journey replayed on an empty repository (install, `npx ontrack decide`, `npx ontrack check`) and what changed since the previous version.
 - Record there the agent journey from a fresh subagent given only the CLI's output, with where it hesitated or went astray; never run it from a session that knows the change.
 - End `devex.md` with a findings section that the maintainer, not the agent, fills in, each finding fixed in a pull request, moved to an issue, or none.
 - Once five versions carry a devex review and none lists a finding fixed before its tag, propose `npx ontrack review` on this ADR.
-- In `highlights.md`, write for the consumer what the release brings, what they must do, and every ADR it ships or revises, under a frontmatter `title:` and with no heading of its own; the release workflow puts it at the head of the GitHub release.
 
 ### Localization (ontrack-engineering/ADR-0002-localization)
 
