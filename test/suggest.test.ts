@@ -100,6 +100,8 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
   assert.match(stdout, /Merge into one the candidates a single decision explains/);
   assert.match(stdout, /the highest number ever used in that directory, by a file there or one the git history shows deleted/);
   assert.match(stdout, /keys under a top-level key that no ADR in force uses/);
+  assert.match(stdout, /when the user names a track that decides the subject, the keys that track uses for it/);
+  assert.match(stdout, /Write it in the language the rules in force give the documentation, or else in the language of the user's request\./);
   assert.match(stdout, /an ADR with neither traits nor `instructions:` does not reach it/);
   assert.ok(stdout.endsWith(`Then run \`npx ontrack apply\` to update AGENTS.md: an ADR with neither traits nor \`instructions:\` does not reach it.\n\n${EXIT_NOTE}\n`));
 });
