@@ -1,7 +1,8 @@
 ## 1. Dependency
 
-- [ ] 1.1 Ask Tristan to approve `yaml` as a runtime dependency before installing it (ADR-0020); once approved, add a version at least three days old and declare it in the pull request
-- [ ] 1.2 Rule `docs/adr/local/ADR-0037-ontrack-hands-the-decided-traits-to-each-check.md` with Tristan
+- [x] 1.1 Ask Tristan to approve `yaml` as a runtime dependency before installing it (ADR-0020): approved on 2026-12-10
+- [ ] 1.2 Add a `yaml` version at least three days old, its name taken from its repository (eemeli/yaml), and declare it in the pull request
+- [ ] 1.3 Rule `docs/adr/local/ADR-0037-ontrack-hands-the-decided-traits-to-each-check.md` with Tristan
 
 ## 2. Merged traits
 

@@ -49,7 +49,7 @@ values: scalars, flow and block lists, flow mappings such as
 `{ name: github, trigger: tag }` (ADR-0012). Extending ontrack's line reader
 to all of that would recreate, inside ontrack, the partial parser this
 change removes from the tracks. `yaml` (eemeli/yaml) has no dependency of its
-own. Adding it follows ontrack-engineering/ADR-0020: a person approves it
+own. Tristan approved it on 2026-12-10, as ontrack-engineering/ADR-0020 requires
 before any install, and the pull request that brings it declares name,
 version, source and reason. Alternative kept open: if the dependency is
 refused, ontrack documents the subset of YAML a traits block may use and
@@ -79,7 +79,5 @@ it in its own change and keeps a minimum ontrack version in its peer range.
 
 ## Open Questions
 
-- Approving `yaml` as a runtime dependency (ontrack-engineering/ADR-0020,
-  `admission.approver: person`).
 - Should `instructions --json` print the same parsed object next to its YAML
   text? Useful, but a separate contract change.
