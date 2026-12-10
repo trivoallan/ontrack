@@ -58,9 +58,9 @@ count as a change.
 
 The exit code is the same with and without `--all`.
 
-## `plan --json`
+## JSON output
 
-The document follows the rules of [JSON output](json-output.md).
+`ontrack --json plan` prints one document, which follows the rules of [JSON output](json-output.md).
 
 | Key | Value |
 | --- | --- |

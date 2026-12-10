@@ -1,6 +1,6 @@
 {
   "$id": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/suggest.schema.json",
-  "title": "What `ontrack suggest --json` prints",
+  "title": "What `ontrack --json suggest` prints",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {

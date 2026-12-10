@@ -67,7 +67,7 @@ npx -p @trivoallan/ontrack ontrack review        # the prompt a coding agent fol
 npx -p @trivoallan/ontrack ontrack suggest       # the prompt a coding agent follows to find the decisions the repository never recorded
 npx -p @trivoallan/ontrack ontrack decide        # the prompt a coding agent follows to record a new decision with you
 npx -p @trivoallan/ontrack ontrack check         # run the check command of each decided ADR
-npx -p @trivoallan/ontrack ontrack plan --json   # any command: the same facts as one JSON document
+npx -p @trivoallan/ontrack ontrack --json plan   # any command: the same facts as one JSON document
 ```
 
 ### Exit codes
