@@ -1,0 +1,53 @@
+---
+title: ontrack apply
+description: Imports the ADRs of the tracks and updates AGENTS.md, with its options, its actions and its exit code.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import output from '../../test/fixtures/apply/output.txt?raw';
+
+Brings the repository in line with what `plan` reports. It is the only
+command that writes. It never commits, and in an ADR you already ruled on it
+only touches the `check:` and `instructions:` lines, which belong to the track.
+
+```bash
+npx -p @trivoallan/ontrack ontrack apply --dry-run   # print what apply would do, write nothing
+npx -p @trivoallan/ontrack ontrack apply
+```
+
+| Option | Effect |
+| --- | --- |
+| `--dry-run` | Print what `apply` would do, write nothing |
+| `--prune` | Also delete ADRs the track no longer ships |
+| `--confirm <name>` | Declare that an `undetermined` ruling still holds; `--confirm all` for every one |
+
+What it does, per track:
+
+| Action | When | Effect |
+| --- | --- | --- |
+| `renamed` | A `rename:` line | The old folder moves, first and as a whole, to `docs/adr/<alias>/` |
+| `imported` | A `new` ADR | Copied, byte for byte, into `docs/adr/<alias>/` |
+| `moved` | A flat-layout file | Moved to `docs/adr/<alias>/`, or to `docs/adr/local/` for your own ADRs |
+| `pruned` | A `removed` ADR, with `--prune` | Deleted |
+| `confirmed` | An `undetermined` ADR, with `--confirm` | Gets the upstream `revision:` |
+| `synced` | A `check` or `instructions` ADR | Gets the track's `check:` and `instructions:` lines |
+
+In a git repository, moves use `git mv`. A `revised` or `unreadable` ADR is
+never written to: a person rules again, with [`ontrack review`](review.md). To
+run another check or give other instructions than the track's, supersede the
+ADR with one of your own.
+
+`apply` also writes the [instructions block](../file-formats/the-instructions-block-in-agentsmd.md)
+of `AGENTS.md`. Every check runs before the first write, so an error never
+leaves a half-applied repository. Under `--dry-run`:
+
+<Code code={output} lang="text" />
+
+**Exit code.** Computed on what remains after the run: `0` nothing left, `2`
+something still needs a person, `1` error.
+
+## JSON output
+
+`ontrack --json apply` prints one document, which follows the rules of
+[JSON output](json-output.md). Its keys are those of
+[`schema/apply.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/apply.schema.json).

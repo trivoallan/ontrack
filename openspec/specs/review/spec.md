@@ -53,7 +53,7 @@ With an argument, `ontrack review` SHALL NOT consider new ADRs.
 - **THEN** standard error names `SDR-0015`, standard output is empty and the exit code is `1`
 
 ### Requirement: Import prompt output
-The import prompt SHALL be printed to standard output and follow the contract in the commands reference, `docs/commands/review-import.md`. It SHALL tell the agent, in this order, to:
+The import prompt SHALL be printed to standard output. Its text for the tested case is `test/fixtures/review/import.txt`. It SHALL tell the agent, in this order, to:
 1. run `npx ontrack apply`, which imports the new ADRs as `proposed`;
 2. run `npx ontrack review` and follow the prompt it prints.
 
@@ -150,7 +150,7 @@ A revised ADR SHALL yield the prompt to rule again, whatever its status and whet
 - **THEN** standard output holds the supersession prompt for the named ADR
 
 ### Requirement: Prompt output
-The prompt SHALL be printed to standard output and follow the contract in the commands reference, `docs/commands/review-sequence.md`, or `docs/commands/review-one-adr.md` for a named ADR. It names each selected ADR by its path relative to the project root, with `/` separators, and by its title when it has one. For a named ADR, it names that ADR alone; without an argument, it lists the selected ADRs in order, one per line. It SHALL say that an ADR's own instructions on how to rule prevail over the prompt.
+The prompt SHALL be printed to standard output. Its text for the tested cases is `test/fixtures/review/sequence.txt`, or `test/fixtures/review/one-adr.txt` for a named ADR. It names each selected ADR by its path relative to the project root, with `/` separators, and by its title when it has one. For a named ADR, it names that ADR alone; without an argument, it lists the selected ADRs in order, one per line. It SHALL say that an ADR's own instructions on how to rule prevail over the prompt.
 
 #### Scenario: One ADR named
 - **WHEN** `ontrack review ADR-0006` selects `trivoallan/ADR-0006-commits`, titled `Commits`
@@ -400,7 +400,7 @@ Before proposing tracking items, the prompt SHALL tell the agent:
 - **THEN** the tracking-items text tells the agent, when it cannot list the tracker's items, to propose every ruling and say that duplicates were not checked
 
 ### Requirement: Supersession prompt output
-For a named `accepted` ADR that is not superseded, the prompt SHALL be the supersession prompt, printed to standard output and following the contract in the commands reference, `docs/commands/review-supersession.md`. It names the ADR by its path relative to the project root, with `/` separators, by its title when it has one, and by its reference. It names no other ADR.
+For a named `accepted` ADR that is not superseded, the prompt SHALL be the supersession prompt, printed to standard output. Its text for the tested case is `test/fixtures/review/supersession.txt`. It names the ADR by its path relative to the project root, with `/` separators, by its title when it has one, and by its reference. It names no other ADR.
 
 #### Scenario: Names the ADR and its reference
 - **WHEN** `ontrack review ADR-0006` selects the `accepted` ADR `trivoallan/ADR-0006-commits`, titled `Commits`
@@ -529,7 +529,7 @@ A revised ADR is one the `plan` capability reports as `revised` and whose copy u
 - **THEN** standard output is empty and the exit code is `0`
 
 ### Requirement: Rule-again prompt output
-For revised ADRs, the prompt SHALL follow the contract in the commands reference, `docs/commands/review-revision.md`. It names each ADR by its path relative to the project root, with `/` separators, and by its title when it has one; next to it, the path of the track's copy, relative to the project root, the revision the repository ruled on and the revision the track asks. For a named ADR, the prompt names that ADR alone. Without an argument, it lists every revised ADR and gives the steps once.
+For revised ADRs, the prompt SHALL be printed to standard output. Its text for the tested cases is `test/fixtures/review/revision.txt` for one ADR and `test/fixtures/review/revisions.txt` for several. It names each ADR by its path relative to the project root, with `/` separators, and by its title when it has one; next to it, the path of the track's copy, relative to the project root, the revision the repository ruled on and the revision the track asks. For a named ADR, the prompt names that ADR alone. Without an argument, it lists every revised ADR and gives the steps once.
 
 #### Scenario: One revised ADR
 - **WHEN** `ontrack review ADR-0012-delivery` selects the revised ADR `trivoallan/ADR-0012-delivery`, titled `Delivery`, ruled on revision `1`, whose track asks revision `2` in `node_modules/trivoallan/adr/ADR-0012-delivery.md`
@@ -677,7 +677,7 @@ In the sequence prompt, the line of an ADR that declares a key `plan` reports as
 
 #### Scenario: No shared key
 - **WHEN** no key is shared
-- **THEN** the prompt is the one of `docs/commands/review-sequence.md`
+- **THEN** the prompt is `test/fixtures/review/sequence.txt`
 
 ### Requirement: Shared keys in the prompt for one ADR
 The prompt for one `proposed` ADR that declares a shared key SHALL hold, after its second paragraph, a paragraph naming each shared key and the other ADRs, and asking for a ruling in which only one of them decides each key.
@@ -692,3 +692,10 @@ The prompt SHALL end with a line saying that ontrack exits with `2` after printi
 #### Scenario: A prompt is printed
 - **WHEN** `ontrack review` prints a prompt
 - **THEN** its last line says that the exit code `2` means a prompt to follow, not an error
+
+### Requirement: The prompts match their fixtures
+For each fixture under `test/fixtures/review/`, the prompt `ontrack review` prints for the case that fixture names SHALL be that fixture, byte for byte.
+
+#### Scenario: The sequence prompt
+- **WHEN** the tests build the two-ADR tree of the sequence case and call `ontrack review`
+- **THEN** the output is `test/fixtures/review/sequence.txt`, byte for byte

@@ -40,6 +40,10 @@ admission:
 - End `devex.md` with a findings section that the maintainer, not the agent, fills in, each finding fixed in a pull request, moved to an issue, or none.
 - Once five versions carry a devex review and none lists a finding fixed before its tag, propose `npx ontrack review` on this ADR.
 
+### Only the --json output is a contract (local/ADR-0037-only-the-json-output-is-a-contract)
+
+- Never call the text output of an ontrack command, or the text of a prompt it prints, a contract. Send a script or an agent that parses output to `ontrack --json <command>` and its schema under `schema/`.
+
 ### Localization (ontrack-engineering/ADR-0002-localization)
 
 ```yaml

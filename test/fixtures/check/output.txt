@@ -1,0 +1,7 @@
+unchecked  Record architecture decisions (trivoallan/ADR-0001-record-architecture-decisions)
+fail       Commits (trivoallan/ADR-0006-commits)
+  adr: docs/adr/trivoallan/ADR-0006-commits.md
+  check: echo "scope may not be empty"; exit 1
+  | scope may not be empty
+pass       Branching (trivoallan/ADR-0009-branching)
+1 failed, 1 passed, 1 unchecked

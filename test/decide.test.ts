@@ -30,7 +30,7 @@ function snapshot(dir: string, base = dir): [string, string][] {
   });
 }
 
-// The example of docs/commands/decide.md: one ADR here, one to import.
+// The example of the prompt fixture: one ADR here, one to import.
 const example = () =>
   makeProject({
     tracks: { platform: { 'ADR-0006-commits.md': adr(1, 'proposed', 'Commits') } },
@@ -114,10 +114,9 @@ test('decide: unreadable ADRs fail with E201', async () => {
   assert.match(r.stderr, /E201/);
 });
 
-test('decide: the prompt matches the commands reference contract', () => {
-  const reference = readFileSync(new URL('../docs/commands/decide.md', import.meta.url), 'utf8');
+test('decide: the prompt is its fixture, byte for byte', () => {
   const { held, fresh } = suggestInputs(example());
-  assert.ok(reference.includes(`~~~\n${formatDecide(held, fresh)}~~~`));
+  assert.equal(formatDecide(held, fresh), readFileSync(new URL('fixtures/decide/prompt.txt', import.meta.url), 'utf8'));
 });
 
 test('decide --json: the ADRs here, those to import, and the prompt of the text form', async () => {

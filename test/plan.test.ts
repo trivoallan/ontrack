@@ -187,17 +187,14 @@ test('no track', async () => {
   assert.equal(r.code, 0);
 });
 
-test('no track: the track is offered as an option, as the reference says', () => {
+test('no track: the track is offered as an option', () => {
   const [first] = NO_TRACK_NEXT.split('\n');
-  assert.ok(first.startsWith('optional: '), first);
+  assert.equal(first, 'optional: a track can rule conventions for this repository, for instance the public engineering track');
   assert.doesNotMatch(NO_TRACK_NEXT, /^next:/m);
-  const reference = readFileSync(new URL('../docs/commands/plan-output.md', import.meta.url), 'utf8');
-  assert.ok(reference.includes(`\`${first}\``));
 });
 
-test('the commands reference example is what formatPlan prints', () => {
-  const reference = readFileSync(new URL('../docs/commands/plan-output.md', import.meta.url), 'utf8');
-  const example = /```\n(platform: [\s\S]*?)```/.exec(reference)?.[1];
+test('the fixture the commands reference shows is what formatPlan prints', () => {
+  const example = readFileSync(new URL('fixtures/plan/output.txt', import.meta.url), 'utf8');
   const p: Plan = [{
     namespace: 'platform',
     adrDir: 'node_modules/platform/adr',
@@ -670,10 +667,8 @@ test('plan --json: the instructions a revised ADR brings', async () => {
   assert.deepEqual(entry.instructions, { from: [], to: ['B.'] });
 });
 
-test('the plan sync lines example of a revised ADR is what formatPlan prints', () => {
-  const reference = readFileSync(new URL('../docs/commands/plan-sync-lines.md', import.meta.url), 'utf8');
-  const example = reference.match(/```\n( *engineering: 1 revised[^`]*)```/)?.[1].replace(/^ {2}/gm, '');
-  assert.ok(example, 'no revised example in plan-sync-lines.md');
+test('the sync lines fixture of a revised ADR is what formatPlan prints', () => {
+  const example = readFileSync(new URL('fixtures/plan/sync-lines.txt', import.meta.url), 'utf8');
   const instruction = example.match(/\+ (.*)\n/)?.[1] ?? '';
   const unchanged = Array.from({ length: Number(example.match(/(\d+) unchanged/)?.[1]) }, (_, i) => `ADR-1${String(i).padStart(3, '0')}.md`);
   const root = makeProject({

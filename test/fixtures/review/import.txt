@@ -1,0 +1,7 @@
+Import the architecture decision records this repository does not hold yet, then review them.
+
+1. Run `npx ontrack apply`. It imports these ADRs as `proposed`, and writes nothing to an ADR this repository has ruled:
+   - `docs/adr/platform/ADR-0002-localization.md` (Localization)
+   - `docs/adr/platform/ADR-0015-observability.md` (Observability)
+   If `apply` fails, stop and report its error.
+2. Run `npx ontrack review` and follow the prompt it prints. It exits with `2` when it prints a prompt: that is not an error.

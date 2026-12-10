@@ -3,6 +3,9 @@ title: ontrack check
 description: Runs the check command of each decided ADR, with its statuses and its exit code.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import output from '../../test/fixtures/check/output.txt?raw';
+
 Runs the check command of each decided ADR and reports one line per ADR.
 ontrack judges nothing itself: an ADR names the command that does, in the
 `check:` key of its frontmatter.
@@ -46,14 +49,16 @@ traits:
   track's command runs only once `apply` has written it into your copy and
   your repository holds the ADR as `accepted`.
 
+A `fail` line is followed by the ADR's path, the command, and what the
+command printed, each line after `  | `. The last line counts each status:
+
+<Code code={output} lang="text" />
+
 **Exit code.** `2` when at least one check failed, `0` otherwise, `1` on an
 error. `unchecked` ADRs do not change it.
 
 ## JSON output
 
-`ontrack --json check` prints one document, which follows the rules of [JSON output](json-output.md).
-
-| Key | Value |
-| --- | --- |
-| `results` | One entry per ADR checked: the ADR of the repository, then `check` (the command, or `null`), `result` (`pass`, `fail` or `unchecked`) and `output` (the lines a failed command printed) |
-| `counts` | `{ "fail", "pass", "unchecked" }` |
+`ontrack --json check` prints one document, which follows the rules of
+[JSON output](json-output.md). Its keys are those of
+[`schema/check.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/check.schema.json).

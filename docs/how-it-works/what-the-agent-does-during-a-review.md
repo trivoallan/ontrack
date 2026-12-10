@@ -1,0 +1,54 @@
+---
+title: What the agent does during a review
+description: Which prompt ontrack review prints in each case, and what the coding agent does with it.
+---
+
+`ontrack review` writes nothing itself. It prints a prompt, and a coding agent
+follows it with you. In every prompt the agent proposes, you agree, and only
+then does it write. Which prompt you get depends on the argument and on the
+state of your ADRs:
+
+| Prompt | When | What the agent does |
+| --- | --- | --- |
+| Import | No argument, and a track ships ADRs not imported yet | Runs `apply`, then `review` again |
+| Sequence | No argument, once nothing is left to import | Rules every `proposed` ADR, one at a time |
+| One ADR | A `proposed` ADR named | Rules that ADR alone |
+| Rule again | A revised ADR named, or no argument once no ADR is `proposed` | Rules again where the convention moved |
+| Supersession | An `accepted` ADR named | Writes a new ADR in `docs/adr/local/` that supersedes it |
+
+## Ruling one convention
+
+For each convention, the agent:
+
+1. reads the ADR in full;
+2. looks at what the repository does today (files, configuration, CI,
+   history) and says so when it does nothing;
+3. proposes a value for every trait key, marked `observed`, `absent` or
+   `adopted`, each with its evidence;
+4. proposes `rejected` only on evidence that the convention does not apply;
+5. presents the ruling and waits for your agreement;
+6. writes it: the trait keys, the status, and the reason for every departure
+   from what the track recommends.
+
+When an ADR says how to rule on it, its own instructions come first.
+
+## Several at once
+
+Without an argument, the agent first sorts the `proposed` ADRs into those the
+repository already answers and those that need a discussion, and you agree on
+the order. You can skip one, which stays `proposed`, or stop at any time. None
+has to be ruled for `plan` or `check` to pass.
+
+## Over time
+
+When a track revises a convention you ruled, the agent lists what changed at
+each revision, keeps your ruling where nothing moved, and proposes one where
+something did. A decision you accepted is never edited: to change it, the
+agent writes a new ADR that supersedes it.
+
+Once the rulings are taken, the agent offers a tracking item for each one the
+repository does not follow yet, in the tracker your `tracking` trait names.
+
+The full text of each prompt is in the repository's
+[test fixtures](https://github.com/trivoallan/ontrack/tree/main/test/fixtures/review).
+It may change in a minor version: see [JSON output](../commands/json-output.md).

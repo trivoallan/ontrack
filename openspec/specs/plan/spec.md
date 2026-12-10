@@ -116,7 +116,7 @@ When at least one track ADR's local copy is a flat-layout file, `plan` SHALL rep
 - **THEN** the output holds `migration: 2 files docs/adr/ → docs/adr/platform/`, then `  move          SDR-0006.md` and `  move          SDR-0010.md`
 
 ### Requirement: Output steps
-The output SHALL follow the contract in the commands reference, `docs/commands/plan-output.md`, with `plan-sync-lines.md`, `plan-all.md` and `plan-moves-and-warnings.md` beside it, per track, tracks sorted by alias, in these steps, in this order:
+The output SHALL hold, per track, tracks sorted by alias, these steps in this order:
 1. the summary line;
 2. the ADR lines;
 3. the `- ` and `+ ` lines after an ADR's line, when it has some;
@@ -127,6 +127,10 @@ The output SHALL follow the contract in the commands reference, `docs/commands/p
 #### Scenario: Rename before migration
 - **WHEN** a rename of `docs/adr/trivoallan/` is pending for track `engineering`, and `docs/adr/ADR-0030-extra.md` matches an ADR the track ships
 - **THEN** the rename line comes after the ADR lines and before the line `migration: 1 file docs/adr/ → docs/adr/engineering/`
+
+#### Scenario: The published example
+- **WHEN** track `platform` has ADR-0006 and ADR-0010 revised, ADR-0015 new and three unchanged, and five files to migrate
+- **THEN** the output is `test/fixtures/plan/output.txt`, byte for byte
 
 ### Requirement: Summary line
 Step 1 SHALL be `<alias>: <counts>`, with counts in the order revised, new, removed, undetermined, unreadable, check, instructions, unchanged, zero counts omitted except `unchanged`.

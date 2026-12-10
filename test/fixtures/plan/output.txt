@@ -1,0 +1,10 @@
+platform: 2 revised, 1 new, 3 unchanged
+  revised       ADR-0006  Commits (revision 1 → 2)
+  revised       ADR-0010  Forge and CI (revision 3 → 4)
+  new           ADR-0015  Observability
+migration: 5 files docs/adr/ → docs/adr/platform/
+  move          ADR-0001.md
+  move          ADR-0003.md
+  move          ADR-0006.md
+  move          ADR-0008.md
+  move          ADR-0010.md

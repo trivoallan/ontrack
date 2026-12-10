@@ -38,7 +38,7 @@ track:
 
 - how many conventions it ships, and on which subjects;
 - which conventions carry a `check` key. The command it names runs in your
-  repository, with [`ontrack check`](commands/check.md), once you
+  repository, with [`ontrack check`](commands/check.mdx), once you
   accept the ADR;
 - how often its conventions are revised.
 

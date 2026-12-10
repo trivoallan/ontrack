@@ -1,0 +1,20 @@
+<!-- ontrack:begin -->
+## Project instructions (ontrack)
+
+When asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports.
+
+### Commits (trivoallan/ADR-0006-commits)
+
+```yaml
+commits:
+  scopes: [api, cli, docs]
+  tool: commitlint
+```
+
+- Use a scope from commits.scopes in every commit message.
+
+### Not yet decided
+
+- Localization (trivoallan/ADR-0002-localization)
+
+<!-- ontrack:end -->
