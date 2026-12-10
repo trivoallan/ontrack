@@ -30,7 +30,8 @@ export type CheckChange = { from: string | null; to: string | null };
 export type InstructionsChange = { from: string[] | null; to: string[] | null };
 /**
  * `from` is set when revised, `to` when revised or undetermined, `check` when the check lines
- * differ, `instructions` when the instructions lines differ (both only for an up-to-date copy).
+ * differ (only for an up-to-date copy), `instructions` when the instructions lines differ
+ * (for an up-to-date or a revised copy).
  * `status` is the status of the repository's copy: set when there is one, null when it states none.
  */
 export type PlannedAdr = {
@@ -98,12 +99,16 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     const adr: PlannedAdr = { name: file, category: CATEGORY[result], title, status: readStatus(local) };
     if (adr.category === 'revised') adr.from = readRevision(local);
     if (adr.category === 'revised' || adr.category === 'undetermined') adr.to = readRevision(upstream);
+    const instructions = { from: readInstructionLines(local), to: readInstructionLines(upstream) };
+    const newInstructions = JSON.stringify(instructions.from) !== JSON.stringify(instructions.to);
+    // A revised ADR shows the instructions its new revision brings, so that
+    // whoever rules again reads them; `apply` writes them only once ruled.
+    if (adr.category === 'revised' && newInstructions) adr.instructions = instructions;
     if (adr.category === 'unchanged') {
       // The check line and the instructions follow the track; the ruling
       // stays the repository's. A check change names the category.
       const check = { from: readCheckLine(local), to: readCheckLine(upstream) };
-      const instructions = { from: readInstructionLines(local), to: readInstructionLines(upstream) };
-      if (JSON.stringify(instructions.from) !== JSON.stringify(instructions.to)) Object.assign(adr, { category: 'instructions', instructions });
+      if (newInstructions) Object.assign(adr, { category: 'instructions', instructions });
       if (check.from !== check.to) Object.assign(adr, { category: 'check', check });
     }
     adrs.push(adr);
@@ -199,8 +204,9 @@ export const label = (adr: PlannedAdr) => {
 };
 
 /**
- * The `- ` / `+ ` lines under a `check` or `instructions` ADR: the check line
- * that goes and the one that comes, then the instructions that go and come.
+ * The `- ` / `+ ` lines under a `check`, `instructions` or `revised` ADR: the
+ * check line that goes and the one that comes, then the instructions that go
+ * and come. A `revised` ADR has no check change, only instructions.
  */
 export const changeLines = (adr: PlannedAdr): string[] => [
   ...Object.entries({ '-': adr.check?.from, '+': adr.check?.to })

@@ -606,7 +606,60 @@ test('same instructions lines: unchanged; check wins; revised wins', () => {
   assert.deepEqual(both.instructions, { from: ['instructions:', '  - A.'], to: ['instructions:', '  - B.'] });
   const [revised] = buildPlan(one(ruled(), shipped(2, 'instructions:', '  - A.')))[0].adrs;
   assert.equal(revised.category, 'revised');
-  assert.equal(revised.instructions, undefined);
+  assert.deepEqual(revised.instructions, { from: null, to: ['instructions:', '  - A.'] });
+});
+
+// "Instructions lines after an ADR line", for a revised ADR
+
+test('revised with new instructions: the - and + lines, no check line; exit 2', async () => {
+  const root = makeProject({
+    tracks: { trivoallan: { 'ADR-0006-commits.md': shipped(2, 'check: exit 1', 'instructions:', '  - A.', '  - B.') } },
+    local: { 'docs/adr/trivoallan/ADR-0006-commits.md': ruled('check: exit 0', 'instructions:', '  - A.') },
+  });
+  const r = await plan(root);
+  assert.ok(
+    r.stdout.startsWith('trivoallan: 1 revised, 0 unchanged\n  revised       ADR-0006-commits (revision 1 → 2)\n    - A.\n    + A.\n    + B.\nAGENTS.md: '),
+    r.stdout,
+  );
+  assert.equal(r.code, 2);
+});
+
+test('revised with the same instructions, or none: no - or + line', () => {
+  for (const [local, upstream] of [
+    [ruled('instructions:', '  - A.'), shipped(2, 'instructions:', '  - A.')],
+    [ruled(), shipped(2)],
+  ]) {
+    const [revised] = buildPlan(one(local, upstream))[0].adrs;
+    assert.equal(revised.instructions, undefined);
+    assert.equal(formatPlan(buildPlan(one(local, upstream))), 'trivoallan: 1 revised, 0 unchanged\n  revised       ADR-0006-commits (revision 1 → 2)\n');
+  }
+});
+
+test('--all keeps the instructions lines of a revised ADR in place', () => {
+  const out = formatPlan(buildPlan(one(ruled(), shipped(2, 'instructions:', '  - A.'))), { all: true });
+  assert.equal(out, 'trivoallan: 1 revised, 0 unchanged\n  revised       accepted    ADR-0006-commits (revision 1 → 2)\n    + A.\n');
+});
+
+test('plan --json: the instructions a revised ADR brings', async () => {
+  const r = await plan(one(ruled('check: exit 0'), shipped(2, 'check: exit 1', 'instructions:', '  - B.')), '--json');
+  const [entry] = JSON.parse(r.stdout).tracks[0].adrs;
+  assert.equal(entry.category, 'revised');
+  assert.deepEqual(entry.revision, { from: 1, to: 2 });
+  assert.equal(entry.check, null);
+  assert.deepEqual(entry.instructions, { from: [], to: ['B.'] });
+});
+
+test('the plan sync lines example of a revised ADR is what formatPlan prints', () => {
+  const reference = readFileSync(new URL('../docs/commands/plan-sync-lines.md', import.meta.url), 'utf8');
+  const example = reference.match(/```\n( *engineering: 1 revised[^`]*)```/)?.[1].replace(/^ {2}/gm, '');
+  assert.ok(example, 'no revised example in plan-sync-lines.md');
+  const instruction = example.match(/\+ (.*)\n/)?.[1] ?? '';
+  const unchanged = Array.from({ length: Number(example.match(/(\d+) unchanged/)?.[1]) }, (_, i) => `ADR-1${String(i).padStart(3, '0')}.md`);
+  const root = makeProject({
+    tracks: { engineering: { 'ADR-0006-commits.md': shipped(2, 'instructions:', `  - ${instruction}`), ...Object.fromEntries(unchanged.map((f) => [f, adr(1)])) } },
+    local: { 'docs/adr/engineering/ADR-0006-commits.md': ruled(), ...Object.fromEntries(unchanged.map((f) => [`docs/adr/engineering/${f}`, adr(1)])) },
+  });
+  assert.equal(formatPlan(buildPlan(root)), example);
 });
 
 test('instructions output: counts after check, - and + sentences; exit 2', async () => {

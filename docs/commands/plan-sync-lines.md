@@ -27,5 +27,12 @@ write, so you read it first. The other lines are in the [plan output contract](p
   ```
 
   The lines compared are the `instructions:` line and its `- ` items, as written; the lines shown are the instructions they hold.
+- A `revised` line is followed by its instructions lines in the same format, when they differ, so that you read the instructions the new revision brings before you rule on it again. No check line follows it, and `apply` writes neither: they reach your copy and `AGENTS.md` once you have ruled.
+
+  ```
+  engineering: 1 revised, 26 unchanged
+    revised       ADR-0006-commits (revision 1 → 2)
+      + Write the commit message in the imperative mood.
+  ```
 
 Any change to this format goes through this page first.

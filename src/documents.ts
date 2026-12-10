@@ -29,7 +29,7 @@ const plannedAdr = z.strictObject({
   instructions: z
     .strictObject({ from: z.array(z.string()), to: z.array(z.string()) })
     .nullable()
-    .describe("Set for a `check` or `instructions` ADR whose instructions differ: those of the repository's copy, and the track's."),
+    .describe("Set for a `check`, `instructions` or `revised` ADR whose instructions differ: those of the repository's copy, and the track's."),
 });
 
 /** An ADR under docs/adr/, as `check`, `instructions` and `review` describe it. */
