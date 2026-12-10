@@ -3,15 +3,15 @@ adr: ADR-0028
 slug: writing
 title: Writing
 status: accepted
-revision: 2
-date: 2026-12-07
+revision: 3
+date: 2026-12-10
 authors: [Tristan Rivoallan]
 supersedes: []
 check: npx --no-install ontrack-engineering-check ADR-0028
 instructions:
-  - Write the term of the glossary at `writing.glossary`, never a form from the `avoid <language>` column of the language you are writing, in documentation, code comments, commit messages and pull requests.
-  - For a technical term the glossary lacks, follow `writing.loanwords`, and propose an entry in a pull request, which a person accepts.
-  - Keep each document within its `writing.reading_time` budget, at 200 words a minute; move what does not fit to the layer it belongs to instead of compressing it.
+  - "Write the term of the glossary at `writing.glossary`, never a form from the `avoid <language>` column of the language you are writing, in documentation, code comments, commit messages and pull requests."
+  - "For a technical term the glossary lacks, follow `writing.loanwords`, and propose an entry in a pull request, which a person accepts."
+  - "Keep each document within its `writing.reading_time` budget, at 200 words a minute; move what does not fit to the layer it belongs to instead of compressing it."
 traits:
   writing:
     glossary: docs/glossary.md
@@ -272,3 +272,4 @@ ADR-0001 for the check command.
 a repository that already ruled must rule on again.
 
 - Revision 2: a new key, `writing.reading_time` (`adr`, `change`, `docs`, `pull_request`; recommended 2, 2, 2 and 1 minutes), with a Vale rule that warns. Rule on `writing.reading_time`; nothing else to rule on again.
+- Revision 3: the reading-time rule is a Vale `script` rule that counts the words of tables, as this ADR says it should; the `metric` rule of revision 2 counted none. The keys are unchanged: nothing to rule on again; replace `.vale/styles/ReadingTime/*.yml` with what the check prints. Pages heavy with tables may now warn.
