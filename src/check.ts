@@ -14,8 +14,11 @@ const isMapping = (v: unknown): v is Mapping => typeof v === 'object' && v !== n
 
 // Adds `from` into `into`, key by key. E203 has already refused two ADRs
 // deciding one key, so a value never overwrites another: mappings only nest.
+// A key that would reach Object.prototype is no trait name and is dropped.
+const UNSAFE = new Set(['__proto__', 'constructor', 'prototype']);
 function merge(into: Mapping, from: Mapping) {
   for (const [key, value] of Object.entries(from)) {
+    if (UNSAFE.has(key)) continue;
     const here = into[key];
     if (isMapping(here) && isMapping(value)) merge(here, value);
     else into[key] = value;

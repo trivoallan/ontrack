@@ -261,6 +261,15 @@ test('ONTRACK_TRAITS: {} when only a proposed ADR has traits, and a caller value
   }
 });
 
+test('ONTRACK_TRAITS: a key that would reach Object.prototype is dropped', () => {
+  const merged = decidedTraits([
+    { path: 'a.md', traits: ['commits:', '  tool: x'] },
+    { path: 'b.md', traits: ['commits:', '  __proto__:', '    polluted: yes', 'constructor:', '  prototype: 1'] },
+  ] as Adr[]);
+  assert.equal(JSON.stringify(merged), '{"commits":{"tool":"x"}}');
+  assert.equal(({} as { polluted?: unknown }).polluted, undefined);
+});
+
 test('broken traits block: exit 1 with E210, empty stdout, nothing ran', async () => {
   const root = makeTree({
     'docs/adr/ADR-0001-a.md': adr('A', 'status: accepted', 'traits:', '  commits: { tool: commitlint'),
