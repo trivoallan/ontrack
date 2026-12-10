@@ -6,7 +6,7 @@ import { main } from '../src/cli.ts';
 import { formatDecide } from '../src/decide.ts';
 import { documents, schemaOf } from '../src/documents.ts';
 import { NUMBERING } from '../src/review.ts';
-import { formatSuggest, suggestInputs } from '../src/suggest.ts';
+import { formatSuggest, NO_RULES, suggestInputs } from '../src/suggest.ts';
 import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
 
 after(cleanup);
@@ -57,7 +57,7 @@ test('decide: no package.json and no docs/adr/ still prints the prompt', async (
   assert.equal(r.code, 2);
   assert.equal(r.stderr, '');
   assert.ok(r.stdout.includes('The repository holds no ADR.\n'));
-  assert.ok(r.stdout.includes('Its tracks would import no ADR.\n\n1. '), r.stdout);
+  assert.ok(r.stdout.includes(`Its tracks would import no ADR.\n\n${NO_RULES}\n\n1. `), r.stdout);
   assert.doesNotMatch(r.stdout, /one of them covers/);
 });
 

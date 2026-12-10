@@ -46,6 +46,12 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 ~~~
 
 - The ADRs here are those of `instructions`, in reference order, each with its path, its title when it has one, and its status. The ADRs to import are those `plan` reports as `new`, by the path `apply` would give them. An empty list is one line: "The repository holds no ADR.", "Its tracks would import no ADR.". When both are empty, the line that follows them, on decisions already covered, is left out.
+- When the repository holds no ADR, no rule says how it records a decision, and one more paragraph follows the lists. It gives the file name and points to the frontmatter keys ontrack reads, or to a track that rules the format:
+
+  ~~~
+  With no ADR here, no rule says how this repository records a decision: until one does, name the file `ADR-NNNN-<slug>.md`, `<slug>` being the title in lowercase words joined by hyphens, and give it the frontmatter keys ontrack reads, described at https://trivoallan.github.io/ontrack/file-formats/the-frontmatter-of-an-adr/. A track can rule the format instead: https://trivoallan.github.io/ontrack/find-a-track/
+  ~~~
+
 - When the tracks cannot be read (no `package.json`, a dependency not installed), there is no ADR to import, and no error.
 - At most five candidates: run `suggest` again for the next ones.
 - When a track declares itself private and the repository's package.json
@@ -61,7 +67,7 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
   The track `platform` declares itself private, and this repository's package.json declares no visibility: until it does, `npx ontrack plan` cannot tell whether its ADRs become public here. Find out who can read this repository, from the forge for instance, and propose to the user, apart from the candidates and even when none is left, to declare it under the `ontrack` key of its package.json: `"visibility": "public"` or `"visibility": "private"`, with your evidence. Write it only when the user agrees, then run `npx ontrack plan`.
   ~~~
 
-- The prompt names no convention, tool or value of its own: it is fixed text, paths, titles and statuses, and the aliases of the private tracks.
+- The prompt names no convention, tool or value of its own: it is fixed text, paths, titles and statuses, and the aliases of the private tracks. The file name and keys it gives a repository with no ADR are the format ontrack documents, until a rule of the repository replaces it.
 
 Any change to this prompt goes through this page first.
 
