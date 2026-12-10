@@ -131,3 +131,8 @@ test('decide --json: the ADRs here, those to import, and the prompt of the text 
   });
   documents.decide.model.parse(doc);
 });
+
+test('decide: the new ADR carries its title under title:, which AGENTS.md and check show', async () => {
+  const r = await decide(makeTree({}));
+  assert.match(r.stdout, /7\. Once the user agrees: write the new ADR in `docs\/adr\/local\/`, .*its title under `title:`, which AGENTS\.md and `check` show as written,/);
+});

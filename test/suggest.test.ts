@@ -80,7 +80,7 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
   assert.match(stdout, /at most five candidates/);
   assert.match(stdout, /the alternative it rules out, the traits that state it/);
   assert.match(stdout, /say that `npx ontrack review` rules it/);
-  assert.match(stdout, /`status: accepted`, `supersedes: \[\]`, its traits under `traits:`/);
+  assert.match(stdout, /`status: accepted`, `supersedes: \[\]`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:`/);
   assert.match(stdout, /design notes and change proposals, archived ones included/);
   assert.match(stdout, /or holds no review comment, say so in one line/);
   assert.match(stdout, /An ADR that only mentions a fact in passing does not cover it/);
