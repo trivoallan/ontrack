@@ -1,8 +1,11 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { main } from '../src/cli.ts';
+import { decidedTraits } from '../src/check.ts';
+import { adrsInForce } from '../src/instructions.ts';
+import type { Adr } from '../src/instructions.ts';
 import { cleanup, makeProject, makeTree } from './helpers/project.ts';
 
 after(cleanup);
@@ -194,4 +197,92 @@ test('no docs/adr: the count line alone', async () => {
   const r = await check(makeTree({ 'README.md': '' }));
   assert.equal(r.stdout, '0 failed, 0 passed, 0 unchecked\n');
   assert.equal(r.code, 0);
+});
+
+// "The decided traits reach every command" and "Unparsable traits stop the run"
+
+/** Exits 0 when the JSON of ONTRACK_TRAITS equals `expected`, else prints it and exits 1. */
+const traitsEqual = (expected: unknown) =>
+  `check: node -e 'const a = process.env.ONTRACK_TRAITS; process.exit(a === process.argv[1] ? 0 : (console.log(a), 1))' '${JSON.stringify(expected)}'`;
+
+test('ONTRACK_TRAITS: the traits of every ADR in force, merged, values parsed', async () => {
+  const root = makeTree({
+    'docs/adr/trivoallan/ADR-0003-architecture.md': adr('Architecture', 'status: accepted', 'traits:', '  architecture:', '    pattern: monolithic'),
+    'docs/adr/trivoallan/ADR-0006-commits.md': adr('Commits', 'status: accepted', 'traits:', '  commits:', '    tool: commitlint', '    scopes: [cli, check]'),
+    'docs/adr/trivoallan/ADR-0010-docs.md': adr(
+      'Docs',
+      'status: accepted',
+      traitsEqual({
+        architecture: { pattern: 'monolithic', document: 'arc42' },
+        commits: { tool: 'commitlint', scopes: ['cli', 'check'] },
+        delivery: { environments: [{ name: 'npm', trigger: 'tag' }], empty: null },
+      }),
+      'traits:',
+      '  architecture:',
+      '    document: arc42',
+      '  delivery:',
+      '    environments:',
+      '      - { name: npm, trigger: tag }',
+      '    empty:',
+    ),
+  });
+  const r = await check(root);
+  assert.match(r.stdout, /^pass {7}Docs \(trivoallan\/ADR-0010-docs\)$/m, r.stdout);
+});
+
+test('ONTRACK_TRAITS: a superseded ADR contributes nothing', async () => {
+  const root = makeTree({
+    'docs/adr/trivoallan/ADR-0006-commits.md': adr('Commits', 'status: accepted', 'traits:', '  commits:', '    tool: commitlint'),
+    'docs/adr/local/ADR-0012-commits.md': adr(
+      'Commits',
+      'status: accepted',
+      'supersedes: [trivoallan/ADR-0006-commits]',
+      traitsEqual({ commits: { tool: 'none' } }),
+      'traits:',
+      '  commits:',
+      '    tool: none',
+    ),
+  });
+  const r = await check(root);
+  assert.match(r.stdout, /^pass /m, r.stdout);
+});
+
+test('ONTRACK_TRAITS: {} when only a proposed ADR has traits, and a caller value is replaced', async () => {
+  const root = makeTree({
+    'docs/adr/ADR-0001-a.md': adr('A', 'status: proposed', 'traits:', '  commits:', '    tool: x'),
+    'docs/adr/ADR-0002-b.md': adr('B', 'status: accepted', 'check: test "$ONTRACK_TRAITS" = "{}"'),
+  });
+  process.env.ONTRACK_TRAITS = 'stale';
+  try {
+    const r = await check(root);
+    assert.equal(r.stdout, 'pass       B (local/ADR-0002-b)\n0 failed, 1 passed, 0 unchecked\n');
+  } finally {
+    delete process.env.ONTRACK_TRAITS;
+  }
+});
+
+test('broken traits block: exit 1 with E210, empty stdout, nothing ran', async () => {
+  const root = makeTree({
+    'docs/adr/ADR-0001-a.md': adr('A', 'status: accepted', 'traits:', '  commits: { tool: commitlint'),
+    'docs/adr/ADR-0002-b.md': adr('B', 'status: accepted', 'check: touch marker'),
+  });
+  const r = await check(root);
+  assert.equal(r.code, 1);
+  assert.equal(r.stdout, '');
+  assert.match(r.stderr, /E210.*docs\/adr\/ADR-0001-a\.md/);
+  assert.equal(existsSync(path.join(root, 'marker')), false);
+});
+
+test('every ADR the engineering track ships, and every ADR in force here, parses', () => {
+  const dir = path.join(import.meta.dirname, '..', 'node_modules', 'ontrack-engineering', 'adr');
+  const shipped = readdirSync(dir).filter((f) => f.endsWith('.md')).map((file) => {
+    const front = readFileSync(path.join(dir, file), 'utf8').split('\n---')[0].split('\n');
+    const start = front.indexOf('traits:');
+    const end = front.findIndex((l, i) => i > start && !/^\s/.test(l));
+    const traits = start === -1 ? null : front.slice(start + 1, end === -1 ? undefined : end);
+    return { path: file, traits } as Adr;
+  });
+  assert.ok(shipped.filter((a) => a.traits !== null).length > 10);
+  for (const adr of shipped) assert.doesNotThrow(() => decidedTraits([adr]), adr.path);
+  assert.doesNotThrow(() => decidedTraits(adrsInForce(path.join(import.meta.dirname, '..'))));
 });
