@@ -24,14 +24,22 @@ export const readRules = (noRules: boolean): string =>
 export const writeAdr = (noRules: boolean): string =>
   `write the new ADR in \`docs/adr/local/\`, ${noRules ? 'in the format above' : "in the format the repository's rules prescribe"}, with ${WRITE_FIELDS}`;
 
+/**
+ * Where the traits of a new ADR go, shared by `suggest` and `decide`. A key a
+ * track the user names already uses saves a second key for one decision
+ * once that track is installed (trivoallan/ontrack#332).
+ */
+export const TRAIT_KEYS =
+  'keys under a top-level key that no ADR in force uses; when the user names a track that decides the subject, the keys that track uses for it';
+
 const WRITE_FIELDS =
-  '`status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one (without one, `npx ontrack check` lists the ADR as unchecked, which is fine), its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.';
+  '`status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one (without one, `npx ontrack check` lists the ADR as unchecked, which is fine), its context drawn from the evidence. Write it in the language the rules in force give the documentation, or else in the language of the user\'s request. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.';
 
 const steps = (noRules: boolean) => `1. ${readRules(noRules)}
 2. Look for the decisions this repository made, in this order of weight: review comments a maintainer repeats on pull requests; reversals in the git history, where a dependency, a tool or a pattern was replaced by another; rules written by hand in AGENTS.md or CLAUDE.md that no ADR backs; design notes and change proposals, archived ones included, where a choice was argued; then configuration and dependencies, which show what is, not what was chosen. When the forge cannot be read, or holds no review comment, say so in one line and go on with the other sources.
 3. Keep a candidate only when a credible alternative exists, one an agent or a newcomer could take instead. A fact with no alternative is not a decision.
 4. Drop a candidate that an \`accepted\` ADR in force already covers. When the ADR that covers it is \`proposed\`, or among the ADRs to import, drop it and say that \`npx ontrack review\` rules it. An ADR that only mentions a fact in passing does not cover it.
-5. Merge into one the candidates a single decision explains. Keep at most five candidates, the weightiest first. For each: a title, the decision in one sentence, the alternative it rules out, the traits that state it (keys under a top-level key that no ADR in force uses), a check command when one can verify it, and its evidence, each piece cited as a file and line, a commit, or a review comment. When none is left, say so and stop.
+5. Merge into one the candidates a single decision explains. Keep at most five candidates, the weightiest first. For each: a title, the decision in one sentence, the alternative it rules out, the traits that state it (${TRAIT_KEYS}), a check command when one can verify it, and its evidence, each piece cited as a file and line, a commit, or a review comment. When none is left, say so and stop.
 6. Present the candidates, with their traits and checks and the file name each new ADR would take, ${NUMBERING}. Then stop and ask the user which ones to record, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees.
 7. For each candidate the user agrees to: ${writeAdr(noRules)}
 `;
