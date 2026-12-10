@@ -1,6 +1,6 @@
 {
   "$id": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/error.schema.json",
-  "title": "What any ontrack command prints on standard error when it fails under `--json`",
+  "title": "What any ontrack command prints on standard error when it fails under `ontrack --json`",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {

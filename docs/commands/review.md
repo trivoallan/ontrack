@@ -36,9 +36,9 @@ an agent does not read `2` as a failure:
 ontrack exits with `2` after printing this prompt: that means there is a prompt to follow, not an error.
 ~~~
 
-## `review --json`
+## JSON output
 
-The document follows the rules of [JSON output](json-output.md).
+`ontrack --json review` prints one document, which follows the rules of [JSON output](json-output.md).
 
 | Key | Value |
 | --- | --- |
