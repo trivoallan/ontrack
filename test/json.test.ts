@@ -235,6 +235,15 @@ test('--json: a refused command line is E001, without the line on --help', async
   assert.equal(r.code, 1);
 });
 
+test('--json is an option of ontrack: before the command, the same document as after it', async () => {
+  const root = mixed();
+  const before = await run(root, ['--json', 'plan']);
+  assert.deepEqual(before.json(), (await run(root, ['plan', '--json'])).json());
+  assert.equal(before.code, 2);
+  const refused = await run(makeTree({ 'package.json': '{}' }), ['--json', 'plann']);
+  assert.equal(refused.error().code, 'E001');
+});
+
 test('--json: a failure ontrack did not foresee has no code and no address', async () => {
   const boom: Command = { command: 'boom', describe: 'Fails', handler: () => { throw new Error('unforeseen'); } };
   const r = await run(makeTree({}), ['boom', '--json'], [boom]);

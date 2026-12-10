@@ -78,9 +78,9 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 
 Any change to this prompt goes through this page first.
 
-## `suggest --json`
+## JSON output
 
-The document follows the rules of [JSON output](json-output.md).
+`ontrack --json suggest` prints one document, which follows the rules of [JSON output](json-output.md).
 
 | Key | Value |
 | --- | --- |

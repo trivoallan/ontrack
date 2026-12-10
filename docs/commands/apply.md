@@ -49,9 +49,9 @@ leaves a half-applied repository.
 **Exit code.** Computed on what remains after the run: `0` nothing left, `2`
 something still needs a person, `1` error.
 
-## `apply --json`
+## JSON output
 
-The document follows the rules of [JSON output](json-output.md).
+`ontrack --json apply` prints one document, which follows the rules of [JSON output](json-output.md).
 
 | Key | Value |
 | --- | --- |
@@ -60,6 +60,6 @@ The document follows the rules of [JSON output](json-output.md).
 | `links` | The links to update: `file`, `line`, `old`, `new` |
 | `supersedes` | The `supersedes:` entries to update, in the same form |
 | `agents` | The lines about `AGENTS.md` |
-| `remaining` | What `plan --json` gives under `tracks`, once the actions are done |
+| `remaining` | What `ontrack --json plan` gives under `tracks`, once the actions are done |
 | `next` | `{ "proposed", "revised" }`: how many ADRs are left to rule, and to rule again |
 | `pending` | `true` when the exit code is `2` |

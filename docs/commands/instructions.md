@@ -27,9 +27,9 @@ npx -p @trivoallan/ontrack ontrack instructions
 
 **Exit code.** `0`, or `1` on an error. It never returns `2`.
 
-## `instructions --json`
+## JSON output
 
-The document follows the rules of [JSON output](json-output.md).
+`ontrack --json instructions` prints one document, which follows the rules of [JSON output](json-output.md).
 
 | Key | Value |
 | --- | --- |

@@ -1,10 +1,12 @@
 ---
 title: JSON output
-description: What every command prints under --json, and the schema of each document.
+description: What ontrack prints under --json, and the schema of each document.
 ---
 
-Every command takes `--json`. It then prints one JSON document on standard
-output, in place of the text, with the same facts. Like the text, the
+`--json` is an option of `ontrack`, not of each command: `ontrack --json
+<command>`. Every command then prints one JSON document on standard output, in
+place of the text, with the same facts, and every error one on standard error,
+a usage error included. `ontrack <command> --json` is read the same way. Like the text, the
 document is a contract: its keys change here before they change in the code.
 
 - A document starts with `$schema`, the address of its own schema (see the
@@ -25,12 +27,13 @@ the package under `schema/`:
 
 | Document | Schema |
 | --- | --- |
-| [`plan --json`](plan.md#plan---json) | [`schema/plan.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/plan.schema.json) |
-| [`apply --json`](apply.md#apply---json) | [`schema/apply.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/apply.schema.json) |
-| [`check --json`](check.md#check---json) | [`schema/check.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/check.schema.json) |
-| [`instructions --json`](instructions.md#instructions---json) | [`schema/instructions.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/instructions.schema.json) |
-| [`review --json`](review.md#review---json) | [`schema/review.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/review.schema.json) |
-| [`suggest --json`](suggest.md#suggest---json) | [`schema/suggest.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/suggest.schema.json) |
+| [`ontrack --json plan`](plan.md#json-output) | [`schema/plan.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/plan.schema.json) |
+| [`ontrack --json apply`](apply.md#json-output) | [`schema/apply.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/apply.schema.json) |
+| [`ontrack --json check`](check.md#json-output) | [`schema/check.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/check.schema.json) |
+| [`ontrack --json instructions`](instructions.md#json-output) | [`schema/instructions.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/instructions.schema.json) |
+| [`ontrack --json review`](review.md#json-output) | [`schema/review.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/review.schema.json) |
+| [`ontrack --json suggest`](suggest.md#json-output) | [`schema/suggest.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/suggest.schema.json) |
+| [`ontrack --json decide`](decide.md#json-output) | [`schema/decide.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/decide.schema.json) |
 | An error | [`schema/error.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/error.schema.json) |
 
 A validator reads one from
@@ -40,7 +43,7 @@ version you run. A schema requires every key of its table and refuses none: a
 document of a later version, with a key more, is still valid.
 
 ```bash
-npx -p @trivoallan/ontrack ontrack plan --json
+npx -p @trivoallan/ontrack ontrack --json plan
 ```
 
 ## An ADR of a track
@@ -69,7 +72,7 @@ same way:
 | `status` | The `status:` of the file, or `null` |
 | `path` | The file |
 
-## An error, with `--json`
+## An error
 
 On exit code `1`, standard output is empty and standard error holds one
 document:
