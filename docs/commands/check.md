@@ -49,9 +49,9 @@ traits:
 **Exit code.** `2` when at least one check failed, `0` otherwise, `1` on an
 error. `unchecked` ADRs do not change it.
 
-## `check --json`
+## JSON output
 
-The document follows the rules of [JSON output](json-output.md).
+`ontrack --json check` prints one document, which follows the rules of [JSON output](json-output.md).
 
 | Key | Value |
 | --- | --- |

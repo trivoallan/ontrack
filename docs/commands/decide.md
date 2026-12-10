@@ -72,9 +72,9 @@ Any change to this prompt goes through this page first.
 
 See [Record a decision](../record-a-decision.md) for the steps from your side.
 
-## `decide --json`
+## JSON output
 
-The document follows the rules of [JSON output](json-output.md).
+`ontrack --json decide` prints one document, which follows the rules of [JSON output](json-output.md).
 
 | Key | Value |
 | --- | --- |

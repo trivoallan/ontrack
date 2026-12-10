@@ -93,7 +93,7 @@ export const applyDocument = document('apply', {
   links: z.array(link),
   supersedes: z.array(link),
   agents,
-  remaining: tracks.describe('The tracks of `plan --json`, once the actions are done.'),
+  remaining: tracks.describe('The tracks of `ontrack --json plan`, once the actions are done.'),
   next: z.strictObject({ proposed: z.number(), revised: z.number() }).describe('The ADRs left to rule, and to rule again.'),
   pending,
 });
@@ -164,14 +164,14 @@ export type ErrorDocument = z.infer<typeof errorDocument>;
 
 /** The documents, by the name of their schema file: `schema/<name>.schema.json`. */
 export const documents = {
-  plan: { model: planDocument, title: 'What `ontrack plan --json` prints' },
-  apply: { model: applyDocument, title: 'What `ontrack apply --json` prints' },
-  check: { model: checkDocument, title: 'What `ontrack check --json` prints' },
-  instructions: { model: instructionsDocument, title: 'What `ontrack instructions --json` prints' },
-  review: { model: reviewDocument, title: 'What `ontrack review --json` prints' },
-  suggest: { model: suggestDocument, title: 'What `ontrack suggest --json` prints' },
-  decide: { model: decideDocument, title: 'What `ontrack decide --json` prints' },
-  error: { model: errorDocument, title: 'What any ontrack command prints on standard error when it fails under `--json`' },
+  plan: { model: planDocument, title: 'What `ontrack --json plan` prints' },
+  apply: { model: applyDocument, title: 'What `ontrack --json apply` prints' },
+  check: { model: checkDocument, title: 'What `ontrack --json check` prints' },
+  instructions: { model: instructionsDocument, title: 'What `ontrack --json instructions` prints' },
+  review: { model: reviewDocument, title: 'What `ontrack --json review` prints' },
+  suggest: { model: suggestDocument, title: 'What `ontrack --json suggest` prints' },
+  decide: { model: decideDocument, title: 'What `ontrack --json decide` prints' },
+  error: { model: errorDocument, title: 'What any ontrack command prints on standard error when it fails under `ontrack --json`' },
 };
 
 /**

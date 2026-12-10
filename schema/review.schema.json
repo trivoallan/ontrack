@@ -1,6 +1,6 @@
 {
   "$id": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/review.schema.json",
-  "title": "What `ontrack review --json` prints",
+  "title": "What `ontrack --json review` prints",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {

@@ -1,6 +1,6 @@
 {
   "$id": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/apply.schema.json",
-  "title": "What `ontrack apply --json` prints",
+  "title": "What `ontrack --json apply` prints",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -445,7 +445,7 @@
           "visibility"
         ]
       },
-      "description": "The tracks of `plan --json`, once the actions are done."
+      "description": "The tracks of `ontrack --json plan`, once the actions are done."
     },
     "next": {
       "type": "object",
