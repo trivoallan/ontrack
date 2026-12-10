@@ -11,7 +11,7 @@ agree. The guide [Record a decision](../record-a-decision.md) takes you through
 it. It never writes a file and makes no network call.
 
 ```bash
-claude "$(npx ontrack decide)"
+claude "$(npx -p @trivoallan/ontrack ontrack decide)"
 ```
 
 You do not have to run it yourself: the instructions block of `AGENTS.md`

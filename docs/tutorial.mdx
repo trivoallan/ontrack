@@ -59,7 +59,7 @@ it did, and you can discard it.
 2. **See what importing would change**
 
    ```bash
-   npx ontrack plan
+   npx -p @trivoallan/ontrack ontrack plan
    ```
 
    ```
@@ -77,7 +77,7 @@ it did, and you can discard it.
 3. **Import the ADRs**
 
    ```bash
-   npx ontrack apply
+   npx -p @trivoallan/ontrack ontrack apply
    ```
 
    ```
@@ -89,8 +89,8 @@ it did, and you can discard it.
    AGENTS.md: instructions block created
    next: 25 proposed ADRs, ruled when you choose: the repository works as it is
      check runs only the decided ADRs. Start with a few:
-     from a shell:  claude "$(npx ontrack review)"
-     as a prompt:   Run `npx ontrack review` and follow its output.
+     from a shell:  claude "$(npx -p @trivoallan/ontrack ontrack review)"
+     as a prompt:   Run `npx -p @trivoallan/ontrack ontrack review` and follow its output.
    ```
 
    The last four lines name the next step. Step 4 takes it for one convention.
@@ -115,7 +115,7 @@ it did, and you can discard it.
    <!-- ontrack:begin -->
    ## Project instructions (ontrack)
 
-   When asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports. Where the project installs ontrack, the prompts it prints say `npx ontrack`, which runs the same command.
+   When asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports.
 
    ### Record architecture decisions (ontrack-engineering/ADR-0001-record-architecture-decisions)
 

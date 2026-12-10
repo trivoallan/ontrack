@@ -2,7 +2,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { buildInstructions, formatInstructions, readAdrs, supersededBy, REVIEW_HINT, SHORT_FORM } from '../src/instructions.ts';
+import { buildInstructions, formatInstructions, readAdrs, supersededBy, REVIEW_HINT } from '../src/instructions.ts';
 import type { Adr } from '../src/instructions.ts';
 import { main } from '../src/cli.ts';
 import { cleanup, makeProject, makeTree } from './helpers/project.ts';
@@ -239,7 +239,7 @@ test('an ADR without a title is headed by its reference', () => {
 
 test('the review hint names the package even with ontrack installed: agents read AGENTS.md in checkouts without node_modules', async () => {
   const r = await instructions(makeTree({ 'README.md': '' }));
-  assert.ok(r.stdout.includes('\n\nWhen asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports. Where the project installs ontrack, the prompts it prints say `npx ontrack`, which runs the same command.\n\n'));
+  assert.ok(r.stdout.includes('\n\nWhen asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports.\n\n'));
 });
 
 test('in the ontrack repository itself, the review hint stays short: npx runs its own bin', async () => {
@@ -250,7 +250,7 @@ test('in the ontrack repository itself, the review hint stays short: npx runs it
 
 test('nothing decided, nothing pending: the block is still printed', async () => {
   const r = await instructions(makeTree({ 'README.md': '' }));
-  assert.equal(r.stdout, `<!-- ontrack:begin -->\n## Project instructions (ontrack)\n\n${REVIEW_HINT.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack')} ${SHORT_FORM}\n\n<!-- ontrack:end -->\n`);
+  assert.equal(r.stdout, `<!-- ontrack:begin -->\n## Project instructions (ontrack)\n\n${REVIEW_HINT.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack')}\n\n<!-- ontrack:end -->\n`);
   assert.equal(r.code, 0);
 });
 

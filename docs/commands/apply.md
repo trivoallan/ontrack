@@ -8,11 +8,11 @@ command that writes. It never commits, and it never touches an ADR you
 already decided on, except for its `check:` line.
 
 ```bash
-npx ontrack apply --dry-run          # print what apply would do, write nothing
-npx ontrack apply                    # import new ADRs, move flat files
-npx ontrack apply --prune            # also delete ADRs the track no longer ships
-npx ontrack apply --confirm ADR-0003 # declare an undetermined ruling still holds
-npx ontrack apply --confirm all      # same, for every undetermined ADR
+npx -p @trivoallan/ontrack ontrack apply --dry-run          # print what apply would do, write nothing
+npx -p @trivoallan/ontrack ontrack apply                    # import new ADRs, move flat files
+npx -p @trivoallan/ontrack ontrack apply --prune            # also delete ADRs the track no longer ships
+npx -p @trivoallan/ontrack ontrack apply --confirm ADR-0003 # declare an undetermined ruling still holds
+npx -p @trivoallan/ontrack ontrack apply --confirm all      # same, for every undetermined ADR
 ```
 
 | Option | Effect |

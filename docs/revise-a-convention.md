@@ -47,7 +47,7 @@ cannot see the revision.
 ### 5. See what moved
 
 ```bash
-npx ontrack plan
+npx -p @trivoallan/ontrack ontrack plan
 ```
 
 ```
@@ -65,7 +65,7 @@ runs it at the end of the next step.
 ### 6. Rule again
 
 ```bash
-claude "$(npx ontrack review)"
+claude "$(npx -p @trivoallan/ontrack ontrack review)"
 ```
 
 The agent reads the repository's copy and the track's, keeps your ruling
@@ -74,7 +74,7 @@ nothing until you agree. This needs a version of ontrack later than 0.3.0.
 
 Once you agree, the agent replaces the repository's copy with the track's,
 which carries the new revision, writes the ruling in it, and runs
-`npx ontrack apply` to update `AGENTS.md`.
+`npx -p @trivoallan/ontrack ontrack apply` to update `AGENTS.md`.
 
 `ontrack apply` alone never does this. It does not write to a `revised` ADR:
 a person rules.
@@ -82,7 +82,7 @@ a person rules.
 ### 7. Check, then commit
 
 ```bash
-npx ontrack plan
+npx -p @trivoallan/ontrack ontrack plan
 ```
 
 ```
@@ -96,10 +96,10 @@ together.
 
 | You | The repository sees in `plan` | What it does |
 | --- | --- | --- |
-| Add a convention | `new` | Rules it with `review`, whose prompt has the agent run `npx ontrack apply` first |
-| Change the `check` line only | `check` | `npx ontrack apply` copies the new line |
-| Change the instructions only | `instructions` | `npx ontrack apply` copies them |
-| Remove a convention | `removed` | `npx ontrack apply --prune` deletes its copy |
+| Add a convention | `new` | Rules it with `review`, whose prompt has the agent run `npx -p @trivoallan/ontrack ontrack apply` first |
+| Change the `check` line only | `check` | `npx -p @trivoallan/ontrack ontrack apply` copies the new line |
+| Change the instructions only | `instructions` | `npx -p @trivoallan/ontrack ontrack apply` copies them |
+| Remove a convention | `removed` | `npx -p @trivoallan/ontrack ontrack apply --prune` deletes its copy |
 
 None of these needs a new revision.
 

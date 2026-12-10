@@ -336,28 +336,13 @@ const isOntrack = (root: string) => {
 
 /**
  * Names the package in `npx ontrack`, since npx otherwise fetches the
- * unrelated `ontrack` package from the registry. The ontrack repository keeps
- * `npx ontrack`: npx runs its own bin.
+ * unrelated `ontrack` package from the registry. Every command ontrack prints
+ * takes this canonical form, installed or not, so that an agent meets one
+ * form only (trivoallan/ontrack#344). The ontrack repository keeps
+ * `npx ontrack`: npx runs its own bin, not the published package.
  */
-export const qualifyAlways = (root: string, text: string) => {
-  if (isOntrack(root)) return text;
-  const named = (t: string) => t.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack');
-  // The prompts say the short form where ontrack is installed: the block says
-  // why the two differ, after naming the package (trivoallan/ontrack#344).
-  const hint = named(REVIEW_HINT);
-  return named(text).replace(hint, `${hint} ${SHORT_FORM}`);
-};
-
-/** Why the prompts may say `npx ontrack` while the instructions block names the package. */
-export const SHORT_FORM = 'Where the project installs ontrack, the prompts it prints say `npx ontrack`, which runs the same command.';
-
-/**
- * For a command printed now: `npx ontrack` runs the bin the project installs,
- * so it stays short when there is one.
- */
-export function qualify(root: string, text: string): string {
-  return existsSync(path.join(root, 'node_modules', '.bin', 'ontrack')) ? text : qualifyAlways(root, text);
-}
+export const qualify = (root: string, text: string) =>
+  isOntrack(root) ? text : text.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack');
 
 /**
  * The last line of the prompts of `decide`, `review` and `suggest`, which exit
