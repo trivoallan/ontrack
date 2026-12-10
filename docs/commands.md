@@ -7,11 +7,11 @@ ontrack has seven commands. Only `apply` writes to the repository.
 
 | Command | What it does | Writes |
 | --- | --- | --- |
-| [`apply`](commands/apply.md) | Imports the ADRs and updates `AGENTS.md`, as `plan` reports | `docs/adr/`, `AGENTS.md` |
-| [`check`](commands/check.md) | Runs the check command of each decided ADR | Nothing itself |
+| [`apply`](commands/apply.mdx) | Imports the ADRs and updates `AGENTS.md`, as `plan` reports | `docs/adr/`, `AGENTS.md` |
+| [`check`](commands/check.mdx) | Runs the check command of each decided ADR | Nothing itself |
 | [`decide`](commands/decide.md) | Prints a prompt asking a coding agent to record a new decision with you | Nothing |
-| [`instructions`](commands/instructions.md) | Prints the decided traits as the instructions block of `AGENTS.md` | Nothing |
-| [`plan`](commands/plan.md) | Shows what importing the tracks would change | Nothing |
+| [`instructions`](commands/instructions.mdx) | Prints the decided traits as the instructions block of `AGENTS.md` | Nothing |
+| [`plan`](commands/plan.mdx) | Shows what importing the tracks would change | Nothing |
 | [`review`](commands/review.md) | Prints a prompt asking a coding agent to import the new ADRs and rule on them | Nothing |
 | [`suggest`](commands/suggest.md) | Prints a prompt asking a coding agent to find the decisions the repository never recorded | Nothing |
 

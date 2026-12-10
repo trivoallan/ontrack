@@ -82,8 +82,8 @@ together.
 
 ## Related
 
-- [`ontrack review`](commands/review.md) gives its forms, and the
-  [sequence prompt](commands/review-sequence.md) the full prompt.
+- [`ontrack review`](commands/review.md) gives its forms, and
+  [what the agent does during a review](how-it-works/what-the-agent-does-during-a-review.md) each step.
 - [Change a ruling](change-a-ruling.md) when a ruling stops fitting.
 - [Revise a convention](revise-a-convention.md#in-each-repository) when
   the track revises one you ruled on.

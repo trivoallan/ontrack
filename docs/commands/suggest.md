@@ -1,6 +1,6 @@
 ---
 title: ontrack suggest
-description: Prints the prompt that asks a coding agent to find the decisions the repository never recorded, and its contract.
+description: Prints the prompt that asks a coding agent to find the decisions the repository never recorded.
 ---
 
 Prints a prompt that asks a coding agent to find the decisions this
@@ -23,7 +23,7 @@ an agent does not read `2` as a failure:
 ontrack exits with `2` after printing this prompt: that means there is a prompt to follow, not an error.
 ~~~
 
-## `suggest` prompt contract
+## The `suggest` prompt
 
 ontrack does not read the repository itself: the agent does, and ontrack
 gives it what only ontrack holds, namely the ADRs here and those the tracks
@@ -80,10 +80,6 @@ Any change to this prompt goes through this page first.
 
 ## JSON output
 
-`ontrack --json suggest` prints one document, which follows the rules of [JSON output](json-output.md).
-
-| Key | Value |
-| --- | --- |
-| `adrs` | The ADRs the repository holds |
-| `new` | `{ "path", "title" }` of each ADR its tracks would import |
-| `prompt` | The prompt, as the text form prints it |
+`ontrack --json suggest` prints one document, which follows the rules of
+[JSON output](json-output.md). Its keys are those of
+[`schema/suggest.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/suggest.schema.json).

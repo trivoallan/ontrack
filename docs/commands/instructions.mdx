@@ -3,6 +3,9 @@ title: ontrack instructions
 description: Prints the instructions block of AGENTS.md, with what it holds and its exit code.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import output from '../../test/fixtures/instructions/output.txt?raw';
+
 Prints the traits decided in the repository's ADRs, and their instructions, as
 the instructions block of `AGENTS.md`. It is a preview: you do not paste it, `apply` writes it. It
 never writes a file and makes no network call.
@@ -25,15 +28,14 @@ npx -p @trivoallan/ontrack ontrack instructions
 - Two decided ADRs that share a top-level trait key are an error that names
   both.
 
+With one decided ADR and one still `proposed`:
+
+<Code code={output} lang="markdown" />
+
 **Exit code.** `0`, or `1` on an error. It never returns `2`.
 
 ## JSON output
 
-`ontrack --json instructions` prints one document, which follows the rules of [JSON output](json-output.md).
-
-| Key | Value |
-| --- | --- |
-| `hint` | The sentence that sends an agent to `review` |
-| `decided` | The ADRs in force that decide traits or give instructions: the ADR of the repository, then `traits`, its YAML as one text (empty when it has none), and `instructions` |
-| `pending` | The ADRs not yet decided |
-| `block` | The whole block, as the text form prints it |
+`ontrack --json instructions` prints one document, which follows the rules of
+[JSON output](json-output.md). Its keys are those of
+[`schema/instructions.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/instructions.schema.json).

@@ -1,0 +1,10 @@
+dry run: nothing written
+platform: 1 imported, 2 moved
+  imported      ADR-0015  Observability
+  moved         ADR-0006.md
+  moved         ADR-0010.md
+links to update:
+  docs/arc42.md:12  adr/ADR-0006.md → adr/platform/ADR-0006.md
+remaining:
+platform: 1 revised, 2 unchanged
+  revised       ADR-0010  Forge and CI (revision 3 → 4)

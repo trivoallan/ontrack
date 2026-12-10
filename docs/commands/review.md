@@ -18,7 +18,12 @@ claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0001)"  # an accepted on
 | None, and the track ships ADRs not imported yet | Run `apply` to import them, then `review` again |
 | None | Sort the `proposed` ADRs, then rule them one at a time, in the order you agree; skip one or stop at any time |
 | A `proposed` ADR | Rule that ADR alone |
+| None, once no ADR is new or `proposed`, and ADRs the track revised | Rule them again, one at a time |
+| A revised ADR | Rule that ADR again |
 | An `accepted` ADR | Write a new ADR that supersedes it |
+
+[What the agent does during a review](../how-it-works/what-the-agent-does-during-a-review.md)
+explains each prompt, step by step.
 
 The argument is a reference (`trivoallan/ADR-0006-commits`), a file name
 without `.md` (`ADR-0006-commits`) or an `adr:` identifier (`ADR-0006`). It
@@ -38,10 +43,6 @@ ontrack exits with `2` after printing this prompt: that means there is a prompt 
 
 ## JSON output
 
-`ontrack --json review` prints one document, which follows the rules of [JSON output](json-output.md).
-
-| Key | Value |
-| --- | --- |
-| `kind` | `import`, `sequence`, `review`, `revision`, `revisions` or `supersession`: which prompt; `none` when there is nothing to review |
-| `adrs` | The ADRs the prompt names. For `import`, `{ "path", "title" }` of each new ADR; else the ADR of the repository, with `revision` (`{ "from", "to" }`) for `revision` and `revisions` |
-| `prompt` | The prompt, as the text form prints it; `null` for `none` |
+`ontrack --json review` prints one document, which follows the rules of
+[JSON output](json-output.md). Its keys are those of
+[`schema/review.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/review.schema.json).

@@ -1,6 +1,6 @@
 ---
 title: ontrack decide
-description: Prints the prompt that asks a coding agent to record a new decision with you, and its contract.
+description: Prints the prompt that asks a coding agent to record a new decision with you.
 ---
 
 Prints a prompt that asks a coding agent to record, with you, a new decision
@@ -35,7 +35,7 @@ an agent does not read `2` as a failure:
 ontrack exits with `2` after printing this prompt: that means there is a prompt to follow, not an error.
 ~~~
 
-## `decide` prompt contract
+## The `decide` prompt
 
 As for `suggest`, ontrack gives the agent only the ADRs here and those the
 tracks would import (see local/ADR-0029). The agent reads the repository,
@@ -64,7 +64,7 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 7. Once the user agrees: write the new ADR in `docs/adr/local/`, in the format the repository's rules prescribe, with `status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one (without one, `npx ontrack check` lists the ADR as unchecked, which is fine), its context drawn from the evidence. Write it in the language the rules in force give the documentation, or else in the language of the user's request. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.
 ~~~
 
-- The lists, the line that follows them, and the paragraph on the format when the repository holds no ADR, are those of the [`suggest` prompt](suggest.md#suggest-prompt-contract), with the same text.
+- The lists, the line that follows them, and the paragraph on the format when the repository holds no ADR, are those of the [`suggest` prompt](suggest.md#the-suggest-prompt), with the same text.
 - Step 1 and what follows "Once the user agrees:" in step 7 are the text of steps 1 and 7 of the `suggest` prompt, with or without ADRs here. The numbering in step 6 is the text of the supersession prompt of `review` and of the `suggest` prompt.
 - The prompt names no convention, tool or value of its own: it is fixed text, paths, titles and statuses.
 
@@ -74,10 +74,6 @@ See [Record a decision](../record-a-decision.md) for the steps from your side.
 
 ## JSON output
 
-`ontrack --json decide` prints one document, which follows the rules of [JSON output](json-output.md).
-
-| Key | Value |
-| --- | --- |
-| `adrs` | The ADRs the repository holds |
-| `new` | `{ "path", "title" }` of each ADR its tracks would import |
-| `prompt` | The prompt, as the text form prints it |
+`ontrack --json decide` prints one document, which follows the rules of
+[JSON output](json-output.md). Its keys are those of
+[`schema/decide.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/decide.schema.json).

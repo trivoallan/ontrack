@@ -114,7 +114,7 @@ test('decide: unreadable ADRs fail with E201', async () => {
   assert.match(r.stderr, /E201/);
 });
 
-test('decide: the prompt matches the commands reference contract', () => {
+test('decide: the prompt matches the commands reference', () => {
   const reference = readFileSync(new URL('../docs/commands/decide.md', import.meta.url), 'utf8');
   const { held, fresh } = suggestInputs(example());
   assert.ok(reference.includes(`~~~\n${formatDecide(held, fresh)}~~~`));

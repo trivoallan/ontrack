@@ -342,17 +342,14 @@ test('prompt: tracking items are labelled ontrack, titled by ruling, and checked
   }
 });
 
-test('prompt: every form matches the commands reference contract', () => {
-  // One page per prompt.
-  const reference = ['review-import', 'review-sequence', 'review-revision', 'review-one-adr', 'review-supersession']
-    .map((page) => readFileSync(new URL(`../docs/commands/${page}.md`, import.meta.url), 'utf8'))
-    .join('\n');
-  assert.ok(reference.includes(`~~~\n${formatReview(selectAdr(tree(), 'ADR-0006'))}~~~`));
-  assert.ok(reference.includes(`~~~\n${formatSequence(pendingAdrs(tree()))}~~~`));
-  assert.ok(reference.includes(`~~~\n${formatSupersession(selectAdr(tree(), 'ADR-0001'))}~~~`));
+test('prompt: every form is its fixture, byte for byte', () => {
+  const fixture = (name: string) => readFileSync(new URL(`fixtures/review/${name}.txt`, import.meta.url), 'utf8');
+  assert.equal(formatReview(selectAdr(tree(), 'ADR-0006')), fixture('one-adr'));
+  assert.equal(formatSequence(pendingAdrs(tree())), fixture('sequence'));
+  assert.equal(formatSupersession(selectAdr(tree(), 'ADR-0001')), fixture('supersession'));
   const revised = revisedAdrs(stale());
-  assert.ok(reference.includes(`~~~\n${formatRevision(revised[1])}~~~`));
-  assert.ok(reference.includes(`~~~\n${formatRevisions(revised)}~~~`));
+  assert.equal(formatRevision(revised[1]), fixture('revision'));
+  assert.equal(formatRevisions(revised), fixture('revisions'));
   const fresh = newAdrs(
     makeProject({
       tracks: {
@@ -363,7 +360,7 @@ test('prompt: every form matches the commands reference contract', () => {
       },
     }),
   );
-  assert.ok(reference.includes(`~~~\n${formatImport(fresh)}~~~`));
+  assert.equal(formatImport(fresh), fixture('import'));
 });
 
 // From "Supersession prompt output" to "Stable supersession text"

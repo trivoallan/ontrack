@@ -28,7 +28,7 @@ and does not repeat them.
 | `ontrack review` | print a prompt asking a coding agent to rule proposed ADRs, or to supersede an accepted one | [review](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/review/spec.md) |
 | `ontrack suggest` | print a prompt asking a coding agent to find the decisions the repository never recorded, once, when it adopts ontrack | [suggest](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/suggest/spec.md) |
 | `ontrack decide` | print a prompt asking a coding agent to record, with the user, a new decision of the repository | [decide](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/decide/spec.md) |
-| `ontrack check` | run the check command each decided ADR declares | [output contract](../../commands/check-output.md) |
+| `ontrack check` | run the check command each decided ADR declares | [`ontrack check`](../../commands/check.mdx) |
 
 The entry point and the exit codes every command shares are specified in
 [cli](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/cli/spec.md).

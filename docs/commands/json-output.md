@@ -6,13 +6,16 @@ description: What ontrack prints under --json, and the schema of each document.
 `--json` is an option of `ontrack`, not of each command: `ontrack --json
 <command>`. Every command then prints one JSON document on standard output, in
 place of the text, with the same facts, and every error one on standard error,
-a usage error included. `ontrack <command> --json` is read the same way. Like the text, the
-document is a contract: its keys change here before they change in the code.
+a usage error included. `ontrack <command> --json` is read the same way.
+
+These documents are the only output a script may depend on. The text form,
+and the text of a prompt, are written for people and coding agents, and a
+minor version may change them: parse the document, not the text.
 
 - A document starts with `$schema`, the address of its own schema (see the
   table below). A validator or an editor finds the schema from the document
-  alone. The tables of keys, on the page of each command, do not repeat it.
-- Every key of these tables is always present. Where the text prints nothing, the value
+  alone, and each key's meaning is in its schema.
+- Every key is always present. Where the text prints nothing, the value
   is `null`, or an empty list.
 - A path is relative to the repository, with forward slashes.
 - The exit codes do not change.
@@ -27,10 +30,10 @@ the package under `schema/`:
 
 | Document | Schema |
 | --- | --- |
-| [`ontrack --json plan`](plan.md#json-output) | [`schema/plan.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/plan.schema.json) |
-| [`ontrack --json apply`](apply.md#json-output) | [`schema/apply.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/apply.schema.json) |
-| [`ontrack --json check`](check.md#json-output) | [`schema/check.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/check.schema.json) |
-| [`ontrack --json instructions`](instructions.md#json-output) | [`schema/instructions.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/instructions.schema.json) |
+| [`ontrack --json plan`](plan.mdx#json-output) | [`schema/plan.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/plan.schema.json) |
+| [`ontrack --json apply`](apply.mdx#json-output) | [`schema/apply.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/apply.schema.json) |
+| [`ontrack --json check`](check.mdx#json-output) | [`schema/check.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/check.schema.json) |
+| [`ontrack --json instructions`](instructions.mdx#json-output) | [`schema/instructions.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/instructions.schema.json) |
 | [`ontrack --json review`](review.md#json-output) | [`schema/review.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/review.schema.json) |
 | [`ontrack --json suggest`](suggest.md#json-output) | [`schema/suggest.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/suggest.schema.json) |
 | [`ontrack --json decide`](decide.md#json-output) | [`schema/decide.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/decide.schema.json) |

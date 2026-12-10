@@ -106,7 +106,7 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
   assert.ok(stdout.endsWith(`Then run \`npx -p @trivoallan/ontrack ontrack apply\` to update AGENTS.md: an ADR with neither traits nor \`instructions:\` does not reach it.\n\n${EXIT_NOTE}\n`));
 });
 
-test('suggest: the prompt matches the commands reference contract', () => {
+test('suggest: the prompt matches the commands reference', () => {
   const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
   const { held, fresh } = suggestInputs(example());
   assert.ok(reference.includes(`~~~\n${formatSuggest(held, fresh)}~~~`));
@@ -175,17 +175,17 @@ test('suggest --json: the prompt carries the visibility request', async () => {
   assert.match(JSON.parse(stdout).prompt, /declares itself private/);
 });
 
-test('suggest: the visibility paragraph matches the commands reference contract', () => {
+test('suggest: the visibility paragraph matches the commands reference', () => {
   const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
   assert.ok(reference.includes(`  ~~~\n  ${visibilityRequest(['platform'])}\n  ~~~`));
 });
 
-test('suggest: the format paragraph matches the commands reference contract', () => {
+test('suggest: the format paragraph matches the commands reference', () => {
   const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
   assert.ok(reference.includes(`  ~~~\n  ${NO_RULES}\n  ~~~`));
 });
 
-test('decide, review, suggest: the exit note matches each commands reference contract', () => {
+test('decide, review, suggest: the exit note matches each commands reference page', () => {
   for (const page of ['decide', 'review', 'suggest']) {
     const reference = readFileSync(new URL(`../docs/commands/${page}.md`, import.meta.url), 'utf8');
     assert.ok(reference.includes(`~~~\n${EXIT_NOTE}\n~~~`), page);

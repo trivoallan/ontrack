@@ -3,6 +3,9 @@ title: ontrack apply
 description: Imports the ADRs of the tracks and updates AGENTS.md, with its options, its actions and its exit code.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import output from '../../test/fixtures/apply/output.txt?raw';
+
 Brings the repository in line with what `plan` reports. It is the only
 command that writes. It never commits, and it never touches an ADR you
 already decided on, except for its `check:` line.
@@ -46,20 +49,16 @@ agent to do it with you.
 `AGENTS.md`. Every check runs before the first write, so an error never
 leaves a half-applied repository.
 
+It prints one block per track, one line per action, the links to update,
+then what remains to rule, as `plan` would print it. Under `--dry-run`:
+
+<Code code={output} lang="text" />
+
 **Exit code.** Computed on what remains after the run: `0` nothing left, `2`
 something still needs a person, `1` error.
 
 ## JSON output
 
-`ontrack --json apply` prints one document, which follows the rules of [JSON output](json-output.md).
-
-| Key | Value |
-| --- | --- |
-| `dryRun` | `true` under `--dry-run`: the document says what would be done |
-| `actions` | In the order they ran: `kind` (`renamed`, `imported`, `moved`, `confirmed`, `synced` or `pruned`), `track`, `adr` (the ADR of the track, or `null` for `renamed` and `moved`), `from` (a path, or `null` for `confirmed`, `synced` and `pruned`), `to` |
-| `links` | The links to update: `file`, `line`, `old`, `new` |
-| `supersedes` | The `supersedes:` entries to update, in the same form |
-| `agents` | The lines about `AGENTS.md` |
-| `remaining` | What `ontrack --json plan` gives under `tracks`, once the actions are done |
-| `next` | `{ "proposed", "revised" }`: how many ADRs are left to rule, and to rule again |
-| `pending` | `true` when the exit code is `2` |
+`ontrack --json apply` prints one document, which follows the rules of
+[JSON output](json-output.md). Its keys are those of
+[`schema/apply.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/apply.schema.json).

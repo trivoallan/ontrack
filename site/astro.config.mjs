@@ -130,6 +130,17 @@ export default defineConfig({
     // Pages renamed when a question became a convention.
     '/revise-a-question': `${base}/revise-a-convention/`,
     '/ontrack-engineering/questions': `${base}/ontrack-engineering/conventions/`,
+    // The output contract pages, gone once --json became the only contract
+    // (local/ADR-0037): each sends its reader to its command.
+    ...Object.fromEntries(
+      [
+        ['plan-output', 'commands/plan'], ['plan-all', 'commands/plan'], ['plan-sync-lines', 'commands/plan'],
+        ['plan-moves-and-warnings', 'commands/plan'], ['apply-output', 'commands/apply'], ['check-output', 'commands/check'],
+        ['instructions-output', 'commands/instructions'],
+        ...['review-prompt', 'review-import', 'review-sequence', 'review-revision', 'review-one-adr', 'review-supersession']
+          .map((page) => [page, 'how-it-works/what-the-agent-does-during-a-review']),
+      ].map(([page, to]) => [`/commands/${page}`, `${base}/${to}/`]),
+    ),
     // A page about how this site documents ontrack, moved next to it.
     '/concepts/names-you-will-meet-on-this-site': `${base}/architecture/names-you-will-meet-on-this-site/`,
     // The rulings on the track, once under the aliases trivoallan and engineering.
@@ -203,7 +214,7 @@ export default defineConfig({
           'features',
           { label: 'Get started', collapsed: true, items: [{ slug: 'tutorial', label: '1. Import a track' }, { slug: 'tutorial/rule-on-one-convention', label: '2. Rule on one convention' }] },
           { label: 'Concepts', collapsed: true, items: [{ slug: 'concepts', label: 'Overview' }, 'concepts/a-convention-and-a-track', 'concepts/a-ruling-and-its-instructions'] },
-          { label: 'How it works', collapsed: true, items: [{ slug: 'how-it-works', label: 'Overview' }, 'how-it-works/proposed-not-imposed', 'how-it-works/the-life-of-one-convention', 'how-it-works/the-decisions-no-track-ships', 'how-it-works/over-time'] },
+          { label: 'How it works', collapsed: true, items: [{ slug: 'how-it-works', label: 'Overview' }, 'how-it-works/proposed-not-imposed', 'how-it-works/the-life-of-one-convention', 'how-it-works/the-decisions-no-track-ships', 'how-it-works/over-time', 'how-it-works/what-the-agent-does-during-a-review'] },
         ] },
         // The tracks this repository depends on, next to the tutorial that
         // installs one: for each, what it is, how to use it, and its
@@ -244,33 +255,20 @@ export default defineConfig({
         {
           label: 'Reference',
           items: [
-            // One page per command, and one per long output contract (ADR-0028:
-            // each page reads in two minutes). The contracts follow their command.
+            // One page per command, in the order of the journey. The exact
+            // output rules live in the specs, and the examples in test/fixtures/.
             {
               label: 'Commands',
               items: [
                 { slug: 'commands', label: 'Overview and exit codes' },
                 { slug: 'commands/json-output', label: 'JSON output' },
-                { slug: 'commands/apply', label: 'apply' },
-                { slug: 'commands/apply-output', label: 'apply output' },
-                { slug: 'commands/check', label: 'check' },
-                { slug: 'commands/check-output', label: 'check output' },
-                { slug: 'commands/decide', label: 'decide' },
-                { slug: 'commands/instructions', label: 'instructions' },
-                { slug: 'commands/instructions-output', label: 'instructions output' },
                 { slug: 'commands/plan', label: 'plan' },
-                { slug: 'commands/plan-output', label: 'plan output' },
-                { slug: 'commands/plan-sync-lines', label: 'plan check and instructions' },
-                { slug: 'commands/plan-all', label: 'plan --all' },
-                { slug: 'commands/plan-moves-and-warnings', label: 'plan moves and warnings' },
+                { slug: 'commands/apply', label: 'apply' },
+                { slug: 'commands/instructions', label: 'instructions' },
                 { slug: 'commands/review', label: 'review' },
-                { slug: 'commands/review-prompt', label: 'review prompts' },
-                { slug: 'commands/review-import', label: 'review import' },
-                { slug: 'commands/review-sequence', label: 'review sequence' },
-                { slug: 'commands/review-revision', label: 'review revision' },
-                { slug: 'commands/review-one-adr', label: 'review one ADR' },
-                { slug: 'commands/review-supersession', label: 'review supersession' },
+                { slug: 'commands/decide', label: 'decide' },
                 { slug: 'commands/suggest', label: 'suggest' },
+                { slug: 'commands/check', label: 'check' },
               ],
             },
             { label: 'File formats', collapsed: true, items: [
