@@ -80,7 +80,7 @@ next to it:
 cd ../service
 npm i -D @trivoallan/ontrack
 npm i -D platform@file:../platform-governance
-npx ontrack plan
+npx -p @trivoallan/ontrack ontrack plan
 ```
 
 ```
@@ -91,7 +91,7 @@ platform: 1 new, 0 unchanged
 Then import the convention:
 
 ```bash
-npx ontrack apply
+npx -p @trivoallan/ontrack ontrack apply
 ```
 
 ```
@@ -101,11 +101,11 @@ AGENTS.md: instructions block created
 ```
 
 The ADR is now in `docs/adr/platform/`, and `AGENTS.md` lists it under "Not
-yet decided". Rule on it with `claude "$(npx ontrack review)"` to see your
+yet decided". Rule on it with `claude "$(npx -p @trivoallan/ontrack ontrack review)"` to see your
 convention the way a repository will.
 
 npm installs a `file:` dependency as a link. Each change you make in the
-track shows in the next `npx ontrack plan`, with no reinstall.
+track shows in the next `npx -p @trivoallan/ontrack ontrack plan`, with no reinstall.
 
 ## Next step
 

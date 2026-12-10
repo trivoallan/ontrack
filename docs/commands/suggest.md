@@ -11,7 +11,7 @@ records its own decisions. The guide
 takes you through it. It never writes a file and makes no network call.
 
 ```bash
-claude "$(npx ontrack suggest)"
+claude "$(npx -p @trivoallan/ontrack ontrack suggest)"
 ```
 
 **Exit code.** Always `2`, because there is always a prompt to follow.
@@ -66,7 +66,7 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
   before step 1. It names the private tracks and asks the agent to find out
   who can read the repository, from the forge for instance, and to propose the
   key to you with its evidence, even when there is no candidate. The agent
-  writes it only once you agree, then runs `npx ontrack plan`, which then
+  writes it only once you agree, then runs `npx -p @trivoallan/ontrack ontrack plan`, which then
   knows whether the track's ADRs become public here. ontrack guesses nothing
   (local/ADR-0031):
 

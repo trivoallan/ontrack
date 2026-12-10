@@ -27,10 +27,9 @@ Node 22.18 or later. ontrack is published to the npm registry as
 npm i -D @trivoallan/ontrack
 ```
 
-The unscoped `ontrack` on the registry is another project: `npx ontrack`
-runs yours only once the package above is installed in the project. Without
-it, run `npx -p @trivoallan/ontrack ontrack`; the commands ontrack prints
-then use that form.
+The unscoped `ontrack` on the registry is another project, so every command
+names the package: `npx -p @trivoallan/ontrack ontrack`, installed or not. The
+commands ontrack prints use the same form.
 
 Every version is listed on the
 [releases page](https://github.com/trivoallan/ontrack/releases). To install
@@ -57,16 +56,16 @@ from a git repository, set `allow-git=root` in the project's `.npmrc`.
 ## Usage
 
 ```bash
-npx ontrack --help         # list commands
-npx ontrack --version
-npx ontrack plan          # what importing the tracks would change
-npx ontrack apply         # do it
-npx ontrack instructions  # the decided traits, as a block for AGENTS.md
-npx ontrack review        # the prompt a coding agent follows to rule the ADRs that await a ruling, or the one you name
-npx ontrack suggest       # the prompt a coding agent follows to find the decisions the repository never recorded
-npx ontrack decide        # the prompt a coding agent follows to record a new decision with you
-npx ontrack check         # run the check command of each decided ADR
-npx ontrack plan --json   # any command: the same facts as one JSON document
+npx -p @trivoallan/ontrack ontrack --help         # list commands
+npx -p @trivoallan/ontrack ontrack --version
+npx -p @trivoallan/ontrack ontrack plan          # what importing the tracks would change
+npx -p @trivoallan/ontrack ontrack apply         # do it
+npx -p @trivoallan/ontrack ontrack instructions  # the decided traits, as a block for AGENTS.md
+npx -p @trivoallan/ontrack ontrack review        # the prompt a coding agent follows to rule the ADRs that await a ruling, or the one you name
+npx -p @trivoallan/ontrack ontrack suggest       # the prompt a coding agent follows to find the decisions the repository never recorded
+npx -p @trivoallan/ontrack ontrack decide        # the prompt a coding agent follows to record a new decision with you
+npx -p @trivoallan/ontrack ontrack check         # run the check command of each decided ADR
+npx -p @trivoallan/ontrack ontrack plan --json   # any command: the same facts as one JSON document
 ```
 
 ### Exit codes
@@ -128,7 +127,7 @@ git config core.hooksPath .githooks
 
 Without mise or the pinned gitleaks, the hook refuses the commit rather than
 skip the scan. `ontrack check` also runs zizmor (ADR-0011): run it as
-`mise exec -- npx ontrack check`.
+`mise exec -- npx -p @trivoallan/ontrack ontrack check`.
 
 To move a pin, change the version in `mise.toml` and run `mise lock`, in one
 pull request: the checksums in `mise.lock` move with it.

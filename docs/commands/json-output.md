@@ -40,7 +40,7 @@ version you run. A schema requires every key of its table and refuses none: a
 document of a later version, with a key more, is still valid.
 
 ```bash
-npx ontrack plan --json
+npx -p @trivoallan/ontrack ontrack plan --json
 ```
 
 ## An ADR of a track

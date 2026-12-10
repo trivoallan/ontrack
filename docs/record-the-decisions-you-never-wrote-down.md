@@ -18,7 +18,7 @@ takes a prompt. The examples use Claude Code.
 ## 1. Rule the track's conventions first
 
 ```bash
-claude "$(npx ontrack review)"
+claude "$(npx -p @trivoallan/ontrack ontrack review)"
 ```
 
 Rule what your tracks ship before you look for your own decisions. You do
@@ -28,7 +28,7 @@ still open.
 ## 2. Run the audit
 
 ```bash
-claude "$(npx ontrack suggest)"
+claude "$(npx -p @trivoallan/ontrack ontrack suggest)"
 ```
 
 ## 3. Read the candidates
@@ -72,12 +72,12 @@ trait, the check or the title.
 
 For each one you agree to, the agent writes an ADR in `docs/adr/local/`,
 `accepted`, in the format your repository's rules prescribe. Then it runs
-`npx ontrack apply`, which adds their traits to `AGENTS.md`.
+`npx -p @trivoallan/ontrack ontrack apply`, which adds their traits to `AGENTS.md`.
 
 ## 5. Check, then commit
 
 ```bash
-npx ontrack check
+npx -p @trivoallan/ontrack ontrack check
 ```
 
 `check` runs the check command of each decided ADR, including those you
@@ -96,4 +96,4 @@ ones: the ADRs you just recorded now cover the first.
 - [How it works](how-it-works/the-decisions-no-track-ships.md) says where
   these decisions fit in the life of a repository.
 - To change one of these decisions later, supersede it with
-  `npx ontrack review <its reference>`.
+  `npx -p @trivoallan/ontrack ontrack review <its reference>`.

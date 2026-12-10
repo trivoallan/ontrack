@@ -8,7 +8,7 @@ the instructions block of `AGENTS.md`. It is a preview: you do not paste it, `ap
 never writes a file and makes no network call.
 
 ```bash
-npx ontrack instructions
+npx -p @trivoallan/ontrack ontrack instructions
 ```
 
 - It reads the ADRs of every `docs/adr/<namespace>/`: the imported ones, and

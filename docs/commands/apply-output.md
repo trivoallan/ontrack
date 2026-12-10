@@ -50,8 +50,8 @@ with them open. Standard output and the exit code are unchanged.
 ```
 next: 3 proposed ADRs, ruled when you choose: the repository works as it is
   check runs only the decided ADRs. Start with a few:
-  from a shell:  claude "$(npx ontrack review)"
-  as a prompt:   Run `npx ontrack review` and follow its output.
+  from a shell:  claude "$(npx -p @trivoallan/ontrack ontrack review)"
+  as a prompt:   Run `npx -p @trivoallan/ontrack ontrack review` and follow its output.
 ```
 
 Once no ADR is `proposed`, the first line counts the ruled ADRs that remain

@@ -8,7 +8,7 @@ ontrack judges nothing itself: an ADR names the command that does, in the
 `check:` key of its frontmatter.
 
 ```bash
-npx ontrack check
+npx -p @trivoallan/ontrack ontrack check
 ```
 
 The `check:` key is a top-level key of the ADR's frontmatter:

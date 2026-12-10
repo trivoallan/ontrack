@@ -25,7 +25,7 @@ instructions:
 
 The instructions reach `AGENTS.md` once the repository has accepted the ADR.
 They belong to the track: change them without raising `revision`, and
-`npx ontrack apply` copies them to each repository.
+`npx -p @trivoallan/ontrack ontrack apply` copies them to each repository.
 
 To change the convention itself, follow
 [Revise a convention](../revise-a-convention.md).

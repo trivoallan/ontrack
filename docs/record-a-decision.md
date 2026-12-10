@@ -12,7 +12,7 @@ It needs a version of ontrack later than 0.6.0, and a coding agent that
 takes a prompt. The examples use Claude Code.
 
 To change a decision already recorded, run
-`npx ontrack review <its reference>` instead. To find the decisions the
+`npx -p @trivoallan/ontrack ontrack review <its reference>` instead. To find the decisions the
 repository never recorded, see
 [Record the decisions you never wrote down](record-the-decisions-you-never-wrote-down.md).
 
@@ -25,19 +25,19 @@ claude "Record the decision: we use pnpm from now on, not npm."
 ```
 
 The instructions block of `AGENTS.md` tells the agent to run
-`npx ontrack decide` and follow its prompt, so you do not need to name the
+`npx -p @trivoallan/ontrack ontrack decide` and follow its prompt, so you do not need to name the
 command. Until `apply` has written that block, or with an agent that does
 not read `AGENTS.md`, start from the prompt itself and give the decision
 when the agent asks:
 
 ```bash
-claude "$(npx ontrack decide)"
+claude "$(npx -p @trivoallan/ontrack ontrack decide)"
 ```
 
 ## 2. Read the proposal
 
 The agent first checks that no ADR decides it already. If one does, it
-stops and proposes `npx ontrack review`, to supersede that ADR or to rule
+stops and proposes `npx -p @trivoallan/ontrack ontrack review`, to supersede that ADR or to rule
 it. Otherwise it starts from what the repository does today, then presents
 the ADR it would write. For example:
 
@@ -61,7 +61,7 @@ Before you agree, check three things:
   under a top-level key that no ADR in force uses. A decision with no
   traits is recorded, but no agent reads it.
 - **Does the check verify it?** It exits with `0` when the repository
-  follows the decision, and `npx ontrack check` runs it from now on.
+  follows the decision, and `npx -p @trivoallan/ontrack ontrack check` runs it from now on.
 
 ## 3. Agree, or not
 
@@ -70,13 +70,13 @@ change to the title, a trait or the check, or drop it.
 
 Once you agree, the agent writes the ADR in `docs/adr/local/`, `accepted`,
 in the format your repository's rules prescribe. Then it runs
-`npx ontrack apply`, which adds its traits to `AGENTS.md`.
+`npx -p @trivoallan/ontrack ontrack apply`, which adds its traits to `AGENTS.md`.
 
 ## 4. Check, then commit
 
 ```bash
-npx ontrack plan
-npx ontrack check
+npx -p @trivoallan/ontrack ontrack plan
+npx -p @trivoallan/ontrack ontrack check
 ```
 
 `plan` exits with `0` once `AGENTS.md` is up to date. `check` runs the new
