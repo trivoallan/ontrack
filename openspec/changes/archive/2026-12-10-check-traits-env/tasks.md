@@ -21,4 +21,4 @@
 ## 5. Verify
 
 - [x] 5.1 Run `npm test`, `npm run typecheck` and `npm run build`; verify all pass and coverage holds at 95 %
-- [ ] 5.2 Verify the pull request's checks pass
+- [x] 5.2 Verify the pull request's checks pass
