@@ -68,6 +68,39 @@ jobs:
       # looks for.
       - run: npm publish --provenance
 
+  # The highlights of the release (ADR-0012, release_notes highlights; local
+  # ADR-0035): docs/releases/v<version>/highlights.md, landed before the tag,
+  # goes at the head of the GitHub release, above release-please's changelog.
+  # It installs nothing and runs no package code.
+  highlights:
+    needs: release-please
+    if: github.ref == 'refs/heads/main' && needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      # To edit the release's notes.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Head the release notes with the highlights
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+          VERSION: ${{ needs.release-please.outputs.version }}
+        run: |
+          file="docs/releases/v${VERSION}/highlights.md"
+          {
+            printf '## Highlights\n\n'
+            # The body without its frontmatter, which only the site reads, and
+            # its headings one level down, under the one above.
+            awk 'NR == 1 && /^---$/ { f = 1; next } f && /^---$/ { f = 0; next } f { next }
+              /^(```|~~~)/ { c = !c } !c && /^#/ { $0 = "#" $0 } { print }' "$file"
+            printf '\n'
+            gh release view "$TAG" --json body --jq .body
+          } > notes.md
+          gh release edit "$TAG" --notes-file notes.md
+
   # The SBOM of the release (ADR-0019, sbom cyclonedx): what this version
   # contains, written when it is released and attached to the GitHub release.
   # A job of its own: it writes to the release, so it installs nothing and
