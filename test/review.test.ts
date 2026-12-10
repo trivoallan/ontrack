@@ -100,6 +100,15 @@ for (const name of ['trivoallan/ADR-0006-commits', 'ADR-0006', 'ADR-0006-commits
   });
 }
 
+test('named: an ADR with an accented title, under the slug decide asks for', () => {
+  const file = 'docs/adr/local/ADR-0001-la-documentation-est-redigee-en-francais.md';
+  const root = makeTree({ [file]: adr('La documentation est rédigée en français', 'adr: ADR-0001', 'status: accepted') });
+  for (const name of ['ADR-0001', 'ADR-0001-la-documentation-est-redigee-en-francais', 'local/ADR-0001-la-documentation-est-redigee-en-francais']) {
+    assert.equal(selectAdr(root, name).path, file);
+  }
+  assert.throws(() => selectAdr(root, 'ADR-0001-la-documentation-est-rédigée-en-français'), /did you mean local\/ADR-0001-la-documentation-est-redigee-en-francais\?/);
+});
+
 test('named: unknown', () => {
   assert.throws(() => selectAdr(tree(), 'ADR-0099'), /ADR-0099/);
   assert.throws(() => selectAdr(tree(), 'local/ADR-0006-commits'), /local\/ADR-0006-commits/);
