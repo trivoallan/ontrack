@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.11.0](https://github.com/trivoallan/ontrack/compare/v0.10.0...v0.11.0) (2026-12-10)
+
+
+### Features
+
+* **plan:** show the instructions a revised ADR brings ([#325](https://github.com/trivoallan/ontrack/issues/325)) ([d12003d](https://github.com/trivoallan/ontrack/commit/d12003dce040b1bada32861fb3c678b7394c1e88))
+* **plan:** warn about a trait key two tracks declare ([#328](https://github.com/trivoallan/ontrack/issues/328)) ([841431e](https://github.com/trivoallan/ontrack/commit/841431e0186263bd077c5d775620e49314f0abbe))
+
+
+### Bug Fixes
+
+* **cli:** close the gaps of the second 0.11.0 agent replay ([#348](https://github.com/trivoallan/ontrack/issues/348)) ([d4da121](https://github.com/trivoallan/ontrack/commit/d4da121c735ccb5a067b063a473579accc28af01)), closes [#344](https://github.com/trivoallan/ontrack/issues/344) [#345](https://github.com/trivoallan/ontrack/issues/345) [#346](https://github.com/trivoallan/ontrack/issues/346) [#347](https://github.com/trivoallan/ontrack/issues/347)
+* **cli:** give the format when the repository holds no ADR ([#336](https://github.com/trivoallan/ontrack/issues/336)) ([d444091](https://github.com/trivoallan/ontrack/commit/d4440911e3ca4b674ab71afe86fefd32804aa9a8))
+* **cli:** name no rules in decide and suggest when none exist ([#342](https://github.com/trivoallan/ontrack/issues/342)) ([6ac6357](https://github.com/trivoallan/ontrack/commit/6ac635777e40fc9eccfa515e84b33b01daceeebb))
+* **cli:** print the canonical command form everywhere ([#350](https://github.com/trivoallan/ontrack/issues/350)) ([408c0cb](https://github.com/trivoallan/ontrack/commit/408c0cb638be44c23c9345981f06d1cbc88ed8d7))
+* **cli:** say in decide and suggest the language of the ADR and the keys of a named track ([#354](https://github.com/trivoallan/ontrack/issues/354)) ([4aed04d](https://github.com/trivoallan/ontrack/commit/4aed04d0d7e0921a7d4ebdc9988494ab4fcd888e)), closes [#339](https://github.com/trivoallan/ontrack/issues/339) [#332](https://github.com/trivoallan/ontrack/issues/332)
+* **cli:** say in decide and suggest what a check does with history that fails it ([#357](https://github.com/trivoallan/ontrack/issues/357)) ([6f97782](https://github.com/trivoallan/ontrack/commit/6f977820d19c9ff2028081594353ce1bf4019a72)), closes [#356](https://github.com/trivoallan/ontrack/issues/356)
+* **cli:** say in the prompts that exit code 2 is not a failure ([#337](https://github.com/trivoallan/ontrack/issues/337)) ([13e7109](https://github.com/trivoallan/ontrack/commit/13e7109a4c20eeab880b7b08080980017d31475f))
+* **governance:** measure the .mdx pages against the reading-time budget ([#317](https://github.com/trivoallan/ontrack/issues/317)) ([87d3d6e](https://github.com/trivoallan/ontrack/commit/87d3d6e4b1b2a2b11a5431681a6f38cf18f0e82d)), closes [#310](https://github.com/trivoallan/ontrack/issues/310)
+* **instructions:** always name the package in the AGENTS.md block ([#324](https://github.com/trivoallan/ontrack/issues/324)) ([58457f1](https://github.com/trivoallan/ontrack/commit/58457f1c0d05393422c8adc153e7b0153a72ee7f))
+* **instructions:** ask decide and suggest for the new ADR's title under title: ([#335](https://github.com/trivoallan/ontrack/issues/335)) ([8c5503b](https://github.com/trivoallan/ontrack/commit/8c5503b47f2d0d78b2ec39dd556aea896b2fa0ed))
+* **instructions:** leave out the line on covered decisions when there is no ADR ([#334](https://github.com/trivoallan/ontrack/issues/334)) ([5a9006f](https://github.com/trivoallan/ontrack/commit/5a9006f46650e3229b69a2acb3692aa8a29b215b))
+* **plan:** offer a track as an option, not as the next step ([#343](https://github.com/trivoallan/ontrack/issues/343)) ([25bd99e](https://github.com/trivoallan/ontrack/commit/25bd99e676b0934730575b80e9e374086e894bf7))
+
 ## [0.10.0](https://github.com/trivoallan/ontrack/compare/v0.9.0...v0.10.0) (2026-12-06)
 
 
