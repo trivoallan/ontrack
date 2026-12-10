@@ -77,6 +77,7 @@ To see most of it at work in one repository, follow the
 | --- | --- | --- |
 | Read a result without parsing output | One exit-code scheme for every command | [Exit codes](commands.md#exit-codes) |
 | Run all of it on GitHub Actions | Three jobs to copy | [Run ontrack in CI](run-ontrack-in-ci.md) |
+| Have a person approve each change to `AGENTS.md` | A `CODEOWNERS` entry and a branch rule, on GitHub or GitLab | [Require an approval on AGENTS.md](require-an-approval-on-agents-md.md) |
 | Draft a change proposal from an issue | A label on the issue starts a workflow you call | [Draft a change from a labelled issue](draft-a-change-from-an-issue.md) |
 
 ## No lock-in

@@ -95,3 +95,6 @@ It changes nothing: the checkout is discarded. The failed run is the notice.
 - [Commands](commands.md) lists the exit codes of each command.
 - [Error messages](error-messages.md) says what to do about an error, when a
   job exits with `1`.
+- [Require an approval on AGENTS.md](require-an-approval-on-agents-md.md)
+  has a named person approve each change to the instructions block before it
+  lands.

@@ -237,6 +237,7 @@ export default defineConfig({
         ] },
         { label: 'GitHub Actions', items: [
           'run-ontrack-in-ci',
+          'require-an-approval-on-agents-md',
           { label: 'Draft a change from a labelled issue', collapsed: true, items: [{ slug: 'draft-a-change-from-an-issue', label: 'What you need' }, 'draft-a-change-from-an-issue/set-it-up', 'draft-a-change-from-an-issue/label-an-issue', 'draft-a-change-from-an-issue/label-the-approved-pull-request', 'draft-a-change-from-an-issue/when-a-run-fails'] },
           { label: "Why you call ontrack's workflows", collapsed: true, items: [{ slug: 'why-you-call-ontracks-workflows', label: 'Overview' }, 'why-you-call-ontracks-workflows/what-a-caller-decides'] },
         ] },
