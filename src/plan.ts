@@ -11,12 +11,14 @@ import { OntrackError } from './errors.ts';
 export const OWN = 'local';
 
 /**
- * The next step of `plan` and `apply` when no track is installed, on stderr
+ * What `plan` and `apply` offer when no track is installed, on stderr
  * (see docs/commands.md). It names a public track, so that a repository that
  * has none can run something rather than fill in a placeholder.
+ * Worded as an option: an agent read "next:" as a step it had to take
+ * (trivoallan/ontrack#341).
  */
 export const NO_TRACK_NEXT =
-  'next: install a track, for instance the public engineering track\n' +
+  'optional: a track can rule conventions for this repository, for instance the public engineering track\n' +
   '  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering\n' +
   '  other tracks: https://trivoallan.github.io/ontrack/find-a-track/\n';
 
