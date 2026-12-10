@@ -53,10 +53,10 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 ~~~
 
 - The ADRs here are those of `instructions`, in reference order, each with its path, its title when it has one, and its status. The ADRs to import are those `plan` reports as `new`, by the path `apply` would give them. An empty list is one line: "The repository holds no ADR.", "Its tracks would import no ADR.". When both are empty, the line that follows them, on decisions already covered, is left out.
-- When the repository holds no ADR, no rule says how it records a decision, and one more paragraph follows the lists. It gives the file name and points to the frontmatter keys ontrack reads, or to a track that rules the format:
+- When the repository holds no ADR, no rule says how it records a decision, and one more paragraph follows the lists. It gives the file name, the frontmatter keys ontrack reads and what the body gives, or points to a track that rules the format. Step 1 then reads "Read AGENTS.md when there is one, and the format above. Write nothing yet.", and step 7 asks for the new ADR "in the format above" instead of "in the format the repository's rules prescribe":
 
   ~~~
-  With no ADR here, no rule says how this repository records a decision: until one does, name the file `ADR-NNNN-<slug>.md`, `<slug>` being the title in lowercase words joined by hyphens, and give it the frontmatter keys ontrack reads, described at https://trivoallan.github.io/ontrack/file-formats/the-frontmatter-of-an-adr/. A track can rule the format instead: https://trivoallan.github.io/ontrack/find-a-track/
+  With no ADR here, no rule says how this repository records a decision: until one does, name the file `ADR-NNNN-<slug>.md`, `<slug>` being the title in lowercase, accents dropped, with only the letters a to z, digits and hyphens; give it the frontmatter keys ontrack reads, described at https://trivoallan.github.io/ontrack/file-formats/the-frontmatter-of-an-adr/, and a body that gives the context, the decision and the alternative it rules out, and its consequences. A track can rule the format instead: https://trivoallan.github.io/ontrack/find-a-track/
   ~~~
 
 - When the tracks cannot be read (no `package.json`, a dependency not installed), there is no ADR to import, and no error.

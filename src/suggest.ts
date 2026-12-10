@@ -10,20 +10,30 @@ import { repositoryVisibility } from './tracks.ts';
 
 const titled = (file: string, title: string | null) => `\`${file}\`${title ? ` (${title})` : ''}`;
 
-/** The first step of the prompts that write a new ADR of the repository (`suggest`, `decide`). */
-export const READ_RULES = 'Read the rules of this repository on recording decisions, in AGENTS.md and in the ADR they come from. Write nothing yet.';
+/**
+ * The first step of the prompts that write a new ADR of the repository
+ * (`suggest`, `decide`). With no ADR here there are no rules to read, only
+ * the format the prompt gives (trivoallan/ontrack#338).
+ */
+export const readRules = (noRules: boolean): string =>
+  noRules
+    ? 'Read AGENTS.md when there is one, and the format above. Write nothing yet.'
+    : 'Read the rules of this repository on recording decisions, in AGENTS.md and in the ADR they come from. Write nothing yet.';
 
 /** How those prompts write the new ADR, once the user agrees. */
-export const WRITE_ADR =
-  'write the new ADR in `docs/adr/local/`, in the format the repository\'s rules prescribe, with `status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.';
+export const writeAdr = (noRules: boolean): string =>
+  `write the new ADR in \`docs/adr/local/\`, ${noRules ? 'in the format above' : "in the format the repository's rules prescribe"}, with ${WRITE_FIELDS}`;
 
-const STEPS = `1. ${READ_RULES}
+const WRITE_FIELDS =
+  '`status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.';
+
+const steps = (noRules: boolean) => `1. ${readRules(noRules)}
 2. Look for the decisions this repository made, in this order of weight: review comments a maintainer repeats on pull requests; reversals in the git history, where a dependency, a tool or a pattern was replaced by another; rules written by hand in AGENTS.md or CLAUDE.md that no ADR backs; design notes and change proposals, archived ones included, where a choice was argued; then configuration and dependencies, which show what is, not what was chosen. When the forge cannot be read, or holds no review comment, say so in one line and go on with the other sources.
 3. Keep a candidate only when a credible alternative exists, one an agent or a newcomer could take instead. A fact with no alternative is not a decision.
 4. Drop a candidate that an \`accepted\` ADR in force already covers. When the ADR that covers it is \`proposed\`, or among the ADRs to import, drop it and say that \`npx ontrack review\` rules it. An ADR that only mentions a fact in passing does not cover it.
 5. Merge into one the candidates a single decision explains. Keep at most five candidates, the weightiest first. For each: a title, the decision in one sentence, the alternative it rules out, the traits that state it (keys under a top-level key that no ADR in force uses), a check command when one can verify it, and its evidence, each piece cited as a file and line, a commit, or a review comment. When none is left, say so and stop.
 6. Present the candidates, with their traits and checks and the file name each new ADR would take, ${NUMBERING}. Then stop and ask the user which ones to record, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees.
-7. For each candidate the user agrees to: ${WRITE_ADR}
+7. For each candidate the user agrees to: ${writeAdr(noRules)}
 `;
 
 /**
@@ -58,7 +68,7 @@ export function visibilityRequest(undeclared: string[]): string {
 
 /** What the prompts that write a new ADR say when the repository holds none, so no rule says how to write it. */
 export const NO_RULES =
-  'With no ADR here, no rule says how this repository records a decision: until one does, name the file `ADR-NNNN-<slug>.md`, `<slug>` being the title in lowercase words joined by hyphens, and give it the frontmatter keys ontrack reads, described at https://trivoallan.github.io/ontrack/file-formats/the-frontmatter-of-an-adr/. A track can rule the format instead: https://trivoallan.github.io/ontrack/find-a-track/';
+  'With no ADR here, no rule says how this repository records a decision: until one does, name the file `ADR-NNNN-<slug>.md`, `<slug>` being the title in lowercase, accents dropped, with only the letters a to z, digits and hyphens; give it the frontmatter keys ontrack reads, described at https://trivoallan.github.io/ontrack/file-formats/the-frontmatter-of-an-adr/, and a body that gives the context, the decision and the alternative it rules out, and its consequences. A track can rule the format instead: https://trivoallan.github.io/ontrack/find-a-track/';
 
 /** The lists of ADRs here and to import, and what they mean when there is one, shared by `suggest` and `decide`. */
 export function adrLists(held: Adr[], fresh: NewAdr[]): string {
@@ -86,5 +96,5 @@ export function formatSuggest(held: Adr[], fresh: NewAdr[], undeclared: string[]
 
 ${adrLists(held, fresh)}
 
-${request}${STEPS}`;
+${request}${steps(held.length === 0)}`;
 }

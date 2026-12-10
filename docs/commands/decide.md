@@ -65,7 +65,7 @@ A decision one of them covers is already recorded, or awaits a ruling: do not re
 ~~~
 
 - The lists, the line that follows them, and the paragraph on the format when the repository holds no ADR, are those of the [`suggest` prompt](suggest.md#suggest-prompt-contract), with the same text.
-- Step 1 and what follows "Once the user agrees:" in step 7 are the text of steps 1 and 7 of the `suggest` prompt. The numbering in step 6 is the text of the supersession prompt of `review` and of the `suggest` prompt.
+- Step 1 and what follows "Once the user agrees:" in step 7 are the text of steps 1 and 7 of the `suggest` prompt, with or without ADRs here. The numbering in step 6 is the text of the supersession prompt of `review` and of the `suggest` prompt.
 - The prompt names no convention, tool or value of its own: it is fixed text, paths, titles and statuses.
 
 Any change to this prompt goes through this page first.
