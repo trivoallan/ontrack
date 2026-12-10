@@ -57,6 +57,8 @@ test('decide: no package.json and no docs/adr/ still prints the prompt', async (
   assert.equal(r.code, 2);
   assert.equal(r.stderr, '');
   assert.ok(r.stdout.includes('The repository holds no ADR.\n'));
+  assert.ok(r.stdout.includes('Its tracks would import no ADR.\n\n1. '), r.stdout);
+  assert.doesNotMatch(r.stdout, /one of them covers/);
 });
 
 test('decide: the same lists as suggest', () => {

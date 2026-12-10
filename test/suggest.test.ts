@@ -56,6 +56,15 @@ test('suggest: no package.json and no docs/adr/ still prints the prompt, with on
   assert.equal(r.stderr, '');
   assert.ok(r.stdout.includes('The repository holds no ADR.\n'));
   assert.ok(r.stdout.includes('Its tracks would import no ADR.\n'));
+  // No ADR at all: no line on the decisions they cover.
+  assert.ok(r.stdout.includes('Its tracks would import no ADR.\n\n1. '), r.stdout);
+  assert.doesNotMatch(r.stdout, /one of them covers/);
+});
+
+test('suggest: one list empty keeps the line on the decisions covered', () => {
+  const root = makeTree({ 'docs/adr/local/ADR-0001-a.md': '---\nadr: ADR-0001\nstatus: accepted\n---\n\nBody.\n' });
+  const { held, fresh } = suggestInputs(root);
+  assert.match(formatSuggest(held, fresh), /Its tracks would import no ADR\.\n\nA decision one of them covers/);
 });
 
 test('suggest: an ADR with neither title nor status is named by its path', () => {
