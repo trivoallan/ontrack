@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { main } from '../src/cli.ts';
 import { documents, schemaOf } from '../src/documents.ts';
+import { formatDecide } from '../src/decide.ts';
 import { formatSuggest, NO_RULES, suggestInputs, visibilityRequest } from '../src/suggest.ts';
 import { EXIT_NOTE } from '../src/instructions.ts';
 import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
@@ -186,4 +187,23 @@ test('decide, review, suggest: the exit note matches each commands reference con
     const reference = readFileSync(new URL(`../docs/commands/${page}.md`, import.meta.url), 'utf8');
     assert.ok(reference.includes(`~~~\n${EXIT_NOTE}\n~~~`), page);
   }
+});
+
+test('suggest, decide: with no ADR here, steps 1 and 7 refer to the format above, not to rules', () => {
+  const none = { suggest: formatSuggest([], []), decide: formatDecide([], []) };
+  for (const [name, text] of Object.entries(none)) {
+    assert.ok(text.includes('1. Read AGENTS.md when there is one, and the format above. Write nothing yet.\n'), name);
+    assert.ok(text.includes('write the new ADR in `docs/adr/local/`, in the format above, with'), name);
+    assert.doesNotMatch(text, /rules prescribe|rules of this repository/, name);
+  }
+  const { held } = suggestInputs(makeTree({ 'docs/adr/local/ADR-0001-a.md': '---\nadr: ADR-0001\nstatus: accepted\n---\n\nBody.\n' }));
+  for (const text of [formatSuggest(held, []), formatDecide(held, [])]) {
+    assert.match(text, /1\. Read the rules of this repository on recording decisions/);
+    assert.match(text, /in the format the repository's rules prescribe/);
+  }
+});
+
+test('suggest: the slug has only the letters a to z, digits and hyphens, and the body is named', () => {
+  assert.match(NO_RULES, /accents dropped, with only the letters a to z, digits and hyphens/);
+  assert.match(NO_RULES, /the context, the decision and the alternative it rules out, and its consequences/);
 });
