@@ -58,4 +58,7 @@ states. It reuses `suggest`'s lists of ADRs, its steps that read the rules
 and write the ADR, and `review`'s numbering sentence.
 
 **`src/check.ts`** runs, through the shell, the `check:` command of each
-ADR in force and formats the outcome.
+ADR in force and formats the outcome. It is the only module that parses
+trait values: it merges the decided traits into one JSON object, handed to
+each command as `ONTRACK_TRAITS`, while `instructions` copies each block
+verbatim.
