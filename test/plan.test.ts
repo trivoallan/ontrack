@@ -187,6 +187,14 @@ test('no track', async () => {
   assert.equal(r.code, 0);
 });
 
+test('no track: the track is offered as an option, as the reference says', () => {
+  const [first] = NO_TRACK_NEXT.split('\n');
+  assert.ok(first.startsWith('optional: '), first);
+  assert.doesNotMatch(NO_TRACK_NEXT, /^next:/m);
+  const reference = readFileSync(new URL('../docs/commands/plan-output.md', import.meta.url), 'utf8');
+  assert.ok(reference.includes(`\`${first}\``));
+});
+
 test('the commands reference example is what formatPlan prints', () => {
   const reference = readFileSync(new URL('../docs/commands/plan-output.md', import.meta.url), 'utf8');
   const example = /```\n(platform: [\s\S]*?)```/.exec(reference)?.[1];
