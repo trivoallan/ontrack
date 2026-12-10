@@ -15,7 +15,7 @@ export const READ_RULES = 'Read the rules of this repository on recording decisi
 
 /** How those prompts write the new ADR, once the user agrees. */
 export const WRITE_ADR =
-  'write the new ADR in `docs/adr/local/`, in the format the repository\'s rules prescribe, with `status: accepted`, `supersedes: []`, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.';
+  'write the new ADR in `docs/adr/local/`, in the format the repository\'s rules prescribe, with `status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one, its context drawn from the evidence. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.';
 
 const STEPS = `1. ${READ_RULES}
 2. Look for the decisions this repository made, in this order of weight: review comments a maintainer repeats on pull requests; reversals in the git history, where a dependency, a tool or a pattern was replaced by another; rules written by hand in AGENTS.md or CLAUDE.md that no ADR backs; design notes and change proposals, archived ones included, where a choice was argued; then configuration and dependencies, which show what is, not what was chosen. When the forge cannot be read, or holds no review comment, say so in one line and go on with the other sources.

@@ -150,3 +150,10 @@ The visibility paragraph SHALL ask the agent to find out who can read the reposi
 #### Scenario: Agreement before writing the key
 - **WHEN** the prompt holds the visibility paragraph
 - **THEN** the paragraph names both values and tells the agent to write the key only when the user agrees
+
+### Requirement: Title of a recorded candidate
+Step 7 SHALL ask for each new ADR's title under the frontmatter `title:` key, and say that AGENTS.md and `check` show it as written, with the text of the `decide` prompt.
+
+#### Scenario: Title under title:
+- **WHEN** `ontrack suggest` prints its prompt
+- **THEN** step 7 holds `its title under \`title:\`, which AGENTS.md and \`check\` show as written`
