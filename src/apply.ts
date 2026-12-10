@@ -22,7 +22,8 @@ export type Action =
 type Kind = Action['kind'];
 
 const KINDS: Kind[] = ['renamed', 'imported', 'moved', 'confirmed', 'synced', 'pruned'];
-const syncable = (adr: PlannedAdr): adr is SyncableAdr => adr.check !== undefined || adr.instructions !== undefined;
+// A revised ADR carries its new instructions too, but gets them once ruled again.
+const syncable = (adr: PlannedAdr): adr is SyncableAdr => adr.category === 'check' || adr.category === 'instructions';
 const confirmable = (adr: PlannedAdr): adr is ConfirmableAdr =>
   adr.category === 'undetermined' && typeof adr.to === 'number';
 

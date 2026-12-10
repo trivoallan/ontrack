@@ -151,7 +151,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Set for a `check` or `instructions` ADR whose instructions differ: those of the repository's copy, and the track's."
+                    "description": "Set for a `check`, `instructions` or `revised` ADR whose instructions differ: those of the repository's copy, and the track's."
                   }
                 },
                 "required": [
@@ -377,7 +377,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Set for a `check` or `instructions` ADR whose instructions differ: those of the repository's copy, and the track's."
+                  "description": "Set for a `check`, `instructions` or `revised` ADR whose instructions differ: those of the repository's copy, and the track's."
                 }
               },
               "required": [

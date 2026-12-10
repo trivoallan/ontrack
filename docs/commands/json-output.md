@@ -55,7 +55,7 @@ npx ontrack plan --json
 | `status` | The status of your copy, as `plan --all` prints it; `null` where it prints `-` |
 | `revision` | `{ "from", "to" }` for a `revised` or `undetermined` ADR, each a number or `null`; else `null` |
 | `check` | `{ "from", "to" }` for a `check` ADR: the line of your copy and the line of the track, each `null` when absent; else `null` |
-| `instructions` | `{ "from", "to" }` for a `check` or `instructions` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
+| `instructions` | `{ "from", "to" }` for a `check`, `instructions` or `revised` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
 
 ## An ADR of the repository
 
