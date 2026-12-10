@@ -9,7 +9,7 @@ description: What ontrack 0.12.0 brings to adopters, and what they must do after
 node -e 'const t = JSON.parse(process.env.ONTRACK_TRAITS); process.exit(t.commits?.tool ? 0 : 1)'
 ```
 
-A traits block that is not valid YAML now stops `check` with [`E210`](https://trivoallan.github.io/ontrack/error-messages/#e210) before any command runs.
+The `decide` and `suggest` prompts now ask for a check that reads this variable. A traits block that is not valid YAML now stops `check` with [`E210`](https://trivoallan.github.io/ontrack/error-messages/#e210) before any command runs.
 
 **Only `--json` is a contract.** The `--json` documents and their schemas under `schema/` are the only output a script may depend on. The text output of a command, and the text of the prompts, are written for people and coding agents and may change in a minor version. `--json` is an option of `ontrack`, written `ontrack --json <command>`. `ontrack <command> --json` still works.
 

@@ -74,6 +74,7 @@ request, moved to an issue, or none.
 
 1.
 2.
-3.
+3. Fixed in #370, before the tag: step 5 of `decide` and `suggest` now
+   says a check reads the decided traits from `ONTRACK_TRAITS`.
 4.
 5.
