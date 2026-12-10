@@ -1,7 +1,7 @@
 import type { Argv } from 'yargs';
 import { agentsPending, agentsReport, agentsStatus } from '../agents.ts';
-import { ownAdrs, unknownStatuses, unresolvedSupersedes } from '../instructions.ts';
-import { buildPlan, exposed, formatOwn, formatPlan, formatUnknownStatus, formatUnresolved, hasPendingChanges, NO_TRACK_NEXT, noTrack } from '../plan.ts';
+import { ownAdrs, sharedTraitKeys, unknownStatuses, unresolvedSupersedes } from '../instructions.ts';
+import { buildPlan, exposed, formatOwn, formatPlan, formatShared, formatUnknownStatus, formatUnresolved, hasPendingChanges, NO_TRACK_NEXT, noTrack } from '../plan.ts';
 import { repositoryVisibility } from '../tracks.ts';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
@@ -20,12 +20,13 @@ export function handler({ io, all, json }: { io: Io; all: boolean; json: boolean
   const unresolved = unresolvedSupersedes(root);
   const unknownStatus = unknownStatuses(root);
   const own = ownAdrs(root);
+  const shared = sharedTraitKeys(plan);
   const agents = agentsStatus(root);
   const repository = repositoryVisibility(root);
   const pending =
     hasPendingChanges(plan) || exposed(plan, repository) || unresolved.length > 0 || unknownStatus.length > 0 || agentsPending(agents);
   if (json) {
-    const document: PlanDocument = { $schema: schemaOf('plan'), tracks: planJson(plan), own: own.map(adrJson), unresolved, unknownStatus, agents: agentsReport(agents), visibility: repository, pending };
+    const document: PlanDocument = { $schema: schemaOf('plan'), tracks: planJson(plan), own: own.map(adrJson), unresolved, unknownStatus, shared, agents: agentsReport(agents), visibility: repository, pending };
     printJson(io.stdout, document);
     return pending ? 2 : 0;
   }
@@ -33,6 +34,7 @@ export function handler({ io, all, json }: { io: Io; all: boolean; json: boolean
     ...(all ? formatOwn(own) : []),
     ...formatUnresolved(unresolved),
     ...formatUnknownStatus(unknownStatus),
+    ...formatShared(shared),
     ...agentsReport(agents),
   ];
   io.stdout.write(formatPlan(plan, { all, visibility: { repository } }) + lines.map((l) => `${l}\n`).join(''));

@@ -274,6 +274,20 @@ export function formatUnknownStatus(unknown: { ref: string; status: string | nul
   ];
 }
 
+/**
+ * The lines on the trait keys that ADRs of more than one track declare (see
+ * docs/commands.md); none when there is none. A warning: the exit code does
+ * not change, since the repository may still reject one of the ADRs.
+ */
+export function formatShared(shared: { key: string; refs: string[] }[]): string[] {
+  if (shared.length === 0) return [];
+  const n = shared.length;
+  return [
+    `traits: ${n} key${n === 1 ? '' : 's'} declared by more than one track, rule on them together`,
+    ...shared.map(({ key, refs }) => row('shared', `${key} in ${refs.join(', ')}`)),
+  ];
+}
+
 /** The lines on the `supersedes:` entries that designate no ADR (see docs/commands.md); none when there is none. */
 export function formatUnresolved(unresolved: { ref: string; name: string }[]): string[] {
   if (unresolved.length === 0) return [];

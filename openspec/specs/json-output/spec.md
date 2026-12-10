@@ -180,3 +180,10 @@ Every document of `--json`, the error document included, SHALL start with the ke
 #### Scenario: A repository with one ADR
 - **WHEN** `ontrack decide --json` runs where the repository holds one `accepted` ADR and the tracks cannot be read
 - **THEN** `adrs` holds that ADR, `new` is `[]`, `prompt` is what `ontrack decide` prints, and the exit code is `2`
+
+### Requirement: The plan shared entries
+`plan --json` SHALL print the key `shared`: one `{ "key", "refs" }` per trait key `plan` reports as shared, sorted by key, `refs` sorted. It SHALL NOT change `pending`.
+
+#### Scenario: Two tracks declare forge.vendor
+- **WHEN** `engineering/ADR-0011-forge` and `platform/ADR-0004-forge` both declare `forge.vendor`
+- **THEN** the document has `"shared": [{ "key": "forge.vendor", "refs": ["engineering/ADR-0011-forge", "platform/ADR-0004-forge"] }]`

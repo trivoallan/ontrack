@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { qualify, readAdrs, supersededBy } from './instructions.ts';
-import type { Adr } from './instructions.ts';
+import type { Adr, SharedKey } from './instructions.ts';
 import { buildPlan } from './plan.ts';
 import type { Plan } from './plan.ts';
 import { OntrackError } from './errors.ts';
@@ -15,6 +15,15 @@ import { revisionNotes } from './revision.ts';
 const stem = (adr: Adr) => adr.ref.slice(adr.ns.length + 1);
 const sorted = (root: string) => readAdrs(root).sort((a, b) => a.ref.localeCompare(b.ref));
 const named = (adr: Adr) => `\`${adr.path}\`${adr.title ? ` (${adr.title})` : ''}`;
+
+// For each trait key the ADR shares with another track's: `key` is also declared by `ref`.
+const sharing = (adr: Adr, shared: SharedKey[]) =>
+  shared
+    .filter(({ refs }) => refs.includes(adr.ref))
+    .map(({ key, refs }) => `\`${key}\` is also declared by ${refs.filter((r) => r !== adr.ref).map((r) => `\`${r}\``).join(', ')}`);
+
+// Two ADRs in force that decide the same key fail every command with E203.
+const SHARED = 'once both are accepted, two rulings decide that key and ontrack fails with E203.';
 
 // A reason written in an ADR is evidence the agent showed or words the user
 // gave, never one the agent makes up for a departure the user chose.
@@ -188,11 +197,13 @@ export function selectAdr(root: string, name: string): Adr {
 }
 
 /** The contract prompt for one ADR (see docs/commands.md). */
-export function formatReview(adr: Adr): string {
+export function formatReview(adr: Adr, shared: SharedKey[] = []): string {
+  const keys = sharing(adr, shared);
+  const note = keys.length === 0 ? '' : `\nIt shares trait keys with ADRs of another track: ${keys.join('; ')}. Read them too: ${SHARED} Propose a ruling in which only one of them decides each key.\n`;
   return `Review one architecture decision record of this repository: ${named(adr)}.
 
 It is \`proposed\`: a convention this repository has not ruled on yet, shipped with the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.
-
+${note}
 ${STEPS}
 ${TRACKING}`;
 }
@@ -248,11 +259,15 @@ ${TRACKING}`;
 // The order is the agent's reading of the repository, agreed by the user:
 // the CLI lists in reference order and judges nothing. The survey, skip,
 // stop and summary stay outside STEPS, which both forms share.
-export function formatSequence(adrs: Adr[]): string {
+export function formatSequence(adrs: Adr[], shared: SharedKey[] = []): string {
+  const lines = adrs.map((adr) => [`- ${named(adr)}`, ...sharing(adr, shared)].join('; '));
+  const note = lines.some((l, i) => l !== `- ${named(adrs[i])}`)
+    ? `\nAn ADR whose line names a trait key shares it with an ADR of another track: ${SHARED} Keep them next to each other in the order, and rule them so that only one of them decides each key.\n`
+    : '';
   return `Review the architecture decision records of this repository that are still \`proposed\`, one at a time, in the order agreed with the user:
 
-${adrs.map((adr) => `- ${named(adr)}`).join('\n')}
-
+${lines.join('\n')}
+${note}
 Each is a convention this repository has not ruled on yet, shipped with the values its track recommends. Propose a ruling; the user decides. Where an ADR itself says how to rule, it prevails over this prompt.
 
 None of them has to be ruled now: the repository works with them open, and \`npx ontrack check\` runs only the decided ADRs. The user rules as many as they choose.

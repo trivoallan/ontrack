@@ -22,4 +22,10 @@ It is `proposed`: a convention this repository has not ruled on yet, shipped wit
 Once the review ends, whether every ADR is ruled or the user stops, list the rulings this repository does not follow yet: a value its code, configuration or tooling does not match, or a tool the ruling names that is not set up. A ruling is identified by its ADR's reference without the slug, in brackets, and its trait key, as in `[trivoallan/ADR-0015] secrets.guard`. The tracker is the one named by the decided `tracking` trait in AGENTS.md. Before proposing, list the items in that tracker that carry the label `ontrack`, open and closed: propose nothing for a ruling whose identifier starts the title of one of those items, and say in one line which closed items name a ruling this repository still does not follow. When you cannot list the tracker's items, propose every ruling and say that duplicates were not checked. For each ruling left, propose a tracking item: its title starts with the ruling's identifier, as in `[trivoallan/ADR-0015] secrets.guard: install gitleaks`, and it names the ADR it serves. Create in the tracker (`tracking.tool`, in `tracking.project`) only the items the user agrees to, asked with a question tool such as `AskUserQuestion` when you have one, each with the label `ontrack`, creating the label first when the tracker requires it. When no `tracking` trait is decided, or `tracking.tool` is `none`, give the list in your reply and create nothing.
 ~~~
 
+When the ADR declares a trait key another track's ADR declares too (see
+[plan moves and warnings](plan-moves-and-warnings.md)), a paragraph follows
+the second one: `It shares trait keys with ADRs of another track: `, then
+`` `<key>` is also declared by `<reference>` `` for each key, separated by
+`; `, then `. Read them too: once both are accepted, two rulings decide that key and ontrack fails with E203. Propose a ruling in which only one of them decides each key.`
+
 Any change to this prompt goes through this page first.

@@ -285,6 +285,30 @@
       },
       "description": "The ADRs that every command ignores, because their status is not proposed, accepted or rejected."
     },
+    "shared": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The dotted trait key."
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ADRs that declare it, sorted."
+          }
+        },
+        "required": [
+          "key",
+          "refs"
+        ]
+      },
+      "description": "The trait keys that ADRs of more than one track declare, before the repository has accepted them all; a warning that does not change the exit code."
+    },
     "agents": {
       "type": "array",
       "items": {
@@ -318,6 +342,7 @@
     "own",
     "unresolved",
     "unknownStatus",
+    "shared",
     "agents",
     "visibility",
     "pending"

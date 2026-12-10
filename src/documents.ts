@@ -62,6 +62,10 @@ const unknownStatus = z
   .array(z.strictObject({ ref: z.string().describe('The ADR.'), status: z.string().nullable().describe('Its status as written; null when it has none.') }))
   .describe('The ADRs that every command ignores, because their status is not proposed, accepted or rejected.');
 
+const shared = z
+  .array(z.strictObject({ key: z.string().describe('The dotted trait key.'), refs: z.array(z.string()).describe('The ADRs that declare it, sorted.') }))
+  .describe('The trait keys that ADRs of more than one track declare, before the repository has accepted them all; a warning that does not change the exit code.');
+
 const own = z.array(adr).describe("The repository's own ADRs, those of docs/adr/local/, which no track ships.");
 
 export const planDocument = document('plan', {
@@ -69,6 +73,7 @@ export const planDocument = document('plan', {
   own,
   unresolved,
   unknownStatus,
+  shared,
   agents,
   visibility: visibility.describe("Who can read the repository, as the `ontrack` key of its package.json declares it; null when undeclared."),
   pending,
