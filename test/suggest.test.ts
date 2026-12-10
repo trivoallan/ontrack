@@ -5,6 +5,7 @@ import path from 'node:path';
 import { main } from '../src/cli.ts';
 import { documents, schemaOf } from '../src/documents.ts';
 import { formatSuggest, NO_RULES, suggestInputs, visibilityRequest } from '../src/suggest.ts';
+import { EXIT_NOTE } from '../src/instructions.ts';
 import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
 
 after(cleanup);
@@ -99,7 +100,7 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
   assert.match(stdout, /the highest number ever used in that directory, by a file there or one the git history shows deleted/);
   assert.match(stdout, /keys under a top-level key that no ADR in force uses/);
   assert.match(stdout, /an ADR with neither traits nor `instructions:` does not reach it/);
-  assert.ok(stdout.endsWith('Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.\n'));
+  assert.ok(stdout.endsWith(`Then run \`npx ontrack apply\` to update AGENTS.md: an ADR with neither traits nor \`instructions:\` does not reach it.\n\n${EXIT_NOTE}\n`));
 });
 
 test('suggest: the prompt matches the commands reference contract', () => {
@@ -178,4 +179,11 @@ test('suggest: the visibility paragraph matches the commands reference contract'
 test('suggest: the format paragraph matches the commands reference contract', () => {
   const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
   assert.ok(reference.includes(`  ~~~\n  ${NO_RULES}\n  ~~~`));
+});
+
+test('decide, review, suggest: the exit note matches each commands reference contract', () => {
+  for (const page of ['decide', 'review', 'suggest']) {
+    const reference = readFileSync(new URL(`../docs/commands/${page}.md`, import.meta.url), 'utf8');
+    assert.ok(reference.includes(`~~~\n${EXIT_NOTE}\n~~~`), page);
+  }
 });

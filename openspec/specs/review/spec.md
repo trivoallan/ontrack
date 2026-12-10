@@ -685,3 +685,10 @@ The prompt for one `proposed` ADR that declares a shared key SHALL hold, after i
 #### Scenario: One ADR shares forge.vendor
 - **WHEN** `ontrack review engineering/ADR-0011-forge` runs and `platform/ADR-0004-forge` also declares `forge.vendor`
 - **THEN** the prompt holds `` It shares trait keys with ADRs of another track: `forge.vendor` is also declared by `platform/ADR-0004-forge`. `` before its steps
+
+### Requirement: Exit code explained in the prompt
+The prompt SHALL end with a line saying that ontrack exits with `2` after printing it because there is a prompt to follow, not because it failed, in the text form and in the `prompt` of `--json`.
+
+#### Scenario: A prompt is printed
+- **WHEN** `ontrack review` prints a prompt
+- **THEN** its last line says that the exit code `2` means a prompt to follow, not an error

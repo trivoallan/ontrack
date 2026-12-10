@@ -28,6 +28,13 @@ tells an agent you ask to record a decision to run it.
 **Exit code.** Always `2`, because there is always a prompt to follow, as
 for `suggest`.
 
+Every prompt ends with a line, left out of the examples, that says so, so that
+an agent does not read `2` as a failure:
+
+~~~
+ontrack exits with `2` after printing this prompt: that means there is a prompt to follow, not an error.
+~~~
+
 ## `decide` prompt contract
 
 As for `suggest`, ontrack gives the agent only the ADRs here and those the

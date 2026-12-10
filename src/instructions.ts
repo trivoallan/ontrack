@@ -350,6 +350,16 @@ export function qualify(root: string, text: string): string {
   return existsSync(path.join(root, 'node_modules', '.bin', 'ontrack')) ? text : qualifyAlways(root, text);
 }
 
+/**
+ * The last line of the prompts of `decide`, `review` and `suggest`, which exit
+ * with `2` when they print one: an agent read that code as a failure
+ * (trivoallan/ontrack#331).
+ */
+export const EXIT_NOTE = 'ontrack exits with `2` after printing this prompt: that means there is a prompt to follow, not an error.';
+
+/** A prompt followed by EXIT_NOTE. */
+export const withExitNote = (prompt: string): string => `${prompt}\n${EXIT_NOTE}\n`;
+
 /** Tells the agent which command prepares a ruling, so it does not improvise one, and to check before pushing, while a failure is still cheap to fix. */
 export const REVIEW_HINT = 'When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output. Before pushing, run `npx ontrack check` and fix what it reports.';
 

@@ -29,6 +29,13 @@ when no ADR is new, `proposed` or revised: it then says so on standard error
 and prints nothing. `1` for an unknown or ambiguous name, a `rejected` ADR, or one
 already superseded.
 
+Every prompt ends with a line, left out of the examples, that says so, so that
+an agent does not read `2` as a failure:
+
+~~~
+ontrack exits with `2` after printing this prompt: that means there is a prompt to follow, not an error.
+~~~
+
 ## `review --json`
 
 The document follows the rules of [JSON output](json-output.md).
