@@ -33,7 +33,7 @@ the test file of the module named beside it.
 
 | Scenario | Checked by |
 | --- | --- |
-| The package declares two runtime dependencies, `yargs` and `zod`. | `dependencies` in [`package.json`](https://github.com/trivoallan/ontrack/blob/main/package.json) |
+| The package declares three runtime dependencies, `yargs`, `zod` and `yaml` (which `check` uses to parse the decided traits). | `dependencies` in [`package.json`](https://github.com/trivoallan/ontrack/blob/main/package.json) |
 | The package ships compiled code only, and nothing under `docs/` or `site/`. | `files` in [`package.json`](https://github.com/trivoallan/ontrack/blob/main/package.json); [docs-site, "Package content"](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/docs-site/spec.md#scenario-package-content) |
 | No command opens a network connection. | [plan, "Read-only and offline"](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/plan/spec.md#requirement-read-only-and-offline), [apply, "Same plan as plan"](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/apply/spec.md#requirement-same-plan-as-plan) |
 | The lowest supported Node runs the whole test suite. | the `node-22` job of [`test.yml`](https://github.com/trivoallan/ontrack/blob/main/.github/workflows/test.yml) |

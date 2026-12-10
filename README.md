@@ -2,6 +2,8 @@
 
 # ontrack
 
+[![ontrack](https://github.com/trivoallan/ontrack/actions/workflows/track-updates.yml/badge.svg)](https://github.com/trivoallan/ontrack/actions/workflows/track-updates.yml)
+
 ontrack imports shared conventions into a repository from **tracks**. The
 repository rules on each one, and its ruling is kept as an architecture
 decision record (ADR). A track is an npm dependency whose `package.json`

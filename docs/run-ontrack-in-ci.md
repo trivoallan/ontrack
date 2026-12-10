@@ -82,6 +82,26 @@ jobs:
 The job fails when the updated track has something new for the repository.
 It changes nothing: the checkout is discarded. The failed run is the notice.
 
+## 4. Show the drift in the README
+
+A failed weekly run is easy to miss. To show it where maintainers look, put
+the badge GitHub draws for that workflow in the README. With the workflow
+saved as `.github/workflows/track-updates.yml`:
+
+```markdown
+![ontrack](https://github.com/<owner>/<repo>/actions/workflows/track-updates.yml/badge.svg)
+```
+
+The badge reads `passing` while every convention of the track, as published,
+is ruled, whether accepted or rejected. It says nothing about whether the
+work follows them: that is `check`, which already fails on pull requests. It
+reads `failing` when the track has moved upstream, and also when the job
+itself errors, such as when the registry is down: open the run to tell which.
+
+Check the alias the weekly job updates against `devDependencies`. npm
+updates a name it does not know without a word, and the badge then stays
+`passing` whatever the track does.
+
 ## When a job fails
 
 | Job | It means | Do |

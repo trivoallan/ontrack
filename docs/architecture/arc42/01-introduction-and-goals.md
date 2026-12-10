@@ -39,7 +39,7 @@ The entry point and the exit codes every command shares are specified in
 | --- | --- | --- |
 | 1 | No silent overwrite of a ruled ADR | No ontrack command changes the content of an ADR the repository already holds, except the `revision:` line of an ADR named by `apply --confirm`. |
 | 2 | Repeatable imports | Running `ontrack apply` a second time on an unchanged repository writes no file and prints what `ontrack plan` prints. |
-| 3 | Few dependencies | The installed package has two runtime dependencies, `yargs` and `zod`, and no command makes a network call. |
+| 3 | Few dependencies | The installed package has three runtime dependencies, `yargs`, `zod` and `yaml`, and no command makes a network call. |
 
 [Quality Requirements](10-quality-requirements.md) turns each goal into
 scenarios.
