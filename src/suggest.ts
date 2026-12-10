@@ -56,6 +56,10 @@ export function visibilityRequest(undeclared: string[]): string {
   return `${subject} private, and this repository's package.json declares no visibility: until it does, \`npx ontrack plan\` cannot tell whether ${whose} ADRs become public here. Find out who can read this repository, from the forge for instance, and propose to the user, apart from the candidates and even when none is left, to declare it under the \`ontrack\` key of its package.json: \`"visibility": "public"\` or \`"visibility": "private"\`, with your evidence. Write it only when the user agrees, then run \`npx ontrack plan\`.`;
 }
 
+/** What the prompts that write a new ADR say when the repository holds none, so no rule says how to write it. */
+export const NO_RULES =
+  'With no ADR here, no rule says how this repository records a decision: until one does, name the file `ADR-NNNN-<slug>.md`, `<slug>` being the title in lowercase words joined by hyphens, and give it the frontmatter keys ontrack reads, described at https://trivoallan.github.io/ontrack/file-formats/the-frontmatter-of-an-adr/. A track can rule the format instead: https://trivoallan.github.io/ontrack/find-a-track/';
+
 /** The lists of ADRs here and to import, and what they mean when there is one, shared by `suggest` and `decide`. */
 export function adrLists(held: Adr[], fresh: NewAdr[]): string {
   const heldList =
@@ -68,9 +72,11 @@ export function adrLists(held: Adr[], fresh: NewAdr[]): string {
       : `Its tracks would import these ADRs:\n\n${fresh.map((a) => `- ${titled(a.path, a.title)}`).join('\n')}`;
   // With no ADR at all, the line on decisions they cover would name nothing.
   const covered = held.length === 0 && fresh.length === 0 ? '' : '\n\nA decision one of them covers is already recorded, or awaits a ruling: do not record it again.';
+  // With no ADR here, no rule says how to record one (trivoallan/ontrack#329).
+  const format = held.length === 0 ? `\n\n${NO_RULES}` : '';
   return `${heldList}
 
-${freshList}${covered}`;
+${freshList}${covered}${format}`;
 }
 
 /** The contract prompt of `suggest` (see docs/commands.md). */

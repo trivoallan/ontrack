@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { main } from '../src/cli.ts';
 import { documents, schemaOf } from '../src/documents.ts';
-import { formatSuggest, suggestInputs, visibilityRequest } from '../src/suggest.ts';
+import { formatSuggest, NO_RULES, suggestInputs, visibilityRequest } from '../src/suggest.ts';
 import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
 
 after(cleanup);
@@ -56,9 +56,20 @@ test('suggest: no package.json and no docs/adr/ still prints the prompt, with on
   assert.equal(r.stderr, '');
   assert.ok(r.stdout.includes('The repository holds no ADR.\n'));
   assert.ok(r.stdout.includes('Its tracks would import no ADR.\n'));
-  // No ADR at all: no line on the decisions they cover.
-  assert.ok(r.stdout.includes('Its tracks would import no ADR.\n\n1. '), r.stdout);
+  // No ADR at all: no line on the decisions they cover, and the format to use.
+  assert.ok(r.stdout.includes(`Its tracks would import no ADR.\n\n${NO_RULES}\n\n1. `), r.stdout);
   assert.doesNotMatch(r.stdout, /one of them covers/);
+});
+
+test('suggest: with no ADR here, the prompt gives the format ontrack reads; with one, it does not', () => {
+  assert.match(NO_RULES, /`ADR-NNNN-<slug>\.md`/);
+  assert.match(NO_RULES, /file-formats\/the-frontmatter-of-an-adr\//);
+  assert.match(NO_RULES, /find-a-track\//);
+  const fresh = [{ path: 'docs/adr/platform/ADR-0006-commits.md', title: 'Commits' }];
+  assert.ok(formatSuggest([], fresh).includes(`do not record it again.\n\n${NO_RULES}\n\n1. `));
+  const { held } = suggestInputs(makeTree({ 'docs/adr/local/ADR-0001-a.md': '---\nadr: ADR-0001\nstatus: proposed\n---\n\nBody.\n' }));
+  assert.equal(held.length, 1);
+  assert.ok(!formatSuggest(held, []).includes(NO_RULES));
 });
 
 test('suggest: one list empty keeps the line on the decisions covered', () => {
@@ -139,7 +150,7 @@ test('suggest: a private track and no declared visibility ask the agent to propo
   assert.ok(request.startsWith('The track `platform` declares itself private'));
   assert.match(request, /Write it only when the user agrees/);
   assert.match(request, /"visibility": "public"/);
-  assert.ok(r.stdout.includes(`do not record it again.\n\n${request}\n\n1. `), r.stdout);
+  assert.ok(r.stdout.includes(`do not record it again.\n\n${NO_RULES}\n\n${request}\n\n1. `), r.stdout);
 });
 
 test('suggest: no visibility request for a declared repository, or a track that is not private', async () => {
@@ -162,4 +173,9 @@ test('suggest --json: the prompt carries the visibility request', async () => {
 test('suggest: the visibility paragraph matches the commands reference contract', () => {
   const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
   assert.ok(reference.includes(`  ~~~\n  ${visibilityRequest(['platform'])}\n  ~~~`));
+});
+
+test('suggest: the format paragraph matches the commands reference contract', () => {
+  const reference = readFileSync(new URL('../docs/commands/suggest.md', import.meta.url), 'utf8');
+  assert.ok(reference.includes(`  ~~~\n  ${NO_RULES}\n  ~~~`));
 });
