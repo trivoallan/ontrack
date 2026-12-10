@@ -31,5 +31,5 @@
 
 - [x] 5.1 Build the site: internal links checked, no error, and the 9 entries in order
 - [x] 5.2 Open `/ontrack/commands/plan-all/` and `/ontrack/commands/review-sequence/` on the built site and land on their targets
-- [x] 5.3 `npm test`, `npm run typecheck` and `npx ontrack check`: the check of ADR-0037 now passes
+- [x] 5.3 `npm test`, `npm run typecheck` and `npx ontrack check`: the check of ADR-0038 now passes
 - [x] 5.4 `openspec validate commands-reference-redesign --strict`

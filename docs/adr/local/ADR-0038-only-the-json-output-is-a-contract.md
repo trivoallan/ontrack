@@ -1,5 +1,5 @@
 ---
-adr: ADR-0037
+adr: ADR-0038
 slug: only-the-json-output-is-a-contract
 title: Only the --json output is a contract
 status: accepted
