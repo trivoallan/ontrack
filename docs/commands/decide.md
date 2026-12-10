@@ -45,7 +45,7 @@ agent to:
 2. establish the decision from your request, and the alternative it rules out;
 3. stop when an ADR already decides it, and send you to `review`;
 4. start from what the repository does today, with its evidence;
-5. propose the traits that state the decision, and a check;
+5. propose the traits that state the decision, and a check that reads them from `ONTRACK_TRAITS`;
 6. present the proposal with the file name the new ADR would take, and wait
    for your agreement;
 7. write the ADR in `docs/adr/local/`, then run `apply`.

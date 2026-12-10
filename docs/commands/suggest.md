@@ -37,7 +37,7 @@ to:
 4. drop what an ADR in force already covers, and send what a `proposed` or
    new ADR covers to `review`;
 5. keep at most five candidates, each with a title, the alternative it rules
-   out, its traits and a check;
+   out, its traits and a check that reads them from `ONTRACK_TRAITS`;
 6. present them with the file name each would take, and ask which to record;
 7. write the ones you agree to in `docs/adr/local/`, then run `apply`.
 

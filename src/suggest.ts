@@ -31,7 +31,7 @@ export const writeAdr = (noRules: boolean): string =>
  */
 /** What a proposed check verifies, when the repository already fails it (#356). */
 export const CHECK_SCOPE =
-  'A check verifies the decision from now on: when files or history the repository already holds would fail it, say so with the proposal and let the user choose to fix them, narrow the check, or record none; never pin a commit hash in it.';
+  'A check verifies the decision from now on: when files or history the repository already holds would fail it, say so with the proposal and let the user choose to fix them, narrow the check, or record none; never pin a commit hash in it. A check reads the decided traits from `ONTRACK_TRAITS`, one JSON object, instead of repeating their values or parsing an ADR.';
 
 export const TRAIT_KEYS =
   'keys under a top-level key that no ADR in force uses; when the user names a track that decides the subject, the keys that track uses for it';
