@@ -69,7 +69,7 @@ jobs:
       - run: npm publish --provenance
 
   # The highlights of the release (ADR-0012, release_notes highlights; local
-  # ADR-0035): docs/releases/v<version>/highlights.md, landed before the tag,
+  # ADR-0036): docs/releases/v<version>/highlights.md, landed before the tag,
   # goes at the head of the GitHub release, above release-please's changelog.
   # It installs nothing and runs no package code.
   highlights:
