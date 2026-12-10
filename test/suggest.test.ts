@@ -217,3 +217,11 @@ test('suggest, decide: the format names the frontmatter keys inline, and an ADR 
     assert.match(text, /without one, `npx ontrack check` lists the ADR as unchecked, which is fine/);
   }
 });
+
+test('suggest, decide: a check verifies the decision from now on, and history that fails it goes to the user (#356)', () => {
+  for (const text of [formatSuggest([], []), formatDecide([], [])]) {
+    const step5 = text.split('\n').find((line) => line.startsWith('5. ')) ?? '';
+    assert.ok(step5.includes('A check verifies the decision from now on'));
+    assert.match(step5, /let the user choose to fix them, narrow the check, or record none; never pin a commit hash in it\./);
+  }
+});
