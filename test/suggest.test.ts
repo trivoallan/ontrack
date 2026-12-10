@@ -207,3 +207,10 @@ test('suggest: the slug has only the letters a to z, digits and hyphens, and the
   assert.match(NO_RULES, /accents dropped, with only the letters a to z, digits and hyphens/);
   assert.match(NO_RULES, /the context, the decision and the alternative it rules out, and its consequences/);
 });
+
+test('suggest, decide: the format names the frontmatter keys inline, and an ADR with no check is fine', () => {
+  assert.match(NO_RULES, /`check` \(one shell command on one line\) and `instructions` \(a list of sentences for coding agents\)/);
+  for (const text of [formatSuggest([], []), formatDecide([], [])]) {
+    assert.match(text, /without one, `npx ontrack check` lists the ADR as unchecked, which is fine/);
+  }
+});

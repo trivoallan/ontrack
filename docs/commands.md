@@ -26,7 +26,9 @@ is no `node_modules/.bin/ontrack`), they say `npx -p @trivoallan/ontrack ontrack
 instead: there, `npx ontrack` would download and run the unrelated `ontrack`
 package from the registry. The instructions block always says
 `npx -p @trivoallan/ontrack ontrack`, since agents read `AGENTS.md` in
-checkouts where nothing is installed yet.
+checkouts where nothing is installed yet. It ends its first paragraph with a
+sentence saying that the prompts may print the short form, which runs the
+same command.
 
 The page of each command says what it does and what it prints. The exact
 format of each output is a contract, on a page of its own when it is long:

@@ -266,6 +266,17 @@ export function formatOwn(own: { ref: string; title: string | null; status: stri
   ];
 }
 
+/**
+ * What `plan` adds to a bare "no track found", so that nothing to do reads as
+ * a state rather than a blank (trivoallan/ontrack#347): the count of the
+ * repository's own ADRs, and AGENTS.md when its block is up to date.
+ */
+export function formatSettled(own: number, agentsCurrent: boolean): string {
+  const lines = own === 0 ? [] : [`${OWN}: ${own} ADR${own === 1 ? '' : 's'} of this repository, nothing to change`];
+  if (agentsCurrent) lines.push('AGENTS.md: instructions block up to date');
+  return lines.map((l) => `${l}\n`).join('');
+}
+
 /** The lines on the ADRs ontrack ignores for their status (see docs/commands.md); none when there is none. */
 export function formatUnknownStatus(unknown: { ref: string; status: string | null }[]): string[] {
   if (unknown.length === 0) return [];

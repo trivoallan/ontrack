@@ -213,3 +213,10 @@ Instructions are text for coding agents. They SHALL be copied as written: never 
 #### Scenario: Instructions of a ruled ADR
 - **WHEN** `docs/adr/engineering/ADR-0002-localization.md` is `accepted` with decided traits and the frontmatter lines `instructions:`, `  - Write documentation in the language set by localization.language.documentation from the first draft.`
 - **THEN** its instructions are the single sentence `Write documentation in the language set by localization.language.documentation from the first draft.`
+
+### Requirement: Short form explained in the block
+Where the instructions block names the package, its first paragraph SHALL end with a sentence saying that the prompts ontrack prints, where the project installs it, say `npx ontrack`, which runs the same command.
+
+#### Scenario: A repository other than ontrack
+- **WHEN** `ontrack instructions` prints the block outside the ontrack repository
+- **THEN** every command names the package, and the first paragraph ends with that sentence

@@ -1,7 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { buildPlan, formatPlan, formatShared, hasPendingChanges, NO_TRACK_NEXT } from '../src/plan.ts';
+import { buildPlan, formatPlan, formatSettled, formatShared, hasPendingChanges, NO_TRACK_NEXT } from '../src/plan.ts';
 import { sharedTraitKeys } from '../src/instructions.ts';
 import type { Plan } from '../src/plan.ts';
 import { main } from '../src/cli.ts';
@@ -522,8 +522,20 @@ test('supersedes entries that all designate an ADR add nothing', async () => {
     'docs/adr/local/ADR-0002-new.md': decision('ADR-0002', 'ADR-0001, local/ADR-0001'),
   });
   const r = await plan(root);
-  assert.equal(r.stdout, 'no track found\n');
+  assert.equal(r.stdout, 'no track found\nlocal: 2 ADRs of this repository, nothing to change\n');
   assert.equal(r.code, 0);
+});
+
+test('no track, one ADR recorded and applied: plan says so instead of a bare line', async () => {
+  const root = makeTree({
+    'package.json': '{}',
+    'docs/adr/local/ADR-0001-a.md': '---\ntitle: A\nstatus: accepted\nsupersedes: []\ntraits:\n  a:\n    b: c\n---\n\nBody.\n',
+  });
+  await main(['apply'], { cwd: () => root, stdout: { write: () => {} }, stderr: { write: () => {} } });
+  const r = await plan(root);
+  assert.equal(r.stdout, 'no track found\nlocal: 1 ADR of this repository, nothing to change\nAGENTS.md: instructions block up to date\n');
+  assert.equal(r.code, 0);
+  assert.equal(formatSettled(0, false), '');
 });
 
 // --all: the repository's own ADRs, which no track ships

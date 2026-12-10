@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { main } from '../src/cli.ts';
+import { SHORT_FORM } from '../src/instructions.ts';
 import { formatApply, planActions } from '../src/apply.ts';
 import { buildPlan, formatPlan, NO_TRACK_NEXT } from '../src/plan.ts';
 import type { PlannedAdr, TrackPlan } from '../src/plan.ts';
@@ -101,7 +102,9 @@ test('AGENTS.md names the package even when the project installs ontrack: agents
   assert.match(r.stderr, /Run `npx ontrack review`/);
   const agents = read(root, 'AGENTS.md');
   for (const cmd of ['review [adr]', 'decide', 'check']) assert.ok(agents.includes(`run \`npx -p @trivoallan/ontrack ontrack ${cmd}\``));
-  assert.doesNotMatch(agents, /npx ontrack/);
+  // Every command is qualified; the short form appears only in the note that explains it.
+  assert.doesNotMatch(agents.replace(SHORT_FORM, ''), /npx ontrack/);
+  assert.ok(agents.includes(SHORT_FORM));
 });
 
 test('next step once nothing is proposed: the revised ADRs to rule again', async () => {
