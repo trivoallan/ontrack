@@ -7,50 +7,39 @@ import { Code } from '@astrojs/starlight/components';
 import output from '../../test/fixtures/apply/output.txt?raw';
 
 Brings the repository in line with what `plan` reports. It is the only
-command that writes. It never commits, and it never touches an ADR you
-already decided on, except for its `check:` line.
+command that writes. It never commits, and in an ADR you already ruled on it
+only touches the `check:` and `instructions:` lines, which belong to the track.
 
 ```bash
-npx -p @trivoallan/ontrack ontrack apply --dry-run          # print what apply would do, write nothing
-npx -p @trivoallan/ontrack ontrack apply                    # import new ADRs, move flat files
-npx -p @trivoallan/ontrack ontrack apply --prune            # also delete ADRs the track no longer ships
-npx -p @trivoallan/ontrack ontrack apply --confirm ADR-0003 # declare an undetermined ruling still holds
-npx -p @trivoallan/ontrack ontrack apply --confirm all      # same, for every undetermined ADR
+npx -p @trivoallan/ontrack ontrack apply --dry-run   # print what apply would do, write nothing
+npx -p @trivoallan/ontrack ontrack apply
 ```
 
 | Option | Effect |
 | --- | --- |
 | `--dry-run` | Print what `apply` would do, write nothing |
 | `--prune` | Also delete ADRs the track no longer ships |
-| `--confirm <name>` | Declare that an `undetermined` ruling still holds; `--confirm all` for every one. Without a name, it is a usage error, with `1` |
+| `--confirm <name>` | Declare that an `undetermined` ruling still holds; `--confirm all` for every one |
 
 What it does, per track:
 
 | Action | When | Effect |
 | --- | --- | --- |
-| `renamed` | A `rename:` line | The old folder moved, as a whole and first, to `docs/adr/<alias>/` (`git mv` in a git repository, a plain rename otherwise); its files are unchanged |
+| `renamed` | A `rename:` line | The old folder moves, first and as a whole, to `docs/adr/<alias>/` |
 | `imported` | A `new` ADR | Copied, byte for byte, into `docs/adr/<alias>/` |
-| `moved` | A flat-layout file | Moved from `docs/adr/` to `docs/adr/<alias>/`, or to `docs/adr/local/` for one of your own ADRs, under a `local:` line (`git mv` in a git repository, a plain rename otherwise) |
+| `moved` | A flat-layout file | Moved to `docs/adr/<alias>/`, or to `docs/adr/local/` for your own ADRs |
 | `pruned` | A `removed` ADR, with `--prune` | Deleted |
-| `confirmed` | An `undetermined` ADR, with `--confirm` | Gets the upstream `revision:`; nothing else changes |
-| `synced` | A `check` or `instructions` ADR | Gets the track's `check:` line and `instructions:` lines, set, replaced or removed; nothing else changes. It needs no option |
+| `confirmed` | An `undetermined` ADR, with `--confirm` | Gets the upstream `revision:` |
+| `synced` | A `check` or `instructions` ADR | Gets the track's `check:` and `instructions:` lines |
 
-The `check:` line and the `instructions:` lines of an imported ADR belong to
-its track: to run a different check or give other instructions, supersede
-the ADR with one of your own. New instructions are inserted after the
-`check:` line, or after `revision:` when there is none.
+In a git repository, moves use `git mv`. A `revised` or `unreadable` ADR is
+never written to: a person rules again, with [`ontrack review`](review.md). To
+run another check or give other instructions than the track's, supersede the
+ADR with one of your own.
 
-A `revised` or `unreadable` ADR is never written to or deleted (only moved by
-a migration): a person must rule again. For a `revised` one,
-[`ontrack review`](review.md) prints the prompt that asks a coding
-agent to do it with you.
-
-`apply` also writes the [instructions block](../file-formats/the-instructions-block-in-agentsmd.md) of
-`AGENTS.md`. Every check runs before the first write, so an error never
-leaves a half-applied repository.
-
-It prints one block per track, one line per action, the links to update,
-then what remains to rule, as `plan` would print it. Under `--dry-run`:
+`apply` also writes the [instructions block](../file-formats/the-instructions-block-in-agentsmd.md)
+of `AGENTS.md`. Every check runs before the first write, so an error never
+leaves a half-applied repository. Under `--dry-run`:
 
 <Code code={output} lang="text" />
 
