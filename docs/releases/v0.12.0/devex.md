@@ -98,13 +98,12 @@ Where it went astray:
    `revised`, not `carried`, and says nothing of why. Quoting the whole line
    makes it `carried`.
 
-The agent journey was not replayed again.
+The agent journey was not replayed again. #382, merged after this replay, changed `src/` for item 6.
 
 ## Findings
 
-1. Moved to #381: the empty-repository prompt gives the frontmatter's
-   keys and shape inline since 0.11.0 (#336), but not how to quote a
-   `check:` line, which item 6 shows matters.
+1. Fixed in #382, before the tag: step 5 of `decide` and `suggest` now
+   says to write `check:` as valid YAML, quoting a value that holds `: `.
 2. None: step 5 already says to choose a top-level key that no ADR in
    force uses (#354, 0.11.0), and `commits` follows it.
 3. Fixed in #370, before the tag: step 5 of `decide` and `suggest` now
@@ -113,5 +112,6 @@ The agent journey was not replayed again.
    check, and the run was told to assume the user agrees.
 5. None: a check verifies what the repository holds, and the ADR says so
    in its consequences.
-6. Moved to #381: `plan` should say when an ADR's frontmatter is not valid
-   YAML, and the prompts should say to quote `check:`.
+6. Fixed in #382, before the tag: under an accepted `revised` ADR, `plan`
+   prints a `! ` line for a copy that is not valid YAML, and the `review`
+   prompts ask to fix the repository's copy first.
