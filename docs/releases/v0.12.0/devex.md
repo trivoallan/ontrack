@@ -67,14 +67,51 @@ Where it hesitated or went astray:
 5. The check verifies the configuration, not that commitlint runs. It said so
    in the ADR's consequences.
 
+## Since the replay
+
+Replayed again on 12 December 2026 with the package packed from `main` at
+`d4134ec`, the adopter journey only. Since `eda2652`, `src/` changed in the
+prompts of `decide` and `suggest` (#370) and in revisions (#377).
+
+`npx ontrack decide` now ends step 5 with "A check reads the decided traits
+from `ONTRACK_TRAITS`, one JSON object, instead of repeating their values or
+parsing an ADR."
+
+A carried revision, with a local track installed from `file:`, one ADR
+accepted with `commits.tool` and `commits.scopes`, then revision 2 changing
+only an instruction:
+
+- `plan` prints `platform: 1 carried` with the instruction moved, and exits
+  `2`. `--json plan` gives `"category": "carried"`.
+- `review` prints that nothing is to review, lists the ADR as carried over,
+  and exits `0`.
+- `apply` writes `revision: 2` and the new instruction, keeps `accepted` and
+  the traits, and updates `AGENTS.md`. `plan` then exits `0`, and `check`
+  still passes.
+
+Where it went astray:
+
+6. With the check line written unquoted, as above:
+   `check: node -e '...; process.exit(t.commits?.tool ? 0 : 1)'`, the
+   frontmatter is not valid YAML (`: ` inside a plain scalar). `check` and
+   `apply` still read the line and pass, but `plan` shows the ADR as
+   `revised`, not `carried`, and says nothing of why. Quoting the whole line
+   makes it `carried`.
+
+The agent journey was not replayed again. #382, merged after this replay, changed `src/` for item 6.
+
 ## Findings
 
-To be filled in by the maintainer: for each item above, fixed in a pull
-request, moved to an issue, or none.
-
-1.
-2.
+1. Fixed in #382, before the tag: step 5 of `decide` and `suggest` now
+   says to write `check:` as valid YAML, quoting a value that holds `: `.
+2. None: step 5 already says to choose a top-level key that no ADR in
+   force uses (#354, 0.11.0), and `commits` follows it.
 3. Fixed in #370, before the tag: step 5 of `decide` and `suggest` now
    says a check reads the decided traits from `ONTRACK_TRAITS`.
-4.
-5.
+4. None: the prompt lets the user choose to fix, narrow or record no
+   check, and the run was told to assume the user agrees.
+5. None: a check verifies what the repository holds, and the ADR says so
+   in its consequences.
+6. Fixed in #382, before the tag: under an accepted `revised` ADR, `plan`
+   prints a `! ` line for a copy that is not valid YAML, and the `review`
+   prompts ask to fix the repository's copy first.
