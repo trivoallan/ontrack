@@ -765,3 +765,19 @@ test('one ADR: a shared key is named before the steps; an ADR that shares none i
   const plain = await review(root, 'platform/ADR-0005-observability');
   assert.equal(plain.stdout, canonical(withExitNote(formatReview(selectAdr(root, 'platform/ADR-0005-observability')))));
 });
+
+// "Frontmatter that is not valid YAML" (trivoallan/ontrack#381)
+
+test('invalid YAML: the revision prompts say which copy kept the ruling from carrying over', () => {
+  const unquoted = adr('Tests', 'status: accepted', 'revision: 1', "check: node -e 'process.exit(t.tests ? 0 : 1)'", 'traits:', '  tests:', '    coverage_target: 95');
+  const root = stale({ [TESTS]: unquoted });
+  writeFileSync(path.join(root, 'node_modules/trivoallan/adr/ADR-0007-tests.md'), keyed('proposed', 2));
+  const tests = revisedAdrs(root).find((r) => r.adr.path === TESTS);
+  assert.ok(tests);
+  const error = 'Nested mappings are not allowed in compact mappings';
+  assert.ok(formatRevision(tests).includes(`since \`${TESTS}\` is not valid YAML (${error} (line `), formatRevision(tests));
+  assert.ok(formatRevision(tests).includes('often a `check:` value to quote, and run `npx ontrack review` again'));
+  const prompt = formatRevisions(revisedAdrs(root));
+  assert.ok(prompt.includes(`these copies are not valid YAML:\n\n- \`${TESTS}\`: ${error} (line `), prompt);
+  assert.ok(!formatRevisions(revisedAdrs(stale())).includes('not valid YAML'));
+});

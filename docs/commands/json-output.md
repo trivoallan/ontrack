@@ -62,6 +62,7 @@ npx -p @trivoallan/ontrack ontrack --json plan
 | `revision` | `{ "from", "to" }` for a `revised`, `carried` or `undetermined` ADR, each a number or `null`; else `null` |
 | `check` | `{ "from", "to" }` for a `check` ADR, or a `carried` one whose line differs: the line of your copy and the line of the track, each `null` when absent; else `null` |
 | `instructions` | `{ "from", "to" }` for a `check`, `instructions`, `revised` or `carried` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
+| `invalidYaml` | For an `accepted` `revised` ADR, the copies whose frontmatter is not valid YAML, each `{ "path", "error" }`: the copy from the project root and the parser's message. Empty otherwise |
 
 ## An ADR of the repository
 

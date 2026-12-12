@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readRevision, compareRevision, readTitle, setRevision } from '../src/revision.ts';
 import { instructionTexts, readCheckLine, readInstructionLines, readInstructions, setInstructionLines } from '../src/revision.ts';
-import { revisionNotes, sameTraitKeys } from '../src/revision.ts';
+import { revisionNotes, sameTraitKeys, yamlError } from '../src/revision.ts';
 
 const adr = (...frontmatter: string[]) => ['---', ...frontmatter, '---', '', '# Title', ''].join('\n');
 
@@ -289,4 +289,13 @@ test('same trait keys: none without a trait key in the track, a removed block, o
   assert.equal(sameTraitKeys(traits('accepted', 'traits:', '  review:', '    by: maintainer'), 'no frontmatter'), false);
   assert.equal(sameTraitKeys(traits('accepted', 'traits: [unclosed'), track), false);
   assert.equal(sameTraitKeys(['---', '- a list', '---', ''].join('\n'), track), false);
+});
+
+// "Frontmatter that is not valid YAML" (trivoallan/ontrack#381)
+
+test('yamlError: the parser message, with the line and column in the file; null when valid or unreadable', () => {
+  const check = "check: node -e 'const t = JSON.parse(process.env.ONTRACK_TRAITS); process.exit(t.commits?.tool ? 0 : 1)'";
+  assert.equal(yamlError(['---', 'status: accepted', check, '---', ''].join('\n')), 'Nested mappings are not allowed in compact mappings (line 3, column 8)');
+  assert.equal(yamlError(['---', 'status: accepted', `check: "${check.slice(7)}"`, '---', ''].join('\n')), null);
+  assert.equal(yamlError('no frontmatter'), null);
 });

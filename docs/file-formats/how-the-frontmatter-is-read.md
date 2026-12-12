@@ -5,8 +5,11 @@ description: How ontrack reads the frontmatter of an ADR, and which keys belong 
 
 Part of [File formats](../file-formats.md).
 
-ontrack does not use a YAML parser. It reads the frontmatter line by line,
-which sets a few rules a YAML parser would not.
+ontrack reads the frontmatter line by line, which sets a few rules a YAML
+parser would not. Only `plan` also parses it as YAML, to compare the trait
+keys of a revised ADR: keep the frontmatter valid YAML, and quote a `check:`
+value that holds `: `, such as `check: "node -e '…'"`. Otherwise `plan`
+reports the copy and asks to rule the ADR again.
 
 - The file starts with a `---` line, and the frontmatter ends at the next
   one.

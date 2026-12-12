@@ -38,6 +38,17 @@ after `- ` and the one that comes after `+ `:
 
 <Code code={syncLines} lang="text" />
 
+Under a `revised` line whose ruling is `accepted`, a `! ` line names each copy
+whose frontmatter is not valid YAML, with the parser's message: ontrack could
+not compare its trait keys, so the ruling is not carried over. The usual
+cause is an unquoted `check:` value that holds `: `. Fix your copy and run
+`plan` again.
+
+```text
+  revised       ADR-0006-commits (revision 1 → 2)
+    ! docs/adr/engineering/ADR-0006-commits.md: not valid YAML, trait keys not compared: Nested mappings are not allowed in compact mappings (line 4, column 8)
+```
+
 After the tracks, `plan` also reports your own ADRs to move to
 `docs/adr/local/`, the `supersedes:` entries that designate no ADR, the ADRs
 whose status it does not recognize, the trait keys that ADRs of two tracks

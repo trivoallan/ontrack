@@ -211,6 +211,25 @@ export function compareRevision(importedText: string, upstreamText: string): Com
 type Mapping = Record<string, unknown>;
 const isMapping = (v: unknown): v is Mapping => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/**
+ * Why the frontmatter is not valid YAML: the parser's message, with the
+ * line and column in the file. null when it parses, or when there is no
+ * readable frontmatter (`plan` reports that as `unreadable`).
+ */
+export function yamlError(text: string): string | null {
+  const fm = frontmatter(text);
+  if (fm === null) return null;
+  try {
+    parse(fm.join('\n'));
+    return null;
+  } catch (err) {
+    const { message, linePos } = err as Error & { linePos?: { line: number; col: number }[] };
+    const head = message.split('\n')[0].replace(/ at line \d+, column \d+:?$/, '');
+    // The parser counts from the line after the opening fence.
+    return linePos ? `${head} (line ${linePos[0].line + 1}, column ${linePos[0].col})` : head;
+  }
+}
+
 // The `traits:` value of the frontmatter, parsed as YAML: {} when absent or
 // empty; undefined when the frontmatter is unreadable or not a YAML mapping.
 function traitsOf(text: string): unknown {

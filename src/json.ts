@@ -33,6 +33,7 @@ const plannedJson = (adr: PlannedAdr): PlannedJson => ({
   revision: adr.category === 'revised' || adr.category === 'carried' || adr.category === 'undetermined' ? { from: adr.from ?? null, to: adr.to ?? null } : null,
   check: adr.check ?? null,
   instructions: adr.instructions ? { from: instructionTexts(adr.instructions.from), to: instructionTexts(adr.instructions.to) } : null,
+  invalidYaml: adr.invalidYaml ?? [],
 });
 
 /** The tracks of a plan: every ADR, the unchanged ones too, as `plan --all` lists them. */
