@@ -148,13 +148,14 @@ claude plugin install arc42-toolkit@ontrack-tools --scope project
 
 Updating a plugin means changing its `sha` in a pull request.
 
-The OpenSpec skills and commands in `.claude/skills/` and `.claude/commands/`
-are committed as [OpenSpec](https://github.com/Fission-AI/OpenSpec) 1.13.1
-generates them. To update them, regenerate with the new version and commit
-the result:
+The OpenSpec skills are committed as the [OpenSpec](https://github.com/Fission-AI/OpenSpec)
+version locked in `package-lock.json` generates them: one copy in
+`.agents/skills/`, linked from `.claude/skills/`. `openspec/config.yaml`
+keeps them in the repository (`skillsScope: project`). After an OpenSpec
+bump, regenerate them and commit the result:
 
 ```bash
-npx @fission-ai/openspec@<version> update
+npx --no-install openspec update
 ```
 
 ### Documentation site
