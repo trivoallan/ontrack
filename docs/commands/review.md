@@ -31,7 +31,9 @@ must name exactly one ADR.
 
 The prompt to rule the revised ADRs again lists apart the `carried` ones,
 whose ruling `apply` carries over: the agent rules them again only when you
-ask.
+ask. When a revised ADR could not be carried over because a copy's frontmatter
+is not valid YAML, the prompt names that copy and the parser's message, and
+asks to fix your copy and run `review` again before ruling.
 
 **Exit code.** `2` when it prints a prompt, because a ruling is pending. `0`
 when no ADR is new, `proposed` or revised: it then says so on standard error,

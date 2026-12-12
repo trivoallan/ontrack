@@ -8,7 +8,7 @@ import path from 'node:path';
 import { qualify, readAdrs, supersededBy } from './instructions.ts';
 import type { Adr, SharedKey } from './instructions.ts';
 import { buildPlan } from './plan.ts';
-import type { Plan } from './plan.ts';
+import type { InvalidYaml, Plan } from './plan.ts';
 import { OntrackError } from './errors.ts';
 import { revisionNotes } from './revision.ts';
 
@@ -112,9 +112,10 @@ ${adrs.map(({ path: file, title }) => `   - \`${file}\`${title ? ` (${title})` :
 
 /**
  * A ruled ADR whose track ships a later revision of the convention. `notes`
- * holds what the track's copy says changed at each revision after `from`.
+ * holds what the track's copy says changed at each revision after `from`;
+ * `invalidYaml`, the copies whose trait keys `plan` could not compare.
  */
-export type Revised = { adr: Adr; track: string; from: number; to: number; notes: ReturnType<typeof revisionNotes> };
+export type Revised = { adr: Adr; track: string; from: number; to: number; notes: ReturnType<typeof revisionNotes>; invalidYaml?: InvalidYaml[] };
 
 /**
  * The ruled ADRs whose track has revised the convention, in reference order:
@@ -134,7 +135,8 @@ export function revisedAdrs(root: string, plan: Plan = tracksPlan(root), categor
         const file = path.join(track.adrDir, planned.name);
         const copy = path.relative(root, file).split(path.sep).join('/');
         const [from, to] = [planned.from as number, planned.to as number];
-        return [{ adr, track: copy, from, to, notes: revisionNotes(readFileSync(file, 'utf8'), from, to) }];
+        const notes = revisionNotes(readFileSync(file, 'utf8'), from, to);
+        return [{ adr, track: copy, from, to, notes, ...(planned.invalidYaml ? { invalidYaml: planned.invalidYaml } : {}) }];
       }),
     )
     .sort((a, b) => a.adr.ref.localeCompare(b.adr.ref));
@@ -210,14 +212,21 @@ ${STEPS}
 ${TRACKING}`;
 }
 
+// Why a revised ADR was not carried over when its trait keys could not be
+// read: fixing the repository's copy may make the ruling again needless.
+const invalidYamlNote = (invalid: InvalidYaml[] = []) =>
+  invalid.length === 0
+    ? ''
+    : `ontrack could not compare its trait keys with the track's, since ${invalid.map(({ path: file, error }) => `\`${file}\` is not valid YAML (${error})`).join(' and ')}. Before ruling again, fix the repository's copy when it is at fault, often a \`check:\` value to quote, and run \`npx ontrack review\` again: the ruling may then carry over. A track's copy at fault is the track's to fix.\n\n`;
+
 /** The contract prompt to rule one revised ADR again (see docs/commands.md). */
-export function formatRevision({ adr, track, from, to, notes }: Revised): string {
+export function formatRevision({ adr, track, from, to, notes, invalidYaml }: Revised): string {
   const changes = notes.map(({ revision, note }) => `- Revision ${revision}: ${note ?? "the track's copy does not say; read it in full."}`);
   return `Rule again one architecture decision record of this repository: ${named(adr)}.
 
 Its track has revised the convention: this repository ruled on revision ${from}, and \`${track}\` asks revision ${to}. The ruling stands until it is taken again. Propose the new ruling; the user decides. Where the track's copy itself says how to rule, it prevails over this prompt.
 
-What changed in the convention, as the track's copy lists it:
+${invalidYamlNote(invalidYaml)}What changed in the convention, as the track's copy lists it:
 
 ${changes.join('\n')}
 
@@ -243,12 +252,25 @@ export function formatCarried(carried: Revised[]): string {
     .join('')}`;
 }
 
+// The revised ADRs whose trait keys could not be read, under the list.
+const invalidYamlList = (revised: Revised[]) => {
+  const invalid = revised.flatMap((r) => r.invalidYaml ?? []);
+  return invalid.length === 0
+    ? ''
+    : `\nontrack could not compare trait keys for some of them, since these copies are not valid YAML:
+
+${invalid.map(({ path: file, error }) => `- \`${file}\`: ${error}`).join('\n')}
+
+Before ruling again, fix those of the repository when they are at fault, often a \`check:\` value to quote, and run \`npx ontrack review\` again: their ruling may then carry over. A track's copy at fault is the track's to fix.
+`;
+};
+
 /** The contract prompt for every revised ADR, ruled again one at a time (see docs/commands.md). */
 export function formatRevisions(revised: Revised[], carried: Revised[] = []): string {
   return `Rule again the architecture decision records of this repository whose track has revised the convention, one at a time, in this order:
 
 ${revised.map(({ adr, track, from, to }) => `- ${named(adr)}, ruled on revision ${from}: \`${track}\` asks revision ${to}`).join('\n')}
-
+${invalidYamlList(revised)}
 Each holds a ruling of this repository; the file named after it is its track's copy. The ruling stands until it is taken again. Propose the new ruling; the user decides. Where a track's copy itself says how to rule, it prevails over this prompt.
 
 For each ADR, in turn:

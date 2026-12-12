@@ -139,6 +139,27 @@
                     }
                   ],
                   "description": "Set for a `check`, `instructions`, `revised` or `carried` ADR whose instructions differ: those of the repository's copy, and the track's."
+                },
+                "invalidYaml": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "The copy, from the project root."
+                      },
+                      "error": {
+                        "type": "string",
+                        "description": "The YAML parser's message, with the line and column in the file."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "error"
+                    ]
+                  },
+                  "description": "For an accepted `revised` ADR, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise."
                 }
               },
               "required": [
@@ -148,7 +169,8 @@
                 "status",
                 "revision",
                 "check",
-                "instructions"
+                "instructions",
+                "invalidYaml"
               ]
             },
             "description": "Every ADR of the track, the unchanged ones too."

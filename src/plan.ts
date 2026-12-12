@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { compareRevision, instructionTexts, readCheckLine, readInstructionLines, readRevision, readStatus, readTitle, sameTraitKeys } from './revision.ts';
+import { compareRevision, instructionTexts, readCheckLine, readInstructionLines, readRevision, readStatus, readTitle, sameTraitKeys, yamlError } from './revision.ts';
 import type { Comparison } from './revision.ts';
 import { discoverTracks } from './tracks.ts';
 import type { Track } from './tracks.ts';
@@ -30,10 +30,13 @@ export type Category = 'revised' | 'carried' | 'new' | 'removed' | 'undetermined
 export type CheckChange = { from: string | null; to: string | null };
 /** The `instructions:` lines of the local copy (`from`) and of the track (`to`), as written; null when absent. */
 export type InstructionsChange = { from: string[] | null; to: string[] | null };
+/** A copy whose frontmatter is not valid YAML: its path from the project root, and the parser's message. */
+export type InvalidYaml = { path: string; error: string };
 /**
  * `from` is set when revised or carried, `to` when revised, carried or undetermined, `check`
  * when the check lines differ (for an up-to-date or a carried copy), `instructions` when the
- * instructions lines differ (for an up-to-date, a revised or a carried copy).
+ * instructions lines differ (for an up-to-date, a revised or a carried copy), `invalidYaml`
+ * when an accepted revised copy cannot be carried over because a frontmatter is not valid YAML.
  * `status` is the status of the repository's copy: set when there is one, null when it states none.
  */
 export type PlannedAdr = {
@@ -44,6 +47,7 @@ export type PlannedAdr = {
   to?: number | null;
   check?: CheckChange;
   instructions?: InstructionsChange;
+  invalidYaml?: InvalidYaml[];
   status?: string | null;
 };
 /**
@@ -109,10 +113,23 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     // An accepted ruling whose trait keys the revision leaves as they were
     // is carried over: `apply` moves its revision, check and instructions,
     // as it does for an up-to-date copy, and the ruling stays.
-    if (adr.category === 'revised' && adr.status === 'accepted' && sameTraitKeys(local, upstream)) {
-      adr.category = 'carried';
-      const check = { from: readCheckLine(local), to: readCheckLine(upstream) };
-      if (check.from !== check.to) adr.check = check;
+    if (adr.category === 'revised' && adr.status === 'accepted') {
+      if (sameTraitKeys(local, upstream)) {
+        adr.category = 'carried';
+        const check = { from: readCheckLine(local), to: readCheckLine(upstream) };
+        if (check.from !== check.to) adr.check = check;
+      } else {
+        // Keys that cannot be read are not compared: say why, rather than
+        // ask for a ruling with no reason (trivoallan/ontrack#381).
+        const invalid = [
+          { file: localPath, text: local },
+          { file: path.join(track.adrDir, file), text: upstream },
+        ].flatMap(({ file, text }) => {
+          const error = yamlError(text);
+          return error === null ? [] : [{ path: path.relative(root, file).split(path.sep).join('/'), error }];
+        });
+        if (invalid.length > 0) adr.invalidYaml = invalid;
+      }
     }
     if (adr.category === 'unchanged') {
       // The check line and the instructions follow the track; the ruling
@@ -234,6 +251,10 @@ export const changeLines = (adr: PlannedAdr): string[] => [
     : []),
 ];
 
+/** The `! ` lines under a `revised` ADR whose trait keys could not be compared, one per copy that is not valid YAML. */
+export const invalidYamlLines = (adr: PlannedAdr): string[] =>
+  (adr.invalidYaml ?? []).map(({ path: file, error }) => `    ! ${file}: not valid YAML, trait keys not compared: ${error}`);
+
 /**
  * The contract output (see docs/commands.md). With `all`, the unchanged ADRs
  * get a line too and every ADR line carries the repository's status. With
@@ -253,7 +274,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
       if (adr.category === 'unchanged' && !all) continue;
       const revision = adr.category === 'revised' || adr.category === 'carried' ? ` (revision ${adr.from} → ${adr.to})` : '';
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
-      lines.push(row(adr.category, status + label(adr) + revision), ...changeLines(adr));
+      lines.push(row(adr.category, status + label(adr) + revision), ...changeLines(adr), ...invalidYamlLines(adr));
     }
 
     if (track.rename) lines.push(`rename: ${rel(track.rename)} → ${rel(track.namespace)}`);

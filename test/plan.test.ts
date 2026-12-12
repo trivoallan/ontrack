@@ -850,6 +850,34 @@ test('carried output: the line, its - and + lines; exit 0 alone, 2 with a check 
 test('plan --json: a carried ADR with its revisions', async () => {
   const r = await plan(withAgents(one(ruled(), shipped(2))), '--json');
   const document = JSON.parse(r.stdout);
-  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null });
+  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null, invalidYaml: [] });
   assert.equal(document.pending, false);
+});
+
+// "Frontmatter that is not valid YAML" (trivoallan/ontrack#381)
+
+const UNQUOTED = "check: node -e 'process.exit(t.commits?.tool ? 0 : 1)'";
+
+test('invalid YAML: a revised ADR says which copy cannot be read, and why; a carried or valid one says nothing', async () => {
+  const [adr] = buildPlan(one(ruled(UNQUOTED), shipped(2, UNQUOTED)))[0].adrs;
+  assert.equal(adr.category, 'revised');
+  const error = 'Nested mappings are not allowed in compact mappings (line 4, column 8)';
+  assert.deepEqual(adr.invalidYaml, [
+    { path: 'docs/adr/trivoallan/ADR-0006-commits.md', error },
+    { path: 'node_modules/trivoallan/adr/ADR-0006-commits.md', error },
+  ]);
+  // Quoted, the same check carries the ruling over.
+  const quoted = `check: "${UNQUOTED.slice(7)}"`;
+  assert.equal(buildPlan(one(ruled(quoted), shipped(2, quoted)))[0].adrs[0].category, 'carried');
+  // A revision that moves a key, with valid YAML, gives no reason to add.
+  assert.equal(buildPlan(one(ruled(), moved(2)))[0].adrs[0].invalidYaml, undefined);
+  const root = withAgents(one(ruled(UNQUOTED), shipped(2)));
+  const r = await plan(root);
+  assert.ok(
+    r.stdout.startsWith(`trivoallan: 1 revised, 0 unchanged\n  revised       ADR-0006-commits (revision 1 → 2)\n    ! docs/adr/trivoallan/ADR-0006-commits.md: not valid YAML, trait keys not compared: ${error}\n`),
+    r.stdout,
+  );
+  assert.equal(r.code, 2);
+  const document = JSON.parse((await plan(root, '--json')).stdout);
+  assert.deepEqual(document.tracks[0].adrs[0].invalidYaml, [{ path: 'docs/adr/trivoallan/ADR-0006-commits.md', error }]);
 });
