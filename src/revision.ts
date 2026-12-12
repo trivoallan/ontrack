@@ -3,6 +3,7 @@
 // values the scanner finds are parsed with the `adrFrontmatter` model.
 
 import type { z } from 'zod';
+import { parse } from 'yaml';
 import { adrFrontmatter } from './schemas.ts';
 import { OntrackError } from './errors.ts';
 
@@ -205,6 +206,44 @@ export function compareRevision(importedText: string, upstreamText: string): Com
   // 0 is the "never compared" flag, not a number.
   if (!imported || upstream === null) return 'undetermined';
   return imported < upstream ? 'stale' : 'up-to-date';
+}
+
+type Mapping = Record<string, unknown>;
+const isMapping = (v: unknown): v is Mapping => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+// The `traits:` value of the frontmatter, parsed as YAML: {} when absent or
+// empty; undefined when the frontmatter is unreadable or not a YAML mapping.
+function traitsOf(text: string): unknown {
+  const fm = frontmatter(text);
+  if (fm === null) return undefined;
+  let doc: unknown;
+  try {
+    doc = parse(fm.join('\n'));
+  } catch {
+    return undefined;
+  }
+  return isMapping(doc) ? (doc.traits ?? {}) : undefined;
+}
+
+// Whether `ruled` has the keys of `track`: the same keys in every mapping
+// the track declares, whatever the repository wrote under a leaf.
+function sameKeys(track: unknown, ruled: unknown): boolean {
+  if (!isMapping(track)) return true;
+  if (!isMapping(ruled)) return false;
+  const keys = Object.keys(track);
+  return keys.length === Object.keys(ruled).length && keys.every((k) => Object.hasOwn(ruled, k) && sameKeys(track[k], ruled[k]));
+}
+
+/**
+ * Whether the ruled copy holds the trait keys of the track's copy: no key
+ * added, removed or renamed, at any depth. Values never count: the track's
+ * are empty, the repository's are its ruling. False when the track's copy
+ * declares no trait key, since the keys then say nothing of what moved, and
+ * when either frontmatter cannot be read as YAML.
+ */
+export function sameTraitKeys(ruledText: string, trackText: string): boolean {
+  const [ruled, track] = [traitsOf(ruledText), traitsOf(trackText)];
+  return ruled !== undefined && isMapping(track) && Object.keys(track).length > 0 && sameKeys(track, ruled);
 }
 
 const REVISION_ITEM = /^[-*] Revision (\d+):\s*(.*?)\s*$/;

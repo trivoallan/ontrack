@@ -19,7 +19,7 @@ claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0001)"  # an accepted on
 | None | Sort the `proposed` ADRs, then rule them one at a time, in the order you agree; skip one or stop at any time |
 | A `proposed` ADR | Rule that ADR alone |
 | None, once no ADR is new or `proposed`, and ADRs the track revised | Rule them again, one at a time |
-| A revised ADR | Rule that ADR again |
+| A revised ADR, `carried` ones included | Rule that ADR again |
 | An `accepted` ADR | Write a new ADR that supersedes it |
 
 [What the agent does during a review](../how-it-works/what-the-agent-does-during-a-review.md)
@@ -29,9 +29,13 @@ The argument is a reference (`trivoallan/ADR-0006-commits`), a file name
 without `.md` (`ADR-0006-commits`) or an `adr:` identifier (`ADR-0006`). It
 must name exactly one ADR.
 
+The prompt to rule the revised ADRs again lists apart the `carried` ones,
+whose ruling `apply` carries over: the agent rules them again only when you
+ask.
+
 **Exit code.** `2` when it prints a prompt, because a ruling is pending. `0`
-when no ADR is new, `proposed` or revised: it then says so on standard error
-and prints nothing. `1` for an unknown or ambiguous name, a `rejected` ADR, or one
+when no ADR is new, `proposed` or revised: it then says so on standard error,
+followed by the `carried` ADRs if any, and prints nothing. `1` for an unknown or ambiguous name, a `rejected` ADR, or one
 already superseded.
 
 Every prompt ends with a line, left out of the examples, that says so, so that

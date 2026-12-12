@@ -11,21 +11,25 @@ import { OntrackError } from './errors.ts';
 type ConfirmableAdr = PlannedAdr & { to: number };
 // An up-to-date ADR whose check line or instructions differ from its track's.
 type SyncableAdr = PlannedAdr;
+// A revised ADR whose ruling holds: the track's revision changes no trait key.
+type CarriedAdr = PlannedAdr & { to: number };
 type Target = { track: TrackPlan; to: string };
 export type Action =
   | (Target & { kind: 'renamed'; from: string })
   | (Target & { kind: 'imported'; adr: PlannedAdr; from: string })
   | (Target & { kind: 'moved'; file: string; from: string })
   | (Target & { kind: 'confirmed'; adr: ConfirmableAdr })
+  | (Target & { kind: 'carried'; adr: CarriedAdr })
   | (Target & { kind: 'synced'; adr: SyncableAdr })
   | (Target & { kind: 'pruned'; adr: PlannedAdr });
 type Kind = Action['kind'];
 
-const KINDS: Kind[] = ['renamed', 'imported', 'moved', 'confirmed', 'synced', 'pruned'];
+const KINDS: Kind[] = ['renamed', 'imported', 'moved', 'confirmed', 'carried', 'synced', 'pruned'];
 // A revised ADR carries its new instructions too, but gets them once ruled again.
 const syncable = (adr: PlannedAdr): adr is SyncableAdr => adr.category === 'check' || adr.category === 'instructions';
 const confirmable = (adr: PlannedAdr): adr is ConfirmableAdr =>
   adr.category === 'undetermined' && typeof adr.to === 'number';
+const carried = (adr: PlannedAdr): adr is CarriedAdr => adr.category === 'carried' && typeof adr.to === 'number';
 
 /**
  * The actions `apply` would take on `plan`, checked before anything is
@@ -53,6 +57,8 @@ export function planActions(
       } else if (confirmable(adr) && (all || wanted.has(stem(adr.name)))) {
         actions.push({ kind: 'confirmed', track, adr, to: at(adr.name) });
         confirmed.add(stem(adr.name));
+      } else if (carried(adr)) {
+        actions.push({ kind: 'carried', track, adr, to: at(adr.name) });
       } else if (syncable(adr)) {
         actions.push({ kind: 'synced', track, adr, to: at(adr.name) });
       }
@@ -82,7 +88,7 @@ function insideGitWorkTree(root: string): boolean {
   return r.status === 0 && r.stdout.trim() === 'true';
 }
 
-/** Executes checked actions, in order: rename, import, move, confirm, sync, prune. */
+/** Executes checked actions, in order: rename, import, move, confirm, carry over, sync, prune. */
 export function runActions(root: string, actions: Action[]): void {
   const git = insideGitWorkTree(root);
   for (const a of actions) {
@@ -93,9 +99,10 @@ export function runActions(root: string, actions: Action[]): void {
       if (!mv || mv.status !== 0) renameSync(a.from, a.to);
     }
     if (a.kind === 'confirmed') writeFileSync(a.to, setRevision(readFileSync(a.to, 'utf8'), a.adr.to));
-    if (a.kind === 'synced') {
-      // The check line first: the instructions go after it when inserted.
+    if (a.kind === 'synced' || a.kind === 'carried') {
+      // The revision, then the check line: the instructions go after it when inserted.
       let text = readFileSync(a.to, 'utf8');
+      if (a.kind === 'carried') text = setRevision(text, a.adr.to);
       if (a.adr.check) text = setCheckLine(text, a.adr.check.to);
       if (a.adr.instructions) text = setInstructionLines(text, a.adr.instructions.to);
       writeFileSync(a.to, text);
@@ -106,7 +113,7 @@ export function runActions(root: string, actions: Action[]): void {
 
 /** The plan `actions` would leave, without running them (for `--dry-run`). */
 export function planAfter(plan: Plan, actions: Action[]): Plan {
-  const done = new Set(actions.flatMap((a) => (a.kind === 'imported' || a.kind === 'confirmed' || a.kind === 'synced' ? [a.adr] : [])));
+  const done = new Set(actions.flatMap((a) => (a.kind === 'imported' || a.kind === 'confirmed' || a.kind === 'carried' || a.kind === 'synced' ? [a.adr] : [])));
   const pruned = new Set(actions.flatMap((a) => (a.kind === 'pruned' ? [a.adr] : [])));
   return plan.map((track) => ({
     ...track,
@@ -124,6 +131,7 @@ function actionLine(a: Action): string {
   if (a.kind === 'renamed') return row('renamed', `${folder(a.track.rename ?? '')} → ${folder(a.track.namespace)}`);
   if (a.kind === 'moved') return row('moved', a.file);
   if (a.kind === 'confirmed') return row('confirmed', `${label(a.adr)} (revision ${a.adr.to})`);
+  if (a.kind === 'carried') return row('carried', `${label(a.adr)} (revision ${a.adr.from} → ${a.adr.to})`);
   return row(a.kind, label(a.adr));
 }
 
@@ -149,7 +157,7 @@ export function formatApply({
     const mine = actions.filter((a) => a.track.namespace === namespace);
     const counts = KINDS.map((k): [Kind, number] => [k, mine.filter((a) => a.kind === k).length]).filter(([, n]) => n > 0);
     lines.push(`${namespace}: ${counts.map(([k, n]) => `${n} ${k}`).join(', ')}`);
-    lines.push(...mine.flatMap((a) => [actionLine(a), ...(a.kind === 'synced' ? changeLines(a.adr) : [])]));
+    lines.push(...mine.flatMap((a) => [actionLine(a), ...(a.kind === 'synced' || a.kind === 'carried' ? changeLines(a.adr) : [])]));
   }
   if (links.length > 0) {
     lines.push('links to update:');

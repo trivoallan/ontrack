@@ -30,7 +30,7 @@ const plannedJson = (adr: PlannedAdr): PlannedJson => ({
   title: adr.title,
   category: adr.category,
   status: adr.status ?? null,
-  revision: adr.category === 'revised' || adr.category === 'undetermined' ? { from: adr.from ?? null, to: adr.to ?? null } : null,
+  revision: adr.category === 'revised' || adr.category === 'carried' || adr.category === 'undetermined' ? { from: adr.from ?? null, to: adr.to ?? null } : null,
   check: adr.check ?? null,
   instructions: adr.instructions ? { from: instructionTexts(adr.instructions.from), to: instructionTexts(adr.instructions.to) } : null,
 });

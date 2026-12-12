@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
+  formatCarried,
   formatImport,
   formatReview,
   formatRevision,
@@ -575,6 +576,33 @@ test('command: without an argument, the revised ADRs come once no ADR is propose
   assert.deepEqual(await review(root), { code: 2, stdout: canonical(withExitNote(formatRevisions(revisedAdrs(root)))), stderr: '' });
   const mixed = stale({ [LOCALIZATION]: asked('Localization', 2) });
   assert.equal((await review(mixed)).stdout, canonical(withExitNote(formatSequence(pendingAdrs(mixed)))));
+});
+
+// "Carried-over revisions"
+
+const TESTS = 'docs/adr/trivoallan/ADR-0007-tests.md';
+const keyed = (status: string, revision: number, value = '') => adr('Tests', `status: ${status}`, `revision: ${revision}`, 'traits:', '  tests:', `    coverage_target:${value}`);
+
+test('carried: listed apart from the revised ADRs, named to rule again, noted in the revisions prompt', async () => {
+  const root = stale({ [TESTS]: keyed('accepted', 1, ' 95') });
+  writeFileSync(path.join(root, 'node_modules/trivoallan/adr/ADR-0007-tests.md'), keyed('proposed', 2));
+  const carried = revisedAdrs(root, undefined, 'carried');
+  assert.deepEqual(refs(carried.map((r) => r.adr)), ['trivoallan/ADR-0007-tests']);
+  assert.deepEqual(refs(revisedAdrs(root).map((r) => r.adr)), ['trivoallan/ADR-0001-record-architecture-decisions', 'trivoallan/ADR-0012-delivery']);
+  const prompt = formatRevisions(revisedAdrs(root), carried);
+  assert.ok(prompt.includes(`their revision changes no trait key: \`npx ontrack apply\` carries their ruling over. Do not rule them again unless the user asks, with \`npx ontrack review <adr>\`:\n\n- \`${TESTS}\` (Tests), revision 1 → 2\n`));
+  assert.equal((await review(root)).stdout, canonical(withExitNote(prompt)));
+  assert.deepEqual(await review(root, 'ADR-0007-tests'), { code: 2, stdout: canonical(withExitNote(formatRevision(carried[0]))), stderr: '' });
+});
+
+test('carried: with nothing to review, stderr lists them; exit 0', async () => {
+  const root = makeProject({ tracks: { trivoallan: { 'ADR-0007-tests.md': keyed('proposed', 2) } }, local: { [TESTS]: keyed('accepted', 1, ' 95') } });
+  const r = await review(root);
+  assert.equal(r.code, 0);
+  assert.equal(r.stdout, '');
+  assert.equal(r.stderr, canonical(`ontrack: no ADR is proposed or revised, nothing to review\n${formatCarried(revisedAdrs(root, undefined, 'carried'))}`));
+  assert.equal(formatCarried(revisedAdrs(root, undefined, 'carried')), 'carried over: 1 revised ADR whose revision changes no trait key; `npx ontrack apply` keeps the ruling, `npx ontrack review <adr>` rules one again\n  trivoallan/ADR-0007-tests (revision 1 → 2)\n');
+  assert.equal(formatCarried([]), '');
 });
 
 // "New ADRs found", "New ADRs imported first" and "New ADRs not named"
