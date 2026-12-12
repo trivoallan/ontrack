@@ -1,6 +1,6 @@
 {
   "name": "@trivoallan/ontrack",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Imports shared conventions provided by npm tracks into a repository, and keeps each ruling as an architecture decision record (ADR).",
   "keywords": [
     "adr",

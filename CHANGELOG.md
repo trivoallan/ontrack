@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.12.0](https://github.com/trivoallan/ontrack/compare/v0.11.0...v0.12.0) (2026-12-12)
+
+
+### Features
+
+* **check:** pass the decided traits to each check as ONTRACK_TRAITS ([#367](https://github.com/trivoallan/ontrack/issues/367)) ([7864923](https://github.com/trivoallan/ontrack/commit/786492316debfde05ddc1e57664feecedd830b41))
+* **revision:** carry rulings over when a revised ADR changes no trait key ([#377](https://github.com/trivoallan/ontrack/issues/377)) ([ba2bc97](https://github.com/trivoallan/ontrack/commit/ba2bc97c9aff28739e8e33c57b30f1c3153b4d2e))
+
+
+### Bug Fixes
+
+* **cli:** tell decide and suggest that a check reads ONTRACK_TRAITS ([#370](https://github.com/trivoallan/ontrack/issues/370)) ([70b1adc](https://github.com/trivoallan/ontrack/commit/70b1adc7cad1d0960c2758cd0db07a015a6e0d1e))
+* override css-what to 8.1.0 in the site (GHSA-4x64-245j-54h4) ([#360](https://github.com/trivoallan/ontrack/issues/360)) ([35fedf9](https://github.com/trivoallan/ontrack/commit/35fedf973b77305b8624fde6fae3921505b66deb))
+* update the track the weekly job names, and show it as a badge ([#364](https://github.com/trivoallan/ontrack/issues/364)) ([74d30eb](https://github.com/trivoallan/ontrack/commit/74d30ebbbf36e216df30578c12eef60cc1983f7e))
+
 ## [0.11.0](https://github.com/trivoallan/ontrack/compare/v0.10.0...v0.11.0) (2026-12-10)
 
 
