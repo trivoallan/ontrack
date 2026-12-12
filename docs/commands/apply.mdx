@@ -8,7 +8,8 @@ import output from '../../test/fixtures/apply/output.txt?raw';
 
 Brings the repository in line with what `plan` reports. It is the only
 command that writes. It never commits, and in an ADR you already ruled on it
-only touches the `check:` and `instructions:` lines, which belong to the track.
+only touches the `check:` and `instructions:` lines, which belong to the track,
+and `revision:` when it carries a ruling over.
 
 ```bash
 npx -p @trivoallan/ontrack ontrack apply --dry-run   # print what apply would do, write nothing
@@ -30,10 +31,14 @@ What it does, per track:
 | `moved` | A flat-layout file | Moved to `docs/adr/<alias>/`, or to `docs/adr/local/` for your own ADRs |
 | `pruned` | A `removed` ADR, with `--prune` | Deleted |
 | `confirmed` | An `undetermined` ADR, with `--confirm` | Gets the upstream `revision:` |
+| `carried` | A `carried` ADR | Gets the upstream `revision:`, `check:` and `instructions:` lines; the ruling stays |
 | `synced` | A `check` or `instructions` ADR | Gets the track's `check:` and `instructions:` lines |
 
 In a git repository, moves use `git mv`. A `revised` or `unreadable` ADR is
-never written to: a person rules again, with [`ontrack review`](review.md). To
+never written to: a person rules again, with [`ontrack review`](review.md).
+A `carried` ADR keeps your status, traits, date, authors and text: only the
+track's revision moves. To take its ruling again anyway, run
+`ontrack review <adr>` before `apply`. To
 run another check or give other instructions than the track's, supersede the
 ADR with one of your own.
 

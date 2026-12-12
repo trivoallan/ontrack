@@ -277,6 +277,8 @@ test('missing track ADR directory gives 1 and names the track', async () => {
 
 const ruled = (...extra: string[]) => ['---', 'status: accepted', 'revision: 1', ...extra, 'traits:', '  commits:', '    tool: commitlint', '---', '', 'Body.', ''].join('\n');
 const shipped = (revision: number, ...extra: string[]) => ['---', 'status: proposed', `revision: ${revision}`, ...extra, 'traits:', '  commits:', '    tool:', '---', '', 'Body.', 'check: exit 0', ''].join('\n');
+// The track's copy at a revision that adds the trait key `commits.scopes`: the ruling is taken again.
+const moved = (revision: number, ...extra: string[]) => shipped(revision, ...extra).replace('    tool:\n', '    tool:\n    scopes:\n');
 const one = (local: string, upstream: string) =>
   makeProject({ tracks: { trivoallan: { 'ADR-0006-commits.md': upstream } }, local: { 'docs/adr/trivoallan/ADR-0006-commits.md': local } });
 
@@ -296,7 +298,7 @@ test('same check with a different ruling, or a check line only in the body: unch
 });
 
 test('revised wins over check', () => {
-  const [s] = buildPlan(one(ruled(), shipped(2, 'check: exit 0')));
+  const [s] = buildPlan(one(ruled(), moved(2, 'check: exit 0')));
   assert.equal(s.adrs[0].category, 'revised');
   assert.equal(s.adrs[0].check, undefined);
 });
@@ -622,7 +624,7 @@ test('same instructions lines: unchanged; check wins; revised wins', () => {
   const [both] = buildPlan(one(ruled('check: exit 0', 'instructions:', '  - A.'), shipped(1, 'check: exit 1', 'instructions:', '  - B.')))[0].adrs;
   assert.equal(both.category, 'check');
   assert.deepEqual(both.instructions, { from: ['instructions:', '  - A.'], to: ['instructions:', '  - B.'] });
-  const [revised] = buildPlan(one(ruled(), shipped(2, 'instructions:', '  - A.')))[0].adrs;
+  const [revised] = buildPlan(one(ruled(), moved(2, 'instructions:', '  - A.')))[0].adrs;
   assert.equal(revised.category, 'revised');
   assert.deepEqual(revised.instructions, { from: null, to: ['instructions:', '  - A.'] });
 });
@@ -631,7 +633,7 @@ test('same instructions lines: unchanged; check wins; revised wins', () => {
 
 test('revised with new instructions: the - and + lines, no check line; exit 2', async () => {
   const root = makeProject({
-    tracks: { trivoallan: { 'ADR-0006-commits.md': shipped(2, 'check: exit 1', 'instructions:', '  - A.', '  - B.') } },
+    tracks: { trivoallan: { 'ADR-0006-commits.md': moved(2, 'check: exit 1', 'instructions:', '  - A.', '  - B.') } },
     local: { 'docs/adr/trivoallan/ADR-0006-commits.md': ruled('check: exit 0', 'instructions:', '  - A.') },
   });
   const r = await plan(root);
@@ -644,8 +646,8 @@ test('revised with new instructions: the - and + lines, no check line; exit 2', 
 
 test('revised with the same instructions, or none: no - or + line', () => {
   for (const [local, upstream] of [
-    [ruled('instructions:', '  - A.'), shipped(2, 'instructions:', '  - A.')],
-    [ruled(), shipped(2)],
+    [ruled('instructions:', '  - A.'), moved(2, 'instructions:', '  - A.')],
+    [ruled(), moved(2)],
   ]) {
     const [revised] = buildPlan(one(local, upstream))[0].adrs;
     assert.equal(revised.instructions, undefined);
@@ -654,12 +656,12 @@ test('revised with the same instructions, or none: no - or + line', () => {
 });
 
 test('--all keeps the instructions lines of a revised ADR in place', () => {
-  const out = formatPlan(buildPlan(one(ruled(), shipped(2, 'instructions:', '  - A.'))), { all: true });
+  const out = formatPlan(buildPlan(one(ruled(), moved(2, 'instructions:', '  - A.'))), { all: true });
   assert.equal(out, 'trivoallan: 1 revised, 0 unchanged\n  revised       accepted    ADR-0006-commits (revision 1 → 2)\n    + A.\n');
 });
 
 test('plan --json: the instructions a revised ADR brings', async () => {
-  const r = await plan(one(ruled('check: exit 0'), shipped(2, 'check: exit 1', 'instructions:', '  - B.')), '--json');
+  const r = await plan(one(ruled('check: exit 0'), moved(2, 'check: exit 1', 'instructions:', '  - B.')), '--json');
   const [entry] = JSON.parse(r.stdout).tracks[0].adrs;
   assert.equal(entry.category, 'revised');
   assert.deepEqual(entry.revision, { from: 1, to: 2 });
@@ -672,7 +674,7 @@ test('the sync lines fixture of a revised ADR is what formatPlan prints', () => 
   const instruction = example.match(/\+ (.*)\n/)?.[1] ?? '';
   const unchanged = Array.from({ length: Number(example.match(/(\d+) unchanged/)?.[1]) }, (_, i) => `ADR-1${String(i).padStart(3, '0')}.md`);
   const root = makeProject({
-    tracks: { engineering: { 'ADR-0006-commits.md': shipped(2, 'instructions:', `  - ${instruction}`), ...Object.fromEntries(unchanged.map((f) => [f, adr(1)])) } },
+    tracks: { engineering: { 'ADR-0006-commits.md': moved(2, 'instructions:', `  - ${instruction}`), ...Object.fromEntries(unchanged.map((f) => [f, adr(1)])) } },
     local: { 'docs/adr/engineering/ADR-0006-commits.md': ruled(), ...Object.fromEntries(unchanged.map((f) => [`docs/adr/engineering/${f}`, adr(1)])) },
   });
   assert.equal(formatPlan(buildPlan(root)), example);
@@ -816,4 +818,38 @@ test('shared: a copy without traits, an unreadable one or inline traits share no
     { 'C.md': '---\nstatus: proposed\ntraits: { forge: 1 }\n---\n', 'D.md': 'no frontmatter\n' },
   ));
   assert.deepEqual(sharedTraitKeys(plan), []);
+});
+
+// "Carried-over revision"
+
+test('carried: an accepted ruling whose revision changes no trait key', () => {
+  const [carried] = buildPlan(one(ruled(), shipped(2)))[0].adrs;
+  assert.deepEqual(carried, { name: 'ADR-0006-commits.md', category: 'carried', title: null, status: 'accepted', from: 1, to: 2 });
+  assert.equal(buildPlan(one(ruled(), moved(2)))[0].adrs[0].category, 'revised');
+  // Only an accepted ruling is carried over: a rejected one has no traits to compare.
+  assert.equal(buildPlan(one(ruled().replace('accepted', 'rejected'), shipped(2)))[0].adrs[0].category, 'revised');
+});
+
+test('carried: the check and instructions lines the track brings', () => {
+  const [carried] = buildPlan(one(ruled('check: exit 0', 'instructions:', '  - A.'), shipped(2, 'check: exit 1', 'instructions:', '  - B.')))[0].adrs;
+  assert.equal(carried.category, 'carried');
+  assert.deepEqual(carried.check, { from: 'check: exit 0', to: 'check: exit 1' });
+  assert.deepEqual(carried.instructions, { from: ['instructions:', '  - A.'], to: ['instructions:', '  - B.'] });
+});
+
+test('carried output: the line, its - and + lines; exit 0 alone, 2 with a check or instructions to sync', async () => {
+  const alone = withAgents(one(ruled(), shipped(2)));
+  assert.deepEqual(await plan(alone), { code: 0, stdout: 'trivoallan: 1 carried, 0 unchanged\n  carried       ADR-0006-commits (revision 1 → 2)\n', stderr: '' });
+  const synced = withAgents(one(ruled(), shipped(2, 'check: exit 1')));
+  const r = await plan(synced);
+  assert.ok(r.stdout.startsWith('trivoallan: 1 carried, 0 unchanged\n  carried       ADR-0006-commits (revision 1 → 2)\n    + check: exit 1\n'), r.stdout);
+  assert.equal(r.code, 2);
+  assert.equal(hasPendingChanges(buildPlan(one(ruled(), shipped(2, 'instructions:', '  - A.')))), true);
+});
+
+test('plan --json: a carried ADR with its revisions', async () => {
+  const r = await plan(withAgents(one(ruled(), shipped(2))), '--json');
+  const document = JSON.parse(r.stdout);
+  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null });
+  assert.equal(document.pending, false);
 });

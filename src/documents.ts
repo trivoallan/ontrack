@@ -19,17 +19,17 @@ const revision = z.strictObject({ from: z.number().nullable(), to: z.number().nu
 const plannedAdr = z.strictObject({
   name: z.string().describe('The file name without `.md`.'),
   title: text,
-  category: z.enum(['revised', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged']),
+  category: z.enum(['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged']),
   status: text.describe("The status of the repository's copy; null when it has none or states none."),
-  revision: revision.nullable().describe('Set for a `revised` or `undetermined` ADR.'),
+  revision: revision.nullable().describe('Set for a `revised`, `carried` or `undetermined` ADR.'),
   check: z
     .strictObject({ from: text, to: text })
     .nullable()
-    .describe("Set for a `check` ADR: the check line of the repository's copy, and the track's."),
+    .describe("Set for a `check` ADR, and a `carried` one whose check line differs: the check line of the repository's copy, and the track's."),
   instructions: z
     .strictObject({ from: z.array(z.string()), to: z.array(z.string()) })
     .nullable()
-    .describe("Set for a `check`, `instructions` or `revised` ADR whose instructions differ: those of the repository's copy, and the track's."),
+    .describe("Set for a `check`, `instructions`, `revised` or `carried` ADR whose instructions differ: those of the repository's copy, and the track's."),
 });
 
 /** An ADR under docs/adr/, as `check`, `instructions` and `review` describe it. */
@@ -83,10 +83,10 @@ export const applyDocument = document('apply', {
   dryRun: z.boolean(),
   actions: z.array(
     z.strictObject({
-      kind: z.enum(['renamed', 'imported', 'moved', 'confirmed', 'synced', 'pruned']),
+      kind: z.enum(['renamed', 'imported', 'moved', 'confirmed', 'carried', 'synced', 'pruned']),
       track: z.string(),
       adr: plannedAdr.nullable().describe('Null for `renamed` and `moved`.'),
-      from: text.describe('A path; null for `confirmed`, `synced` and `pruned`.'),
+      from: text.describe('A path; null for `confirmed`, `carried`, `synced` and `pruned`.'),
       to: z.string(),
     }),
   ),

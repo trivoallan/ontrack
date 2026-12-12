@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readRevision, compareRevision, readTitle, setRevision } from '../src/revision.ts';
 import { instructionTexts, readCheckLine, readInstructionLines, readInstructions, setInstructionLines } from '../src/revision.ts';
-import { revisionNotes } from '../src/revision.ts';
+import { revisionNotes, sameTraitKeys } from '../src/revision.ts';
 
 const adr = (...frontmatter: string[]) => ['---', ...frontmatter, '---', '', '# Title', ''].join('\n');
 
@@ -257,4 +257,36 @@ test('revisionNotes: the items after from, up to to, joined with their indented 
   ]);
   assert.deepEqual(revisionNotes(text, 4, 5), [{ revision: 5, note: null }]);
   assert.deepEqual(revisionNotes('no list', 1, 2), [{ revision: 2, note: null }]);
+});
+
+// "Same trait keys"
+
+const traits = (status: string, ...lines: string[]) => ['---', `status: ${status}`, 'revision: 1', ...lines, '---', '', 'Body.', ''].join('\n');
+
+test('same trait keys: values never count, at any depth', () => {
+  const track = traits('proposed', 'traits:', '  review:', '    by:', '    approvals:');
+  assert.equal(sameTraitKeys(traits('accepted', 'traits:', '  review:', '    by: maintainer', '    approvals: 0'), track), true);
+  // A leaf the repository filled with a list or a mapping is still a leaf.
+  assert.equal(sameTraitKeys(traits('accepted', 'traits:', '  review:', '    by: [a, b]', '    approvals:', '      min: 1'), track), true);
+});
+
+test('same trait keys: a key added, removed or renamed is a change', () => {
+  const ruled = traits('accepted', 'traits:', '  review:', '    by: maintainer', '    approvals: 0');
+  assert.equal(sameTraitKeys(ruled, traits('proposed', 'traits:', '  review:', '    by:', '    approvals:', '    bots:')), false);
+  assert.equal(sameTraitKeys(ruled, traits('proposed', 'traits:', '  review:', '    by:')), false);
+  assert.equal(sameTraitKeys(ruled, traits('proposed', 'traits:', '  review:', '    by:', '    count:')), false);
+  assert.equal(sameTraitKeys(ruled, traits('proposed', 'traits:', '  merge:', '    by:', '    approvals:')), false);
+  // A leaf of the ruling that the track turns into a mapping.
+  assert.equal(sameTraitKeys(ruled, traits('proposed', 'traits:', '  review:', '    by:', '      kind:', '    approvals:')), false);
+});
+
+test('same trait keys: none without a trait key in the track, a removed block, or an unreadable frontmatter', () => {
+  const track = traits('proposed', 'traits:', '  review:', '    by:');
+  assert.equal(sameTraitKeys(traits('accepted'), traits('proposed')), false);
+  assert.equal(sameTraitKeys(traits('accepted', 'traits: {}'), traits('proposed', 'traits: {}')), false);
+  assert.equal(sameTraitKeys(traits('rejected'), track), false);
+  assert.equal(sameTraitKeys('no frontmatter', track), false);
+  assert.equal(sameTraitKeys(traits('accepted', 'traits:', '  review:', '    by: maintainer'), 'no frontmatter'), false);
+  assert.equal(sameTraitKeys(traits('accepted', 'traits: [unclosed'), track), false);
+  assert.equal(sameTraitKeys(['---', '- a list', '---', ''].join('\n'), track), false);
 });

@@ -39,7 +39,7 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 - **THEN** the track's entry has `"visibility": "private"` and the document has `"visibility": null`
 
 ### Requirement: The plan instructions entry
-`instructions` SHALL be `{ "from", "to" }` when the instructions lines differ for a `check`, `instructions` or `revised` ADR, each the list of that copy's instructions (empty when it has none), and `null` otherwise.
+`instructions` SHALL be `{ "from", "to" }` when the instructions lines differ for a `check`, `instructions`, `revised` or `carried` ADR, each the list of that copy's instructions (empty when it has none), and `null` otherwise.
 
 #### Scenario: Instructions changed upstream
 - **WHEN** `ADR-0002-localization` is `instructions`, with the local instruction `A.` and the track's instructions `B.` and `C.`
@@ -199,3 +199,14 @@ The `--json` documents and their published schemas SHALL be the only output of o
 #### Scenario: The text form changes in a minor version
 - **WHEN** a minor version changes a line of the text output of `ontrack check` and leaves `ontrack --json check` unchanged
 - **THEN** the change is not breaking
+
+### Requirement: The carried entries
+In `plan --json`, a `carried` ADR SHALL carry `revision` as a `revised` one does, and `check` as `{ "from", "to" }` when its check lines differ, `null` otherwise. In `apply --json`, its action SHALL have the kind `carried`, `from` set to `null`, and it SHALL NOT count in `next.revised`.
+
+#### Scenario: A carried ADR
+- **WHEN** `ADR-0006-commits` is `carried` from revision 1 to 2, with the track's check line and instructions
+- **THEN** its entry has `"category": "carried"`, `"status": "accepted"`, `"revision": { "from": 1, "to": 2 }`, `"check": null` and `"instructions": null`, and `pending` is `false`
+
+#### Scenario: The apply action
+- **WHEN** `ontrack apply --json` carries `ADR-0006-commits` over
+- **THEN** `actions` holds one entry of kind `carried`, from `null` to its copy, and `next` is `{ "proposed": 0, "revised": 0 }`

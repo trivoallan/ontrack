@@ -1,4 +1,5 @@
 import {
+  formatCarried,
   formatImport,
   formatReview,
   formatRevision,
@@ -49,7 +50,8 @@ function find(root: string, adr: string | undefined): Found | null {
   const pending = pendingAdrs(root);
   if (pending.length > 0) return { kind: 'sequence', adrs: pending.map(adrJson), prompt: formatSequence(pending, sharedTraitKeys(plan)) };
   const revised = revisedAdrs(root, plan);
-  if (revised.length > 0) return { kind: 'revisions', adrs: revised.map(revisedJson), prompt: formatRevisions(revised) };
+  const carried = revisedAdrs(root, plan, 'carried');
+  if (revised.length > 0) return { kind: 'revisions', adrs: revised.map(revisedJson), prompt: formatRevisions(revised, carried) };
   // "Nothing to review" holds only when the tracks were read: when they
   // cannot be, say why, as `plan` does, instead of reporting all ruled.
   buildPlan(root);
@@ -67,7 +69,7 @@ export function handler({ io, adr, json }: { io: Io; adr?: string; json: boolean
   } else if (prompt) {
     io.stdout.write(prompt);
   } else {
-    io.stderr.write('ontrack: no ADR is proposed or revised, nothing to review\n');
+    io.stderr.write('ontrack: no ADR is proposed or revised, nothing to review\n' + qualify(root, formatCarried(revisedAdrs(root, tracksPlan(root), 'carried'))));
   }
   return found ? 2 : 0;
 }

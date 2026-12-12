@@ -24,6 +24,7 @@
               "imported",
               "moved",
               "confirmed",
+              "carried",
               "synced",
               "pruned"
             ]
@@ -50,6 +51,7 @@
                     "type": "string",
                     "enum": [
                       "revised",
+                      "carried",
                       "new",
                       "removed",
                       "undetermined",
@@ -93,7 +95,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Set for a `revised` or `undetermined` ADR."
+                    "description": "Set for a `revised`, `carried` or `undetermined` ADR."
                   },
                   "check": {
                     "anyOf": [
@@ -122,7 +124,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Set for a `check` ADR: the check line of the repository's copy, and the track's."
+                    "description": "Set for a `check` ADR, and a `carried` one whose check line differs: the check line of the repository's copy, and the track's."
                   },
                   "instructions": {
                     "anyOf": [
@@ -151,7 +153,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Set for a `check`, `instructions` or `revised` ADR whose instructions differ: those of the repository's copy, and the track's."
+                    "description": "Set for a `check`, `instructions`, `revised` or `carried` ADR whose instructions differ: those of the repository's copy, and the track's."
                   }
                 },
                 "required": [
@@ -171,7 +173,7 @@
             "description": "Null for `renamed` and `moved`."
           },
           "from": {
-            "description": "A path; null for `confirmed`, `synced` and `pruned`.",
+            "description": "A path; null for `confirmed`, `carried`, `synced` and `pruned`.",
             "type": [
               "string",
               "null"
@@ -276,6 +278,7 @@
                   "type": "string",
                   "enum": [
                     "revised",
+                    "carried",
                     "new",
                     "removed",
                     "undetermined",
@@ -319,7 +322,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Set for a `revised` or `undetermined` ADR."
+                  "description": "Set for a `revised`, `carried` or `undetermined` ADR."
                 },
                 "check": {
                   "anyOf": [
@@ -348,7 +351,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Set for a `check` ADR: the check line of the repository's copy, and the track's."
+                  "description": "Set for a `check` ADR, and a `carried` one whose check line differs: the check line of the repository's copy, and the track's."
                 },
                 "instructions": {
                   "anyOf": [
@@ -377,7 +380,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Set for a `check`, `instructions` or `revised` ADR whose instructions differ: those of the repository's copy, and the track's."
+                  "description": "Set for a `check`, `instructions`, `revised` or `carried` ADR whose instructions differ: those of the repository's copy, and the track's."
                 }
               },
               "required": [

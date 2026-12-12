@@ -117,15 +117,17 @@ ${adrs.map(({ path: file, title }) => `   - \`${file}\`${title ? ` (${title})` :
 export type Revised = { adr: Adr; track: string; from: number; to: number; notes: ReturnType<typeof revisionNotes> };
 
 /**
- * The ruled ADRs whose track has revised the convention, in reference order.
- * A `proposed` one is left to the review prompt.
+ * The ruled ADRs whose track has revised the convention, in reference order:
+ * those `plan` reports as `category`, `revised` by default, or `carried` for
+ * those whose ruling `apply` carries over. A `proposed` one is left to the
+ * review prompt.
  */
-export function revisedAdrs(root: string, plan: Plan = tracksPlan(root)): Revised[] {
+export function revisedAdrs(root: string, plan: Plan = tracksPlan(root), category: 'revised' | 'carried' = 'revised'): Revised[] {
   const adrs = sorted(root);
   return plan
     .flatMap((track) =>
       track.adrs.flatMap((planned): Revised[] => {
-        if (planned.category !== 'revised') return [];
+        if (planned.category !== category) return [];
         const paths = [`docs/adr/${track.namespace}/${planned.name}`, `docs/adr/${planned.name}`];
         const adr = adrs.find((a) => paths.includes(a.path) && a.status !== 'proposed');
         if (!adr) return [];
@@ -223,8 +225,26 @@ ${RULE_AGAIN}
 ${TRACKING}`;
 }
 
+// The revised ADRs `apply` carries over, which the user may still choose to rule again.
+const carriedNote = (carried: Revised[]) =>
+  carried.length === 0
+    ? ''
+    : `\nThese ADRs were revised too, but their revision changes no trait key: \`npx ontrack apply\` carries their ruling over. Do not rule them again unless the user asks, with \`npx ontrack review <adr>\`:
+
+${carried.map(({ adr, from, to }) => `- ${named(adr)}, revision ${from} → ${to}`).join('\n')}
+`;
+
+/** The lines `review` writes to stderr on the carried-over ADRs when it has nothing else to print. */
+export function formatCarried(carried: Revised[]): string {
+  if (carried.length === 0) return '';
+  const n = carried.length;
+  return `carried over: ${n} revised ADR${n === 1 ? '' : 's'} whose revision changes no trait key; \`npx ontrack apply\` keeps the ruling, \`npx ontrack review <adr>\` rules one again\n${carried
+    .map(({ adr, from, to }) => `  ${adr.ref} (revision ${from} → ${to})\n`)
+    .join('')}`;
+}
+
 /** The contract prompt for every revised ADR, ruled again one at a time (see docs/commands.md). */
-export function formatRevisions(revised: Revised[]): string {
+export function formatRevisions(revised: Revised[], carried: Revised[] = []): string {
   return `Rule again the architecture decision records of this repository whose track has revised the convention, one at a time, in this order:
 
 ${revised.map(({ adr, track, from, to }) => `- ${named(adr)}, ruled on revision ${from}: \`${track}\` asks revision ${to}`).join('\n')}
@@ -235,14 +255,19 @@ For each ADR, in turn:
 
 ${RULE_AGAIN}
 Then take the next ADR in the list. Do not start an ADR before the previous one is ruled.
-
+${carriedNote(carried)}
 ${TRACKING}`;
 }
 
-/** The revised ADR `name` designates, if it is one. Throws like `selectAdr` on a name that matches none, or several. */
+/**
+ * The revised ADR `name` designates, if it is one, carried over or not: a
+ * carried-over ruling can still be taken again. Throws like `selectAdr` on a
+ * name that matches none, or several.
+ */
 export function selectRevised(root: string, name: string): Revised | undefined {
   const { ref } = findAdr(root, sorted(root), name);
-  return revisedAdrs(root).find((r) => r.adr.ref === ref);
+  const plan = tracksPlan(root);
+  return [...revisedAdrs(root, plan), ...revisedAdrs(root, plan, 'carried')].find((r) => r.adr.ref === ref);
 }
 
 /** The contract prompt to supersede one `accepted` ADR (see docs/commands.md). */

@@ -29,10 +29,15 @@ status is `accepted`.
 | Absent, `0`, or not an integer | Any | `undetermined` |
 | Any | Absent or not an integer | `undetermined` |
 
-Nothing else decides whether a ruling must be taken again: not the status,
-not the traits, not the text. `apply --confirm` writes the track's
-`revision` into an `undetermined` copy. It is the only case where ontrack
-writes this key.
+A `revised` copy that is `accepted`, and whose trait keys are those of the
+track's copy, is `carried` instead: no key added, removed or renamed, at any
+depth, and at least one key. The values never count. `apply` then writes the
+track's `revision`, `check` and `instructions` into the copy, and keeps the
+ruling.
+
+Nothing else decides whether a ruling must be taken again: not the text. `apply --confirm` writes the track's
+`revision` into an `undetermined` copy. With carrying a ruling over, it is
+the only case where ontrack writes this key.
 
 When the copy is up to date, `plan` also compares the two keys the track
 owns. A different `check` line makes the ADR `check`. Otherwise, different

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { compareRevision, instructionTexts, readCheckLine, readInstructionLines, readRevision, readStatus, readTitle } from './revision.ts';
+import { compareRevision, instructionTexts, readCheckLine, readInstructionLines, readRevision, readStatus, readTitle, sameTraitKeys } from './revision.ts';
 import type { Comparison } from './revision.ts';
 import { discoverTracks } from './tracks.ts';
 import type { Track } from './tracks.ts';
@@ -25,15 +25,15 @@ export const NO_TRACK_NEXT =
 /** Whether the plan holds no track, only the repository's own ADRs. */
 export const noTrack = (plan: { namespace: string }[]): boolean => plan.every((t) => t.namespace === OWN);
 
-export type Category = 'revised' | 'new' | 'removed' | 'undetermined' | 'unreadable' | 'check' | 'instructions' | 'unchanged';
+export type Category = 'revised' | 'carried' | 'new' | 'removed' | 'undetermined' | 'unreadable' | 'check' | 'instructions' | 'unchanged';
 /** The `check:` line of the local copy (`from`) and of the track (`to`); null when absent. */
 export type CheckChange = { from: string | null; to: string | null };
 /** The `instructions:` lines of the local copy (`from`) and of the track (`to`), as written; null when absent. */
 export type InstructionsChange = { from: string[] | null; to: string[] | null };
 /**
- * `from` is set when revised, `to` when revised or undetermined, `check` when the check lines
- * differ (only for an up-to-date copy), `instructions` when the instructions lines differ
- * (for an up-to-date or a revised copy).
+ * `from` is set when revised or carried, `to` when revised, carried or undetermined, `check`
+ * when the check lines differ (for an up-to-date or a carried copy), `instructions` when the
+ * instructions lines differ (for an up-to-date, a revised or a carried copy).
  * `status` is the status of the repository's copy: set when there is one, null when it states none.
  */
 export type PlannedAdr = {
@@ -53,7 +53,7 @@ export type PlannedAdr = {
 export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string; visibility?: Visibility | null };
 export type Plan = TrackPlan[];
 
-const ORDER: Category[] = ['revised', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged'];
+const ORDER: Category[] = ['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged'];
 const CATEGORY: Record<Comparison, Category> = {
   stale: 'revised',
   'up-to-date': 'unchanged',
@@ -106,6 +106,14 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     // A revised ADR shows the instructions its new revision brings, so that
     // whoever rules again reads them; `apply` writes them only once ruled.
     if (adr.category === 'revised' && newInstructions) adr.instructions = instructions;
+    // An accepted ruling whose trait keys the revision leaves as they were
+    // is carried over: `apply` moves its revision, check and instructions,
+    // as it does for an up-to-date copy, and the ruling stays.
+    if (adr.category === 'revised' && adr.status === 'accepted' && sameTraitKeys(local, upstream)) {
+      adr.category = 'carried';
+      const check = { from: readCheckLine(local), to: readCheckLine(upstream) };
+      if (check.from !== check.to) adr.check = check;
+    }
     if (adr.category === 'unchanged') {
       // The check line and the instructions follow the track; the ruling
       // stays the repository's. A check change names the category.
@@ -176,11 +184,17 @@ export function buildPlan(root: string): Plan {
   return plan;
 }
 
+/**
+ * Whether an ADR needs a change: any category but `unchanged`, and `carried`
+ * only when its check or instructions differ, since those reach AGENTS.md
+ * and `check`; a carried revision alone leaves the ruling as it is.
+ */
+const pendingAdr = (a: { category: Category; check?: unknown; instructions?: unknown }) =>
+  a.category !== 'unchanged' && (a.category !== 'carried' || a.check !== undefined || a.instructions !== undefined);
+
 /** True when anything in the plan needs a human. */
-export function hasPendingChanges(plan: { adrs: { category: Category }[]; migration: unknown[]; rename?: string }[]): boolean {
-  return plan.some(
-    (s) => s.rename !== undefined || s.migration.length > 0 || s.adrs.some((a) => a.category !== 'unchanged'),
-  );
+export function hasPendingChanges(plan: { adrs: { category: Category; check?: unknown; instructions?: unknown }[]; migration: unknown[]; rename?: string }[]): boolean {
+  return plan.some((s) => s.rename !== undefined || s.migration.length > 0 || s.adrs.some(pendingAdr));
 }
 
 /**
@@ -206,9 +220,10 @@ export const label = (adr: PlannedAdr) => {
 };
 
 /**
- * The `- ` / `+ ` lines under a `check`, `instructions` or `revised` ADR: the
- * check line that goes and the one that comes, then the instructions that go
- * and come. A `revised` ADR has no check change, only instructions.
+ * The `- ` / `+ ` lines under a `check`, `instructions`, `revised` or
+ * `carried` ADR: the check line that goes and the one that comes, then the
+ * instructions that go and come. A `revised` ADR has no check change, only
+ * instructions.
  */
 export const changeLines = (adr: PlannedAdr): string[] => [
   ...Object.entries({ '-': adr.check?.from, '+': adr.check?.to })
@@ -236,7 +251,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
 
     for (const adr of track.adrs) {
       if (adr.category === 'unchanged' && !all) continue;
-      const revision = adr.category === 'revised' ? ` (revision ${adr.from} → ${adr.to})` : '';
+      const revision = adr.category === 'revised' || adr.category === 'carried' ? ` (revision ${adr.from} → ${adr.to})` : '';
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
       lines.push(row(adr.category, status + label(adr) + revision), ...changeLines(adr));
     }

@@ -326,6 +326,8 @@ test('apply twice: the second run writes nothing and exits like plan', () => {
 
 const ruled = (...extra: string[]) => ['---', 'status: accepted', 'revision: 1', ...extra, 'traits:', '  commits:', '    tool: commitlint', '---', '', 'Body.', ''].join('\n');
 const shipped = (revision: number, ...extra: string[]) => ['---', 'status: proposed', `revision: ${revision}`, ...extra, 'traits:', '  commits:', '    tool:', '---', '', 'Body.', ''].join('\n');
+// The track's copy at a revision that adds the trait key `commits.scopes`: the ruling is taken again.
+const moved = (revision: number, ...extra: string[]) => shipped(revision, ...extra).replace('    tool:\n', '    tool:\n    scopes:\n');
 const FILE = 'docs/adr/trivoallan/ADR-0006-commits.md';
 const synced = (local: string, upstream: string, at = FILE) =>
   makeProject({ tracks: { trivoallan: { 'ADR-0006-commits.md': upstream } }, local: { [at]: local } });
@@ -366,7 +368,7 @@ test('flat-layout copy: moved, then synchronized', async () => {
 });
 
 test('revised ADR does not get the new check', async () => {
-  const root = synced(ruled(), shipped(2, 'check: exit 0'));
+  const root = synced(ruled(), moved(2, 'check: exit 0'));
   const r = await run(root, 'apply');
   assert.equal(read(root, FILE), ruled());
   assert.equal(r.code, 2);
@@ -557,7 +559,7 @@ test('CRLF local copy: inserted instructions end with CRLF; flat copy moved firs
 });
 
 test('revised ADR does not get the new instructions', async () => {
-  const root = synced(ruled(), shipped(2, 'instructions:', '  - A.'));
+  const root = synced(ruled(), moved(2, 'instructions:', '  - A.'));
   await run(root, 'apply');
   assert.equal(read(root, FILE), ruled());
 });
@@ -604,4 +606,34 @@ test('visibility: no warning for a private repository or a public track', async 
   for (const [track, repository] of [['private', 'private'], ['public', 'public'], ['public', undefined]] as const) {
     assert.doesNotMatch((await run(visible(track, repository), 'apply')).stderr, /warning:/, `${track} in ${repository}`);
   }
+});
+
+// "Carrying over a ruling"
+
+test('carried: the revision moves, the ruling stays; then unchanged and nothing left to rule', async () => {
+  const root = withAgents(synced(ruled(), shipped(2)));
+  const dry = await run(root, 'apply', '--dry-run');
+  assert.equal(dry.stdout, 'dry run: nothing written\ntrivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n');
+  assert.equal(read(root, FILE), ruled());
+  const r = await run(root, 'apply');
+  assert.equal(r.stdout, 'trivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n');
+  assert.equal(r.stderr, '');
+  assert.equal(r.code, 0);
+  assert.equal(read(root, FILE), ruled().replace('revision: 1', 'revision: 2'));
+  assert.equal(buildPlan(root)[0].adrs[0].category, 'unchanged');
+});
+
+test('carried: the check line and instructions follow the track, with their - and + lines', async () => {
+  const root = withAgents(synced(ruled('check: exit 0'), shipped(2, 'check: exit 1', 'instructions:', '  - A.')));
+  const r = await run(root, 'apply');
+  assert.equal(r.stdout, 'trivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n    - check: exit 0\n    + check: exit 1\n    + A.\nAGENTS.md: instructions block updated\n');
+  assert.equal(read(root, FILE), ruled('check: exit 1', 'instructions:', '  - A.').replace('revision: 1', 'revision: 2'));
+  assert.equal(r.code, 0);
+});
+
+test('apply --json: a carried action', async () => {
+  const root = withAgents(synced(ruled(), shipped(2)));
+  const document = JSON.parse((await run(root, '--json', 'apply')).stdout);
+  assert.deepEqual(document.actions.map((a: { kind: string; from: string | null; to: string }) => [a.kind, a.from, a.to]), [['carried', null, FILE]]);
+  assert.deepEqual(document.next, { proposed: 0, revised: 0 });
 });

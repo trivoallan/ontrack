@@ -29,6 +29,10 @@ This is what tells a repository that its ruling is to be taken again. Raise
 it only when the convention itself moves, so that a repository is never asked
 to rule again on a fixed typo.
 
+When the revision adds, removes or renames no trait key, a repository that
+accepted the convention does not rule again: `apply` carries its ruling over
+and moves only the revision. Change a key when the change needs a new ruling.
+
 ### 3. Publish
 
 Commit and push the track, the way you publish any other change to it.
@@ -57,6 +61,13 @@ platform: 1 revised, 0 unchanged
 
 `plan` exits with `2`. The ruling the repository made on revision 1 stands
 until it is taken again: `AGENTS.md` still carries it.
+
+When the repository accepted the convention and revision 2 keeps its trait
+keys, the line reads `carried` instead. Run
+`npx -p @trivoallan/ontrack ontrack apply`: it moves the copy's `revision:`,
+and the `check:` and `instructions:` lines, and keeps the ruling. Skip step
+6, unless you want to take that ruling again: then run `review` with the
+ADR's name before `apply`.
 
 No `apply` step comes next. `apply` does not write to a `revised` ADR, so
 there is nothing for it to do until the convention is ruled again. The agent

@@ -57,11 +57,11 @@ npx -p @trivoallan/ontrack ontrack --json plan
 | --- | --- |
 | `name` | The file name without `.md` |
 | `title` | The title, or `null` |
-| `category` | `revised`, `new`, `removed`, `undetermined`, `unreadable`, `check`, `instructions` or `unchanged` |
+| `category` | `revised`, `carried`, `new`, `removed`, `undetermined`, `unreadable`, `check`, `instructions` or `unchanged` |
 | `status` | The status of your copy, as `plan --all` prints it; `null` where it prints `-` |
-| `revision` | `{ "from", "to" }` for a `revised` or `undetermined` ADR, each a number or `null`; else `null` |
-| `check` | `{ "from", "to" }` for a `check` ADR: the line of your copy and the line of the track, each `null` when absent; else `null` |
-| `instructions` | `{ "from", "to" }` for a `check`, `instructions` or `revised` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
+| `revision` | `{ "from", "to" }` for a `revised`, `carried` or `undetermined` ADR, each a number or `null`; else `null` |
+| `check` | `{ "from", "to" }` for a `check` ADR, or a `carried` one whose line differs: the line of your copy and the line of the track, each `null` when absent; else `null` |
+| `instructions` | `{ "from", "to" }` for a `check`, `instructions`, `revised` or `carried` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
 
 ## An ADR of the repository
 
