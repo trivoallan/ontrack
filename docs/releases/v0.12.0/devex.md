@@ -102,13 +102,16 @@ The agent journey was not replayed again.
 
 ## Findings
 
-To be filled in by the maintainer: for each item above, fixed in a pull
-request, moved to an issue, or none.
-
-1.
-2.
+1. Moved to #381: the empty-repository prompt gives the frontmatter's
+   keys and shape inline since 0.11.0 (#336), but not how to quote a
+   `check:` line, which item 6 shows matters.
+2. None: step 5 already says to choose a top-level key that no ADR in
+   force uses (#354, 0.11.0), and `commits` follows it.
 3. Fixed in #370, before the tag: step 5 of `decide` and `suggest` now
    says a check reads the decided traits from `ONTRACK_TRAITS`.
-4.
-5.
-6.
+4. None: the prompt lets the user choose to fix, narrow or record no
+   check, and the run was told to assume the user agrees.
+5. None: a check verifies what the repository holds, and the ADR says so
+   in its consequences.
+6. Moved to #381: `plan` should say when an ADR's frontmatter is not valid
+   YAML, and the prompts should say to quote `check:`.
