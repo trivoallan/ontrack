@@ -26,3 +26,34 @@ vale = "3.29.0"
 # ADR-0004, languages: the site build (Astro wants a recent Node) and the CLI.
 # The workflows install it from here too.
 node = "24.22.3"
+
+# ADR-0031 (tasks.runner: mise): the entry point for this repository's
+# commands, for a contributor, the CI and an agent session alike. The five
+# names below are the ADR's; each task calls the package script or the tool,
+# so `npm test` still works. `mise tasks` lists them.
+[tasks.setup]
+description = "Install the pinned tools, then the dependencies from package-lock.json"
+run = ["mise install --locked", "npm ci"]
+
+[tasks.test]
+description = "Type-check, then run the tests with coverage"
+run = ["npm run typecheck", "npm test"]
+
+[tasks.lint]
+description = "Run Vale on the documentation and the changes (ADR-0028, ADR-0029)"
+run = "vale docs openspec"
+
+[tasks.build]
+description = "Compile the CLI to dist/, which the package ships"
+run = "npm run build"
+
+[tasks."check:adrs"]
+description = "Run ontrack plan and ontrack check from the build, as the test job does"
+depends = ["build"]
+# On a pull request, the branch check (ADR-0009) reads GITHUB_HEAD_REF, and
+# the review check (ADR-0022) reads the default branch's rules through gh.
+run = ["node dist/bin/ontrack.js plan", "node dist/bin/ontrack.js check"]
+
+[tasks.check]
+description = "Everything the pull request gate blocks on: run it before pushing"
+depends = ["test", "lint", "check:adrs"]

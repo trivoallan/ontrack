@@ -140,6 +140,9 @@ jobs:
         with:
           node-version-file: ${{ hashFiles('.nvmrc') != '' && '.nvmrc' || '' }}
           node-version: ${{ hashFiles('.nvmrc') == '' && '24' || '' }}
+          # ADR-0030 rule 2: this job holds id-token: write, so it restores no
+          # cache, and setup-node's package-manager cache is on by default.
+          package-manager-cache: false
 
       # The agent may run the change framework's command line, so it must not
       # be able to rewrite it: installed outside the checkout, at the version
@@ -373,6 +376,8 @@ jobs:
     # removed; the label condition is repeated because of it.
     if: always() && github.event.label.name == (inputs.label || 'ontrack:propose')
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     permissions:
       contents: write
       pull-requests: write

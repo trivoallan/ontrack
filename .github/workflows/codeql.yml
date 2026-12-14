@@ -18,9 +18,17 @@ on:
 permissions:
   contents: read
 
+# ADR-0030 rule 4: a new push to the pull request cancels the run it
+# supersedes. A run on main or on a schedule is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     permissions:
       contents: read
       # Writing code scanning results, nothing else; no secret.

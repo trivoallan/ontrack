@@ -14,6 +14,8 @@ permissions: {}
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     # To push the release branch, open its pull request, tag and release.
     permissions:
       contents: write
@@ -36,6 +38,8 @@ jobs:
     needs: release-please
     if: github.ref == 'refs/heads/main' && needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     permissions:
       contents: read
       # npm trusted publishing: the job proves to the registry, by OIDC, that
@@ -76,6 +80,8 @@ jobs:
     needs: release-please
     if: github.ref == 'refs/heads/main' && needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     permissions:
       # To edit the release's notes.
       contents: write
@@ -109,6 +115,8 @@ jobs:
     needs: release-please
     if: github.ref == 'refs/heads/main' && needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     permissions:
       # To attach the file to the release.
       contents: write
