@@ -17,13 +17,16 @@ permissions:
 
 concurrency:
   # One group for every push, whatever its ref: a later run rebuilds both
-  # channels, so cancelling an earlier one loses nothing.
+  # channels. ADR-0030 rule 4: only a pull request run is cancelled; a push
+  # waits for the deploy before it, never cancels it.
   group: docs-${{ github.event_name == 'push' && 'pages' || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     steps:
       # `main`, or the pull request, at the root of the workspace: a tag push
       # still checks out `main` here. Each page shows the date of its last
@@ -90,6 +93,8 @@ jobs:
     if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
