@@ -85,4 +85,6 @@ jobs:
           node-version: '22.18'
           cache: npm
       - run: npm ci
+      # Not `mise run test` (ADR-0031): mise would install the Node mise.toml
+      # pins, and this job tests the lowest one.
       - run: npm test
