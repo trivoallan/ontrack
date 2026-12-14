@@ -58,8 +58,9 @@ jobs:
       - run: node dist/bin/ontrack.js check
         env:
           GH_TOKEN: ${{ github.token }}
-      # Writing (ADR-0028): Vale reads .vale.ini. The reading-time budgets
-      # warn and do not fail; an error-level alert does.
+      # Writing (ADR-0028) and reading load (ADR-0029): Vale reads .vale.ini.
+      # The reading budgets, sentence length and density rules warn and do
+      # not fail; an error-level alert does.
       - run: vale docs openspec
 
   # The lowest supported Node (engines in package.json).
