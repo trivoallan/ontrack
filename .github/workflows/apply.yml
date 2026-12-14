@@ -47,6 +47,8 @@ jobs:
   gate:
     if: github.event.label.name == (inputs.label || 'ontrack:apply')
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     permissions:
       pull-requests: write
     env:

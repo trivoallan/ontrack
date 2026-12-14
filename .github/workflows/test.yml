@@ -8,9 +8,17 @@ on:
 permissions:
   contents: read
 
+# ADR-0030 rule 4: a new push to the pull request cancels the run it
+# supersedes. A run on main or on a schedule is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,33 +47,35 @@ jobs:
       # npm 12.
       - run: npm install --global npm@12.2.2 # zizmor: ignore[adhoc-packages] npm itself, exact version, no lockfile can hold it
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      # ADR-0031: the steps run the mise tasks a contributor runs, so each
+      # command has one definition (mise.toml), which calls the npm script.
+      - run: mise run test
+      - run: mise run build
       # The tests run the sources; this is the check of what an install ships.
       - run: node dist/bin/ontrack.js --help
-      # The repository's own governance: fails when the installed track asks
-      # a convention this repository has not imported or ruled again. It bites
-      # on the pull request that updates the track; track-updates.yml is
-      # what notices that an update exists.
-      - run: node dist/bin/ontrack.js plan
-      # And fails when a decided ADR's check does.
+      # The repository's own governance: `ontrack plan` fails when the
+      # installed track asks a convention this repository has not imported or
+      # ruled again. It bites on the pull request that updates the track;
+      # track-updates.yml is what notices that an update exists. Then
+      # `ontrack check` fails when a decided ADR's check does.
       # On a pull request, the branch check (ADR-0009) reads GITHUB_HEAD_REF;
       # the changes check (ADR-0016) finds openspec in node_modules/.bin.
       # release-please's own branch passes it: ADR-0012 rules release-please.
       # The review check (ADR-0022) reads the default branch's rules through
       # `gh api`; the job's read-only token is enough.
-      - run: node dist/bin/ontrack.js check
+      - run: mise run check:adrs
         env:
           GH_TOKEN: ${{ github.token }}
       # Writing (ADR-0028) and reading load (ADR-0029): Vale reads .vale.ini.
       # The reading budgets, sentence length and density rules warn and do
       # not fail; an error-level alert does.
-      - run: vale docs openspec
+      - run: mise run lint
 
   # The lowest supported Node (engines in package.json).
   node-22:
     runs-on: ubuntu-latest
+    # ADR-0030 rule 3: a hung step stops here, not after six hours.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
