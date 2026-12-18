@@ -4,7 +4,7 @@
 // `ontrack-tracks` keyword and the default namespace. Everything else a track
 // may want (CI, releases, a check binary) is a decision of its own, which it
 // rules by importing a track: nothing here writes it.
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { OntrackError } from './errors.ts';
 import { manifestError } from './tracks.ts';
@@ -23,9 +23,13 @@ export type InitPlan = {
   writes: { path: string; content: string | null }[];
 };
 
-// npm's rules for a package name, as `validate-npm-package-name` applies them
-// to a new package: lower case, URL-safe, no leading dot or underscore.
-const NPM_NAME = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
+// npm's rules for a new package name, as `validate-npm-package-name` applies
+// them: lower case, URL-safe, no leading dot or underscore, none of `~'!()*`,
+// at most 214 characters, and not a name npm reserves.
+const NPM_NAME = /^(?:@[a-z0-9-][a-z0-9-._]*\/)?[a-z0-9-][a-z0-9-._]*$/;
+const RESERVED = new Set(['node_modules', 'favicon.ico']);
+const nameError = (name: string, fix: string) => new OntrackError('E402', `cannot name the track "${name}": it is not a valid npm package name; ${fix}`);
+const validName = (name: string) => name.length <= 214 && NPM_NAME.test(name) && !RESERVED.has(name);
 
 /** A track's default namespace: its package name without the scope (ADR-0032). */
 export const namespaceOf = (name: string) => name.replace(/^@[^/]+\//, '');
@@ -107,17 +111,20 @@ export function planInit(root: string, nameOption?: string): InitPlan {
   if (existing !== undefined && typeof existing !== 'string') {
     throw shapeError(manifestPath, '"name" must be a string');
   }
+  if (existing !== undefined && !validName(existing)) throw nameError(existing, `change "name" in ${manifestPath}`);
   if (nameOption !== undefined && existing !== undefined && nameOption !== existing) {
     throw new OntrackError('E404', `${manifestPath} names the package "${existing}", not "${nameOption}"; drop --name, or change the name there`);
   }
   const name = existing ?? nameOption ?? path.basename(path.resolve(root));
-  if (name.length > 214 || !NPM_NAME.test(name)) {
-    throw new OntrackError('E402', `cannot name the track "${name}": it is not a valid npm package name; pass --name`);
-  }
+  if (!validName(name)) throw nameError(name, 'pass --name');
   const declared = ontrack?.namespace;
-  const namespace = typeof declared === 'string' && declared !== '' ? declared : namespaceOf(name);
-  if (namespace === 'local') {
-    throw new OntrackError('E403', 'the track\'s namespace would be "local", which names a repository\'s own ADRs; pass another --name');
+  const kept = typeof declared === 'string' && declared !== '';
+  const namespace = kept ? declared : namespaceOf(name);
+  // It becomes an npm alias in the README and the next step: an unscoped
+  // package name, and never `local`.
+  if (namespace === 'local' || namespace.startsWith('@') || !validName(namespace)) {
+    const fix = kept ? `change "ontrack.namespace" in ${manifestPath}` : 'pass another --name';
+    throw new OntrackError('E403', `cannot use "${namespace}" as the track's namespace: it must be an unscoped npm package name other than "local", which names a repository's own ADRs; ${fix}`);
   }
 
   const adrPath = path.join(root, ADR_DIR);
@@ -149,10 +156,12 @@ export function planInit(root: string, nameOption?: string): InitPlan {
     { path: `${ADR_DIR}/`, action: adrExists ? 'unchanged' : 'created' },
     { path: 'README.md', action: readmeExists ? 'unchanged' : 'created' },
   ];
+  // package.json last: it marks the directory as a track, so a failure
+  // before it leaves a directory that a plain retry completes.
   const writes = [
-    { path: 'package.json', content: `${JSON.stringify(next, null, 2)}\n` },
     ...(adrExists ? [] : [{ path: `${ADR_DIR}/`, content: null }]),
     ...(readmeExists ? [] : [{ path: 'README.md', content: readme(name, namespace) }]),
+    { path: 'package.json', content: `${JSON.stringify(next, null, 2)}\n` },
   ];
   return { name, namespace, files, writes };
 }
@@ -162,7 +171,12 @@ export function runInit(root: string, plan: InitPlan): void {
   for (const { path: rel, content } of plan.writes) {
     const target = path.join(root, rel);
     if (content === null) mkdirSync(target, { recursive: true });
-    else writeFileSync(target, content);
+    else {
+      // Through a temporary file, so that a failed write never truncates it.
+      const temporary = `${target}.ontrack-init`;
+      writeFileSync(temporary, content);
+      renameSync(temporary, target);
+    }
   }
 }
 
@@ -176,10 +190,12 @@ export function formatInit(plan: InitPlan, dryRun: boolean): string {
 
 /** The next step, which the text form writes on standard error. */
 export function initNext(root: string, plan: InitPlan): string {
-  const dir = path.basename(path.resolve(root));
+  const spec = `${plan.namespace}@file:../${path.basename(path.resolve(root))}`;
+  // Quoted for a POSIX shell when the directory's name needs it.
+  const arg = /^[\w@%+=:,./-]+$/.test(spec) ? spec : `'${spec.replaceAll("'", "'\\''")}'`;
   return (
     `next: write a first convention in ${ADR_DIR}/, then try the track from a repository next to it:\n` +
-    `  npm i -D ${plan.namespace}@file:../${dir}\n` +
+    `  npm i -D ${arg}\n` +
     '  npx ontrack plan\n' +
     '  see https://trivoallan.github.io/ontrack/write-your-own-track/\n'
   );

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import path from 'node:path';
 import { main } from '../src/cli.ts';
 import { documents } from '../src/documents.ts';
+import { planInit } from '../src/init.ts';
 import { cleanup, makeProject, makeTree } from './helpers/project.ts';
 
 after(cleanup);
@@ -55,6 +56,18 @@ test('the next step goes to standard error, with the canonical command', async (
   assert.match(r.stderr, /^next: write a first convention in adr\//);
   assert.match(r.stderr, /npm i -D platform-governance@file:\.\.\/platform-governance/);
   assert.match(r.stderr, /npx -p @trivoallan\/ontrack ontrack plan/);
+});
+
+test('the next step quotes a directory name the shell would split', async () => {
+  const at = dir("My Track's");
+  const r = await run(at, 'init', '--track', '--name', 'product');
+  assert.equal(r.code, 0);
+  assert.match(r.stderr, /npm i -D 'product@file:\.\.\/My Track'\\''s'\n/);
+});
+
+test('package.json is written last, so a failure before it can be retried', () => {
+  const plan = planInit(dir('product'));
+  assert.deepEqual(plan.writes.map((w) => w.path), ['adr/', 'README.md', 'package.json']);
 });
 
 test('a scoped name: the namespace drops the scope', async () => {
@@ -177,6 +190,16 @@ test('without --track: a usage error', async () => {
   assert.deepEqual(readdirSync(at), []);
 });
 
+for (const flag of ['--no-track', '--track=false']) {
+  test(`${flag}: a usage error, and nothing written`, async () => {
+    const at = dir('product');
+    const r = await run(at, 'init', flag);
+    assert.equal(r.code, 1);
+    assert.match(r.stderr, /^ontrack\[E001\]: init needs --track/);
+    assert.deepEqual(readdirSync(at), []);
+  });
+}
+
 test('E401: the directory is already a track', async () => {
   const at = dir('t', { 'package.json': JSON.stringify({ name: 'product', ontrack: { adr: 'docs/adr' } }) });
   await fails(at, 'E401', /already declares a track: its ontrack key has adr "docs\/adr"/);
@@ -191,8 +214,29 @@ test('E402: an invalid --name', async () => {
   await fails(dir('t'), 'E402', /"_bad"/, '--name', '_bad');
 });
 
+for (const name of ['node_modules', 'favicon.ico', 'product~name']) {
+  test(`E402: npm refuses the name ${name}`, async () => {
+    await fails(dir('t'), 'E402', /pass --name/, '--name', name);
+  });
+}
+
+test('E402: an invalid name in package.json is named before --name', async () => {
+  const at = dir('t', { 'package.json': JSON.stringify({ name: 'Bad Name' }) });
+  await fails(at, 'E402', /"Bad Name".*change "name" in /, '--name', 'other');
+});
+
 test('E403: a namespace of local', async () => {
-  await fails(dir('t'), 'E403', /"local"/, '--name', '@acme/local');
+  await fails(dir('t'), 'E403', /"local".*pass another --name/, '--name', '@acme/local');
+});
+
+test('E403: a declared namespace that is not a package name', async () => {
+  const at = dir('t', { 'package.json': JSON.stringify({ name: 'product', ontrack: { namespace: 'x; rm -rf ~' } }) });
+  await fails(at, 'E403', /"x; rm -rf ~".*change "ontrack\.namespace"/);
+});
+
+test('E403: a declared namespace of local names the key to change', async () => {
+  const at = dir('t', { 'package.json': JSON.stringify({ name: 'product', ontrack: { namespace: 'local' } }) });
+  await fails(at, 'E403', /change "ontrack\.namespace" in /);
 });
 
 test('E404: --name differs from the name in package.json', async () => {

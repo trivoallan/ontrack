@@ -7,14 +7,14 @@ Turns a directory into the skeleton of a track, so that a track author starts fr
 ## Requirements
 
 ### Requirement: The init command
-`ontrack init --track` SHALL turn the directory it runs in into the skeleton of a track: a `package.json`, an `adr/` directory and a `README.md`. `--track` SHALL be required: without it, the command line is refused with `E001`.
+`ontrack init --track` SHALL turn the directory it runs in into the skeleton of a track: a `package.json`, an `adr/` directory and a `README.md`, `package.json` written last. `--track` SHALL be required and true: without it, or with `--no-track`, the command fails with `E001` and writes nothing.
 
 #### Scenario: Without --track
 - **WHEN** `ontrack init` runs
 - **THEN** standard error starts with `ontrack[E001]: `, nothing is written, and the exit code is `1`
 
 ### Requirement: The package name
-The package name SHALL be the `name` of an existing `package.json`, else `--name`, else the name of the directory. It MUST be a valid npm package name, or the command fails with `E402`. When `package.json` holds a `name` and `--name` differs, the command SHALL fail with `E404`.
+The package name SHALL be the `name` of an existing `package.json`, else `--name`, else the name of the directory. It MUST be a valid npm package name, reserved names such as `node_modules` excluded, or the command fails with `E402`; an invalid `name` in `package.json` fails before `--name` is compared with it. When `package.json` holds a `name` and `--name` differs, the command SHALL fail with `E404`.
 
 #### Scenario: The directory's name
 - **WHEN** `ontrack init --track` runs in an empty directory `platform-governance`
@@ -25,7 +25,7 @@ The package name SHALL be the `name` of an existing `package.json`, else `--name
 - **THEN** it fails with `E402`, and nothing is written
 
 ### Requirement: The namespace
-The `ontrack` key SHALL propose as namespace the package name without its scope, unless it already declares a non-empty `namespace`, which is kept. A namespace `local` SHALL fail with `E403`.
+The `ontrack` key SHALL propose as namespace the package name without its scope, unless it already declares a non-empty `namespace`, which is kept. A namespace that is `local`, or not a valid unscoped npm package name, SHALL fail with `E403`, whose message names `ontrack.namespace` when the key declared it.
 
 #### Scenario: A scoped name
 - **WHEN** it runs with `--name @acme/ontrack-product`
@@ -64,7 +64,7 @@ The command SHALL create `adr/` when absent, and write nothing in it. It SHALL w
 - **THEN** its content is unchanged and the line is `README.md: unchanged`
 
 ### Requirement: Dry run and next step
-With `--dry-run`, the command SHALL write nothing and print `to create` and `to update` in place of `created` and `updated`. On success, the text form SHALL write the next step on standard error: write a first convention, install the track from a repository next to it, and run `plan`. The exit code SHALL be `0`. No failure SHALL write anything.
+With `--dry-run`, the command SHALL write nothing and print `to create` and `to update` in place of `created` and `updated`. On success, the text form SHALL write the next step on standard error: write a first convention, install the track from a repository next to it, and run `plan`. The exit code SHALL be `0`. A failure found before writing SHALL write nothing. `package.json`, written last and through a temporary file, SHALL never be left truncated, so that a run that fails while writing can be run again.
 
 #### Scenario: Dry run
 - **WHEN** `ontrack init --track --dry-run` runs in an empty directory

@@ -2,6 +2,7 @@ import type { Argv } from 'yargs';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
 import type { InitDocument } from '../documents.ts';
+import { OntrackError, USAGE } from '../errors.ts';
 import { formatInit, initNext, planInit, runInit } from '../init.ts';
 import { qualify } from '../instructions.ts';
 import { printJson } from '../json.ts';
@@ -16,7 +17,9 @@ export const builder = (y: Argv) =>
     .option('name', { type: 'string', requiresArg: true, describe: 'The package name, when package.json has none (default: the directory name)' })
     .option('dry-run', { type: 'boolean', default: false, describe: 'Print what init would do, write nothing' });
 
-export function handler({ io, json, name, dryRun }: { io: Io; json: boolean; track: boolean; name?: string; dryRun: boolean }): number {
+export function handler({ io, json, track, name, dryRun }: { io: Io; json: boolean; track: boolean; name?: string; dryRun: boolean }): number {
+  // `demandOption` accepts `--no-track` and `--track=false`.
+  if (track !== true) throw new OntrackError(USAGE, 'init needs --track: it only scaffolds a track for now; see ontrack --help');
   const root = io.cwd();
   const plan = planInit(root, name);
   if (!dryRun) runInit(root, plan);
