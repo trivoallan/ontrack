@@ -261,6 +261,12 @@ test('confirm all skips undetermined ADRs whose upstream has no revision', async
   assert.equal(r.code, 2);
 });
 
+test('apply names the confirm command for an undetermined ADR it leaves', async () => {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr(2) } }, local: { 'docs/adr/platform/A.md': adr(0, 'accepted') } });
+  const r = await run(root, 'apply');
+  assert.match(r.stderr, /^next: 1 undetermined ADR: confirm each ruling that still holds\n {2}npx -p @trivoallan\/ontrack ontrack apply --confirm A\n/m);
+});
+
 test('an existing target aborts before any write', () => {
   const root = makeProject({ tracks: { platform: { 'A.md': adr(1), 'B.md': adr(1) } }, local: { 'docs/adr/A.md': adr(1) } });
   const plan = buildPlan(root);

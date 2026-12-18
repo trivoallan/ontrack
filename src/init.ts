@@ -217,14 +217,42 @@ export function tryFromNeighbour(root: string, namespace: string): string {
 export const PUBLISH_GUIDE = 'https://trivoallan.github.io/ontrack/write-your-own-track/publish-it/';
 
 /**
- * The next step, which the text form writes on standard error. It says that
- * a `file:` install needs no commit and no publish, and when to publish: an
- * agent left the README's npm install unsure which to keep
- * (trivoallan/ontrack#397).
+ * The frontmatter of a first convention, and what each key asks of a track.
+ * An agent with no network borrowed the format of a repository's own ADR
+ * from `decide`, left out `revision:`, and hard-coded its check
+ * (trivoallan/ontrack#395). No inline comment: ontrack reads `revision:`
+ * as a bare number.
+ */
+const FIRST_CONVENTION = [
+  '  ---',
+  '  adr: ADR-0001',
+  '  title: <what the convention rules>',
+  '  status: proposed',
+  '  revision: 1',
+  '  supersedes: []',
+  '  traits:',
+  '    <domain>:',
+  '      <key>:',
+  '  ---',
+  '  ## Context, then ## Decision: what you recommend, and why',
+  '- status: always proposed; each repository that installs the track rules on it',
+  '- revision: required, so that plan can compare the copies; raise it with each revision',
+  '- traits: one top key per domain, such as commits; plan warns a repository when two tracks declare the same key',
+  '  leave the values empty: each repository fills them in when it rules',
+  '- check: optional, a command that reads the ruling from ONTRACK_TRAITS, a JSON object; never hard-code a value',
+].map((line) => `${line}\n`).join('');
+
+/**
+ * The next step, which the text form writes on standard error: the format
+ * of a first convention, then how to try the track and when to publish it.
+ * It says that a `file:` install needs no commit and no publish: an agent
+ * left the README's npm install unsure which to keep (trivoallan/ontrack#397).
  */
 export function initNext(root: string, plan: InitPlan): string {
   return (
-    `next: write a first convention in ${ADR_DIR}/, then try the track from a repository next to it:\n` +
+    `next: write a first convention in ${ADR_DIR}/, for instance ${ADR_DIR}/ADR-0001-<slug>.md:\n` +
+    FIRST_CONVENTION +
+    'then try the track from a repository next to it:\n' +
     tryFromNeighbour(root, plan.namespace) +
     '  a file: install needs no commit and no publish, and each edit shows in the next plan\n' +
     '  see https://trivoallan.github.io/ontrack/write-your-own-track/\n' +

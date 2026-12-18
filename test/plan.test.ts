@@ -296,6 +296,31 @@ test('undetermined only gives 2', async () => {
   assert.equal((await plan(root)).code, 2);
 });
 
+test("undetermined: the track's copy has no revision, its author adds one", async () => {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr() } }, local: { 'docs/adr/platform/A.md': adr() } });
+  const r = await plan(root);
+  assert.match(r.stdout, /^ {2}undetermined {2}A\n {4}! the track's copy has no usable revision: its author adds one, revision: 1 for a first version$/m);
+  assert.doesNotMatch(r.stderr, /--confirm/);
+});
+
+test('undetermined: your copy has no revision, plan names the confirm command', async () => {
+  const root = makeProject({
+    tracks: { platform: { 'A.md': adr(1), 'B.md': adr(3) } },
+    local: { 'docs/adr/platform/A.md': adr(), 'docs/adr/platform/B.md': adr(0, 'accepted') },
+  });
+  const r = await plan(root);
+  assert.match(r.stdout, /^ {4}! your copy has no revision: if your ruling still holds, apply --confirm A gives it revision 1$/m);
+  assert.match(r.stdout, /apply --confirm B gives it revision 3$/m);
+  assert.match(r.stderr, /^next: 2 undetermined ADRs: confirm each ruling that still holds\n {2}npx -p @trivoallan\/ontrack ontrack apply --confirm A\n {2}npx -p @trivoallan\/ontrack ontrack apply --confirm B\n/m);
+});
+
+test('undetermined: a track revision of 0 is not one to confirm', async () => {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr(0) } }, local: { 'docs/adr/platform/A.md': adr() } });
+  const r = await plan(root);
+  assert.match(r.stdout, /no usable revision/);
+  assert.doesNotMatch(r.stderr, /--confirm/);
+});
+
 test('removed only counts as pending', () => {
   assert.equal(hasPendingChanges([{ adrs: [{ category: 'removed' }], migration: [] }]), true);
   assert.equal(hasPendingChanges([{ adrs: [{ category: 'unchanged' }], migration: [] }]), false);

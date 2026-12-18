@@ -68,6 +68,17 @@ test('the next step says file: needs no commit nor publish, and when to publish'
   assert.match(r.stderr, /^then publish it before other repositories install it from npm: https:\/\/trivoallan\.github\.io\/ontrack\/write-your-own-track\/publish-it\/$/m);
 });
 
+test('the next step shows the frontmatter of a first convention, and what each key asks', async () => {
+  const r = await run(dir('platform-governance'), 'init', '--track');
+  assert.match(r.stderr, /^next: write a first convention in adr\/, for instance adr\/ADR-0001-<slug>\.md:\n {2}---\n {2}adr: ADR-0001\n/);
+  for (const line of ['  status: proposed', '  revision: 1', '  traits:']) assert.ok(r.stderr.includes(`\n${line}\n`), line);
+  assert.match(r.stderr, /^- status: always proposed/m);
+  assert.match(r.stderr, /^- revision: required/m);
+  assert.match(r.stderr, /^- traits: one top key per domain.*plan warns a repository when two tracks declare the same key$/m);
+  assert.match(r.stderr, /^- check: optional, a command that reads the ruling from ONTRACK_TRAITS/m);
+  assert.match(r.stderr, /^then try the track from a repository next to it:$/m);
+});
+
 test('the next step quotes a directory name the shell would split', async () => {
   const at = dir("My Track's");
   const r = await run(at, 'init', '--track', '--name', 'product');
