@@ -8,7 +8,7 @@ import { actionJson, planJson, printJson } from '../json.ts';
 import path from 'node:path';
 import type { Argv } from 'yargs';
 import { findLinks } from '../links.ts';
-import { APPLY_EXIT_NOTE, buildPlan, formatPlan, hasPendingChanges, markdownFiles, noTrack, noTrackNext, visibilityNote } from '../plan.ts';
+import { APPLY_EXIT_NOTE, buildPlan, confirmNext, formatPlan, hasPendingChanges, markdownFiles, noTrack, noTrackNext, visibilityNote } from '../plan.ts';
 import { repositoryVisibility } from '../tracks.ts';
 import type { Plan } from '../plan.ts';
 import { qualify, supersedesNaming } from '../instructions.ts';
@@ -58,6 +58,7 @@ const toRule = (root: string, plan: Plan) => ({ proposed: pendingAdrs(root).leng
 
 function nextStep(io: Io, root: string, plan: Plan): void {
   if (noTrack(plan)) io.stderr.write(qualify(root, noTrackNext(root)));
+  io.stderr.write(qualify(root, confirmNext(plan)));
   const { proposed, revised } = toRule(root, plan);
   const n = proposed || revised;
   if (n === 0) return;

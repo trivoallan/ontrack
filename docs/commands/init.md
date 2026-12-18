@@ -36,7 +36,8 @@ adr/: created
 README.md: created
 ```
 
-The next step follows on standard error: write a first convention, then
+The next step follows on standard error. It shows the frontmatter of a first
+convention, and what each key asks of a track. Then it says to
 install the track from a repository next to it and run `plan`. A `file:`
 install needs no commit and no publish. Publish the track before other
 repositories install it from npm.

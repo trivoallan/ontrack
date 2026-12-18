@@ -414,3 +414,10 @@ When the project has no track and its `package.json` declares a track, `apply` S
 #### Scenario: Right after init --track
 - **WHEN** `ontrack apply` runs in the directory `init --track` created
 - **THEN** standard error names the track and holds the `file:` install of a repository next to it
+
+### Requirement: Confirm command in the next step
+When the plan left after the run has an `undetermined` ADR whose track copy has a revision above `0`, `apply` SHALL write on standard error the confirm lines `plan` writes.
+
+#### Scenario: An undetermined ADR left
+- **WHEN** `ontrack apply` leaves `A` undetermined, and the track's copy has `revision: 2`
+- **THEN** standard error holds `  npx -p @trivoallan/ontrack ontrack apply --confirm A`
