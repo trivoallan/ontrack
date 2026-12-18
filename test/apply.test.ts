@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { main } from '../src/cli.ts';
 import { formatApply, planActions } from '../src/apply.ts';
-import { buildPlan, formatPlan, NO_TRACK_NEXT } from '../src/plan.ts';
+import { APPLY_EXIT_NOTE, buildPlan, formatPlan, NO_TRACK_NEXT } from '../src/plan.ts';
 import type { PlannedAdr, TrackPlan } from '../src/plan.ts';
 import { adr, cleanup, makeProject, makeTree, withAgents } from './helpers/project.ts';
 
@@ -56,6 +56,29 @@ test('no track: apply names the track to install, as plan does', async () => {
   assert.equal(r.stdout, 'no track found\n');
   assert.equal(r.stderr, NO_TRACK_NEXT);
   assert.equal(r.code, 0);
+});
+
+test("in a track's own directory, apply says to try it from a repository next to it", async () => {
+  const r = await run(makeTree({ 'package.json': JSON.stringify({ name: 'platform', ontrack: { adr: 'adr' } }) }), 'apply');
+  assert.match(r.stderr, /^this directory is the track platform: plan and apply run in a repository that installs it/);
+  assert.match(r.stderr, /\n {2}npm i -D platform@file:\.\.\/\S+\n {2}npx -p @trivoallan\/ontrack ontrack plan\n/);
+});
+
+test('exit 2: the last line of standard error says it is not a failure', async () => {
+  const root = withAgents(makeProject({ tracks: { platform: { 'A.md': adr(2) } }, local: { 'docs/adr/platform/A.md': adr(1) } }));
+  const r = await run(root, 'apply');
+  assert.equal(r.code, 2);
+  assert.ok(r.stderr.endsWith(APPLY_EXIT_NOTE));
+});
+
+test('exit 2 with nothing to do: the line is there too', async () => {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr(2) } }, local: { 'docs/adr/platform/A.md': adr(1) } });
+  const agents = withAgents(root);
+  const first = await run(agents, 'apply');
+  const r = await run(agents, 'apply');
+  assert.equal(first.code, 2);
+  assert.equal(r.code, 2);
+  assert.ok(r.stderr.endsWith(APPLY_EXIT_NOTE));
 });
 
 // Importing new ADRs

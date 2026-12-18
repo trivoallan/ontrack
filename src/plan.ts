@@ -2,7 +2,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { compareRevision, instructionTexts, readCheckLine, readInstructionLines, readRevision, readStatus, readTitle, sameTraitKeys, yamlError } from './revision.ts';
 import type { Comparison } from './revision.ts';
-import { discoverTracks } from './tracks.ts';
+import { tryFromNeighbour } from './init.ts';
+import { discoverTracks, ownTrack } from './tracks.ts';
 import type { Track } from './tracks.ts';
 import type { Visibility } from './schemas.ts';
 import { OntrackError } from './errors.ts';
@@ -21,6 +22,27 @@ export const NO_TRACK_NEXT =
   'optional: a track can rule conventions for this repository, for instance the public engineering track\n' +
   '  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering\n' +
   '  other tracks: https://trivoallan.github.io/ontrack/find-a-track/\n';
+
+/**
+ * What `plan` and `apply` write instead of NO_TRACK_NEXT when they run in a
+ * track's own directory, which installs no track: an agent read "no track
+ * found" there as a broken track (trivoallan/ontrack#396).
+ */
+export function noTrackNext(root: string): string {
+  const track = ownTrack(root);
+  if (track === null) return NO_TRACK_NEXT;
+  return (
+    `this directory is the track ${track.name}: plan and apply run in a repository that installs it, for instance one next to it\n` +
+    tryFromNeighbour(root, track.namespace)
+  );
+}
+
+/**
+ * The last line of `plan` and `apply` on standard error when they exit with
+ * `2`, which an agent could not tell from a failure (trivoallan/ontrack#396).
+ */
+export const PLAN_EXIT_NOTE = 'exit code 2: the changes listed above are pending, this is not a failure\n';
+export const APPLY_EXIT_NOTE = 'exit code 2: what is listed above still needs a person, this is not a failure\n';
 
 /** Whether the plan holds no track, only the repository's own ADRs. */
 export const noTrack = (plan: { namespace: string }[]): boolean => plan.every((t) => t.namespace === OWN);
