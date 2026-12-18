@@ -66,6 +66,9 @@ We recommend `tool: commitlint`. List the scopes of this repository under
 `scopes`.
 ```
 
+Name each top trait key after its domain, as `commits` here: `plan` warns a
+repository when two tracks declare the same key.
+
 Save it as `adr/ADR-0001-commits.md`. The file name, without `.md`, is how
 `plan` and `apply` name the ADR.
 
@@ -108,7 +111,8 @@ yet decided". Rule on it with `claude "$(npx -p @trivoallan/ontrack ontrack revi
 convention the way a repository will.
 
 npm installs a `file:` dependency as a link. Each change you make in the
-track shows in the next `npx -p @trivoallan/ontrack ontrack plan`, with no reinstall.
+track shows in the next `npx -p @trivoallan/ontrack ontrack plan`, with no reinstall. The track
+needs no commit and no publish for this.
 
 ## Next step
 

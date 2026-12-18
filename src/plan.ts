@@ -2,7 +2,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { compareRevision, instructionTexts, readCheckLine, readInstructionLines, readRevision, readStatus, readTitle, sameTraitKeys, yamlError } from './revision.ts';
 import type { Comparison } from './revision.ts';
-import { discoverTracks } from './tracks.ts';
+import { tryFromNeighbour } from './init.ts';
+import { discoverTracks, ownTrack } from './tracks.ts';
 import type { Track } from './tracks.ts';
 import type { Visibility } from './schemas.ts';
 import { OntrackError } from './errors.ts';
@@ -21,6 +22,27 @@ export const NO_TRACK_NEXT =
   'optional: a track can rule conventions for this repository, for instance the public engineering track\n' +
   '  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering\n' +
   '  other tracks: https://trivoallan.github.io/ontrack/find-a-track/\n';
+
+/**
+ * What `plan` and `apply` write instead of NO_TRACK_NEXT when they run in a
+ * track's own directory, which installs no track: an agent read "no track
+ * found" there as a broken track (trivoallan/ontrack#396).
+ */
+export function noTrackNext(root: string): string {
+  const track = ownTrack(root);
+  if (track === null) return NO_TRACK_NEXT;
+  return (
+    `this directory is the track ${track.name}: plan and apply run in a repository that installs it, for instance one next to it\n` +
+    tryFromNeighbour(root, track.namespace)
+  );
+}
+
+/**
+ * The last line of `plan` and `apply` on standard error when they exit with
+ * `2`, which an agent could not tell from a failure (trivoallan/ontrack#396).
+ */
+export const PLAN_EXIT_NOTE = 'exit code 2: the changes listed above are pending, this is not a failure\n';
+export const APPLY_EXIT_NOTE = 'exit code 2: what is listed above still needs a person, this is not a failure\n';
 
 /** Whether the plan holds no track, only the repository's own ADRs. */
 export const noTrack = (plan: { namespace: string }[]): boolean => plan.every((t) => t.namespace === OWN);
@@ -256,6 +278,33 @@ export const invalidYamlLines = (adr: PlannedAdr): string[] =>
   (adr.invalidYaml ?? []).map(({ path: file, error }) => `    ! ${file}: not valid YAML, trait keys not compared: ${error}`);
 
 /**
+ * The `! ` line under an `undetermined` ADR: which copy has no usable
+ * `revision:`, and what settles it. An agent found the cause only by reading
+ * ontrack's code (trivoallan/ontrack#395).
+ */
+const confirmable = (adr: PlannedAdr): boolean => adr.category === 'undetermined' && typeof adr.to === 'number' && adr.to > 0;
+
+export const undeterminedLines = (adr: PlannedAdr): string[] => {
+  if (adr.category !== 'undetermined') return [];
+  return [
+    confirmable(adr)
+      ? `    ! your copy has no revision: if your ruling still holds, apply --confirm ${stem(adr.name)} gives it revision ${adr.to}`
+      : "    ! the track's copy has no usable revision: its author adds one, revision: 1 for a first version",
+  ];
+};
+
+/**
+ * The next step of `plan` and `apply` when ADRs are undetermined and their
+ * track's copy has a revision: the command that confirms them; none otherwise.
+ */
+export function confirmNext(plan: Plan): string {
+  const names = plan.flatMap((t) => t.adrs.filter(confirmable).map((a) => stem(a.name)));
+  if (names.length === 0) return '';
+  const s = names.length > 1 ? 's' : '';
+  return `next: ${names.length} undetermined ADR${s}: confirm each ruling that still holds\n` + names.map((n) => `  npx ontrack apply --confirm ${n}\n`).join('');
+}
+
+/**
  * The contract output (see docs/commands.md). With `all`, the unchanged ADRs
  * get a line too and every ADR line carries the repository's status. With
  * `visibility`, the repository's, a track's lines end with its visibility line
@@ -274,7 +323,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
       if (adr.category === 'unchanged' && !all) continue;
       const revision = adr.category === 'revised' || adr.category === 'carried' ? ` (revision ${adr.from} → ${adr.to})` : '';
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
-      lines.push(row(adr.category, status + label(adr) + revision), ...changeLines(adr), ...invalidYamlLines(adr));
+      lines.push(row(adr.category, status + label(adr) + revision), ...changeLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));
     }
 
     if (track.rename) lines.push(`rename: ${rel(track.rename)} → ${rel(track.namespace)}`);

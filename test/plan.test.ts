@@ -1,7 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { buildPlan, formatPlan, formatSettled, formatShared, hasPendingChanges, NO_TRACK_NEXT } from '../src/plan.ts';
+import { buildPlan, formatPlan, formatSettled, formatShared, hasPendingChanges, NO_TRACK_NEXT, PLAN_EXIT_NOTE } from '../src/plan.ts';
 import { sharedTraitKeys } from '../src/instructions.ts';
 import type { Plan } from '../src/plan.ts';
 import { main } from '../src/cli.ts';
@@ -193,6 +193,44 @@ test('no track: the track is offered as an option', () => {
   assert.doesNotMatch(NO_TRACK_NEXT, /^next:/m);
 });
 
+test("in a track's own directory, plan says to try it from a repository next to it", async () => {
+  const manifest = { name: '@acme/platform-track', ontrack: { adr: 'adr' } };
+  const r = await plan(makeTree({ 'package.json': JSON.stringify(manifest), 'adr/.keep': '' }));
+  assert.equal(r.stdout, 'no track found\n');
+  const dir = r.stderr.match(/file:\.\.\/(\S+)/)?.[1];
+  assert.equal(
+    r.stderr,
+    'this directory is the track @acme/platform-track: plan and apply run in a repository that installs it, for instance one next to it\n' +
+      `  npm i -D platform-track@file:../${dir}\n  npx -p @trivoallan/ontrack ontrack plan\n`,
+  );
+  assert.equal(r.code, 0);
+});
+
+test("a track's declared namespace names the alias to install", async () => {
+  const manifest = { name: 'platform', ontrack: { adr: 'adr', namespace: 'plat' } };
+  const r = await plan(makeTree({ 'package.json': JSON.stringify(manifest) }));
+  assert.match(r.stderr, /npm i -D plat@file:/);
+});
+
+test('a package.json with an ontrack key but no adr is not a track', async () => {
+  const r = await plan(makeTree({ 'package.json': JSON.stringify({ name: 'app', ontrack: { visibility: 'public' } }) }));
+  assert.equal(r.stderr, NO_TRACK_NEXT);
+});
+
+test('exit 2: the last line of standard error says it is not a failure', async () => {
+  const r = await plan(withAgents(makeTree({ 'package.json': '{}', 'docs/adr/ADR-0001-cache.md': adr() })));
+  assert.equal(r.code, 2);
+  assert.ok(r.stderr.endsWith(PLAN_EXIT_NOTE));
+  assert.equal(PLAN_EXIT_NOTE, 'exit code 2: the changes listed above are pending, this is not a failure\n');
+});
+
+test('exit 0: no line on the exit code', async () => {
+  const root = withAgents(makeProject({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1) } }));
+  const r = await plan(root);
+  assert.equal(r.code, 0);
+  assert.equal(r.stderr, '');
+});
+
 test('the fixture the commands reference shows is what formatPlan prints', () => {
   const example = readFileSync(new URL('fixtures/plan/output.txt', import.meta.url), 'utf8');
   const p: Plan = [{
@@ -256,6 +294,31 @@ test('undetermined only gives 2', async () => {
     local: { 'docs/adr/platform/A.md': adr(0) },
   });
   assert.equal((await plan(root)).code, 2);
+});
+
+test("undetermined: the track's copy has no revision, its author adds one", async () => {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr() } }, local: { 'docs/adr/platform/A.md': adr() } });
+  const r = await plan(root);
+  assert.match(r.stdout, /^ {2}undetermined {2}A\n {4}! the track's copy has no usable revision: its author adds one, revision: 1 for a first version$/m);
+  assert.doesNotMatch(r.stderr, /--confirm/);
+});
+
+test('undetermined: your copy has no revision, plan names the confirm command', async () => {
+  const root = makeProject({
+    tracks: { platform: { 'A.md': adr(1), 'B.md': adr(3) } },
+    local: { 'docs/adr/platform/A.md': adr(), 'docs/adr/platform/B.md': adr(0, 'accepted') },
+  });
+  const r = await plan(root);
+  assert.match(r.stdout, /^ {4}! your copy has no revision: if your ruling still holds, apply --confirm A gives it revision 1$/m);
+  assert.match(r.stdout, /apply --confirm B gives it revision 3$/m);
+  assert.match(r.stderr, /^next: 2 undetermined ADRs: confirm each ruling that still holds\n {2}npx -p @trivoallan\/ontrack ontrack apply --confirm A\n {2}npx -p @trivoallan\/ontrack ontrack apply --confirm B\n/m);
+});
+
+test('undetermined: a track revision of 0 is not one to confirm', async () => {
+  const root = makeProject({ tracks: { platform: { 'A.md': adr(0) } }, local: { 'docs/adr/platform/A.md': adr() } });
+  const r = await plan(root);
+  assert.match(r.stdout, /no usable revision/);
+  assert.doesNotMatch(r.stderr, /--confirm/);
 });
 
 test('removed only counts as pending', () => {

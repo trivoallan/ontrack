@@ -98,6 +98,25 @@ export function discoverTracks(projectRoot: string): Track[] {
   return tracks.sort((a, b) => a.namespace.localeCompare(b.namespace));
 }
 
+/** A track's default namespace: its package name without the scope (ADR-0032). */
+export const namespaceOf = (name: string) => name.replace(/^@[^/]+\//, '');
+
+/**
+ * The track that `projectRoot` is itself, when its package.json has a name
+ * and an `ontrack` key with `adr`: its name and namespace. Null otherwise, or
+ * when the file cannot be read (discoverTracks reports that).
+ */
+export function ownTrack(projectRoot: string): { name: string; namespace: string } | null {
+  try {
+    const pkg = trackManifest.safeParse(readJson(path.join(projectRoot, 'package.json')));
+    const key = pkg.success ? ontrackKey.safeParse(pkg.data.ontrack) : null;
+    if (!pkg.success || !key?.success) return null;
+    return { name: pkg.data.name, namespace: key.data.namespace || namespaceOf(pkg.data.name) };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Who can read the repository, as the `ontrack` key of its own package.json
  * declares it; null when it declares nothing, or when the file cannot be read

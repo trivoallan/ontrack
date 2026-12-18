@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { OntrackError } from './errors.ts';
-import { manifestError } from './tracks.ts';
+import { manifestError, namespaceOf } from './tracks.ts';
 
 /** The directory of the ADRs, as the `ontrack` key names it. */
 export const ADR_DIR = 'adr';
@@ -30,9 +30,6 @@ const NPM_NAME = /^(?:@[a-z0-9-][a-z0-9-._]*\/)?[a-z0-9-][a-z0-9-._]*$/;
 const RESERVED = new Set(['node_modules', 'favicon.ico']);
 const nameError = (name: string, fix: string) => new OntrackError('E402', `cannot name the track "${name}": it is not a valid npm package name; ${fix}`);
 const validName = (name: string) => name.length <= 214 && NPM_NAME.test(name) && !RESERVED.has(name);
-
-/** A track's default namespace: its package name without the scope (ADR-0032). */
-export const namespaceOf = (name: string) => name.replace(/^@[^/]+\//, '');
 
 type Manifest = Record<string, unknown>;
 
@@ -65,7 +62,7 @@ function list(manifest: Manifest, field: string, file: string): unknown[] | unde
   throw shapeError(file, `"${field}" must be a list`);
 }
 
-function readme(name: string, namespace: string): string {
+function readme(root: string, name: string, namespace: string): string {
   return [
     `# ${name}`,
     '',
@@ -74,12 +71,26 @@ function readme(name: string, namespace: string): string {
     '',
     '## Use it',
     '',
+    'Once the track is published on npm:',
+    '',
     '```bash',
     `npm i -D ${namespace}@npm:${name}`,
     'npx -p @trivoallan/ontrack ontrack apply',
     '```',
     '',
     `You may install it under another alias than \`${namespace}\`.`,
+    '',
+    '## Try it before publishing',
+    '',
+    'From a repository next to this directory, install the track from it. It',
+    'needs no commit and no publish, and each edit shows in the next `plan`:',
+    '',
+    '```bash',
+    `npm i -D ${fileSpec(root, namespace)}`,
+    'npx -p @trivoallan/ontrack ontrack plan',
+    '```',
+    '',
+    `Publish it before other repositories install it from npm: see [Publish it](${PUBLISH_GUIDE}).`,
     '',
     '## Conventions',
     '',
@@ -160,7 +171,7 @@ export function planInit(root: string, nameOption?: string): InitPlan {
   // before it leaves a directory that a plain retry completes.
   const writes = [
     ...(adrExists ? [] : [{ path: `${ADR_DIR}/`, content: null }]),
-    ...(readmeExists ? [] : [{ path: 'README.md', content: readme(name, namespace) }]),
+    ...(readmeExists ? [] : [{ path: 'README.md', content: readme(root, name, namespace) }]),
     { path: 'package.json', content: `${JSON.stringify(next, null, 2)}\n` },
   ];
   return { name, namespace, files, writes };
@@ -188,15 +199,63 @@ export function formatInit(plan: InitPlan, dryRun: boolean): string {
   return plan.files.map((f) => `${f.path}: ${verb[f.action]}\n`).join('');
 }
 
-/** The next step, which the text form writes on standard error. */
+/** The `file:` install of the track in `root`, quoted for a POSIX shell when its directory's name needs it. */
+function fileSpec(root: string, namespace: string): string {
+  const spec = `${namespace}@file:../${path.basename(path.resolve(root))}`;
+  return /^[\w@%+=:,./-]+$/.test(spec) ? spec : `'${spec.replaceAll("'", "'\\''")}'`;
+}
+
+/**
+ * The commands that try the track in `root` from a repository next to it,
+ * installed from `file:`, two spaces in.
+ */
+export function tryFromNeighbour(root: string, namespace: string): string {
+  return `  npm i -D ${fileSpec(root, namespace)}\n  npx ontrack plan\n`;
+}
+
+/** Where the guide says how to publish a track. */
+export const PUBLISH_GUIDE = 'https://trivoallan.github.io/ontrack/write-your-own-track/publish-it/';
+
+/**
+ * The frontmatter of a first convention, and what each key asks of a track.
+ * An agent with no network borrowed the format of a repository's own ADR
+ * from `decide`, left out `revision:`, and hard-coded its check
+ * (trivoallan/ontrack#395). No inline comment: ontrack reads `revision:`
+ * as a bare number.
+ */
+const FIRST_CONVENTION = [
+  '  ---',
+  '  adr: ADR-0001',
+  '  title: <what the convention rules>',
+  '  status: proposed',
+  '  revision: 1',
+  '  supersedes: []',
+  '  traits:',
+  '    <domain>:',
+  '      <key>:',
+  '  ---',
+  '  ## Context, then ## Decision: what you recommend, and why',
+  '- status: always proposed; each repository that installs the track rules on it',
+  '- revision: required, so that plan can compare the copies; raise it with each revision',
+  '- traits: one top key per domain, such as commits; plan warns a repository when two tracks declare the same key',
+  '  leave the values empty: each repository fills them in when it rules',
+  '- check: optional, a command that reads the ruling from ONTRACK_TRAITS, a JSON object; never hard-code a value',
+].map((line) => `${line}\n`).join('');
+
+/**
+ * The next step, which the text form writes on standard error: the format
+ * of a first convention, then how to try the track and when to publish it.
+ * It says that a `file:` install needs no commit and no publish: an agent
+ * left the README's npm install unsure which to keep (trivoallan/ontrack#397).
+ */
 export function initNext(root: string, plan: InitPlan): string {
-  const spec = `${plan.namespace}@file:../${path.basename(path.resolve(root))}`;
-  // Quoted for a POSIX shell when the directory's name needs it.
-  const arg = /^[\w@%+=:,./-]+$/.test(spec) ? spec : `'${spec.replaceAll("'", "'\\''")}'`;
   return (
-    `next: write a first convention in ${ADR_DIR}/, then try the track from a repository next to it:\n` +
-    `  npm i -D ${arg}\n` +
-    '  npx ontrack plan\n' +
-    '  see https://trivoallan.github.io/ontrack/write-your-own-track/\n'
+    `next: write a first convention in ${ADR_DIR}/, for instance ${ADR_DIR}/ADR-0001-<slug>.md:\n` +
+    FIRST_CONVENTION +
+    'then try the track from a repository next to it:\n' +
+    tryFromNeighbour(root, plan.namespace) +
+    '  a file: install needs no commit and no publish, and each edit shows in the next plan\n' +
+    '  see https://trivoallan.github.io/ontrack/write-your-own-track/\n' +
+    `then publish it before other repositories install it from npm: ${PUBLISH_GUIDE}\n`
   );
 }

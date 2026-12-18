@@ -27,7 +27,7 @@ Each ADR that is not up to date falls in one category:
 | `revised` | The convention moved upstream: the line ends with `(revision <yours> → <upstream>)` |
 | `carried` | Revised upstream, but the revision adds, removes or renames no trait key of your `accepted` ruling: `apply` carries the ruling over. Same line ending |
 | `removed` | No longer shipped by the track |
-| `undetermined` | No usable `revision:` to compare |
+| `undetermined` | No usable `revision:` to compare. A `! ` line names the copy that lacks it. When it is yours, `plan` prints the `apply --confirm` to run |
 | `unreadable` | No recognizable frontmatter |
 | `check` | Up to date, but the track's `check:` line differs from yours |
 | `instructions` | Up to date, but the track's `instructions:` lines differ from yours |
@@ -60,6 +60,9 @@ track imported into a repository that is public or does not declare its
 all. `2` when anything above needs a change, `1` on an error. A `carried` ADR
 gives `2` only when its `check:` or `instructions:` lines differ from the
 track's, since those reach `AGENTS.md` and `check`.
+With `2`, the last line on standard error says it is not a failure. In a
+track's own directory, `plan` says how to try the track from a repository next
+to it.
 
 **Options.**
 

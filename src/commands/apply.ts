@@ -8,7 +8,7 @@ import { actionJson, planJson, printJson } from '../json.ts';
 import path from 'node:path';
 import type { Argv } from 'yargs';
 import { findLinks } from '../links.ts';
-import { buildPlan, formatPlan, hasPendingChanges, markdownFiles, NO_TRACK_NEXT, noTrack, visibilityNote } from '../plan.ts';
+import { APPLY_EXIT_NOTE, buildPlan, confirmNext, formatPlan, hasPendingChanges, markdownFiles, noTrack, noTrackNext, visibilityNote } from '../plan.ts';
 import { repositoryVisibility } from '../tracks.ts';
 import type { Plan } from '../plan.ts';
 import { qualify, supersedesNaming } from '../instructions.ts';
@@ -57,7 +57,8 @@ function agentsStep(
 const toRule = (root: string, plan: Plan) => ({ proposed: pendingAdrs(root).length, revised: revisedAdrs(root, plan).length });
 
 function nextStep(io: Io, root: string, plan: Plan): void {
-  if (noTrack(plan)) io.stderr.write(NO_TRACK_NEXT);
+  if (noTrack(plan)) io.stderr.write(qualify(root, noTrackNext(root)));
+  io.stderr.write(qualify(root, confirmNext(plan)));
   const { proposed, revised } = toRule(root, plan);
   const n = proposed || revised;
   if (n === 0) return;
@@ -132,10 +133,16 @@ export function handler({
   if (actions.length === 0 && !agents.wrote) {
     io.stdout.write(formatPlan(plan) + agents.lines.map((l) => `${l}\n`).join(''));
     nextStep(io, root, plan);
-    return hasPendingChanges(plan) || agents.pending ? 2 : 0;
+    return exit(io, hasPendingChanges(plan) || agents.pending);
   }
   const remaining = actions.length === 0 ? plan : dryRun ? planAfter(plan, actions) : buildPlan(root);
   io.stdout.write(formatApply({ actions, links, supersedes, agents: agents.lines, remaining, dryRun }));
   nextStep(io, root, remaining);
-  return hasPendingChanges(remaining) || agents.pending ? 2 : 0;
+  return exit(io, hasPendingChanges(remaining) || agents.pending);
+}
+
+/** The exit code of the text form, after the line that explains a `2`. */
+function exit(io: Io, pending: boolean): number {
+  if (pending) io.stderr.write(APPLY_EXIT_NOTE);
+  return pending ? 2 : 0;
 }
