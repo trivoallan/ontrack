@@ -85,6 +85,58 @@ Where it hesitated or went astray:
 9. Nothing says whether a track must be committed or published before a
    neighbour can try it; with `file:` it need not be.
 
+## Since the replay
+
+Replayed again on 18 December 2026 with the package packed from `main` at
+`7db9159`. Since `669c13c`, `src/` changed in `init`, `plan` and `apply`
+for findings 1 to 9 (#398, exit 2 and a track's own directory; #399, from
+`file:` to published; #400, a first convention).
+
+The adopter journey, in the same empty directory `my-track`:
+
+- `init --track` prints the frontmatter of a first convention, one line per
+  key, the `file:` install and the guide that says how to publish. The
+  README gains "Try it before publishing".
+- `plan` in the track prints `no track found`, then says the directory is
+  the track `my-track`, with the `file:` install.
+- With a convention that has no `revision:`, `apply` in the neighbour
+  prints `! the track's copy has no usable revision` and ends with
+  `exit code 2: ... this is not a failure`.
+- Once the track adds `revision: 1`, `plan` prints `! your copy has no
+  revision` and the next step `apply --confirm ADR-0001-commits`. `apply
+  --confirm` confirms it, and `plan` exits `0`.
+
+The agent journey, from a new subagent with the same request and the same
+limits, in a new directory. It did not read ontrack's code. It wrote
+`revision: 1` and `status: proposed` from the first time, and a check in
+`node -e` that reads `ONTRACK_TRAITS`. In the neighbour, `plan`, `apply`
+and `review` went through with no `undetermined` ADR. `check` failed
+without `.nvmrc`, failed on a different version, and passed on `22`.
+
+Where it hesitated or went astray:
+
+10. The template shows only `<domain>: <key>:`. It made up the trait
+    `node.version`.
+11. `init` says to leave the values empty, while `review` speaks of the
+    values the track recommends. It could not tell whether a track
+    recommends one, nor where.
+12. It guessed that `check:` goes in the frontmatter, the shell and the
+    directory it runs in, and the shape of `ONTRACK_TRAITS`.
+13. The `review` prompt does not list the statuses. It guessed `accepted`.
+14. The `review` prompt does not say under which heading the reason of a
+    ruling goes. It made up `## Ruling`.
+15. A failing `check` exits `2`, like a prompt, and says nothing of it.
+16. After it edited the imported ADR to rule it, `plan` said `1
+    unchanged`. Nothing says that `apply` keeps the ruling.
+17. It had no user: it stood in for one and skipped the follow-up list of
+    the `review` prompt.
+18. It could not open the guides, with no network.
+19. `AGENTS.md` and the next steps print `npx -p @trivoallan/ontrack`,
+    which needs the network.
+20. `find -type f` hid the empty `adr/`: its own mistake.
+21. Its neighbour repository was new and empty, so the review never
+    observed a practice.
+
 ## Findings
 
 1. Moved to #395 (track-side guidance from the CLI), with 2, 3, 6 and 7.
@@ -99,3 +151,15 @@ Where it hesitated or went astray:
 7. Moved to #395.
 8. Moved to #397 (from `file:` to published), with 9.
 9. Moved to #397.
+10. Moved to #401 (recommended values and a worked check), with 11 and 12.
+11. Moved to #401.
+12. Moved to #401.
+13. Moved to #402 (statuses, ruling, exit code of check), with 14 to 16.
+14. Moved to #402.
+15. Moved to #402.
+16. Moved to #402.
+17. None: the run was told to assume the user agrees.
+18. None: the run had no network.
+19. None: `npx -p` runs ontrack before it is installed (0.11.0).
+20. None: not the CLI.
+21. None: the run chose a new repository.
