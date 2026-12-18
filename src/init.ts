@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { OntrackError } from './errors.ts';
-import { manifestError } from './tracks.ts';
+import { manifestError, namespaceOf } from './tracks.ts';
 
 /** The directory of the ADRs, as the `ontrack` key names it. */
 export const ADR_DIR = 'adr';
@@ -30,9 +30,6 @@ const NPM_NAME = /^(?:@[a-z0-9-][a-z0-9-._]*\/)?[a-z0-9-][a-z0-9-._]*$/;
 const RESERVED = new Set(['node_modules', 'favicon.ico']);
 const nameError = (name: string, fix: string) => new OntrackError('E402', `cannot name the track "${name}": it is not a valid npm package name; ${fix}`);
 const validName = (name: string) => name.length <= 214 && NPM_NAME.test(name) && !RESERVED.has(name);
-
-/** A track's default namespace: its package name without the scope (ADR-0032). */
-export const namespaceOf = (name: string) => name.replace(/^@[^/]+\//, '');
 
 type Manifest = Record<string, unknown>;
 
@@ -188,15 +185,22 @@ export function formatInit(plan: InitPlan, dryRun: boolean): string {
   return plan.files.map((f) => `${f.path}: ${verb[f.action]}\n`).join('');
 }
 
-/** The next step, which the text form writes on standard error. */
-export function initNext(root: string, plan: InitPlan): string {
-  const spec = `${plan.namespace}@file:../${path.basename(path.resolve(root))}`;
+/**
+ * The commands that try the track in `root` from a repository next to it,
+ * installed from `file:`, two spaces in.
+ */
+export function tryFromNeighbour(root: string, namespace: string): string {
+  const spec = `${namespace}@file:../${path.basename(path.resolve(root))}`;
   // Quoted for a POSIX shell when the directory's name needs it.
   const arg = /^[\w@%+=:,./-]+$/.test(spec) ? spec : `'${spec.replaceAll("'", "'\\''")}'`;
+  return `  npm i -D ${arg}\n  npx ontrack plan\n`;
+}
+
+/** The next step, which the text form writes on standard error. */
+export function initNext(root: string, plan: InitPlan): string {
   return (
     `next: write a first convention in ${ADR_DIR}/, then try the track from a repository next to it:\n` +
-    `  npm i -D ${arg}\n` +
-    '  npx ontrack plan\n' +
+    tryFromNeighbour(root, plan.namespace) +
     '  see https://trivoallan.github.io/ontrack/write-your-own-track/\n'
   );
 }

@@ -1,7 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { buildPlan, formatPlan, formatSettled, formatShared, hasPendingChanges, NO_TRACK_NEXT } from '../src/plan.ts';
+import { buildPlan, formatPlan, formatSettled, formatShared, hasPendingChanges, NO_TRACK_NEXT, PLAN_EXIT_NOTE } from '../src/plan.ts';
 import { sharedTraitKeys } from '../src/instructions.ts';
 import type { Plan } from '../src/plan.ts';
 import { main } from '../src/cli.ts';
@@ -191,6 +191,44 @@ test('no track: the track is offered as an option', () => {
   const [first] = NO_TRACK_NEXT.split('\n');
   assert.equal(first, 'optional: a track can rule conventions for this repository, for instance the public engineering track');
   assert.doesNotMatch(NO_TRACK_NEXT, /^next:/m);
+});
+
+test("in a track's own directory, plan says to try it from a repository next to it", async () => {
+  const manifest = { name: '@acme/platform-track', ontrack: { adr: 'adr' } };
+  const r = await plan(makeTree({ 'package.json': JSON.stringify(manifest), 'adr/.keep': '' }));
+  assert.equal(r.stdout, 'no track found\n');
+  const dir = r.stderr.match(/file:\.\.\/(\S+)/)?.[1];
+  assert.equal(
+    r.stderr,
+    'this directory is the track @acme/platform-track: plan and apply run in a repository that installs it, for instance one next to it\n' +
+      `  npm i -D platform-track@file:../${dir}\n  npx -p @trivoallan/ontrack ontrack plan\n`,
+  );
+  assert.equal(r.code, 0);
+});
+
+test("a track's declared namespace names the alias to install", async () => {
+  const manifest = { name: 'platform', ontrack: { adr: 'adr', namespace: 'plat' } };
+  const r = await plan(makeTree({ 'package.json': JSON.stringify(manifest) }));
+  assert.match(r.stderr, /npm i -D plat@file:/);
+});
+
+test('a package.json with an ontrack key but no adr is not a track', async () => {
+  const r = await plan(makeTree({ 'package.json': JSON.stringify({ name: 'app', ontrack: { visibility: 'public' } }) }));
+  assert.equal(r.stderr, NO_TRACK_NEXT);
+});
+
+test('exit 2: the last line of standard error says it is not a failure', async () => {
+  const r = await plan(withAgents(makeTree({ 'package.json': '{}', 'docs/adr/ADR-0001-cache.md': adr() })));
+  assert.equal(r.code, 2);
+  assert.ok(r.stderr.endsWith(PLAN_EXIT_NOTE));
+  assert.equal(PLAN_EXIT_NOTE, 'exit code 2: the changes listed above are pending, this is not a failure\n');
+});
+
+test('exit 0: no line on the exit code', async () => {
+  const root = withAgents(makeProject({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1) } }));
+  const r = await plan(root);
+  assert.equal(r.code, 0);
+  assert.equal(r.stderr, '');
 });
 
 test('the fixture the commands reference shows is what formatPlan prints', () => {
