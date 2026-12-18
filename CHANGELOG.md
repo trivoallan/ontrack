@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.13.0](https://github.com/trivoallan/ontrack/compare/v0.12.0...v0.13.0) (2026-12-18)
+
+
+### Features
+
+* **cli:** scaffold a new track with ontrack init --track ([#392](https://github.com/trivoallan/ontrack/issues/392)) ([669c13c](https://github.com/trivoallan/ontrack/commit/669c13c6fbfd3cfb84537d1936d7ad3484ab9889))
+
+
+### Bug Fixes
+
+* **cli:** guide the writing of a track's first convention ([#400](https://github.com/trivoallan/ontrack/issues/400)) ([7db9159](https://github.com/trivoallan/ontrack/commit/7db915998956b6b16b1bc0264e32accdc8380839))
+* **cli:** say in init --track how a track goes from file: to published ([#399](https://github.com/trivoallan/ontrack/issues/399)) ([d5eb263](https://github.com/trivoallan/ontrack/commit/d5eb263e7dd52ada3dd187e782fc8f0c76baa420))
+* **plan:** say what exit 2 means, and recognise a track's own directory ([#398](https://github.com/trivoallan/ontrack/issues/398)) ([5edd156](https://github.com/trivoallan/ontrack/commit/5edd156beae15d4cfd8b53a6bca6e8335224e09c)), closes [#396](https://github.com/trivoallan/ontrack/issues/396)
+
 ## [0.12.0](https://github.com/trivoallan/ontrack/compare/v0.11.0...v0.12.0) (2026-12-12)
 
 
