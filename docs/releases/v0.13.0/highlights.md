@@ -13,11 +13,11 @@ It writes three things, and keeps what is already there:
 
 | File | What `init` does |
 | --- | --- |
-| `package.json` | Creates or completes it: the `ontrack-tracks` keyword, and an `ontrack` key with the namespace, the package name without its scope |
+| `package.json` | Creates or completes it: the `ontrack-tracks` keyword, and an `ontrack` key with the namespace: the one already declared, or by default the package name without its scope |
 | `adr/` | Creates it, empty |
 | `README.md` | Writes an install snippet and an empty table of domains |
 
-It writes no convention, CI, release setup or check. `--name` names the package when `package.json` has none, and `--dry-run` writes nothing. The next step, on standard error, says how to try the track from a repository next to it. See [ontrack init](https://trivoallan.github.io/ontrack/commands/init/) and [Write your own track](https://trivoallan.github.io/ontrack/write-your-own-track/).
+It writes no convention, CI, release setup or check. `--name` names the package when `package.json` has none, and `--dry-run` writes nothing. The next step, on standard error (in the `next` field with `--json`), says how to try the track from a repository next to it. See [ontrack init](https://trivoallan.github.io/ontrack/commands/init/) and [Write your own track](https://trivoallan.github.io/ontrack/write-your-own-track/).
 
 `init` without `--track` stops with `E001`: a later version may give `init` alone another use. A directory that is already a track, or whose name or `package.json` does not fit, stops with [`E401` to `E406`](https://trivoallan.github.io/ontrack/error-messages/#init---track) and nothing written. `ontrack --json init --track` prints a document that follows [`schema/init.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/init.schema.json).
 
