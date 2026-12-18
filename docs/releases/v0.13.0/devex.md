@@ -87,19 +87,15 @@ Where it hesitated or went astray:
 
 ## Findings
 
-1. None: Write your own track, which the next step of `init` links, gives
-   the file name and the frontmatter of a first convention. The run had no
-   network.
-2. Moved to #395 (undetermined ADR): `plan` says neither why an ADR is
-   `undetermined` nor to run `apply --confirm`. The guide already writes
-   `revision: 1` in its first convention.
-3. None: the guide says a convention is written `proposed`.
-4. None: the pages of `plan` and `apply` give their exit codes.
-5. Moved to #396 (plan inside a track).
-6. None: the agent chose to hard-code the value, against the guidance of
-   `decide`, and said so.
-7. None: the `decide` prompt says to choose a top-level key that no ADR in
-   force uses.
-8. None: the README is for the repositories that install the published
-   track. The next step of `init` uses `file:` to try it before publishing.
-9. None: a `file:` install needs neither a commit nor a publication.
+1. Moved to #395 (track-side guidance from the CLI), with 2, 3, 6 and 7.
+2. Moved to #395: `plan` says neither why an ADR is `undetermined` nor to
+   run `apply --confirm`.
+3. Moved to #395.
+4. Moved to #396 (exit 2 of `plan` and `apply`, `plan` inside a track),
+   with 5.
+5. Moved to #396.
+6. Moved to #395: the track-side guidance does not say a check reads
+   `ONTRACK_TRAITS`.
+7. Moved to #395.
+8. Moved to #397 (from `file:` to published), with 9.
+9. Moved to #397.
