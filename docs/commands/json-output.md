@@ -37,6 +37,7 @@ the package under `schema/`:
 | [`ontrack --json review`](review.md#json-output) | [`schema/review.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/review.schema.json) |
 | [`ontrack --json suggest`](suggest.md#json-output) | [`schema/suggest.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/suggest.schema.json) |
 | [`ontrack --json decide`](decide.md#json-output) | [`schema/decide.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/decide.schema.json) |
+| [`ontrack --json init --track`](init.md#json-output) | [`schema/init.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/init.schema.json) |
 | An error | [`schema/error.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/error.schema.json) |
 
 A validator reads one from
