@@ -62,7 +62,7 @@ function list(manifest: Manifest, field: string, file: string): unknown[] | unde
   throw shapeError(file, `"${field}" must be a list`);
 }
 
-function readme(name: string, namespace: string): string {
+function readme(root: string, name: string, namespace: string): string {
   return [
     `# ${name}`,
     '',
@@ -71,12 +71,26 @@ function readme(name: string, namespace: string): string {
     '',
     '## Use it',
     '',
+    'Once the track is published on npm:',
+    '',
     '```bash',
     `npm i -D ${namespace}@npm:${name}`,
     'npx -p @trivoallan/ontrack ontrack apply',
     '```',
     '',
     `You may install it under another alias than \`${namespace}\`.`,
+    '',
+    '## Try it before publishing',
+    '',
+    'From a repository next to this directory, install the track from it. It',
+    'needs no commit and no publish, and each edit shows in the next `plan`:',
+    '',
+    '```bash',
+    `npm i -D ${fileSpec(root, namespace)}`,
+    'npx -p @trivoallan/ontrack ontrack plan',
+    '```',
+    '',
+    `Publish it before other repositories install it from npm: see [Publish it](${PUBLISH_GUIDE}).`,
     '',
     '## Conventions',
     '',
@@ -157,7 +171,7 @@ export function planInit(root: string, nameOption?: string): InitPlan {
   // before it leaves a directory that a plain retry completes.
   const writes = [
     ...(adrExists ? [] : [{ path: `${ADR_DIR}/`, content: null }]),
-    ...(readmeExists ? [] : [{ path: 'README.md', content: readme(name, namespace) }]),
+    ...(readmeExists ? [] : [{ path: 'README.md', content: readme(root, name, namespace) }]),
     { path: 'package.json', content: `${JSON.stringify(next, null, 2)}\n` },
   ];
   return { name, namespace, files, writes };
@@ -185,22 +199,35 @@ export function formatInit(plan: InitPlan, dryRun: boolean): string {
   return plan.files.map((f) => `${f.path}: ${verb[f.action]}\n`).join('');
 }
 
+/** The `file:` install of the track in `root`, quoted for a POSIX shell when its directory's name needs it. */
+function fileSpec(root: string, namespace: string): string {
+  const spec = `${namespace}@file:../${path.basename(path.resolve(root))}`;
+  return /^[\w@%+=:,./-]+$/.test(spec) ? spec : `'${spec.replaceAll("'", "'\\''")}'`;
+}
+
 /**
  * The commands that try the track in `root` from a repository next to it,
  * installed from `file:`, two spaces in.
  */
 export function tryFromNeighbour(root: string, namespace: string): string {
-  const spec = `${namespace}@file:../${path.basename(path.resolve(root))}`;
-  // Quoted for a POSIX shell when the directory's name needs it.
-  const arg = /^[\w@%+=:,./-]+$/.test(spec) ? spec : `'${spec.replaceAll("'", "'\\''")}'`;
-  return `  npm i -D ${arg}\n  npx ontrack plan\n`;
+  return `  npm i -D ${fileSpec(root, namespace)}\n  npx ontrack plan\n`;
 }
 
-/** The next step, which the text form writes on standard error. */
+/** Where the guide says how to publish a track. */
+export const PUBLISH_GUIDE = 'https://trivoallan.github.io/ontrack/write-your-own-track/publish-it/';
+
+/**
+ * The next step, which the text form writes on standard error. It says that
+ * a `file:` install needs no commit and no publish, and when to publish: an
+ * agent left the README's npm install unsure which to keep
+ * (trivoallan/ontrack#397).
+ */
 export function initNext(root: string, plan: InitPlan): string {
   return (
     `next: write a first convention in ${ADR_DIR}/, then try the track from a repository next to it:\n` +
     tryFromNeighbour(root, plan.namespace) +
-    '  see https://trivoallan.github.io/ontrack/write-your-own-track/\n'
+    '  a file: install needs no commit and no publish, and each edit shows in the next plan\n' +
+    '  see https://trivoallan.github.io/ontrack/write-your-own-track/\n' +
+    `then publish it before other repositories install it from npm: ${PUBLISH_GUIDE}\n`
   );
 }

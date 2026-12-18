@@ -24,7 +24,7 @@ It writes three things, and keeps what is already there:
 | --- | --- |
 | `package.json` | Creates it, or completes it. Adds `ontrack-tracks` to `keywords`, and an `ontrack` key with `adr: "adr"` and the namespace, the package name without its scope. Lists `adr/` under `files` when the file is new or already has that list |
 | `adr/` | Creates it, empty: your conventions go there |
-| `README.md` | Writes it when there is none: how to install the track, and an empty table of domains for the [track catalogue](../find-a-track.md) |
+| `README.md` | Writes it when there is none. It says how to install the track from npm, and how to try it from `file:` before publishing. It ends with an empty table of domains for the [track catalogue](../find-a-track.md) |
 
 It writes no convention, no CI, no release setup and no check command. Those
 are your track's own decisions. Your track can rule them by importing a track
@@ -37,7 +37,9 @@ README.md: created
 ```
 
 The next step follows on standard error: write a first convention, then
-install the track from a repository next to it and run `plan`.
+install the track from a repository next to it and run `plan`. A `file:`
+install needs no commit and no publish. Publish the track before other
+repositories install it from npm.
 
 **Exit code.** `0`. It is `1`, with nothing written, when the directory is
 already a track, or when its name or its `package.json` does not fit:
