@@ -148,6 +148,16 @@ export const decideDocument = document('decide', {
   prompt: z.string().describe('The prompt, as the text form prints it.'),
 });
 
+export const initDocument = document('init', {
+  dryRun: z.boolean(),
+  name: z.string().describe("The track's package name."),
+  namespace: z.string().describe('The namespace its `ontrack` key proposes: the package name without the scope, unless the key already declared one.'),
+  files: z
+    .array(z.strictObject({ path: z.string(), action: z.enum(['created', 'updated', 'unchanged']) }))
+    .describe('`package.json`, `adr/` and `README.md`, in that order; under `dryRun`, what the run would do.'),
+  next: z.string().describe('The next step, as the text form prints it on standard error.'),
+});
+
 export const errorDocument = document('error', {
   error: z.strictObject({
     code: text.describe('The code of the error; null for a failure ontrack did not foresee.'),
@@ -163,6 +173,7 @@ export type InstructionsDocument = z.infer<typeof instructionsDocument>;
 export type ReviewDocument = z.infer<typeof reviewDocument>;
 export type SuggestDocument = z.infer<typeof suggestDocument>;
 export type DecideDocument = z.infer<typeof decideDocument>;
+export type InitDocument = z.infer<typeof initDocument>;
 export type ErrorDocument = z.infer<typeof errorDocument>;
 
 /** The documents, by the name of their schema file: `schema/<name>.schema.json`. */
@@ -174,6 +185,7 @@ export const documents = {
   review: { model: reviewDocument, title: 'What `ontrack --json review` prints' },
   suggest: { model: suggestDocument, title: 'What `ontrack --json suggest` prints' },
   decide: { model: decideDocument, title: 'What `ontrack --json decide` prints' },
+  init: { model: initDocument, title: 'What `ontrack --json init --track` prints' },
   error: { model: errorDocument, title: 'What any ontrack command prints on standard error when it fails under `ontrack --json`' },
 };
 

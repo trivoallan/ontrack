@@ -1,6 +1,6 @@
 ---
 title: Write your own track
-description: Create a track for your own conventions - a package with an ontrack key and one ADR - try it against a repository, and publish it.
+description: Create a track for your own conventions - ontrack init writes its skeleton, you write one ADR - try it against a repository, and publish it.
 ---
 
 This guide shows how to create a track that holds your own conventions,
@@ -12,25 +12,28 @@ You need Node 22.18 or later, and to have gone through the
 
 ## 1. Create the package
 
-A track is an npm package. Create a directory with a `package.json` and a
-directory for the ADRs:
+A track is an npm package. Create its directory, and let ontrack write the
+skeleton:
 
 ```bash
-mkdir -p platform-governance/adr
+mkdir platform-governance
 cd platform-governance
+npx -p @trivoallan/ontrack ontrack init --track
 ```
 
 ```json
 {
   "name": "platform-governance",
   "version": "0.1.0",
+  "keywords": ["ontrack-tracks"],
   "files": ["adr/"],
-  "ontrack": { "adr": "adr", "namespace": "platform" }
+  "ontrack": { "adr": "adr", "namespace": "platform-governance" }
 }
 ```
 
 `adr` names the directory of the ADRs. `namespace` is the alias you propose
-to the repositories that install the track.
+to repositories; one may pick another, as below with `platform`.
+[`ontrack init`](commands/init.md) also writes a README.
 
 ## 2. Write a first convention
 

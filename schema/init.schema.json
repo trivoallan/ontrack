@@ -1,0 +1,60 @@
+{
+  "$id": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/init.schema.json",
+  "title": "What `ontrack --json init --track` prints",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/init.schema.json",
+      "description": "The address of this schema."
+    },
+    "dryRun": {
+      "type": "boolean"
+    },
+    "name": {
+      "type": "string",
+      "description": "The track's package name."
+    },
+    "namespace": {
+      "type": "string",
+      "description": "The namespace its `ontrack` key proposes: the package name without the scope, unless the key already declared one."
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "created",
+              "updated",
+              "unchanged"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "action"
+        ]
+      },
+      "description": "`package.json`, `adr/` and `README.md`, in that order; under `dryRun`, what the run would do."
+    },
+    "next": {
+      "type": "string",
+      "description": "The next step, as the text form prints it on standard error."
+    }
+  },
+  "required": [
+    "$schema",
+    "dryRun",
+    "name",
+    "namespace",
+    "files",
+    "next"
+  ]
+}

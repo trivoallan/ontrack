@@ -20,6 +20,21 @@ function readJson(file: string): unknown {
 }
 
 /**
+ * Why the project's package.json at `manifest` could not be read. A missing
+ * file is a wrong directory far more often than a missing manifest: say where
+ * to run from. Any other cause is the file's content, and the reader fixes it
+ * only when told which.
+ */
+export function manifestError(manifest: string, err: unknown): OntrackError {
+  const [code, why] =
+    (err as NodeJS.ErrnoException).code === 'ENOENT' ? ['E101', '; run ontrack from the root of an npm project, or create one there with `npm init -y`']
+    : err instanceof SyntaxError ? ['E102', `: it is not valid JSON (${err.message})`]
+    : err instanceof ZodError ? ['E103', `: "${err.issues[0].path.join('.')}" must map names to versions`]
+    : ['E104', ''];
+  return new OntrackError(code, `cannot read ${manifest}${why}`);
+}
+
+/**
  * Lists the project's tracks: npm dependencies whose installed
  * package.json carries an `ontrack` object. Sorted by namespace.
  */
@@ -30,15 +45,7 @@ export function discoverTracks(projectRoot: string): Track[] {
     const project = projectManifest.parse(readJson(manifest));
     aliases = Object.keys({ ...project.dependencies, ...project.devDependencies });
   } catch (err) {
-    // A missing file is a wrong directory far more often than a missing
-    // manifest: say where to run from. Any other cause is the file's content,
-    // and the reader fixes it only when told which.
-    const [code, why] =
-      (err as NodeJS.ErrnoException).code === 'ENOENT' ? ['E101', '; run ontrack from the root of an npm project, or create one there with `npm init -y`']
-      : err instanceof SyntaxError ? ['E102', `: it is not valid JSON (${err.message})`]
-      : err instanceof ZodError ? ['E103', `: "${err.issues[0].path.join('.')}" must map names to versions`]
-      : ['E104', ''];
-    throw new OntrackError(code, `cannot read ${manifest}${why}`);
+    throw manifestError(manifest, err);
   }
 
   const tracks: Track[] = [];

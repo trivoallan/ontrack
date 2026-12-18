@@ -86,6 +86,20 @@ ontrack reads the ADRs under `docs/adr/`. These errors come from `apply`,
 |  | `no ADR is proposed or revised, nothing to review` | Every ADR is ruled, and the tracks were read. This is not an error: the command exits with `0` | Nothing |
 |  | A message of [The command line](#the-command-line) or of [Tracks](#tracks), from `review` | `review` had no prompt to print, and could not read the tracks to say that nothing is left | What that message says |
 
+## `init --track`
+
+These come from `init --track`, before it writes anything. A
+`package.json` it cannot read gives `E102` or `E104`, as above.
+
+| Code | Message | It means | Do |
+| --- | --- | --- | --- |
+| <a id="e401"></a>`E401` | `<directory>/package.json already declares a track: its ontrack key has adr "<path>"; nothing was written` | The directory is already a track | Nothing: write conventions in the directory its `adr` names |
+| <a id="e402"></a>`E402` | `cannot name the track "<name>": it is not a valid npm package name; pass --name`, or `…; change "name" in <directory>/package.json` | The name breaks npm's rules: lower case, no space, none of `~'!()*`, no leading `.` or `_`, not `node_modules` | Pass a valid name, such as `--name platform-governance`, or correct `name` in `package.json` |
+| <a id="e403"></a>`E403` | `cannot use "<namespace>" as the track's namespace: it must be an unscoped npm package name other than "local", …; pass another --name`, or `…; change "ontrack.namespace" in <directory>/package.json` | The namespace becomes an npm alias. It is `local`, the folder of a repository's own ADRs, or not a valid package name | Pass another name, or correct the declared namespace |
+| <a id="e404"></a>`E404` | `<directory>/package.json names the package "<name>", not "<other>"; drop --name, or change the name there` | `--name` disagrees with the name `package.json` already holds | Drop `--name`, or change `name` in `package.json` first |
+| <a id="e405"></a>`E405` | `cannot use <directory>/package.json: "<field>" must be <type>`, or `…: it must hold a JSON object` | `package.json` parses, but `keywords` or `files` is not a list, `ontrack` not an object, `name` not text, or the file is not an object | Correct `<field>` |
+| <a id="e406"></a>`E406` | `<directory>/adr exists and is not a directory; nothing was written` | A file named `adr` sits where the ADRs go | Rename or remove the file |
+
 ## Lines about `AGENTS.md`
 
 `plan` and `apply` print these on standard output, after the tracks. They are

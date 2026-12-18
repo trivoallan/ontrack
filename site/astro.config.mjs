@@ -269,6 +269,7 @@ export default defineConfig({
                 { slug: 'commands/decide', label: 'decide' },
                 { slug: 'commands/suggest', label: 'suggest' },
                 { slug: 'commands/check', label: 'check' },
+                { slug: 'commands/init', label: 'init' },
               ],
             },
             { label: 'File formats', collapsed: true, items: [
