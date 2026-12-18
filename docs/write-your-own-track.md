@@ -108,7 +108,8 @@ yet decided". Rule on it with `claude "$(npx -p @trivoallan/ontrack ontrack revi
 convention the way a repository will.
 
 npm installs a `file:` dependency as a link. Each change you make in the
-track shows in the next `npx -p @trivoallan/ontrack ontrack plan`, with no reinstall.
+track shows in the next `npx -p @trivoallan/ontrack ontrack plan`, with no reinstall. The track
+needs no commit and no publish for this.
 
 ## Next step
 

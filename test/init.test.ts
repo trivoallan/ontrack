@@ -47,6 +47,10 @@ test('an empty directory: package.json, adr/ and a README', async () => {
   const readme = readFileSync(path.join(at, 'README.md'), 'utf8');
   assert.match(readme, /^# platform-governance$/m);
   assert.match(readme, /npm i -D platform-governance@npm:platform-governance/);
+  assert.match(readme, /^## Try it before publishing$/m);
+  assert.match(readme, /^npm i -D platform-governance@file:\.\.\/platform-governance$/m);
+  assert.match(readme, /no commit and no publish/);
+  assert.match(readme, /write-your-own-track\/publish-it\//);
   assert.match(readme, /^\| Domain \| What you gain \|$/m);
 });
 
@@ -58,11 +62,18 @@ test('the next step goes to standard error, with the canonical command', async (
   assert.match(r.stderr, /npx -p @trivoallan\/ontrack ontrack plan/);
 });
 
+test('the next step says file: needs no commit nor publish, and when to publish', async () => {
+  const r = await run(dir('platform-governance'), 'init', '--track');
+  assert.match(r.stderr, /^ {2}a file: install needs no commit and no publish, and each edit shows in the next plan$/m);
+  assert.match(r.stderr, /^then publish it before other repositories install it from npm: https:\/\/trivoallan\.github\.io\/ontrack\/write-your-own-track\/publish-it\/$/m);
+});
+
 test('the next step quotes a directory name the shell would split', async () => {
   const at = dir("My Track's");
   const r = await run(at, 'init', '--track', '--name', 'product');
   assert.equal(r.code, 0);
   assert.match(r.stderr, /npm i -D 'product@file:\.\.\/My Track'\\''s'\n/);
+  assert.match(readFileSync(path.join(at, 'README.md'), 'utf8'), /^npm i -D 'product@file:\.\.\/My Track'\\''s'$/m);
 });
 
 test('package.json is written last, so a failure before it can be retried', () => {

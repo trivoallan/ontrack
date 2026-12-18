@@ -57,11 +57,15 @@ A `package.json` whose `ontrack` key already has `adr` SHALL fail with `E401`. O
 - **THEN** the command fails with `E401`, and nothing is written
 
 ### Requirement: adr and README
-The command SHALL create `adr/` when absent, and write nothing in it. It SHALL write a `README.md` only when there is none, holding the install command under the namespace and an empty table of domains. An existing `adr/` or `README.md` SHALL be reported `unchanged`. A file named `adr` SHALL fail with `E406`.
+The command SHALL create `adr/` when absent, and write nothing in it. It SHALL write a `README.md` only when there is none, holding the npm install command under the namespace, for once the track is published, a "Try it before publishing" section with the `file:` install from a repository next to it, which needs no commit and no publish, and an empty table of domains. An existing `adr/` or `README.md` SHALL be reported `unchanged`. A file named `adr` SHALL fail with `E406`.
 
 #### Scenario: An existing README
 - **WHEN** `README.md` exists
 - **THEN** its content is unchanged and the line is `README.md: unchanged`
+
+#### Scenario: A new README
+- **WHEN** `ontrack init --track` runs in `platform-governance` with no README
+- **THEN** the README holds `npm i -D platform-governance@npm:platform-governance` under "Use it", and `npm i -D platform-governance@file:../platform-governance` under "Try it before publishing"
 
 ### Requirement: Dry run and next step
 With `--dry-run`, the command SHALL write nothing and print `to create` and `to update` in place of `created` and `updated`. On success, the text form SHALL write the next step on standard error: write a first convention, install the track from a repository next to it, and run `plan`. The exit code SHALL be `0`. A failure found before writing SHALL write nothing. `package.json`, written last and through a temporary file, SHALL never be left truncated, so that a run that fails while writing can be run again.
@@ -69,3 +73,11 @@ With `--dry-run`, the command SHALL write nothing and print `to create` and `to 
 #### Scenario: Dry run
 - **WHEN** `ontrack init --track --dry-run` runs in an empty directory
 - **THEN** the directory stays empty, and standard output is `package.json: to create`, `adr/: to create`, `README.md: to create`
+
+### Requirement: From file: to published
+After the commands of the next step, the text form SHALL say that a `file:` install needs no commit and no publish, then, last, to publish the track before other repositories install it from npm, with the link to Publish it.
+
+#### Scenario: From file: to published
+- **WHEN** `ontrack init --track` succeeds
+- **THEN** standard error says a `file:` install needs no commit and no publish
+- **AND** its last line says to publish the track before other repositories install it from npm
