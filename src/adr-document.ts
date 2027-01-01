@@ -9,7 +9,7 @@
 // parses the whole frontmatter, and reports one that is not valid YAML.
 import { parse } from 'yaml';
 import type { z } from 'zod';
-import { adrFrontmatter } from './schemas.ts';
+import { adrFrontmatter, scalar } from './schemas.ts';
 import { OntrackError } from './errors.ts';
 
 export type Mapping = Record<string, unknown>;
@@ -83,19 +83,22 @@ function frontmatter(text: string): string[] | null {
   return null;
 }
 
-const unquote = (v: string) => v.replace(/^(["'])(.*)\1$/, '$2');
-const uncomment = (v: string) => unquote(v.replace(/(^|\s)#.*$/, '').trim());
+const { shape } = adrFrontmatter;
+type Fields = Pick<z.infer<typeof adrFrontmatter>, 'adr' | 'title' | 'status' | 'revision' | 'check'>;
 
-type Fields = z.infer<typeof adrFrontmatter>;
+// What `model` reads in `raw`; null when it refuses it, which is "no value",
+// never an error.
+function accept<T>(model: z.ZodType<T>, raw: string): T | null {
+  const parsed = model.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
 
 // The values of each top-level `key:` line, in order; null where the model
-// refuses one. A refused value is "no value", never an error.
+// refuses one.
 function values<K extends keyof Fields>(fm: string[], key: K): (Fields[K] | null)[] {
   return fm.flatMap((line) => {
     const pair = PAIR.exec(line);
-    if (pair?.[1] !== key) return [];
-    const parsed = adrFrontmatter.shape[key].safeParse(pair[2]);
-    return [parsed.success ? (parsed.data as Fields[K]) : null];
+    return pair?.[1] === key ? [accept(shape[key] as unknown as z.ZodType<Fields[K]>, pair[2])] : [];
   });
 }
 
@@ -118,11 +121,14 @@ const isItem = (l: string) => ITEM.test(l);
 function readSupersedes(fm: string[]): AdrDocument['supersedes'] {
   const found = entry(fm, 'supersedes', (l) => /^\s*-\s/.test(l));
   if (found === null) return [];
-  const inline = uncomment(found.inline);
+  const inline = accept(scalar, found.inline) ?? '';
   const items = inline.startsWith('[')
     ? inline.replace(/^\[|\]$/g, '').split(',').map((name) => ({ name, line: found.at + 2 }))
     : found.below.map((l, i) => ({ name: l.replace(/^\s*-/, ''), line: found.at + 3 + i }));
-  return items.map(({ name, line: at }) => ({ name: uncomment(name.trim()), line: at })).filter(({ name }) => name !== '');
+  return items.flatMap(({ name: raw, line }) => {
+    const name = accept(shape.supersedes.element, raw);
+    return name === null ? [] : [{ name, line }];
+  });
 }
 
 // A track's text must not make every command print the parser's warnings.
@@ -156,7 +162,7 @@ function traitKeys(mapping: Mapping, parent = ''): TraitKeys {
 function readTraits(fm: string[]): Traits | Problem | null {
   const found = entry(fm, 'traits', (l) => /^\s/.test(l));
   if (found === null) return null;
-  const inline = uncomment(found.inline);
+  const inline = accept(scalar, found.inline) ?? '';
   if (inline === '{}') return null;
   if (inline !== '') return { kind: 'inline', code: 'E202', message: `write traits: as an indented block, not "${inline}"` };
   if (found.below.length === 0) return null;
@@ -181,7 +187,7 @@ function readTraits(fm: string[]): Traits | Problem | null {
 function readInstructions(fm: string[]): { list: InstructionList | null; problem: Problem | null } {
   const found = entry(fm, 'instructions', isItem);
   if (found === null) return { list: null, problem: null };
-  const texts = found.below.map((l) => unquote(l.replace(ITEM, '').trim())).filter(Boolean);
+  const texts = found.below.map((l) => accept(shape.instructions.element, l.replace(ITEM, ''))).filter((text) => text !== null);
   const list = { lines: [fm[found.at], ...found.below].map((l) => l.trimEnd()), texts };
   const problem: Problem | null =
     found.inline === '' || found.inline === '[]' ? null : { kind: 'inline', code: 'E208', message: `write instructions: as a list of "- " lines, not "${found.inline}"` };
@@ -192,16 +198,15 @@ function readInstructions(fm: string[]): { list: InstructionList | null; problem
 export function readAdr(text: string): AdrDocument | null {
   const fm = frontmatter(text);
   if (fm === null) return null;
-  const id = keyLine(fm, 'adr');
   const check = keyLine(fm, 'check');
   const traits = readTraits(fm);
   const instructions = readInstructions(fm);
   const broken = traits !== null && 'code' in traits;
   return {
-    id: (id && uncomment(id.inline)) || null,
+    id: values(fm, 'adr')[0] ?? null,
     status: values(fm, 'status')[0] ?? null,
     revision: values(fm, 'revision').find((v) => v !== null) ?? null,
-    check: check && { line: fm[check.at].trimEnd(), command: uncomment(check.inline) || null },
+    check: check && { line: fm[check.at].trimEnd(), command: values(fm, 'check')[0] ?? null },
     supersedes: readSupersedes(fm),
     traits: broken ? null : traits,
     instructions: instructions.list,

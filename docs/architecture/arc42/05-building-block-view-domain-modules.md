@@ -8,8 +8,8 @@ The domain modules of the [Building Block View](05-building-block-view.mdx): the
 
 **`src/schemas.ts`** holds the zod models of everything ontrack reads from
 outside: the project's `package.json`, a dependency's `package.json`, the
-`ontrack` key of a track, and the frontmatter values `revision` and
-`title`.
+`ontrack` key of a track, and every frontmatter value but the
+traits, which a YAML parser reads.
 
 **`src/tracks.ts`** lists the project's tracks. It reads the project's
 `package.json`, then the `package.json` of each installed dependency, and
