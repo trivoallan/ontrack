@@ -16,10 +16,14 @@ outside: the project's `package.json`, a dependency's `package.json`, the
 keeps those with an `ontrack` key. It returns, per track, the namespace
 (the npm alias) and the directory of its ADRs.
 
-**`src/revision.ts`** reads the frontmatter of an ADR without a YAML
-parser: where it starts and ends, its `revision:` and its `title:`. It
-classifies a local copy against the track's copy, and can set the
-`revision:` line of a file while leaving every other byte as it was.
+**`src/adr-document.ts`** holds everything ontrack knows about the text of
+an ADR, and touches no file. `readAdr` reads the frontmatter, `compareAdr`
+says what a track's revision changes in the repository's copy, and `editAdr`
+changes single lines and leaves every other byte as it was. It finds the
+keys line by line, and reads the traits with a YAML parser.
+
+**`src/revision.ts`** reads the list of revisions in the body of a track's
+ADR, for the prompts of `review`.
 
 **`src/plan.ts`** builds the plan: for each track, each ADR and its
 category (`new`, `revised`, `removed`, `undetermined`, `unreadable`,
@@ -58,7 +62,7 @@ states. It reuses `suggest`'s lists of ADRs, its steps that read the rules
 and write the ADR, and `review`'s numbering sentence.
 
 **`src/check.ts`** runs, through the shell, the `check:` command of each
-ADR in force and formats the outcome. It is the only module that parses
+ADR in force and formats the outcome. It is the only module that uses
 trait values: it merges the decided traits into one JSON object, handed to
 each command as `ONTRACK_TRAITS`, while `instructions` copies each block
 verbatim.

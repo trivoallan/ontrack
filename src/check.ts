@@ -2,15 +2,12 @@
 // (`check:`). ontrack judges nothing itself: it links a failed tool back to
 // the decision it enforces.
 import { spawnSync } from 'node:child_process';
-import { parse } from 'yaml';
-import { OntrackError } from './errors.ts';
+import { isMapping } from './adr-document.ts';
+import type { Mapping } from './adr-document.ts';
 import { adrsInForce, heading } from './instructions.ts';
 import type { Adr } from './instructions.ts';
 
 export type CheckResult = { adr: Adr; status: 'pass' | 'fail' | 'unchecked'; output: string[] };
-
-type Mapping = Record<string, unknown>;
-const isMapping = (v: unknown): v is Mapping => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 // Adds `from` into `into`, key by key. E203 has already refused two ADRs
 // deciding one key, so a value never overwrites another: mappings only nest.
@@ -26,24 +23,13 @@ function merge(into: Mapping, from: Mapping) {
 }
 
 /**
- * The decided traits of the ADRs in force, parsed as YAML and merged into one
- * object: what a check reads in ONTRACK_TRAITS. Only `check` parses values;
- * AGENTS.md still copies each block verbatim. Throws E210 on a block that is
- * not a YAML mapping.
+ * The decided traits of the ADRs in force, merged into one object: what a
+ * check reads in ONTRACK_TRAITS. Only `check` uses the values; AGENTS.md
+ * still copies each block verbatim.
  */
 export function decidedTraits(adrs: Adr[]): Mapping {
   const merged: Mapping = {};
-  for (const adr of adrs) {
-    if (adr.traits === null) continue;
-    let value: unknown;
-    try {
-      value = parse(adr.traits.join('\n'));
-    } catch {
-      value = undefined;
-    }
-    if (!isMapping(value)) throw new OntrackError('E210', `${adr.path}: its traits block is not valid YAML; no check ran`);
-    merge(merged, value);
-  }
+  for (const { traits } of adrs) if (traits !== null) merge(merged, traits.values);
   return merged;
 }
 

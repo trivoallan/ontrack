@@ -5,7 +5,7 @@ import path from 'node:path';
 import { main } from '../src/cli.ts';
 import { decidedTraits } from '../src/check.ts';
 import { adrsInForce } from '../src/instructions.ts';
-import type { Adr } from '../src/instructions.ts';
+import { readAdr } from '../src/adr-document.ts';
 import { cleanup, makeProject, makeTree } from './helpers/project.ts';
 
 after(cleanup);
@@ -261,11 +261,11 @@ test('ONTRACK_TRAITS: {} when only a proposed ADR has traits, and a caller value
 });
 
 test('ONTRACK_TRAITS: a key that would reach Object.prototype is dropped', () => {
-  const merged = decidedTraits([
-    { path: 'a.md', traits: ['commits:', '  tool: x'] },
-    { path: 'b.md', traits: ['commits:', '  __proto__:', '    polluted: yes', 'constructor:', '  prototype: 1'] },
-  ] as Adr[]);
-  assert.equal(JSON.stringify(merged), '{"commits":{"tool":"x"}}');
+  const root = makeTree({
+    'docs/adr/a.md': adr('A', 'status: accepted', 'traits:', '  commits:', '    tool: x'),
+    'docs/adr/b.md': adr('B', 'status: accepted', 'traits:', '  commits:', '    __proto__:', '      polluted: yes', '  constructor:', '    prototype: 1'),
+  });
+  assert.equal(JSON.stringify(decidedTraits(adrsInForce(root))), '{"commits":{"tool":"x"}}');
   assert.equal(({} as { polluted?: unknown }).polluted, undefined);
 });
 
@@ -283,14 +283,8 @@ test('broken traits block: exit 1 with E210, empty stdout, nothing ran', async (
 
 test('every ADR the engineering track ships, and every ADR in force here, parses', () => {
   const dir = path.join(import.meta.dirname, '..', 'node_modules', 'ontrack-engineering', 'adr');
-  const shipped = readdirSync(dir).filter((f) => f.endsWith('.md')).map((file) => {
-    const front = readFileSync(path.join(dir, file), 'utf8').split('\n---')[0].split('\n');
-    const start = front.indexOf('traits:');
-    const end = front.findIndex((l, i) => i > start && !/^\s/.test(l));
-    const traits = start === -1 ? null : front.slice(start + 1, end === -1 ? undefined : end);
-    return { path: file, traits } as Adr;
-  });
-  assert.ok(shipped.filter((a) => a.traits !== null).length > 10);
-  for (const adr of shipped) assert.doesNotThrow(() => decidedTraits([adr]), adr.path);
+  const shipped = readdirSync(dir).filter((f) => f.endsWith('.md')).map((file) => ({ file, doc: readAdr(readFileSync(path.join(dir, file), 'utf8')) }));
+  assert.ok(shipped.filter(({ doc }) => doc?.traits).length > 10);
+  for (const { file, doc } of shipped) assert.deepEqual(doc?.problems ?? [], [], file);
   assert.doesNotThrow(() => decidedTraits(adrsInForce(path.join(import.meta.dirname, '..'))));
 });

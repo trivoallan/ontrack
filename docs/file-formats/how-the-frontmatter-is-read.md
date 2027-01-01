@@ -6,7 +6,8 @@ description: How ontrack reads the frontmatter of an ADR, and which keys belong 
 Part of [File formats](../file-formats.md).
 
 ontrack reads the frontmatter line by line, which sets a few rules a YAML
-parser would not. Only `plan` also parses it as YAML, to compare the trait
+parser would not. It reads the block under `traits:` as YAML, to know its
+keys. `plan` also parses the whole frontmatter as YAML, to compare the trait
 keys of a revised ADR: keep the frontmatter valid YAML, and quote a `check:`
 value that holds `: `, such as `check: "node -e '…'"`. Otherwise `plan`
 reports the copy and asks to rule the ADR again.
@@ -20,6 +21,10 @@ reports the copy and asks to rule the ADR again.
   value. This holds inside a `check` command too.
 - `traits` must be an indented block. `traits: {}` and an absent key both
   mean no trait. Any other value on the `traits:` line is an error.
+- The block under `traits` must be a valid YAML mapping once the ADR is in
+  force. Otherwise `instructions` and `check` fail with
+  [`E210`](../error-messages.md#e210), and `plan` and `apply` leave
+  `AGENTS.md` as it is.
 - Trait values are never interpreted. ontrack copies the block, with its
   indentation removed.
 - `instructions` is a list of `- ` lines, at column zero or indented. Each

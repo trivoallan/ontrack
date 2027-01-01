@@ -10,6 +10,7 @@ import type { Files } from './helpers/project.ts';
 
 after(cleanup);
 
+const list = (text: string) => ({ lines: ['instructions:', `  - ${text}`], texts: [text] });
 const categories = (plan: Plan) =>
   Object.fromEntries(plan[0].adrs.map((a) => [a.name, a.category]));
 
@@ -686,10 +687,10 @@ test('same instructions lines: unchanged; check wins; revised wins', () => {
   assert.equal(buildPlan(one(ruled('instructions:', '  - A.'), shipped(1, 'instructions:', '  - A.  ')))[0].adrs[0].category, 'unchanged');
   const [both] = buildPlan(one(ruled('check: exit 0', 'instructions:', '  - A.'), shipped(1, 'check: exit 1', 'instructions:', '  - B.')))[0].adrs;
   assert.equal(both.category, 'check');
-  assert.deepEqual(both.instructions, { from: ['instructions:', '  - A.'], to: ['instructions:', '  - B.'] });
+  assert.deepEqual(both.instructions, { from: list('A.'), to: list('B.') });
   const [revised] = buildPlan(one(ruled(), moved(2, 'instructions:', '  - A.')))[0].adrs;
   assert.equal(revised.category, 'revised');
-  assert.deepEqual(revised.instructions, { from: null, to: ['instructions:', '  - A.'] });
+  assert.deepEqual(revised.instructions, { from: null, to: list('A.') });
 });
 
 // "Instructions lines after an ADR line", for a revised ADR
@@ -897,7 +898,7 @@ test('carried: the check and instructions lines the track brings', () => {
   const [carried] = buildPlan(one(ruled('check: exit 0', 'instructions:', '  - A.'), shipped(2, 'check: exit 1', 'instructions:', '  - B.')))[0].adrs;
   assert.equal(carried.category, 'carried');
   assert.deepEqual(carried.check, { from: 'check: exit 0', to: 'check: exit 1' });
-  assert.deepEqual(carried.instructions, { from: ['instructions:', '  - A.'], to: ['instructions:', '  - B.'] });
+  assert.deepEqual(carried.instructions, { from: list('A.'), to: list('B.') });
 });
 
 test('carried output: the line, its - and + lines; exit 0 alone, 2 with a check or instructions to sync', async () => {

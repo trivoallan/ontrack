@@ -30,7 +30,7 @@ sequenceDiagram
     participant Cmd as commands/plan
     participant Plan as plan
     participant Tracks as tracks
-    participant Revision as revision
+    participant Document as adr-document
     participant Agents as agents
     participant Instructions as instructions
 
@@ -41,9 +41,9 @@ sequenceDiagram
     Note right of Tracks: reads package.json and each<br/>node_modules/alias/package.json
     Tracks-->>Plan: tracks, sorted by namespace
     loop each ADR file a track ships
-        Plan->>Revision: readTitle(upstream)
-        Plan->>Revision: compareRevision(local, upstream)
-        Revision-->>Plan: stale, up-to-date, undetermined or unreadable
+        Plan->>Document: readTitle(upstream)
+        Plan->>Document: compareAdr(local, upstream)
+        Document-->>Plan: category, and what differs
     end
     Plan-->>Cmd: plan
     Cmd->>Agents: agentsStatus(root)

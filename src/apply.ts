@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { Link } from './links.ts';
 import { changeLines, formatPlan, hasPendingChanges, label, row, stem } from './plan.ts';
 import type { Plan, PlannedAdr, TrackPlan } from './plan.ts';
-import { setCheckLine, setInstructionLines, setRevision } from './revision.ts';
+import { editAdr } from './adr-document.ts';
 import { OntrackError } from './errors.ts';
 
 // An undetermined ADR whose upstream copy carries a revision to adopt.
@@ -98,14 +98,15 @@ export function runActions(root: string, actions: Action[]): void {
       const mv = git && spawnSync('git', ['mv', a.from, a.to], { cwd: root });
       if (!mv || mv.status !== 0) renameSync(a.from, a.to);
     }
-    if (a.kind === 'confirmed') writeFileSync(a.to, setRevision(readFileSync(a.to, 'utf8'), a.adr.to));
+    if (a.kind === 'confirmed') writeFileSync(a.to, editAdr(readFileSync(a.to, 'utf8'), { revision: a.adr.to }));
     if (a.kind === 'synced' || a.kind === 'carried') {
-      // The revision, then the check line: the instructions go after it when inserted.
-      let text = readFileSync(a.to, 'utf8');
-      if (a.kind === 'carried') text = setRevision(text, a.adr.to);
-      if (a.adr.check) text = setCheckLine(text, a.adr.check.to);
-      if (a.adr.instructions) text = setInstructionLines(text, a.adr.instructions.to);
-      writeFileSync(a.to, text);
+      const { check, instructions } = a.adr;
+      const changes = {
+        ...(a.kind === 'carried' ? { revision: a.adr.to } : {}),
+        ...(check ? { check: check.to } : {}),
+        ...(instructions ? { instructions: instructions.to?.lines ?? null } : {}),
+      };
+      writeFileSync(a.to, editAdr(readFileSync(a.to, 'utf8'), changes));
     }
     if (a.kind === 'pruned') rmSync(a.to);
   }

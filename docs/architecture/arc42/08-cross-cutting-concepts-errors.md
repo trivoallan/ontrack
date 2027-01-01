@@ -16,6 +16,7 @@ error and returns `1`. A handler returns `0` or `2` and never calls
 [cli](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/cli/spec.md).
 
 One step is allowed to fail without failing the command: the instructions block. A
-trait conflict or malformed markers skip that step, are reported on a line
-of the output, and leave the ADR actions untouched. Specified in
+trait conflict, traits that are not valid YAML or malformed markers skip that
+step, are reported on a line of the output, and leave the ADR actions
+untouched. Specified in
 [agents-file](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/agents-file/spec.md).
