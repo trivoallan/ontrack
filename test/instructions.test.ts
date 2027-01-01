@@ -257,7 +257,7 @@ test('an ADR without a title is headed by its reference', () => {
 
 test('the review hint names the package even with ontrack installed: agents read AGENTS.md in checkouts without node_modules', async () => {
   const r = await instructions(makeTree({ 'README.md': '' }));
-  assert.ok(r.stdout.includes('\n\nWhen asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports.\n\n'));
+  assert.ok(r.stdout.includes('\n\nWhen asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. When asked which decisions were never recorded, run `npx -p @trivoallan/ontrack ontrack suggest` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports.\n\n'));
 });
 
 test('in the ontrack repository itself, the review hint stays short: npx runs its own bin', async () => {
