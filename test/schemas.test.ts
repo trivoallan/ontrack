@@ -96,3 +96,19 @@ test('ontrackJsonSchema: calls the package a track', () => {
   assert.match(words, /track/);
   assert.doesNotMatch(words, /source/i);
 });
+
+test('adrFrontmatter: adr, status, check and each supersedes entry lose a comment and quotes, and may not be empty', () => {
+  const { adr, status, check, supersedes } = adrFrontmatter.shape;
+  for (const model of [adr, status, check, supersedes.element]) {
+    assert.equal(model.parse(' "a #b" # why'), '"a');
+    assert.equal(model.parse(" 'a' # why"), 'a');
+    assert.equal(model.parse('a#b'), 'a#b');
+    for (const raw of ['', '""', ' # why']) assert.equal(model.safeParse(raw).success, false);
+  }
+});
+
+test('adrFrontmatter: an instruction loses its quotes and keeps its #', () => {
+  const { element } = adrFrontmatter.shape.instructions;
+  assert.equal(element.parse(' "See #12 first." '), 'See #12 first.');
+  assert.equal(element.safeParse(' ').success, false);
+});

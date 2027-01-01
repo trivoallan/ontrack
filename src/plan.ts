@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { compareRevision, instructionTexts, readCheckLine, readInstructionLines, readRevision, readStatus, readTitle, sameTraitKeys, yamlError } from './revision.ts';
-import type { Comparison } from './revision.ts';
+import { compareAdr, readAdr, readTitle } from './adr-document.ts';
+import type { AdrComparison, Change, InstructionList } from './adr-document.ts';
 import { tryFromNeighbour } from './init.ts';
 import { discoverTracks, ownTrack } from './tracks.ts';
 import type { Track } from './tracks.ts';
@@ -47,19 +47,14 @@ export const APPLY_EXIT_NOTE = 'exit code 2: what is listed above still needs a 
 /** Whether the plan holds no track, only the repository's own ADRs. */
 export const noTrack = (plan: { namespace: string }[]): boolean => plan.every((t) => t.namespace === OWN);
 
-export type Category = 'revised' | 'carried' | 'new' | 'removed' | 'undetermined' | 'unreadable' | 'check' | 'instructions' | 'unchanged';
-/** The `check:` line of the local copy (`from`) and of the track (`to`); null when absent. */
-export type CheckChange = { from: string | null; to: string | null };
-/** The `instructions:` lines of the local copy (`from`) and of the track (`to`), as written; null when absent. */
-export type InstructionsChange = { from: string[] | null; to: string[] | null };
+export type Category = AdrComparison['category'] | 'new' | 'removed';
 /** A copy whose frontmatter is not valid YAML: its path from the project root, and the parser's message. */
 export type InvalidYaml = { path: string; error: string };
 /**
- * `from` is set when revised or carried, `to` when revised, carried or undetermined, `check`
- * when the check lines differ (for an up-to-date or a carried copy), `instructions` when the
- * instructions lines differ (for an up-to-date, a revised or a carried copy), `invalidYaml`
- * when an accepted revised copy cannot be carried over because a frontmatter is not valid YAML.
- * `status` is the status of the repository's copy: set when there is one, null when it states none.
+ * An ADR of a track, as `compareAdr` says it stands against the repository's
+ * copy, or `new` or `removed` when only one of the two exists. `invalidYaml`
+ * names the copies that are not valid YAML. `status` is the status of the
+ * repository's copy: set when there is one, null when it states none.
  */
 export type PlannedAdr = {
   name: string;
@@ -67,8 +62,8 @@ export type PlannedAdr = {
   title: string | null;
   from?: number | null;
   to?: number | null;
-  check?: CheckChange;
-  instructions?: InstructionsChange;
+  check?: Change<string>;
+  instructions?: Change<InstructionList>;
   invalidYaml?: InvalidYaml[];
   status?: string | null;
 };
@@ -80,12 +75,6 @@ export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[];
 export type Plan = TrackPlan[];
 
 const ORDER: Category[] = ['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged'];
-const CATEGORY: Record<Comparison, Category> = {
-  stale: 'revised',
-  'up-to-date': 'unchanged',
-  undetermined: 'undetermined',
-  unreadable: 'unreadable',
-};
 
 // `*.md` files placed directly in `dir` (subdirectories ignored), sorted.
 export function markdownFiles(dir: string): string[] {
@@ -122,51 +111,18 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
       }
       migration.push(file);
     }
-    const local = readFileSync(localPath, 'utf8');
-    const result = compareRevision(local, upstream);
-    const adr: PlannedAdr = { name: file, category: CATEGORY[result], title, status: readStatus(local) };
-    if (adr.category === 'revised') adr.from = readRevision(local);
-    if (adr.category === 'revised' || adr.category === 'undetermined') adr.to = readRevision(upstream);
-    const instructions = { from: readInstructionLines(local), to: readInstructionLines(upstream) };
-    const newInstructions = JSON.stringify(instructions.from) !== JSON.stringify(instructions.to);
-    // A revised ADR shows the instructions its new revision brings, so that
-    // whoever rules again reads them; `apply` writes them only once ruled.
-    if (adr.category === 'revised' && newInstructions) adr.instructions = instructions;
-    // An accepted ruling whose trait keys the revision leaves as they were
-    // is carried over: `apply` moves its revision, check and instructions,
-    // as it does for an up-to-date copy, and the ruling stays.
-    if (adr.category === 'revised' && adr.status === 'accepted') {
-      if (sameTraitKeys(local, upstream)) {
-        adr.category = 'carried';
-        const check = { from: readCheckLine(local), to: readCheckLine(upstream) };
-        if (check.from !== check.to) adr.check = check;
-      } else {
-        // Keys that cannot be read are not compared: say why, rather than
-        // ask for a ruling with no reason (trivoallan/ontrack#381).
-        const invalid = [
-          { file: localPath, text: local },
-          { file: path.join(track.adrDir, file), text: upstream },
-        ].flatMap(({ file, text }) => {
-          const error = yamlError(text);
-          return error === null ? [] : [{ path: path.relative(root, file).split(path.sep).join('/'), error }];
-        });
-        if (invalid.length > 0) adr.invalidYaml = invalid;
-      }
-    }
-    if (adr.category === 'unchanged') {
-      // The check line and the instructions follow the track; the ruling
-      // stays the repository's. A check change names the category.
-      const check = { from: readCheckLine(local), to: readCheckLine(upstream) };
-      if (newInstructions) Object.assign(adr, { category: 'instructions', instructions });
-      if (check.from !== check.to) Object.assign(adr, { category: 'check', check });
-    }
-    adrs.push(adr);
+    const { invalidYaml, ...comparison } = compareAdr(readFileSync(localPath, 'utf8'), upstream);
+    const invalid = [
+      { file: localPath, error: invalidYaml?.copy },
+      { file: path.join(track.adrDir, file), error: invalidYaml?.shipped },
+    ].flatMap(({ file: at, error }) => (error ? [{ path: path.relative(root, at).split(path.sep).join('/'), error }] : []));
+    adrs.push({ name: file, title, ...comparison, ...(invalid.length > 0 ? { invalidYaml: invalid } : {}) });
   }
 
   for (const file of existsSync(localDir) ? markdownFiles(localDir) : []) {
     if (shipped.includes(file)) continue;
     const local = readFileSync(path.join(localDir, file), 'utf8');
-    adrs.push({ name: file, category: 'removed', title: readTitle(local, stem(file)), status: readStatus(local) });
+    adrs.push({ name: file, category: 'removed', title: readTitle(local, stem(file)), status: readAdr(local)?.status ?? null });
   }
   adrs.sort((a, b) => a.name.localeCompare(b.name));
   return { namespace: track.namespace, adrDir: track.adrDir, adrs, migration, ...(rename ? { rename } : {}), visibility: track.visibility };
@@ -269,7 +225,7 @@ export const changeLines = (adr: PlannedAdr): string[] => [
     .filter(([, line]) => line != null)
     .map(([sign, line]) => `    ${sign} ${line}`),
   ...(adr.instructions
-    ? [...instructionTexts(adr.instructions.from).map((i) => `    - ${i}`), ...instructionTexts(adr.instructions.to).map((i) => `    + ${i}`)]
+    ? [...(adr.instructions.from?.texts ?? []).map((i) => `    - ${i}`), ...(adr.instructions.to?.texts ?? []).map((i) => `    + ${i}`)]
     : []),
 ];
 

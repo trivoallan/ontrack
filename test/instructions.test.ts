@@ -119,11 +119,30 @@ test('a proposed ADR supersedes nothing', () => {
   assert.deepEqual(refs(buildInstructions(root).decided), ['trivoallan/ADR-0006-commits']);
 });
 
+test('conflicts compare the keys a YAML parser reads: quoted, under a text, in a flow mapping', () => {
+  const two = (a: string[], b: string[]) => buildInstructions(makeTree({
+    'docs/adr/A.md': adr('A', 'status: accepted', 'traits:', ...a),
+    'docs/adr/B.md': adr('B', 'status: accepted', 'traits:', ...b),
+  })).decided.length;
+  assert.throws(() => two(['  "commits": one'], ['  commits: two']), /trait "commits" is decided by both local\/A and local\/B/);
+  // A text is the value of its key, whatever its lines look like.
+  assert.throws(() => two(['  a: |', '    tool: see below'], ['  a:', '    scope: x']), /trait "a" is decided by both/);
+  // Each decides its own key under `commits`.
+  assert.equal(two(['  commits: { tool: x }'], ['  commits:', '    scopes: [cli]']), 2);
+});
+
+test('traits that are not valid YAML: E210 in force, ignored once superseded', async () => {
+  const broken = { 'docs/adr/A.md': adr('A', 'status: accepted', 'traits:', '  a: [b') };
+  assert.throws(() => buildInstructions(makeTree(broken)), (e: Error & { code?: string }) => e.code === 'E210' && /^docs\/adr\/A\.md: its traits block is not valid YAML: .*\(line 4, column \d+\)$/.test(e.message));
+  const superseded = makeTree({ ...broken, 'docs/adr/B.md': adr('B', 'status: accepted', 'supersedes: [A]', 'traits:', '  a: 1') });
+  assert.deepEqual(buildInstructions(superseded).decided.map((a) => a.ref), ['local/B']);
+});
+
 // "ADRs carrying decided traits", "The traits block" and "A value on the traits line"
 
 test('ruled governance ADR: the block is dedented and copied verbatim', () => {
   const root = makeTree({ 'docs/adr/trivoallan/ADR-0006-commits.md': commits() });
-  assert.deepEqual(buildInstructions(root).decided[0].traits, [
+  assert.deepEqual(buildInstructions(root).decided[0].traits?.block, [
     'commits:',
     '  scopes: [api, cli, docs]',
     '  tool: commitlint',
@@ -133,7 +152,7 @@ test('ruled governance ADR: the block is dedented and copied verbatim', () => {
 test('the block ends at the next key, keeps inner blank lines, drops trailing ones', () => {
   const text = adr('A', 'status: accepted', 'traits:', '  a: 1', '', '  b: 2', '', 'date: 2026-11-14');
   const root = makeTree({ 'docs/adr/A.md': text });
-  assert.deepEqual(buildInstructions(root).decided[0].traits, ['a: 1', '', 'b: 2']);
+  assert.deepEqual(buildInstructions(root).decided[0].traits?.block, ['a: 1', '', 'b: 2']);
 });
 
 test('accepted without traits, empty traits, {} traits: not decided', () => {

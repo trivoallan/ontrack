@@ -74,6 +74,26 @@ test('trait conflict is skipped with the instructions message', async () => {
   assert.ok(r.stdout.includes(`AGENTS.md: skipped, ${s.reason}`));
 });
 
+test('traits that are not valid YAML: AGENTS.md is left as it is, plan and apply exit 2, instructions 1', async () => {
+  const mine = '# Mine\n<!-- ontrack:begin -->\nold\n<!-- ontrack:end -->\n';
+  const root = makeTree({ 'package.json': '{}', 'docs/adr/local/0001.md': '---\nstatus: accepted\ntraits:\n  a: "x\n---\n', 'AGENTS.md': mine });
+  for (const command of ['plan', 'apply']) {
+    const r = await run(root, command);
+    assert.match(r.stdout, /^AGENTS\.md: skipped, docs\/adr\/local\/0001\.md: its traits block is not valid YAML: /m);
+    assert.equal(r.code, 2);
+    assert.equal(read(root), mine);
+  }
+  const direct = await run(root, 'instructions');
+  assert.equal(direct.code, 1);
+  assert.match(direct.stderr, /E210/);
+});
+
+test('an ADR with CRLF line endings: the block is current once written', async () => {
+  const root = makeTree({ 'package.json': '{}', 'docs/adr/local/0001.md': decided().replaceAll('\n', '\r\n') });
+  assert.equal((await run(root, 'apply')).code, 0);
+  assert.equal((await run(root, 'plan')).code, 0);
+});
+
 // plan reports the block
 
 test('plan reports a missing block and exits 2, without writing', async () => {

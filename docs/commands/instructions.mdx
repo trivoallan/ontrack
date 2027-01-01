@@ -25,8 +25,9 @@ npx -p @trivoallan/ontrack ontrack instructions
   with instructions and no traits gets its heading and its instructions,
   without a YAML block.
 - `proposed` ADRs are listed under "Not yet decided".
-- Two decided ADRs that share a top-level trait key are an error that names
-  both.
+- Two decided ADRs that decide the same trait key are an error that names
+  both. Traits that are not valid YAML are an error too:
+  [`E210`](../error-messages.md#e210).
 
 With one decided ADR and one still `proposed`:
 

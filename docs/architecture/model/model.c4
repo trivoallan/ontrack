@@ -34,8 +34,11 @@ model {
     tracks = module "tracks" {
       description "Lists the tracks among the project's npm dependencies"
     }
+    adrDocument = module "adr-document" {
+      description "Reads, compares and edits the text of an ADR"
+    }
     revision = module "revision" {
-      description "Reads frontmatter without a YAML parser and compares revisions"
+      description "Reads the revision list in the body of an ADR"
     }
     planner = module "plan" {
       description "Builds the plan: each track ADR and its category"
@@ -97,22 +100,24 @@ model {
 
     // Imports: between domain modules
     planner -> tracks "discoverTracks"
-    planner -> revision "compareRevision"
+    planner -> adrDocument "compareAdr, readAdr, readTitle"
     applier -> planner "plan types and formatting"
-    applier -> revision "setRevision"
+    applier -> adrDocument "editAdr"
     applier -> links "Link type"
     instructions -> planner "markdownFiles"
-    instructions -> revision "frontmatter, readTitle"
+    instructions -> adrDocument "readAdr, readTitle"
     agents -> instructions "buildInstructions"
     review -> instructions "readAdrs"
     review -> planner "buildPlan"
+    review -> revision "revisionNotes"
     suggest -> instructions "readAdrs"
     suggest -> review "newAdrs, NUMBERING"
     decide -> suggest "adrLists, READ_RULES, WRITE_ADR"
     decide -> review "NUMBERING"
     check -> instructions "adrsInForce"
+    check -> adrDocument "isMapping"
     tracks -> schemas "validates with"
-    revision -> schemas "validates with"
+    adrDocument -> schemas "validates with"
   }
 
   project = external "Project repository" {

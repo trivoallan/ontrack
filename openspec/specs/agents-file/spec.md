@@ -21,7 +21,7 @@ The block state SHALL be one of: `current` (the text between and including the m
 - **THEN** the state is `out of date`
 
 ### Requirement: A skipped block
-The state SHALL be `skipped` when `AGENTS.md` holds a `begin` marker without an `end` after it, an `end` without a `begin` before it, or more than one pair, and when `ontrack instructions` would fail (two decided ADRs sharing a trait key).
+The state SHALL be `skipped` when `AGENTS.md` holds a `begin` marker without an `end` after it, an `end` without a `begin` before it, or more than one pair, and when `ontrack instructions` would fail (two decided ADRs sharing a trait key, or traits that are not valid YAML, for instance).
 
 #### Scenario: Two marker pairs
 - **WHEN** `AGENTS.md` holds two `<!-- ontrack:begin -->` lines
@@ -30,6 +30,10 @@ The state SHALL be `skipped` when `AGENTS.md` holds a `begin` marker without an 
 #### Scenario: Trait conflict
 - **WHEN** two decided ADRs both carry the trait key `commits`
 - **THEN** the state is `skipped`, with the same message `ontrack instructions` prints
+
+#### Scenario: Traits that are not valid YAML
+- **WHEN** the traits block of an ADR in force is not valid YAML
+- **THEN** `plan` and `apply` leave `AGENTS.md` byte-identical, print `AGENTS.md: skipped, ` followed by the message `ontrack instructions` prints, and exit with `2`
 
 ### Requirement: plan reports the block
 After its track lines, `plan` SHALL print one line when the state is not `current`: `AGENTS.md: instructions block missing`, `AGENTS.md: instructions block out of date`, or `AGENTS.md: skipped, <reason>`. It SHALL print nothing about the block when it is `current` or not needed. `plan` MUST NOT write `AGENTS.md`.

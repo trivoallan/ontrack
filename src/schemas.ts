@@ -45,21 +45,29 @@ export const trackManifest = z.looseObject({
   ontrack: z.unknown().optional(),
 });
 
+const unquote = (v: string) => v.replace(/^(["'])(.*)\1$/, '$2');
+const filled = z.string().min(1);
+// The title and the status lose the spaces inside their quotes too.
+const trimmed = z.string().trim().min(1);
+// A sentence, where a `#` is text.
+const sentence = z.string().transform((raw) => unquote(raw.trim())).pipe(filled);
+
+/** A value on a line, without its trailing `# comment` nor its quotes; an empty one is refused. */
+export const scalar = z.string().transform((raw) => unquote(raw.replace(/(^|\s)#.*$/, '').trim())).pipe(filled);
+
 /**
  * The frontmatter values ontrack uses, as the line scanner yields them: raw
- * strings. The rest of the frontmatter is governance's `mdschema` to check.
+ * strings, one per item for a list. The rest of the frontmatter is
+ * governance's `mdschema` to check.
  */
 export const adrFrontmatter = z.object({
+  adr: scalar,
+  title: sentence.pipe(trimmed),
+  status: scalar.pipe(trimmed),
   revision: z.string().regex(/^\d+$/).transform(Number),
-  title: z
-    .string()
-    .transform((raw) => raw.replace(/^(["'])(.*)\1$/, '$2').trim())
-    .pipe(z.string().min(1)),
-  // The status, without a trailing `# comment`.
-  status: z
-    .string()
-    .transform((raw) => raw.replace(/(^|\s)#.*$/, '').replace(/^(["'])(.*)\1$/, '$2').trim())
-    .pipe(z.string().min(1)),
+  check: scalar,
+  supersedes: z.array(scalar),
+  instructions: z.array(sentence),
 });
 
 /**
