@@ -82,9 +82,11 @@ To see most of it at work in one repository, follow the
 
 ## No lock-in
 
-- **Your rulings.** ontrack never rewrites an ADR a repository has decided
-  on. When the convention changes, a person rules again.
-- **Your history.** Only `apply` writes, and it never commits.
+- **Your rulings.** ontrack never changes a ruling. In an ADR you decided, `apply`
+  writes only the lines the track owns: the check, the instructions and the
+  revision. When a revision changes the trait keys, a person rules again.
+- **Your history.** Only `apply` writes to your repository, and it never commits.
+  `init` writes the skeleton of a new track.
 - **Your linters.** ontrack judges nothing itself: `check` runs the command
   an ADR names.
 - **Your network.** No server and no account. `plan`, `instructions` and

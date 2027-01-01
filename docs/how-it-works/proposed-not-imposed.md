@@ -18,7 +18,7 @@ reviewed in a pull request like any other change. The difference is on
 record, next to the convention it rules on.
 
 This has a cost. A person rules on every convention in every repository, and
-rules again each time the track revises one. And nothing makes two
-repositories rule the same way. When a value must be the same everywhere,
-with no exception, a shared configuration does that better, and ontrack does
+rules again when a revision changes the trait keys of a convention it accepted,
+or moves one it rejected. And nothing makes two repositories rule the same
+way. When a value must be the same everywhere, with no exception, a shared configuration does that better, and ontrack does
 not replace it.

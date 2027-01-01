@@ -19,8 +19,9 @@ ontrack has no server and no database. It works on three kinds of files.
   recommends its values. Repositories install the track as a dependency.
 - The repository's **own copy of every ADR**, under `docs/adr/`. The
   repository rules there: a status, and the traits it fills.
-- The **instructions block** of the repository's `AGENTS.md`. ontrack writes the
-  decided traits there, where coding agents read them.
+- The **instructions block** of the repository's `AGENTS.md`, where coding agents
+  read it. ontrack writes there the decided traits and their instructions, the
+  conventions not yet decided, and the commands to run.
 
 ```mermaid
 flowchart TD

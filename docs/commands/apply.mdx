@@ -7,9 +7,10 @@ import { Code } from '@astrojs/starlight/components';
 import output from '../../test/fixtures/apply/output.txt?raw';
 
 Brings the repository in line with what `plan` reports. It is the only
-command that writes. It never commits, and in an ADR you already ruled on it
-only touches the `check:` and `instructions:` lines, which belong to the track,
-and `revision:` when it carries a ruling over.
+command that writes to a repository: [`init`](init.md) writes to a new track.
+It never commits. In an ADR you already ruled on, it only touches the `check:`
+and `instructions:` lines, which belong to the track. It also moves `revision:`
+when it carries a ruling over, or with `--confirm`.
 
 ```bash
 npx -p @trivoallan/ontrack ontrack apply --dry-run   # print what apply would do, write nothing

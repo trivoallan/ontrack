@@ -7,8 +7,14 @@ Part of [File formats](../file-formats.md).
 
 `ontrack apply` keeps the block printed by `ontrack instructions` current in
 the `AGENTS.md` at the root of the repository, and `ontrack plan` reports its
-state. For each decided ADR, the block holds its traits as YAML, then its
-instructions as a list, when it has any. The text between `<!-- ontrack:begin -->` and `<!-- ontrack:end -->`
+state. The block holds, in this order:
+
+1. the ontrack commands an agent runs, and when;
+2. for each decided ADR, its traits as YAML, then its instructions as a list,
+   when it has any;
+3. under "Not yet decided", the conventions that are still `proposed`.
+
+The text between `<!-- ontrack:begin -->` and `<!-- ontrack:end -->`
 belongs to ontrack and is overwritten; everything outside the markers is
 yours and is never touched.
 
