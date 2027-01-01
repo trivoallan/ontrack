@@ -363,6 +363,24 @@ test('prompts: what stands in for a rejected convention is proposed as a local d
   assert.ok(!formatSupersession(selectAdr(tree(), 'ADR-0001')).includes('stands in'));
 });
 
+test('prompt: every ruling says, before the agreement, whether its check is expected to fail', () => {
+  const revised = revisedAdrs(stale());
+  const forms = [
+    formatReview(selectAdr(tree(), 'ADR-0006')),
+    formatSequence(pendingAdrs(tree())),
+    formatSupersession(selectAdr(tree(), 'ADR-0001')),
+    formatRevision(revised[1]),
+    formatRevisions(revised),
+  ];
+  for (const out of forms) {
+    const step = out.split('\n').find((line) => /^\d\. Present the proposal|^\d\. Present the proposed ruling/.test(line)) ?? '';
+    const expected = step.indexOf('this repository does not follow the ruling yet, also say whether that check is expected to fail once the ruling is written, and why.');
+    assert.ok(expected > 0 && expected < step.indexOf('Write nothing until the user agrees'));
+    const tail = out.slice(out.indexOf('Once the review ends'));
+    assert.match(tail, /When that ADR's `check:` command fails until this repository follows the ruling, the item names that command too/);
+  }
+});
+
 test('prompt: every form is its fixture, byte for byte', () => {
   const fixture = (name: string) => readFileSync(new URL(`fixtures/review/${name}.txt`, import.meta.url), 'utf8');
   assert.equal(formatReview(selectAdr(tree(), 'ADR-0006')), fixture('one-adr'));

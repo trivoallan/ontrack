@@ -54,6 +54,10 @@ command printed, each line after `  | `. The last line counts each status:
 
 <Code code={output} lang="text" />
 
+ontrack reads no tracker. A failure that an open tracking item already covers
+is still a `fail`: the [instructions block](instructions.mdx) tells the agent
+to cite that item rather than widen its change.
+
 **Exit code.** `2` when at least one check failed, `0` otherwise, `1` on an
 error. `unchecked` ADRs do not change it.
 
