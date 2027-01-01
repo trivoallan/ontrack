@@ -42,8 +42,11 @@ Commit and push the track, the way you publish any other change to it.
 ### 4. Update the track
 
 ```bash
-npm update platform
+npm i -D platform@npm:platform-governance@latest
 ```
+
+Name the alias and the package as your `package.json` does. Below 1.0,
+`npm update` stops at the minor version already installed, without a word.
 
 `plan` reads the track as it is installed. Until this step, the repository
 cannot see the revision.

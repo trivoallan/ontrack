@@ -49,9 +49,13 @@ A release of the track can add a convention, revise one, or change how one is
 checked. Update it, then see what moved:
 
 ```bash
-npm update engineering
+npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering@latest
 npx -p @trivoallan/ontrack ontrack plan
 ```
+
+Use your own alias if you picked another one. `npm update` is not enough
+here: below 1.0, the range npm saves stops at the current minor version
+(`^0.15.0` never reaches `0.16.0`), and npm says nothing about it.
 
 `plan` says, for each convention, what changed and what to do: rule a `new`
 or `revised` convention with `npx -p @trivoallan/ontrack ontrack review`, then run
