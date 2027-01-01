@@ -68,7 +68,7 @@ and no domain module imports a command. The `commands` import `cli` for the
 Two groups follow from the table. The modules that deal with *tracks*
 (`tracks`, `plan`, `apply`) are the only ones that read `node_modules`.
 The modules that deal with the repository's *own rulings* (`instructions`,
-`agents`, `check`) read the project's files only; `review`, `suggest` and
+`agents`, `check`) read the repository's files only; `review`, `suggest` and
 `decide` also read the tracks, through `plan`, to name the ADRs to import or revised. Both groups rest
 on `revision` for frontmatter.
 

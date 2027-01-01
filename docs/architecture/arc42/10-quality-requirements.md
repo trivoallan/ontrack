@@ -26,7 +26,7 @@ the test file of the module named beside it.
 | Nothing differs from the tracks: `apply` writes nothing, prints what `plan` prints and exits with `0`. | [apply, "Nothing to apply"](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/apply/spec.md#scenario-nothing-to-apply) | `test/apply.test.ts` |
 | `plan` leaves the working tree as it found it. | [plan, "Tree unchanged"](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/plan/spec.md#scenario-tree-unchanged) | `test/plan.test.ts` |
 | A new ADR is copied byte for byte from the track. | [apply, "New ADR imported"](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/apply/spec.md#scenario-new-adr-imported) | `test/apply.test.ts` |
-| The same project always gives the same output: tracks are sorted by namespace and ADRs by name. | [plan, "Output format"](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/plan/spec.md#requirement-output-format) | `test/plan.test.ts` |
+| The same repository always gives the same output: tracks are sorted by namespace and ADRs by name. | [plan, "Output format"](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/plan/spec.md#requirement-output-format) | `test/plan.test.ts` |
 | `apply --dry-run` writes nothing and announces what a real run would do. | [apply, "Dry run"](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/apply/spec.md#requirement-dry-run) | `test/apply.test.ts` |
 
 ## Few dependencies

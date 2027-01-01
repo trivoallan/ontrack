@@ -6,9 +6,9 @@ import { LikeC4View } from 'likec4:react';
 
 # Context and Scope
 
-ontrack is a process started in a repository, the *project*. It reads files
-of that project, writes a few of them, prints to the terminal and exits. It
-opens no network connection: tracks reach the project through npm, before
+ontrack is a process started in a repository. It reads files
+of that repository, writes a few of them, prints to the terminal and exits. It
+opens no network connection: tracks reach the repository through npm, before
 ontrack runs.
 
 ## Business context
@@ -23,15 +23,15 @@ ontrack runs.
 
 | Neighbour | Direction | What crosses the boundary | Module |
 | --- | --- | --- | --- |
-| The project's `package.json` | read | the aliases under `dependencies` and `devDependencies` | `src/tracks.ts` |
+| The repository's `package.json` | read | the aliases under `dependencies` and `devDependencies` | `src/tracks.ts` |
 | Installed packages, `node_modules/<alias>/` | read | each dependency's `package.json` and its `ontrack` key; the ADR files of each track | `src/tracks.ts`, `src/plan.ts`, `src/apply.ts` |
-| The project's ADR directory, `docs/adr/` and `docs/adr/<namespace>/` | read | local copies, compared with the track's by `revision:`; frontmatter status, traits, `supersedes:` and `check:` | `src/plan.ts`, `src/instructions.ts` |
+| The repository's ADR directory, `docs/adr/` and `docs/adr/<namespace>/` | read | local copies, compared with the track's by `revision:`; frontmatter status, traits, `supersedes:` and `check:` | `src/plan.ts`, `src/instructions.ts` |
 | The same directory | write | a new ADR copied, a flat-layout file moved, a `revision:` line set, a removed ADR deleted | `src/apply.ts` |
-| `AGENTS.md` at the project root | read and write | the instructions block between the two `ontrack` markers; the rest of the file is written back as it was read | `src/agents.ts` |
+| `AGENTS.md` at the repository root | read and write | the instructions block between the two `ontrack` markers; the rest of the file is written back as it was read | `src/agents.ts` |
 | `CLAUDE.md`, `CLAUDE.local.md` | read | whether they exist and whether `CLAUDE.md` imports `AGENTS.md`, to print a warning | `src/agents.ts` |
-| Every other Markdown file of the project | read | relative links that a flat-layout migration breaks; they are listed, never rewritten | `src/links.ts` |
+| Every other Markdown file of the repository | read | relative links that a flat-layout migration breaks; they are listed, never rewritten | `src/links.ts` |
 | `git` | spawned | `git rev-parse` to detect a work tree, `git mv` to move a file; a plain rename otherwise | `src/apply.ts` |
-| The shell | spawned | the `check:` command of each ADR in force, run from the project root; its exit status and output come back | `src/check.ts` |
+| The shell | spawned | the `check:` command of each ADR in force, run from the repository root; its exit status and output come back | `src/check.ts` |
 | The terminal | write | reports and prompts on standard output, errors on standard error, the exit code | `src/cli.ts` |
 | npm | none at run time | installs ontrack and the tracks; ontrack never calls it | none |
 
