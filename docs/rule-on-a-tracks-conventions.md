@@ -42,7 +42,9 @@ trait, marked `observed`, `absent` or `adopted`, with its evidence. You can:
 - agree, and the agent writes the ruling and runs `npx -p @trivoallan/ontrack ontrack apply`;
 - change a value. Give your reason: the ADR records it;
 - reject the convention. The agent proposes it only on evidence that the
-  convention does not apply, and the ADR says what stands in for it;
+  convention does not apply, and the ADR says what stands in for it. The agent
+  also proposes to record what stands in as a local decision, so that it
+  reaches `AGENTS.md`: agree to it, or decline it and keep the rejection;
 - skip it, and it stays `proposed`;
 - stop. The agent sums up what you ruled and what is still open.
 

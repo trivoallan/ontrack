@@ -5,7 +5,7 @@ import path from 'node:path';
 import { main } from '../src/cli.ts';
 import { formatDecide } from '../src/decide.ts';
 import { documents, schemaOf } from '../src/documents.ts';
-import { NUMBERING } from '../src/review.ts';
+import { NUMBERING } from '../src/new-adr.ts';
 import { formatSuggest, NO_RULES, suggestInputs } from '../src/suggest.ts';
 import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
 
