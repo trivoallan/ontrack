@@ -11,6 +11,7 @@ import type { Adr, SharedKey } from './instructions.ts';
 import { buildPlan, row } from './plan.ts';
 import type { InvalidYaml, Plan } from './plan.ts';
 import { OntrackError } from './errors.ts';
+import { CHECK_SCOPE, NUMBERING, TRAIT_KEYS, writeAdr } from './new-adr.ts';
 import { revisionNotes } from './revision.ts';
 
 const stem = (adr: Adr) => adr.ref.slice(adr.ns.length + 1);
@@ -30,6 +31,18 @@ const SHARED = 'once both are accepted, two rulings decide that key and ontrack 
 // gave, never one the agent makes up for a departure the user chose.
 const DEPARTURE_REASON = 'When the user departs from the recommendation without saying why, ask for their reason before writing; if they give none, the ADR says that no reason was given. Never write a reason of your own for a departure the user chose.';
 
+// AGENTS.md holds nothing of a rejected ADR, so what stands in for its
+// convention reaches an agent only through an ADR in force. The new one is
+// written as `decide` would write it, after the same agreement as the ruling.
+const STAND_IN = `When you propose \`rejected\`, or the user chooses it, AGENTS.md will hold nothing of that ADR, so what stands in for the convention needs an ADR in force to reach a coding agent:
+- When nothing stands in for it, because the subject does not arise in this repository, say so and propose no local decision.
+- When an \`accepted\` ADR in force already decides what stands in, name that ADR in the proposed ruling and propose no second one. When a \`proposed\` ADR would decide it, name that one and leave it to its own ruling.
+- Otherwise, present with the ruling a local decision to record, a new ADR of this repository: a title, the decision in one sentence, the traits that state it (${TRAIT_KEYS}), a check command when one can verify it, the evidence, and the file name the new ADR would take, ${NUMBERING}. ${CHECK_SCOPE}
+- Ask about the rejection and the local decision separately: the user can agree to the rejection and decline the local decision. The rejected ADR then says what stands in, and you write no other ADR.
+- Once the user agrees to both, write the ruling first, then the local decision: ${writeAdr(false)}
+- Whenever an ADR decides what stands in, already there or new, the rejected ADR refers to it by its reference.
+`;
+
 // A ruling can be ahead of the repository, and its check then fails from the
 // first run. The user agrees knowing it, and the tracking item names the check.
 const CHECK_AHEAD = 'When the ADR would be `accepted` with a `check:` command and this repository does not follow the ruling yet, also say whether that check is expected to fail once the ruling is written, and why.';
@@ -38,19 +51,17 @@ const STEPS = `1. Read its file in full. Do not edit any other ADR.
 2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other \`proposed\` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference. When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the project, ontrack and its tracks wrote, say so in one line: there, an absence is not evidence, since nobody has decided yet, and the recommendation is the value to propose.
 3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it. In a repository with no practice to read, there is nothing to check it against: ask the user about the condition instead, as a question of what they intend.
 4. For every key under \`traits:\` that the ADR leaves to the repository, propose a value with its evidence, and mark it \`observed\` when the repository does it today, \`absent\` when it does not and the ruling would make it do so, or \`adopted\` when the repository has no practice to read and the value is the one the ADR recommends. Only a recommended value can be \`adopted\`: where the ADR recommends no value, ask the user for it.
-5. Propose \`rejected\` only on evidence that the convention does not apply here, and say what stands in for it. In a repository with no practice to read, propose it only when the user says the convention will not apply.
+5. Propose \`rejected\` only on evidence that the convention does not apply here, and say what stands in for it, or that nothing does, as described after these steps. In a repository with no practice to read, propose it only when the user says the convention will not apply.
 6. Present the proposed ruling: the status, one line per trait key with its value, marked observed, absent or adopted, and its evidence, and every departure from the recommendation with its reason. ${CHECK_AHEAD} Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
 7. Once the user agrees: fill the \`traits:\` keys, or remove the block when rejected; set the status; write in the ADR the reason for every departure from the recommendation and, when values are marked \`adopted\`, that they were adopted from the track's recommendation with no practice to observe; then run \`npx ontrack apply\` to update AGENTS.md.
-`;
+
+${STAND_IN}`;
 
 // Rulings ahead of the repository become tracking items, proposed once the
 // review ends (every ADR ruled, or the user stops), since the tracker may be
 // one of the ADRs ruled.
 const TRACKING = `Once the review ends, whether every ADR is ruled or the user stops, list the rulings this repository does not follow yet: a value its code, configuration or tooling does not match, or a tool the ruling names that is not set up. A ruling is identified by its ADR's reference without the slug, in brackets, and its trait key, as in \`[trivoallan/ADR-0015] secrets.guard\`. The tracker is the one named by the decided \`tracking\` trait in AGENTS.md. Before proposing, list the items in that tracker that carry the label \`ontrack\`, open and closed: propose nothing for a ruling whose identifier starts the title of one of those items, and say in one line which closed items name a ruling this repository still does not follow. When you cannot list the tracker's items, propose every ruling and say that duplicates were not checked. For each ruling left, propose a tracking item: its title starts with the ruling's identifier, as in \`[trivoallan/ADR-0015] secrets.guard: install gitleaks\`, and it names the ADR it serves. When that ADR's \`check:\` command fails until this repository follows the ruling, the item names that command too, so that whoever meets the failure finds the item. Create in the tracker (\`tracking.tool\`, in \`tracking.project\`) only the items the user agrees to, asked with a question tool such as \`AskUserQuestion\` when you have one, each with the label \`ontrack\`, creating the label first when the tracker requires it. When no \`tracking\` trait is decided, or \`tracking.tool\` is \`none\`, give the list in your reply and create nothing.
 `;
-
-/** Where a new ADR of the repository goes and the number it takes, shared by the prompts that write one. */
-export const NUMBERING = `in \`docs/adr/local/\` and numbered after the highest number ever used in that directory, by a file there or one the git history shows deleted, and after the repository's own ADRs still placed directly in \`docs/adr/\`, from 0001 when there is none`;
 
 // How a superseded ADR is marked, and the sections of the new one, are the
 // repository's rules (its track's ADR on recording decisions), not ontrack's:
@@ -70,10 +81,11 @@ const RULE_AGAIN = `1. Read both files in full: the repository's copy, which hol
 2. List what moved in the convention between the two: every key under \`traits:\` added, removed or renamed, every set of allowed values that changed, and every recommendation that changed. Leave out what only the ruling changed. If nothing that moved touches the ruling, say so in one line.
 3. For every trait key that did not move, keep the value this repository ruled, and the reason written for it where it departs from the recommendation.
 4. For every trait key that moved, start from the recommendation the track's copy makes. Look in this repository for evidence that it does not apply here, check every condition it states ("if this repository…"), and propose a value drawn from the repository, with its evidence.
-5. Keep the status, unless what moved settles whether the convention applies here. Propose \`rejected\` only on evidence that it does not, and say what stands in for it.
+5. Keep the status, unless what moved settles whether the convention applies here. Propose \`rejected\` only on evidence that it does not, and say what stands in for it, or that nothing does, as described after these steps.
 6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. ${CHECK_AHEAD} Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
 7. Once the user agrees: replace the repository's copy with the track's copy, which carries the new \`revision:\`; write the ruling in it: the agreed status, the \`traits:\` keys filled, or the block removed when rejected, and the reason for every departure from the recommendation; then run \`npx ontrack apply\` to update AGENTS.md.
-`;
+
+${STAND_IN}`;
 
 /**
  * What `plan` reports for the tracks; empty when they cannot be read (no

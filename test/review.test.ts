@@ -20,6 +20,7 @@ import {
 import { main } from '../src/cli.ts';
 import { buildPlan } from '../src/plan.ts';
 import { reviewDocument } from '../src/documents.ts';
+import { CHECK_SCOPE, NUMBERING, TRAIT_KEYS, writeAdr } from '../src/new-adr.ts';
 import type { Adr } from '../src/instructions.ts';
 import { readAdrs, supersededBy, supersedingInForce, withExitNote } from '../src/instructions.ts';
 import { cleanup, makeProject, makeTree } from './helpers/project.ts';
@@ -345,6 +346,25 @@ test('prompt: tracking items are labelled ontrack, titled by ruling, and checked
     assert.match(out, /its title starts with the ruling's identifier, as in `\[trivoallan\/ADR-0015\] secrets\.guard: install gitleaks`/);
     assert.match(out, /each with the label `ontrack`, creating the label first when the tracker requires it/);
   }
+});
+
+test('prompts: what stands in for a rejected convention is proposed as a local decision, as decide writes it', () => {
+  const [, delivery] = revisedAdrs(stale());
+  const prompts = [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree())), formatRevision(delivery), formatRevisions([delivery])];
+  for (const out of prompts) {
+    assert.match(out.match(/^5\. .*$/m)?.[0] ?? '', /say what stands in for it, or that nothing does, as described after these steps/);
+    const from = out.indexOf('When you propose `rejected`, or the user chooses it');
+    assert.ok(from > out.indexOf('\n7. ') && from < out.indexOf('Once the review ends'));
+    const text = out.slice(from, out.indexOf('\n\n', from));
+    assert.ok(text.includes('When nothing stands in for it, because the subject does not arise in this repository, say so and propose no local decision.'));
+    assert.ok(text.includes('When an `accepted` ADR in force already decides what stands in, name that ADR in the proposed ruling and propose no second one.'));
+    assert.ok(text.includes('present with the ruling a local decision to record'));
+    for (const shared of [TRAIT_KEYS, NUMBERING, CHECK_SCOPE, writeAdr(false)]) assert.ok(text.includes(shared));
+    assert.ok(text.includes('the user can agree to the rejection and decline the local decision'));
+    assert.ok(text.includes('the rejected ADR refers to it by its reference'));
+    assert.ok(text.indexOf('Ask about the rejection') < text.indexOf('write the new ADR'));
+  }
+  assert.ok(!formatSupersession(selectAdr(tree(), 'ADR-0001')).includes('stands in'));
 });
 
 test('prompt: every ruling says, before the agreement, whether its check is expected to fail', () => {

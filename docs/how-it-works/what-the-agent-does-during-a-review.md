@@ -32,6 +32,13 @@ For each convention, the agent:
 6. writes it: the trait keys, the status, and the reason for every departure
    from what the track recommends.
 
+When something stands in for a rejected convention, the agent also proposes to
+record it as a local decision. `AGENTS.md` holds nothing of a rejected ADR, so
+this is how other agents learn what to do instead. You answer on each
+separately: you can reject the convention and decline the local decision. When
+an ADR in force already decides it, the agent names that ADR and proposes no
+second one.
+
 When an ADR says how to rule on it, its own instructions come first.
 
 ## Several at once

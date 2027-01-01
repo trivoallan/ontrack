@@ -4,7 +4,8 @@
 // tracks: the agent reads the rest (local/ADR-0029).
 import { readAdrs } from './instructions.ts';
 import type { Adr } from './instructions.ts';
-import { NUMBERING, newAdrs, tracksPlan } from './review.ts';
+import { CHECK_SCOPE, NUMBERING, TRAIT_KEYS, writeAdr } from './new-adr.ts';
+import { newAdrs, tracksPlan } from './review.ts';
 import type { NewAdr } from './review.ts';
 import { repositoryVisibility } from './tracks.ts';
 
@@ -19,25 +20,6 @@ export const readRules = (noRules: boolean): string =>
   noRules
     ? 'Read AGENTS.md when there is one, and the format above. Write nothing yet.'
     : 'Read the rules of this repository on recording decisions, in AGENTS.md and in the ADR they come from. Write nothing yet.';
-
-/** How those prompts write the new ADR, once the user agrees. */
-export const writeAdr = (noRules: boolean): string =>
-  `write the new ADR in \`docs/adr/local/\`, ${noRules ? 'in the format above' : "in the format the repository's rules prescribe"}, with ${WRITE_FIELDS}`;
-
-/**
- * Where the traits of a new ADR go, shared by `suggest` and `decide`. A key a
- * track the user names already uses saves a second key for one decision
- * once that track is installed (trivoallan/ontrack#332).
- */
-/** What a proposed check verifies, when the repository already fails it (#356). */
-export const CHECK_SCOPE =
-  'A check verifies the decision from now on: when files or history the repository already holds would fail it, say so with the proposal and let the user choose to fix them, narrow the check, or record none; never pin a commit hash in it. A check reads the decided traits from `ONTRACK_TRAITS`, one JSON object, instead of repeating their values or parsing an ADR. Write the `check:` value as valid YAML on one line: when the command holds `: ` or starts with a quote, wrap it in the quotes it does not contain, such as `check: "node -e \'…\'"`, or move it into a script.';
-
-export const TRAIT_KEYS =
-  'keys under a top-level key that no ADR in force uses; when the user names a track that decides the subject, the keys that track uses for it';
-
-const WRITE_FIELDS =
-  '`status: accepted`, `supersedes: []`, its title under `title:`, which AGENTS.md and `check` show as written, its traits under `traits:` and its check under `check:` when it has one (without one, `npx ontrack check` lists the ADR as unchecked, which is fine), its context drawn from the evidence. Write it in the language the rules in force give the documentation, or else in the language of the user\'s request. Then run `npx ontrack apply` to update AGENTS.md: an ADR with neither traits nor `instructions:` does not reach it.';
 
 const steps = (noRules: boolean) => `1. ${readRules(noRules)}
 2. Look for the decisions this repository made, in this order of weight: review comments a maintainer repeats on pull requests; reversals in the git history, where a dependency, a tool or a pattern was replaced by another; rules written by hand in AGENTS.md or CLAUDE.md that no ADR backs; design notes and change proposals, archived ones included, where a choice was argued; then configuration and dependencies, which show what is, not what was chosen. When the forge cannot be read, or holds no review comment, say so in one line and go on with the other sources.
