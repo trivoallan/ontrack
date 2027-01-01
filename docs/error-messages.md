@@ -66,7 +66,7 @@ ontrack reads the ADRs under `docs/adr/`. These errors come from `apply`,
 | --- | --- | --- | --- |
 | <a id="e202"></a>`E202` | `<file>: write traits: as an indented block, not "<value>"` | The frontmatter holds `traits:` and a value on the same line | Write the keys under `traits:`, indented, one per line: see [the frontmatter of an ADR](file-formats/the-frontmatter-of-an-adr.md) |
 | <a id="e203"></a>`E203` | `trait "<key>" is decided by both <reference> and <reference>; supersede one of them (supersedes:) to settle it` | Two ADRs in force decide the same key, so a coding agent would read two rules | Decide which one stands. `npx -p @trivoallan/ontrack ontrack review <reference>` prints the prompt that supersedes an accepted ADR |
-| <a id="e210"></a>`E210` | `<file>: its traits block is not valid YAML; no check ran` | `check` parses the decided traits to hand them to each command as `ONTRACK_TRAITS`, and this block is not a YAML mapping | Correct the block under `traits:`, or, for an imported ADR, tell the track's author |
+| <a id="e210"></a>`E210` | `<file>: its traits block is not valid YAML: <reason>` | The traits of an ADR in force must be a YAML mapping: ontrack reads their keys, and hands their values to each check as `ONTRACK_TRAITS` | Correct the block under `traits:`, at the line the reason gives, or, for an imported ADR, tell the track's author |
 | <a id="e201"></a>`E201` | `docs/adr/<file> and docs/adr/local/<file> are the same ADR; keep one` | The same file is in the former layout and in the current one | Compare them, and delete the one under `docs/adr/` |
 | <a id="e204"></a>`E204` | `<path> already exists; nothing was written` | `apply` has a file to import or to move, and another file holds its place | Compare the two files, remove or rename the one that should not be there, and run `apply` again |
 | <a id="e205"></a>`E205` | `cannot confirm "<name>": it is not an undetermined ADR with an upstream revision` | `--confirm` names an ADR that `plan` does not report as `undetermined`, or whose track gives it no `revision:` | Run `npx -p @trivoallan/ontrack ontrack plan` and copy the name of an `undetermined` line |
@@ -103,12 +103,13 @@ These come from `init --track`, before it writes anything. A
 ## Lines about `AGENTS.md`
 
 `plan` and `apply` print these on standard output, after the tracks. They are
-not errors, but `plan` exits with `2` while one of the first two stands.
+not errors, but `plan` exits with `2` while one of the first three stands.
 
 | Line | It means | Do |
 | --- | --- | --- |
 | `AGENTS.md: skipped, expected one <!-- ontrack:begin --> line followed by one <!-- ontrack:end --> line` | The markers of the instructions block are doubled, lone or in the wrong order, so ontrack does not know what it may rewrite | Leave one `begin` line followed by one `end` line, or delete both: `apply` then writes a new block |
 | `AGENTS.md: skipped, trait "<key>" is decided by both …` | Two ADRs decide the same key, so there is no block to write | Settle the conflict, as above |
+| `AGENTS.md: skipped, <file>: its traits block is not valid YAML: <reason>` | The traits of an ADR in force cannot be read, so there is no block to write | Correct them, as for [`E210`](#e210) |
 | `AGENTS.md: not read by Claude Code while CLAUDE.md exists; add a line "@AGENTS.md" to CLAUDE.md` | Claude Code reads `AGENTS.md` only when the repository has no `CLAUDE.md` | Add the line `@AGENTS.md` to `CLAUDE.md` |
 
 ## A message that is not here

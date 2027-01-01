@@ -5,7 +5,7 @@ import starlight from '@astrojs/starlight';
 import mermaid from 'astro-mermaid';
 import { LikeC4VitePlugin } from 'likec4/vite-plugin';
 import { readAdrs } from '../src/instructions.ts';
-import { readInstructions } from '../src/revision.ts';
+import { readAdr } from '../src/adr-document.ts';
 import { statusTone } from './src/adr-status.mjs';
 import { tracks, trackOf } from './src/track.mjs';
 
@@ -91,7 +91,10 @@ const pages = () => (tree, file) => {
     }];
     const traits = source.match(/^traits:\n(?:[ \t].*\n?)*/m)?.[0];
     if (traits) block.push({ type: 'code', lang: 'yaml', meta: 'title="Traits to rule on"', value: traits.trimEnd() });
-    const instructions = readInstructions(source, file.path);
+    const document = readAdr(source);
+    const inline = document?.problems.find((p) => p.code === 'E208');
+    if (inline) throw new Error(`${file.path}: ${inline.message}`);
+    const instructions = document?.instructions?.texts ?? [];
     if (instructions.length > 0) {
       block.push({
         type: 'html',
@@ -116,7 +119,7 @@ const pages = () => (tree, file) => {
       `<span class="sr-only" data-pagefind-weight="10" data-pagefind-meta="title[data-title]" ` +
       `data-title="${escape(`${adr.id} ${adr.title ?? ''}`.trim())}">${adr.id}</span> <code>${adr.ref}</code></p>`,
   }];
-  if (adr.traits) ruling.push({ type: 'code', lang: 'yaml', meta: 'title="Decided traits"', value: adr.traits.join('\n') });
+  if (adr.traits) ruling.push({ type: 'code', lang: 'yaml', meta: 'title="Decided traits"', value: adr.traits.block.join('\n') });
   tree.children.unshift(...ruling);
 };
 

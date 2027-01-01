@@ -488,6 +488,13 @@ const renamed = () =>
     },
   });
 
+test('rename: an entry is listed with CRLF line endings, and after a blank line', async () => {
+  const root = renamed();
+  writeFileSync(path.join(root, 'docs/adr/local/M.md'), '---\r\nstatus: accepted\r\nsupersedes:\r\n\r\n  - old/B\r\n---\r\n');
+  const r = await run(root, 'apply', '--dry-run');
+  assert.match(r.stdout, /^ {2}docs\/adr\/local\/M\.md:5 {2}old\/B → engineering\/B$/m);
+});
+
 test('rename: folder moved first, rulings kept, references listed, never rewritten', async () => {
   const root = renamed();
   const before = read(root, 'docs/adr/old/A.md');

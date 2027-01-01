@@ -1,17 +1,23 @@
 // Gathers the traits a repository decided in its ADRs into one block for
-// AGENTS.md. Trait values are copied verbatim, never parsed: governance says a
-// trait "is read without interpretation", and agents read YAML natively.
+// AGENTS.md. The block is copied verbatim: governance says a trait "is read
+// without interpretation", and agents read YAML natively. Only its keys count
+// here, to refuse two ADRs that decide the same one.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import type { Link } from './links.ts';
 import type { Plan } from './plan.ts';
 import { OWN, markdownFiles } from './plan.ts';
-import { frontmatter, readInstructions, readTitle } from './revision.ts';
+import { readAdr as readDocument, readTitle } from './adr-document.ts';
+import type { Problem, Traits } from './adr-document.ts';
 import { OntrackError } from './errors.ts';
 
 type AdrFile = { dir: string; ns: string; file: string };
 
-/** An ADR as read from docs/adr/. `traits` and `check` are null, and `instructions` empty, unless it is `accepted`. */
+/**
+ * An ADR as read from docs/adr/. `traits` and `check` are null, and
+ * `instructions` empty, unless it is `accepted`. `invalidTraits` says why the
+ * traits of an accepted one cannot be read, which only matters in force.
+ */
 export type Adr = {
   ref: string;
   path: string;
@@ -20,7 +26,8 @@ export type Adr = {
   status: string | null;
   title: string | null;
   supersedes: string[];
-  traits: string[] | null;
+  traits: Traits | null;
+  invalidTraits?: Problem;
   check: string | null;
   instructions: string[];
 };
@@ -28,7 +35,6 @@ export type Instructions = { decided: Adr[]; pending: Adr[] };
 
 const stem = (file: string) => file.replace(/\.md$/, '');
 const byRef = (a: Adr, b: Adr) => a.ref.localeCompare(b.ref);
-const unquote = (v: string) => v.replace(/^(["'])(.*)\1$/, '$2');
 
 // docs/adr/<namespace>/*.md as `<namespace>`; the repository's own are in
 // `local`. docs/adr/*.md is their historical layout, still read as `local`.
@@ -49,63 +55,28 @@ function adrFiles(root: string): AdrFile[] {
   return files;
 }
 
-// Value of a column-zero key, without a trailing `# comment`; null when absent.
-function topValue(lines: string[], key: string): string | null {
-  const prefix = `${key}:`;
-  const line = lines.find((l) => l.startsWith(prefix));
-  return line === undefined ? null : unquote(line.slice(prefix.length).replace(/\s#.*$/, '').trim());
-}
-
-// The lines that follow `key:` and belong to it (indented, `- item` or blank).
-function blockAfter(lines: string[], key: string, belongs: (line: string) => boolean): string[] {
-  const start = lines.findIndex((l) => l.startsWith(`${key}:`));
-  const block: string[] = [];
-  for (const line of lines.slice(start + 1)) {
-    if (line.trim() !== '' && !belongs(line)) break;
-    block.push(line);
-  }
-  while (block.length > 0 && block[block.length - 1].trim() === '') block.pop();
-  return block;
-}
-
-function readSupersedes(lines: string[]): string[] {
-  const inline = topValue(lines, 'supersedes');
-  if (inline === null) return [];
-  const items = inline.startsWith('[')
-    ? inline.replace(/^\[|\]$/g, '').split(',')
-    : blockAfter(lines, 'supersedes', (l) => /^\s*-\s/.test(l)).map((l) => l.replace(/^\s*-\s+/, ''));
-  return items.map((item) => unquote(item.trim())).filter(Boolean);
-}
-
-// The dedented traits block, or null when the ADR declares none.
-function readTraitsBlock(lines: string[], file: string): string[] | null {
-  const inline = topValue(lines, 'traits');
-  if (inline === null || inline === '{}') return null;
-  if (inline !== '') throw new OntrackError('E202', `${file}: write traits: as an indented block, not "${inline}"`);
-  const block = blockAfter(lines, 'traits', (l) => /^\s/.test(l));
-  if (block.length === 0) return null;
-  const indent = block[0].length - block[0].trimStart().length;
-  return block.map((l) => l.replace(new RegExp(`^\\s{0,${indent}}`), ''));
-}
-
 function readAdr(root: string, { dir, ns, file }: AdrFile): Adr | null {
   const full = path.join(dir, file);
   const text = readFileSync(full, 'utf8');
-  const lines = frontmatter(text);
-  if (lines === null) return null;
-  const status = topValue(lines, 'status');
-  const traits = status === 'accepted' ? readTraitsBlock(lines, path.relative(root, full)) : null;
+  const doc = readDocument(text);
+  if (doc === null) return null;
+  const where = path.relative(root, full).split(path.sep).join('/');
+  const accepted = doc.status === 'accepted';
+  const inline = doc.problems.find((p) => p.kind === 'inline');
+  const invalidTraits = doc.problems.find((p) => p.kind === 'yaml');
+  if (accepted && inline) throw new OntrackError(inline.code, `${where}: ${inline.message}`);
   return {
     ref: `${ns}/${stem(file)}`,
-    path: path.relative(root, full).split(path.sep).join('/'),
+    path: where,
     ns,
-    id: topValue(lines, 'adr') || stem(file),
-    status,
+    id: doc.id ?? stem(file),
+    status: doc.status,
     title: readTitle(text, stem(file)),
-    supersedes: status === 'accepted' ? readSupersedes(lines) : [],
-    traits,
-    check: status === 'accepted' ? topValue(lines, 'check') || null : null,
-    instructions: status === 'accepted' ? readInstructions(text, path.relative(root, full)) : [],
+    supersedes: accepted ? doc.supersedes.map(({ name }) => name) : [],
+    traits: accepted ? doc.traits : null,
+    ...(accepted && invalidTraits ? { invalidTraits } : {}),
+    check: accepted ? (doc.check?.command ?? null) : null,
+    instructions: accepted ? (doc.instructions?.texts ?? []) : [],
   };
 }
 
@@ -117,44 +88,12 @@ function readAdr(root: string, { dir, ns, file }: AdrFile): Adr | null {
 export function supersedesNaming(root: string, from: string, to: string): Link[] {
   const found: Link[] = [];
   for (const { dir, ns, file } of adrFiles(root)) {
-    const lines = readFileSync(path.join(dir, file), 'utf8').split('\n');
-    if (lines[0] !== '---') continue;
-    const end = lines.indexOf('---', 1);
-    const start = lines.findIndex((l, i) => i > 0 && (end < 0 || i < end) && l.startsWith('supersedes:'));
-    if (start < 0) continue;
-    const held = ns === from ? `docs/adr/${to}/${file}` : path.relative(root, path.join(dir, file)).split(path.sep).join('/');
-    const report = (index: number, items: string[]) => {
-      for (const item of items.map((i) => unquote(i.trim()))) {
-        if (item.startsWith(`${from}/`)) found.push({ file: held, line: index + 1, old: item, new: `${to}/${item.slice(from.length + 1)}` });
-      }
-    };
-    const inline = lines[start].slice('supersedes:'.length).replace(/\s#.*$/, '').trim();
-    if (inline.startsWith('[')) report(start, inline.replace(/^\[|\]$/g, '').split(','));
-    else if (inline === '') {
-      for (let i = start + 1; i < lines.length && /^\s*-\s/.test(lines[i]); i++) report(i, [lines[i].replace(/^\s*-\s+/, '')]);
+    const where = ns === from ? `docs/adr/${to}/${file}` : path.relative(root, path.join(dir, file)).split(path.sep).join('/');
+    for (const { name, line } of readDocument(readFileSync(path.join(dir, file), 'utf8'))?.supersedes ?? []) {
+      if (name.startsWith(`${from}/`)) found.push({ file: where, line, old: name, new: `${to}/${name.slice(from.length + 1)}` });
     }
   }
   return found.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
-}
-
-// Dotted paths of the mapping keys in a traits block, and those with no key
-// nested under them. List items are not keys: they belong to their parent.
-function keyPaths(traits: string[]) {
-  const stack: { indent: number; path: string }[] = [];
-  const top = () => stack[stack.length - 1];
-  const paths = new Set<string>();
-  const parents = new Set<string>();
-  for (const line of traits) {
-    const m = /^(\s*)([A-Za-z_][\w-]*)\s*:/.exec(line);
-    if (m === null) continue;
-    const indent = m[1].length;
-    while (stack.length > 0 && top().indent >= indent) stack.pop();
-    if (stack.length > 0) parents.add(top().path);
-    const p = stack.length > 0 ? `${top().path}.${m[2]}` : m[2];
-    stack.push({ indent, path: p });
-    paths.add(p);
-  }
-  return { paths, leaves: new Set([...paths].filter((p) => !parents.has(p))) };
 }
 
 /** A trait key that ADRs of more than one track declare, with their references, sorted. */
@@ -171,15 +110,9 @@ export function sharedTraitKeys(plan: Plan): SharedKey[] {
   const held = plan.flatMap((track) =>
     track.adrs.flatMap((adr) => {
       if (adr.category === 'removed' || adr.status === 'rejected') return [];
-      let traits: string[] | null = null;
-      try {
-        const lines = frontmatter(readFileSync(path.join(track.adrDir, adr.name), 'utf8'));
-        traits = lines && readTraitsBlock(lines, adr.name);
-      } catch {
-        // An unreadable copy or inline traits: plan and E202 report those.
-      }
-      if (traits === null) return [];
-      return [{ ref: `${track.namespace}/${stem(adr.name)}`, ns: track.namespace, accepted: adr.status === 'accepted', ...keyPaths(traits) }];
+      const traits = readDocument(readFileSync(path.join(track.adrDir, adr.name), 'utf8'))?.traits;
+      if (!traits) return [];
+      return [{ ref: `${track.namespace}/${stem(adr.name)}`, ns: track.namespace, accepted: adr.status === 'accepted', ...traits.keys }];
     }),
   );
   const shared = new Map<string, Set<(typeof held)[number]>>();
@@ -290,13 +223,17 @@ function resolve(root: string) {
   const superseded = supersededBy(adrs);
 
   const inForce = adrs.filter((a) => a.status === 'accepted' && !superseded.has(a)).sort(byRef);
+  // Refused before the keys are compared: a block no parser reads has none.
+  for (const { path: file, invalidTraits } of inForce) {
+    if (invalidTraits) throw new OntrackError(invalidTraits.code, `${file}: ${invalidTraits.message}`);
+  }
   // An ADR reaches AGENTS.md with traits, instructions, or both.
   const decided = inForce.filter((a) => a.traits !== null || a.instructions.length > 0);
   const pathOwner = new Map<string, string>();
   const leafOwner = new Map<string, string>();
   for (const adr of decided) {
     if (adr.traits === null) continue;
-    const { paths, leaves } = keyPaths(adr.traits);
+    const { paths, leaves } = adr.traits.keys;
     // A leaf of one ADR clashes with any path of the other: same key, or a
     // value one sets where the other nests keys.
     const clash = [...leaves].find((p) => pathOwner.has(p)) ?? [...paths].find((p) => leafOwner.has(p));
@@ -317,7 +254,8 @@ function resolve(root: string) {
 /**
  * { decided, pending }: the ADRs in force with traits or instructions, and
  * those still `proposed`, each sorted by reference. Throws when two decided ADRs decide
- * the same trait key. Reads docs/adr/ only.
+ * the same trait key, or when the traits of one are not valid YAML. Reads
+ * docs/adr/ only.
  */
 export function buildInstructions(root: string): Instructions {
   const { decided, pending } = resolve(root);
@@ -362,7 +300,7 @@ export function formatInstructions({ decided, pending }: Instructions): string {
   const lines = ['<!-- ontrack:begin -->', '## Project instructions (ontrack)', '', REVIEW_HINT, ''];
   for (const adr of decided) {
     lines.push(`### ${heading(adr)}`, '');
-    if (adr.traits !== null) lines.push('```yaml', ...adr.traits, '```', '');
+    if (adr.traits !== null) lines.push('```yaml', ...adr.traits.block, '```', '');
     if (adr.instructions.length > 0) lines.push(...adr.instructions.map((i) => `- ${i}`), '');
   }
   if (pending.length > 0) {
