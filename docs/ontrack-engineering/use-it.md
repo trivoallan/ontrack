@@ -105,6 +105,10 @@ the ADR what stands in for the convention, and runs `npx -p @trivoallan/ontrack 
 `AGENTS.md` then carries no instruction for it, and `plan` no longer lists it as
 pending.
 
+When something stands in for the convention, the agent also proposes a local
+decision that records it, with its traits. Agree to it, and `AGENTS.md` carries
+it like any other decision. You can decline it and keep the rejection.
+
 ## Related
 
 - [Conventions](conventions.mdx): the conventions of the installed release, by

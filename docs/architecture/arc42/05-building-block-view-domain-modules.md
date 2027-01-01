@@ -56,11 +56,15 @@ supersession of one accepted ADR.
 **`src/suggest.ts`** formats the audit prompt: the ADRs the repository
 holds, those its tracks would import, and the steps an agent follows to
 find the decisions never recorded. It reuses `review`'s listing of the ADRs
-to import and its numbering sentence.
+to import.
 
 **`src/decide.ts`** formats the prompt that records one decision the user
-states. It reuses `suggest`'s lists of ADRs, its steps that read the rules
-and write the ADR, and `review`'s numbering sentence.
+states. It reuses `suggest`'s lists of ADRs and its step that reads the
+rules.
+
+**`src/new-adr.ts`** holds the sentences on a new ADR that `review`,
+`suggest` and `decide` share: its number, its traits, its check and how it is
+written.
 
 **`src/check.ts`** runs, through the shell, the `check:` command of each
 ADR in force and formats the outcome. It is the only module that uses

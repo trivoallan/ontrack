@@ -15,7 +15,8 @@ imported, its prompt has the agent run `apply` first.
 **A person rules.** The repository follows the recommendation, adapts it, or
 rejects it, and writes down why in its copy. The status becomes `accepted` or
 `rejected`, and the traits are filled. `rejected` is a full ruling: the
-convention does not apply here, and the ADR says what stands in for it.
+convention does not apply here, and the ADR says what stands in for it. A
+local decision can record what stands in, so that it reaches `AGENTS.md`.
 `ontrack review` has a coding agent prepare the ruling from the evidence in
 the repository. The agent proposes and writes nothing until you agree.
 

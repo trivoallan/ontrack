@@ -3,9 +3,9 @@
 // ADRs here and those to import, and the agent reads the rest, the history
 // it numbers the file from included (local/ADR-0029).
 import type { Adr } from './instructions.ts';
-import { NUMBERING } from './review.ts';
+import { CHECK_SCOPE, NUMBERING, TRAIT_KEYS, writeAdr } from './new-adr.ts';
 import type { NewAdr } from './review.ts';
-import { CHECK_SCOPE, TRAIT_KEYS, adrLists, readRules, writeAdr } from './suggest.ts';
+import { adrLists, readRules } from './suggest.ts';
 
 const steps = (noRules: boolean) => `1. ${readRules(noRules)}
 2. Establish the decision from the user's request; ask the user what is decided when the request does not say. Name the alternative it rules out. When no credible alternative exists, say that a fact with no alternative is not a decision, and stop.
