@@ -84,7 +84,8 @@ To see most of it at work in one repository, follow the
 
 - **Your rulings.** ontrack never changes a ruling. In an ADR you decided, `apply`
   writes only the lines the track owns: the check, the instructions and the
-  revision. When a revision changes the trait keys, a person rules again.
+  revision. When a revision changes the trait keys, or there are none, a person rules
+  again. Only `apply --prune` deletes an ADR its track no longer ships.
 - **Your history.** Only `apply` writes to your repository, and it never commits.
   `init` writes the skeleton of a new track.
 - **Your linters.** ontrack judges nothing itself: `check` runs the command

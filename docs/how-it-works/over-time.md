@@ -62,9 +62,9 @@ it with the tools it already uses.
 
 ## What ontrack guarantees
 
-- **One writer.** `apply` is the only command that writes to a repository that
-  installs tracks. `init` writes too, once, to scaffold a new track. `apply`
-  never commits, and it runs every check before the first write, so an error
+- **One writer.** `apply` is the only command that writes your ADRs and
+  `AGENTS.md`. `init` writes only the skeleton of a new track. `apply` never
+  commits, and it runs every check before the first write, so an error
   never leaves a half-applied repository.
 - **One exit-code scheme.** `0` nothing to do, `2` something pending, `1`
   error, for every command. A CI job needs no output parsing.

@@ -12,7 +12,7 @@ state. The block holds, in this order:
 1. the ontrack commands an agent runs, and when;
 2. for each decided ADR, its traits as YAML, then its instructions as a list,
    when it has any;
-3. under "Not yet decided", the conventions that are still `proposed`.
+3. under "Not yet decided", the ADRs that are still `proposed`.
 
 The text between `<!-- ontrack:begin -->` and `<!-- ontrack:end -->`
 belongs to ontrack and is overwritten; everything outside the markers is

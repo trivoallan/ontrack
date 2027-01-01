@@ -37,7 +37,7 @@ The entry point and the exit codes every command shares are specified in
 
 | Priority | Goal | Statement |
 | --- | --- | --- |
-| 1 | No silent overwrite of a ruled ADR | No ontrack command changes a ruling. In an ADR the repository already holds, `apply` changes only the lines the track owns. These are `check:` and `instructions:`, and `revision:` when it carries a ruling over or is given `--confirm`. |
+| 1 | No silent overwrite of a ruled ADR | No ontrack command changes a ruling. In an ADR the repository already holds, `apply` changes only the lines the track owns. These are `check:` and `instructions:`, and `revision:` when it carries a ruling over or is given `--confirm`. Only `--prune` deletes an ADR, ruled or not, once its track no longer ships it. |
 | 2 | Repeatable imports | Running `ontrack apply` a second time on an unchanged repository writes no file and prints what `ontrack plan` prints. |
 | 3 | Few dependencies | The installed package has three runtime dependencies, `yargs`, `zod` and `yaml`, and no command makes a network call. |
 
