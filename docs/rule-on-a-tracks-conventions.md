@@ -37,7 +37,9 @@ a discussion. It asks you to agree to that order.
 ## 3. Rule, one convention at a time
 
 For each convention, the agent proposes a status and a value for each
-trait, marked `observed`, `absent` or `adopted`, with its evidence. You can:
+trait, marked `observed`, `absent` or `adopted`, with its evidence. When the
+repository does not follow the ruling yet, it also says whether the ADR's
+check is expected to fail. You can:
 
 - agree, and the agent writes the ruling and runs `npx -p @trivoallan/ontrack ontrack apply`;
 - change a value. Give your reason: the ADR records it;
@@ -65,6 +67,9 @@ test, node-22 and commitlint, so a red `grype` does not stop a merge.
 Done when `grype` is a required status check in the default-branch ruleset.
 ```
 
+When the ruling's check fails until the issue is done, the issue names that
+check too.
+
 It creates only the issues you agree to, each with the label `ontrack`, so
 the next review proposes nothing for a ruling already tracked. With no
 tracker ruled, you get the list in its reply.
@@ -79,6 +84,11 @@ npx -p @trivoallan/ontrack ontrack check
 `plan` exits with `0` once `AGENTS.md` is up to date. `check` runs the
 check of each convention you accepted. Commit the ADRs and `AGENTS.md`
 together.
+
+A check can fail while the repository does not follow its ruling yet. An agent
+that meets the failure during unrelated work cites the open issue from step 4,
+and leaves the fix to it: the instructions in `AGENTS.md` say so. `check` still
+exits with `2` until the issue is done.
 
 ## Related
 

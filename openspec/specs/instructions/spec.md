@@ -156,7 +156,12 @@ The output SHALL open with `<!-- ontrack:begin -->`, then `## Project instructio
 
 #### Scenario: The line that names the commands
 - **WHEN** `ontrack instructions` runs outside the repository of `@trivoallan/ontrack`
-- **THEN** that line is ``When asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. When asked which decisions were never recorded, run `npx -p @trivoallan/ontrack ontrack suggest` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports.``
+- **THEN** that line is ``When asked to review, rule on or supersede an ADR, run `npx -p @trivoallan/ontrack ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx -p @trivoallan/ontrack ontrack decide` and follow its output. When asked which decisions were never recorded, run `npx -p @trivoallan/ontrack ontrack suggest` and follow its output. Before pushing, run `npx -p @trivoallan/ontrack ontrack check` and fix what it reports, except a failure your change did not cause and that an open tracking item, labelled `ontrack`, already covers: cite that item and leave the fix to it.``
+
+#### Scenario: A failure an open tracking item covers
+- **WHEN** `ontrack instructions` runs on a project with one decided ADR
+- **THEN** that line tells the agent to fix what `check` reports, except a failure its change did not cause and that an open tracking item labelled `ontrack` already covers
+- **AND** it tells the agent to cite that item and leave the fix to it
 
 ### Requirement: Decided ADR sections
 For each ADR in force carrying decided traits or instructions (see "Instructions read"), sorted by reference, the output SHALL hold `### <title> (<reference>)` and an empty line. When the ADR carries decided traits, they SHALL follow: a line holding three backticks followed by `yaml`, the traits block, a line holding three backticks, then an empty line. An ADR without decided traits SHALL have no such lines. The title is read as in `adr-revision`; without one, the heading is the reference alone.
