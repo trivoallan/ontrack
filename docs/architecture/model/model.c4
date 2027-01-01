@@ -64,6 +64,9 @@ model {
     decide = module "decide" {
       description "Formats the prompt that asks an agent to record a new decision"
     }
+    newAdr = module "new-adr" {
+      description "Holds the sentences the prompts share on writing a new ADR"
+    }
     check = module "check" {
       description "Runs the check command of each ADR in force"
     }
@@ -110,10 +113,13 @@ model {
     review -> instructions "readAdrs"
     review -> planner "buildPlan"
     review -> revision "revisionNotes"
+    review -> newAdr "NUMBERING, writeAdr"
     suggest -> instructions "readAdrs"
-    suggest -> review "newAdrs, NUMBERING"
-    decide -> suggest "adrLists, READ_RULES, WRITE_ADR"
-    decide -> review "NUMBERING"
+    suggest -> review "newAdrs"
+    suggest -> newAdr "NUMBERING, writeAdr"
+    decide -> suggest "adrLists, readRules"
+    decide -> review "NewAdr type"
+    decide -> newAdr "NUMBERING, writeAdr"
     check -> instructions "adrsInForce"
     check -> adrDocument "isMapping"
     tracks -> schemas "validates with"
