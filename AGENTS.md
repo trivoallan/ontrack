@@ -306,3 +306,17 @@ tasks:
 - A new command that people, the CI or an agent run more than once becomes a task that calls the package script or the tool. A workflow step calls that task and never copies its command.
 
 <!-- ontrack:end -->
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in the GitHub issues of `trivoallan/ontrack`, and a write needs a person's explicit request. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, each label named after its role. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: the glossary is `docs/glossary.md`, not a `CONTEXT.md`, and ADRs live under `docs/adr/`. See `docs/agents/domain.md`.

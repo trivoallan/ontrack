@@ -33,7 +33,8 @@ export const collections = {
   docs: defineCollection({
     loader: all(
       glob({
-        pattern: '**/*.{md,mdx}',
+        // docs/agents/ configures the agents' skills: it is not a page.
+        pattern: ['**/*.{md,mdx}', '!agents/**'],
         base: './src/content/docs',
         // The id is the file path: the default takes the `slug:` key of an
         // ADR's frontmatter, which would serve every ADR at the site root.
