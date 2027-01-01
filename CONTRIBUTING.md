@@ -14,7 +14,8 @@ output of `npx ontrack --version`.
 
 Every page of <https://trivoallan.github.io/ontrack/> ends with an **Edit
 page** link, which opens its Markdown file under `docs/` on GitHub. The ADR
-pages have none: a decided ADR is superseded by a new one, not edited.
+pages have none: a ruling changes by ruling again or through a new ADR, not
+by correcting a page.
 
 ## Change the code
 

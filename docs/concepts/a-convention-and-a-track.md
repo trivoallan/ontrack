@@ -29,7 +29,9 @@ traits:
 
 A convention also carries a **revision**, an integer. Its author raises it when
 the convention changes, so that a repository that ruled on the earlier
-convention is told to rule again.
+convention knows it. When the repository accepted the convention, and its
+trait keys did not change, the ruling is **carried over**. Otherwise, or when
+the convention has no trait key, the repository rules again.
 
 ## A track
 

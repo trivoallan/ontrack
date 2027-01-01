@@ -36,9 +36,10 @@ An ADR has a **status**. ontrack knows three:
 | `accepted` | The decision is taken, and it is in force |
 | `rejected` | The convention does not apply here, and the ADR says what stands in for it |
 
-A decision that is taken is not edited afterwards. When it stops fitting, a
-new ADR **supersedes** it, and the old one stays as the record of what was
-decided before.
+The ruling in a decided ADR is frozen. It is taken again only when the track
+revises the convention. When it stops fitting the repository, a new ADR
+**supersedes** it, and the old one stays as the record of what was decided
+before.
 
 ## Read on
 

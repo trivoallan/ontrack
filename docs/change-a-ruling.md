@@ -5,9 +5,9 @@ description: Have a coding agent write the ADR that supersedes a ruling your rep
 
 This guide shows how to change a decision your repository took, such as a
 ruling on a track's convention or a decision of your own, once it no longer
-fits. An `accepted` ADR is frozen: you do not edit it. You write a new ADR
-that supersedes it, and the first stays as the record of what was decided
-before.
+fits. The ruling in an `accepted` ADR is frozen: you do not edit it. You write
+a new ADR that supersedes it, and the first stays as the record of what was
+decided before.
 
 It needs a coding agent that takes a prompt. The examples use Claude Code.
 

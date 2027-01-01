@@ -64,8 +64,9 @@ You cannot install part of a track. You rule on each convention instead:
   "Not yet decided" until you rule.
 - `rejected` is a full ruling: the convention does not apply here, and the ADR
   says what stands in for it.
-- When the author revises a convention, it comes back for a ruling, even when
-  you rejected it.
+- When the author revises a convention you rejected, it comes back for a ruling.
+  One you accepted comes back only when its trait keys change, or when it has
+  none.
 
 [How ontrack works](how-it-works/the-life-of-one-convention.md) follows a
 convention from its arrival to its revision. A repository may install

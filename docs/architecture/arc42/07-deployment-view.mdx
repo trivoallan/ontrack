@@ -24,7 +24,7 @@ started with `npx -p @trivoallan/ontrack ontrack <command>` from the repository 
 
 | Where | Who starts it | What it does there |
 | --- | --- | --- |
-| A developer machine | the maintainer, or a coding agent on their behalf | every command; `apply` is the only one that writes, and it writes in the working tree |
+| A developer machine | the maintainer, or a coding agent on their behalf | every command; only `apply` and `init` write, `init` to scaffold a track, and both write in the working tree |
 | A CI runner | a job of the repository's pipeline, after `npm ci` | the commands that do not write, `plan` and `check`, for their exit code |
 
 In both places the process needs the repository's checked-out files and its

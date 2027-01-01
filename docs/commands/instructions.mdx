@@ -6,8 +6,9 @@ description: Prints the instructions block of AGENTS.md, with what it holds and 
 import { Code } from '@astrojs/starlight/components';
 import output from '../../test/fixtures/instructions/output.txt?raw';
 
-Prints the traits decided in the repository's ADRs, and their instructions, as
-the instructions block of `AGENTS.md`. It is a preview: you do not paste it, `apply` writes it. It
+Prints the instructions block of `AGENTS.md`. It holds the commands an agent
+runs, the decided traits with their instructions, and the conventions not yet
+decided. It is a preview: you do not paste it, `apply` writes it. It
 never writes a file and makes no network call.
 
 ```bash

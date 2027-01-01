@@ -25,8 +25,7 @@ Add one to `revision` in the ADR's frontmatter:
 revision: 2
 ```
 
-This is what tells a repository that its ruling is to be taken again. Raise
-it only when the convention itself moves, so that a repository is never asked
+This is what tells a repository that the convention moved. Raise it only when the convention itself moves, so that a repository is never asked
 to rule again on a fixed typo.
 
 When the revision adds, removes or renames no trait key, a repository that

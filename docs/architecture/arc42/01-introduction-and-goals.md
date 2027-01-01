@@ -24,7 +24,7 @@ and does not repeat them.
 | --- | --- | --- |
 | `ontrack plan` | say what importing the tracks would change, without writing | [plan](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/plan/spec.md), [tracks](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/tracks/spec.md), [adr-revision](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/adr-revision/spec.md) |
 | `ontrack apply` | do what `plan` reports, and keep the instructions block of `AGENTS.md` current | [apply](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/apply/spec.md), [agents-file](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/agents-file/spec.md) |
-| `ontrack instructions` | print the decided traits as the instructions block | [instructions](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/instructions/spec.md) |
+| `ontrack instructions` | print the instructions block: the commands to run, the decided traits and their instructions, and the conventions not yet decided | [instructions](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/instructions/spec.md) |
 | `ontrack review` | print a prompt asking a coding agent to rule proposed ADRs, or to supersede an accepted one | [review](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/review/spec.md) |
 | `ontrack suggest` | print a prompt asking a coding agent to find the decisions the repository never recorded, once, when it adopts ontrack | [suggest](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/suggest/spec.md) |
 | `ontrack decide` | print a prompt asking a coding agent to record, with the user, a new decision of the repository | [decide](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/decide/spec.md) |
@@ -37,7 +37,7 @@ The entry point and the exit codes every command shares are specified in
 
 | Priority | Goal | Statement |
 | --- | --- | --- |
-| 1 | No silent overwrite of a ruled ADR | No ontrack command changes the content of an ADR the repository already holds, except the `revision:` line of an ADR named by `apply --confirm`. |
+| 1 | No silent overwrite of a ruled ADR | No ontrack command changes a ruling. In an ADR the repository already holds, `apply` changes only the lines the track owns. These are `check:` and `instructions:`, and `revision:` when it carries a ruling over or is given `--confirm`. Only `--prune` deletes an ADR, ruled or not, once its track no longer ships it. |
 | 2 | Repeatable imports | Running `ontrack apply` a second time on an unchanged repository writes no file and prints what `ontrack plan` prints. |
 | 3 | Few dependencies | The installed package has three runtime dependencies, `yargs`, `zod` and `yaml`, and no command makes a network call. |
 

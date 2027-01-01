@@ -49,8 +49,8 @@ lines in both cases, without a new ruling.
 
 ## What changed at each revision
 
-When a track raises `revision`, the repository that ruled must rule again,
-and needs to know what moved. A track says it in the body of its copy, with
+When a track raises `revision` and the ruling is not carried over, the
+repository must rule again, and needs to know what moved. A track says it in the body of its copy, with
 one list item per revision, at the start of a line:
 
 ```markdown
