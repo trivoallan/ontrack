@@ -7,11 +7,11 @@ title: Domain modules
 The domain modules of the [Building Block View](05-building-block-view.mdx): the files of `src/` that do the work, beside the entry point and the commands.
 
 **`src/schemas.ts`** holds the zod models of everything ontrack reads from
-outside: the project's `package.json`, a dependency's `package.json`, the
+outside: the repository's `package.json`, a dependency's `package.json`, the
 `ontrack` key of a track, and every frontmatter value but the
 traits, which a YAML parser reads.
 
-**`src/tracks.ts`** lists the project's tracks. It reads the project's
+**`src/tracks.ts`** lists the repository's tracks. It reads the repository's
 `package.json`, then the `package.json` of each installed dependency, and
 keeps those with an `ontrack` key. It returns, per track, the namespace
 (the npm alias) and the directory of its ADRs.
@@ -33,7 +33,7 @@ only. It also formats the plan as the text `ontrack plan` prints.
 **`src/apply.ts`** turns a plan into actions (`imported`, `moved`,
 `confirmed`, `pruned`), checks all of them before any write, executes them,
 and formats the result. It is the only module that writes under
-`docs/adr/`. It runs `git mv` when the project is a git work tree.
+`docs/adr/`. It runs `git mv` when the repository is a git work tree.
 
 **`src/links.ts`** finds the Markdown links a flat-layout migration breaks,
 in every Markdown file of the project. It reads only and imports no other
