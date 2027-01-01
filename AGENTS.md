@@ -1,7 +1,7 @@
 <!-- ontrack:begin -->
 ## Project instructions (ontrack)
 
-When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output. When asked which decisions were never recorded, run `npx ontrack suggest` and follow its output. Before pushing, run `npx ontrack check` and fix what it reports.
+When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output. When asked which decisions were never recorded, run `npx ontrack suggest` and follow its output. Before pushing, run `npx ontrack check` and fix what it reports, except a failure your change did not cause and that an open tracking item, labelled `ontrack`, already covers: cite that item and leave the fix to it.
 
 ### A ruled ADR follows the files it references (local/ADR-0025-a-ruled-adr-follows-the-files-it-references)
 

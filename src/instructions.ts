@@ -293,7 +293,7 @@ export const EXIT_NOTE = 'ontrack exits with `2` after printing this prompt: tha
 export const withExitNote = (prompt: string): string => `${prompt}\n${EXIT_NOTE}\n`;
 
 /** Tells the agent which command prepares a ruling, so it does not improvise one, and to check before pushing, while a failure is still cheap to fix. */
-export const REVIEW_HINT = 'When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output. When asked which decisions were never recorded, run `npx ontrack suggest` and follow its output. Before pushing, run `npx ontrack check` and fix what it reports.';
+export const REVIEW_HINT = 'When asked to review, rule on or supersede an ADR, run `npx ontrack review [adr]` and follow its output. When asked to record a new decision, run `npx ontrack decide` and follow its output. When asked which decisions were never recorded, run `npx ontrack suggest` and follow its output. Before pushing, run `npx ontrack check` and fix what it reports, except a failure your change did not cause and that an open tracking item, labelled `ontrack`, already covers: cite that item and leave the fix to it.';
 
 /** The contract output (see docs/commands.md). */
 export function formatInstructions({ decided, pending }: Instructions): string {
