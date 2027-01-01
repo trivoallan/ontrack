@@ -65,6 +65,7 @@ test('supersedes: a flow list or items below, each with its line in the file', (
     { name: 'a/ADR-1', line: 4 },
     { name: 'ADR-2', line: 5 },
   ]);
+  assert.deepEqual(read('supersedes:', '  -\tADR-2').supersedes, [{ name: 'ADR-2', line: 3 }]);
   for (const line of ['supersedes: []', 'supersedes:', 'status: accepted']) assert.deepEqual(read(line).supersedes, []);
 });
 
@@ -86,6 +87,9 @@ test('trait keys are those a YAML parser reads: quoted, in a flow mapping, never
   assert.deepEqual(leaves('  note: |', '    tool: see below'), ['note']);
   assert.deepEqual(leaves('  envs:', '    - name: npm'), ['envs']);
   assert.deepEqual(leaves('  a: {}'), ['a']);
+  // The block is read once dedented: a tab, or a first line indented more.
+  assert.deepEqual(leaves('\tcommits: one'), ['commits']);
+  assert.deepEqual(leaves('    a: 1', '  b: 2'), ['a', 'b']);
   // A dot inside a key is not a level.
   assert.deepEqual(leaves('  a.b: 1'), ['"a.b"']);
 });
@@ -102,6 +106,8 @@ test('problems: inline traits (E202), inline instructions (E208), traits that ar
   assert.deepEqual(codes('traits:', '  - a'), ['E210']);
   assert.deepEqual(codes('traits:', '  a: 1', '  a: 2'), ['E210']);
   assert.deepEqual(codes('traits:', '  a: &x', '    b: *x'), ['E210']);
+  // An alias whose anchor is outside the block: the parser gives no position.
+  assert.match(read('owner: &o me', 'traits:', '  a: *o').problems[0].message, /\(line 4\)$/);
   const broken = read('status: accepted', 'traits:', '  commits: [a');
   assert.equal(broken.traits, null);
   assert.match(broken.problems[0].message, /^its traits block is not valid YAML: .*\(line 4, column \d+\)$/);

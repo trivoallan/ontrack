@@ -21,10 +21,8 @@ reports the copy and asks to rule the ADR again.
   value. This holds inside a `check` command too.
 - `traits` must be an indented block. `traits: {}` and an absent key both
   mean no trait. Any other value on the `traits:` line is an error.
-- The block under `traits` must be a valid YAML mapping once the ADR is in
-  force. Otherwise `instructions` and `check` fail with
-  [`E210`](../error-messages.md#e210), and `plan` and `apply` leave
-  `AGENTS.md` as it is.
+- The block under `traits` is a YAML mapping. Once the ADR is in force, any
+  other content is an error, [`E210`](../error-messages.md#e210).
 - Trait values are never interpreted. ontrack copies the block, with its
   indentation removed.
 - `instructions` is a list of `- ` lines, at column zero or indented. Each

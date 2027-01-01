@@ -111,25 +111,28 @@ function entry(fm: string[], key: string, belongs: (line: string) => boolean) {
   return { at, inline: fm[at].slice(key.length + 1).trim(), below: fm.slice(at + 1, end) };
 }
 
-const line = (fm: string[], key: string) => entry(fm, key, () => false);
+const keyLine = (fm: string[], key: string) => entry(fm, key, () => false);
 const isItem = (l: string) => ITEM.test(l);
 
 function readSupersedes(fm: string[]): AdrDocument['supersedes'] {
-  const found = entry(fm, 'supersedes', isItem);
+  const found = entry(fm, 'supersedes', (l) => /^\s*-\s/.test(l));
   if (found === null) return [];
   const inline = uncomment(found.inline);
   const items = inline.startsWith('[')
     ? inline.replace(/^\[|\]$/g, '').split(',').map((name) => ({ name, line: found.at + 2 }))
-    : found.below.map((l, i) => ({ name: l.replace(ITEM, ''), line: found.at + 3 + i }));
+    : found.below.map((l, i) => ({ name: l.replace(/^\s*-/, ''), line: found.at + 3 + i }));
   return items.map(({ name, line: at }) => ({ name: uncomment(name.trim()), line: at })).filter(({ name }) => name !== '');
 }
 
-// The parser's message, with the line and column in the file, `offset` being
-// the lines above the parsed text.
-function yamlMessage(err: unknown, offset: number): string {
+// A track's text must not make every command print the parser's warnings.
+const parseYaml = (lines: string[]): unknown => parse(lines.join('\n'), { logLevel: 'error' });
+
+// The parser's message, with the line and column in the file, `above` and
+// `left` being the lines and the columns that were cut from the parsed text.
+function yamlMessage(err: unknown, above: number, left = 0): string {
   const { message, linePos } = err as Error & { linePos?: { line: number; col: number }[] };
   const head = message.split('\n')[0].replace(/ at line \d+, column \d+:?$/, '');
-  return linePos ? `${head} (line ${linePos[0].line + offset}, column ${linePos[0].col})` : head;
+  return linePos ? `${head} (line ${linePos[0].line + above}, column ${linePos[0].col + left})` : head;
 }
 
 // A key that holds a dot is quoted, so that it does not read as two levels.
@@ -153,19 +156,21 @@ function readTraits(fm: string[]): Traits | Problem | null {
   if (inline === '{}') return null;
   if (inline !== '') return { kind: 'inline', code: 'E202', message: `write traits: as an indented block, not "${inline}"` };
   if (found.below.length === 0) return null;
+  const indent = found.below[0].length - found.below[0].trimStart().length;
+  const block = found.below.map((l) => l.replace(new RegExp(`^\\s{0,${indent}}`), ''));
   const invalid = (why: string): Problem => ({ kind: 'yaml', code: 'E210', message: `its traits block is not valid YAML: ${why}` });
   let read: unknown;
   try {
     // Null when the block holds comments only.
-    read = parse(found.below.join('\n')) ?? {};
+    read = parseYaml(block) ?? {};
     // A check reads the values as JSON, which an alias to its own parent has none of.
     JSON.stringify(read);
   } catch (err) {
-    return invalid(yamlMessage(err, found.at + 2));
+    // Some errors, such as an alias to nothing, have no position of their own.
+    const placed = typeof err === 'object' && err !== null && 'linePos' in err && err.linePos;
+    return invalid(yamlMessage(err, found.at + 2, indent) + (placed ? '' : ` (line ${found.at + 3})`));
   }
   if (!isMapping(read)) return invalid(`it holds no key (line ${found.at + 3})`);
-  const indent = found.below[0].length - found.below[0].trimStart().length;
-  const block = found.below.map((l) => l.replace(new RegExp(`^\\s{0,${indent}}`), ''));
   return { block, values: read, keys: traitKeys(read) };
 }
 
@@ -183,8 +188,8 @@ function readInstructions(fm: string[]): { list: InstructionList | null; problem
 export function readAdr(text: string): AdrDocument | null {
   const fm = frontmatter(text);
   if (fm === null) return null;
-  const id = line(fm, 'adr');
-  const check = line(fm, 'check');
+  const id = keyLine(fm, 'adr');
+  const check = keyLine(fm, 'check');
   const traits = readTraits(fm);
   const instructions = readInstructions(fm);
   const broken = traits !== null && 'code' in traits;
@@ -222,7 +227,7 @@ function parsedTraits(text: string): { traits?: unknown; error: string | null } 
   const fm = frontmatter(text);
   if (fm === null) return { error: null };
   try {
-    const doc: unknown = parse(fm.join('\n'));
+    const doc: unknown = parseYaml(fm);
     return { traits: isMapping(doc) ? (doc.traits ?? {}) : undefined, error: null };
   } catch (err) {
     return { error: yamlMessage(err, 1) };
@@ -296,7 +301,7 @@ export function editAdr(text: string, { revision, check, instructions }: { revis
     const fm = frontmatter(all.join('\n'));
     if (fm === null) throw new OntrackError(code, `cannot set ${key}: no recognizable frontmatter`);
     const held = entry(fm, key, key === 'instructions' ? isItem : () => false);
-    const previous = after.map((k) => line(fm, k)).find((found) => found !== null);
+    const previous = after.map((k) => keyLine(fm, k)).find((found) => found !== null);
     // `all` has the opening fence before the lines of `fm`.
     const at = (held?.at ?? (previous ? previous.at + 1 : 0)) + 1;
     all.splice(at, held ? held.below.length + 1 : 0, ...lines.map((l) => l + eol));

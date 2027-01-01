@@ -62,9 +62,9 @@ function readAdr(root: string, { dir, ns, file }: AdrFile): Adr | null {
   if (doc === null) return null;
   const held = path.relative(root, full).split(path.sep).join('/');
   const accepted = doc.status === 'accepted';
-  const problems = accepted ? doc.problems : [];
-  const inline = problems.find((p) => p.kind === 'inline');
-  if (inline) throw new OntrackError(inline.code, `${held}: ${inline.message}`);
+  const inline = doc.problems.find((p) => p.kind === 'inline');
+  const invalidTraits = doc.problems.find((p) => p.kind === 'yaml');
+  if (accepted && inline) throw new OntrackError(inline.code, `${held}: ${inline.message}`);
   return {
     ref: `${ns}/${stem(file)}`,
     path: held,
@@ -74,7 +74,7 @@ function readAdr(root: string, { dir, ns, file }: AdrFile): Adr | null {
     title: readTitle(text, stem(file)),
     supersedes: accepted ? doc.supersedes.map(({ name }) => name) : [],
     traits: accepted ? doc.traits : null,
-    ...(problems.length > 0 ? { invalidTraits: problems[0] } : {}),
+    ...(accepted && invalidTraits ? { invalidTraits } : {}),
     check: accepted ? (doc.check?.command ?? null) : null,
     instructions: accepted ? (doc.instructions?.texts ?? []) : [],
   };
