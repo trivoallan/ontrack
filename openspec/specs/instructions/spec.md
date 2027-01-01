@@ -231,7 +231,7 @@ Instructions are text for coding agents. They SHALL be copied as written: never 
 - **THEN** its instructions are the single sentence `Write documentation in the language set by localization.language.documentation from the first draft.`
 
 ### Requirement: Traits that are not valid YAML
-When the traits block of an ADR in force is not a valid YAML mapping, the command MUST fail with code `E210`, exit code `1` and an empty standard output. The message SHALL name the ADR's file and give the parser's reason, with the line in the file. A block that holds comments only declares no key and SHALL NOT fail.
+When the traits block of an ADR in force is not a valid YAML mapping, the command MUST fail with code `E210`, exit code `1` and an empty standard output. The message SHALL name the ADR's file and give the parser's reason, with the line in the file, or the first line of the block when the parser gives none. A block that holds comments only declares no key and SHALL NOT fail.
 
 #### Scenario: A broken block
 - **WHEN** an `accepted` ADR's traits block holds `commits: [api`

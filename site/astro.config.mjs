@@ -91,7 +91,10 @@ const pages = () => (tree, file) => {
     }];
     const traits = source.match(/^traits:\n(?:[ \t].*\n?)*/m)?.[0];
     if (traits) block.push({ type: 'code', lang: 'yaml', meta: 'title="Traits to rule on"', value: traits.trimEnd() });
-    const instructions = readAdr(source)?.instructions?.texts ?? [];
+    const document = readAdr(source);
+    const inline = document?.problems.find((p) => p.code === 'E208');
+    if (inline) throw new Error(`${file.path}: ${inline.message}`);
+    const instructions = document?.instructions?.texts ?? [];
     if (instructions.length > 0) {
       block.push({
         type: 'html',

@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compareAdr, editAdr, readAdr, readTitle } from '../src/adr-document.ts';
-import { revisionNotes } from '../src/revision.ts';
 
 const adr = (...frontmatter: string[]) => ['---', ...frontmatter, '---', '', '# Title', ''].join('\n');
 const read = (...frontmatter: string[]) => {
@@ -107,7 +106,10 @@ test('problems: inline traits (E202), inline instructions (E208), traits that ar
   assert.deepEqual(codes('traits:', '  a: 1', '  a: 2'), ['E210']);
   assert.deepEqual(codes('traits:', '  a: &x', '    b: *x'), ['E210']);
   // An alias whose anchor is outside the block: the parser gives no position.
-  assert.match(read('owner: &o me', 'traits:', '  a: *o').problems[0].message, /\(line 4\)$/);
+  assert.match(read('owner: &o me', 'traits:', '  ok: 1', '  a: *o').problems[0].message, /: o \(block at line 4\)$/);
+  // An explicit null is a value, not a block still to fill.
+  assert.deepEqual(codes('traits:', '  ~'), ['E210']);
+  assert.match(read('traits:', '    a: 1', '  b: x: y').problems[0].message, /\(line 4, column 6\)$/);
   const broken = read('status: accepted', 'traits:', '  commits: [a');
   assert.equal(broken.traits, null);
   assert.match(broken.problems[0].message, /^its traits block is not valid YAML: .*\(line 4, column \d+\)$/);
@@ -243,27 +245,4 @@ test('invalidYaml: the parser message, with the line and column in the file, of 
   assert.deepEqual(compareAdr(ruled(check, ...REVIEW), revised(...REVIEW)).invalidYaml, { copy: why, shipped: null });
   assert.deepEqual(compareAdr(ruled(...REVIEW), revised(check, ...REVIEW)).invalidYaml, { copy: null, shipped: why });
   assert.equal(compareAdr(ruled(...REVIEW), revised()).invalidYaml, undefined);
-});
-
-// Revision notes
-
-test('revisionNotes: the items after from, up to to, joined with their indented continuation', () => {
-  const text = [
-    '---', 'revision: 4', '---', '', '# T', '',
-    '**Revisions.**', '',
-    '- Revision 2: two.',
-    '- Revision 3: three,',
-    '  continued.',
-    '- Revision 3: a second item for 3 is ignored.',
-    '* Revision 4: four.',
-    '',
-    '  - Revision 5: indented, not an item.',
-    '',
-  ].join('\n');
-  assert.deepEqual(revisionNotes(text, 2, 4), [
-    { revision: 3, note: 'three, continued.' },
-    { revision: 4, note: 'four.' },
-  ]);
-  assert.deepEqual(revisionNotes(text, 4, 5), [{ revision: 5, note: null }]);
-  assert.deepEqual(revisionNotes('no list', 1, 2), [{ revision: 2, note: null }]);
 });

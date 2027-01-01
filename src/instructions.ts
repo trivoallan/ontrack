@@ -60,14 +60,14 @@ function readAdr(root: string, { dir, ns, file }: AdrFile): Adr | null {
   const text = readFileSync(full, 'utf8');
   const doc = readDocument(text);
   if (doc === null) return null;
-  const held = path.relative(root, full).split(path.sep).join('/');
+  const where = path.relative(root, full).split(path.sep).join('/');
   const accepted = doc.status === 'accepted';
   const inline = doc.problems.find((p) => p.kind === 'inline');
   const invalidTraits = doc.problems.find((p) => p.kind === 'yaml');
-  if (accepted && inline) throw new OntrackError(inline.code, `${held}: ${inline.message}`);
+  if (accepted && inline) throw new OntrackError(inline.code, `${where}: ${inline.message}`);
   return {
     ref: `${ns}/${stem(file)}`,
-    path: held,
+    path: where,
     ns,
     id: doc.id ?? stem(file),
     status: doc.status,
@@ -88,9 +88,9 @@ function readAdr(root: string, { dir, ns, file }: AdrFile): Adr | null {
 export function supersedesNaming(root: string, from: string, to: string): Link[] {
   const found: Link[] = [];
   for (const { dir, ns, file } of adrFiles(root)) {
-    const held = ns === from ? `docs/adr/${to}/${file}` : path.relative(root, path.join(dir, file)).split(path.sep).join('/');
+    const where = ns === from ? `docs/adr/${to}/${file}` : path.relative(root, path.join(dir, file)).split(path.sep).join('/');
     for (const { name, line } of readDocument(readFileSync(path.join(dir, file), 'utf8'))?.supersedes ?? []) {
-      if (name.startsWith(`${from}/`)) found.push({ file: held, line, old: name, new: `${to}/${name.slice(from.length + 1)}` });
+      if (name.startsWith(`${from}/`)) found.push({ file: where, line, old: name, new: `${to}/${name.slice(from.length + 1)}` });
     }
   }
   return found.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);

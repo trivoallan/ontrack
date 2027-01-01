@@ -5,7 +5,8 @@
 //
 // Two readings, on purpose. The keys are found line by line, which accepts an
 // unquoted `check:` no YAML parser would; the traits are a YAML document of
-// their own, whose keys only a parser knows for certain.
+// their own, whose keys only a parser knows for certain. `compareAdr` alone
+// parses the whole frontmatter, and reports one that is not valid YAML.
 import { parse } from 'yaml';
 import type { z } from 'zod';
 import { adrFrontmatter } from './schemas.ts';
@@ -127,12 +128,15 @@ function readSupersedes(fm: string[]): AdrDocument['supersedes'] {
 // A track's text must not make every command print the parser's warnings.
 const parseYaml = (lines: string[]): unknown => parse(lines.join('\n'), { logLevel: 'error' });
 
-// The parser's message, with the line and column in the file, `above` and
-// `left` being the lines and the columns that were cut from the parsed text.
-function yamlMessage(err: unknown, above: number, left = 0): string {
+// The parser's message, with the line and column in the file: `above` is the
+// number of lines above the parsed text, `cut` the columns taken off each of
+// its lines. Some errors, such as an alias to nothing, have no position.
+function yamlMessage(err: unknown, above: number, cut: number[] = []): string {
   const { message, linePos } = err as Error & { linePos?: { line: number; col: number }[] };
   const head = message.split('\n')[0].replace(/ at line \d+, column \d+:?$/, '');
-  return linePos ? `${head} (line ${linePos[0].line + above}, column ${linePos[0].col + left})` : head;
+  if (!linePos) return head;
+  const [{ line, col }] = linePos;
+  return `${head} (line ${line + above}, column ${col + (cut[line - 1] ?? 0)})`;
 }
 
 // A key that holds a dot is quoted, so that it does not read as two levels.
@@ -158,19 +162,19 @@ function readTraits(fm: string[]): Traits | Problem | null {
   if (found.below.length === 0) return null;
   const indent = found.below[0].length - found.below[0].trimStart().length;
   const block = found.below.map((l) => l.replace(new RegExp(`^\\s{0,${indent}}`), ''));
+  const first = found.at + 3;
   const invalid = (why: string): Problem => ({ kind: 'yaml', code: 'E210', message: `its traits block is not valid YAML: ${why}` });
   let read: unknown;
   try {
-    // Null when the block holds comments only.
-    read = parseYaml(block) ?? {};
+    // A block of comments holds no key yet, which is no error.
+    read = block.every((l) => /^\s*(#|$)/.test(l)) ? {} : parseYaml(block);
     // A check reads the values as JSON, which an alias to its own parent has none of.
     JSON.stringify(read);
   } catch (err) {
-    // Some errors, such as an alias to nothing, have no position of their own.
-    const placed = typeof err === 'object' && err !== null && 'linePos' in err && err.linePos;
-    return invalid(yamlMessage(err, found.at + 2, indent) + (placed ? '' : ` (line ${found.at + 3})`));
+    const why = yamlMessage(err, first - 1, found.below.map((l, i) => l.length - block[i].length));
+    return invalid((err as { linePos?: unknown }).linePos ? why : `${why} (block at line ${first})`);
   }
-  if (!isMapping(read)) return invalid(`it holds no key (line ${found.at + 3})`);
+  if (!isMapping(read)) return invalid(`it holds no key (block at line ${first})`);
   return { block, values: read, keys: traitKeys(read) };
 }
 

@@ -33,6 +33,7 @@ None.
 ### Modified Capabilities
 
 - `instructions`: trait key paths, `supersedes:` items, and traits that are not valid YAML.
+- `plan`: a track's copy with invalid traits declares no shared key.
 - `agents-file`: one more reason to skip the block.
 
 ## Impact

@@ -100,7 +100,7 @@ model {
 
     // Imports: between domain modules
     planner -> tracks "discoverTracks"
-    planner -> adrDocument "compareAdr, readTitle"
+    planner -> adrDocument "compareAdr, readAdr, readTitle"
     applier -> planner "plan types and formatting"
     applier -> adrDocument "editAdr"
     applier -> links "Link type"

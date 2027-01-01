@@ -502,7 +502,7 @@ A `private` track imported into a `public` repository SHALL make `plan` exit wit
 - **THEN** the exit code is `0`
 
 ### Requirement: Shared trait keys reported
-After the last track, `plan` SHALL report each trait key that ADRs of more than one track declare in their track's copy, a leaf of one being a key path of the other as for `E203`: `traits: <n> key(s) declared by more than one track, rule on them together`, then one line per key, sorted: two spaces, `shared` in the 12-character column, two spaces, the key, ` in `, and the references of the ADRs, sorted and separated by `, `.
+After the last track, `plan` SHALL report each trait key that ADRs of more than one track declare in their track's copy, a leaf of one being a key path of the other as for `E203`: `traits: <n> key(s) declared by more than one track, rule on them together`, then one line per key, sorted: two spaces, `shared` in the 12-character column, two spaces, the key, ` in `, and the references of the ADRs, sorted and separated by `, `. A track's copy whose traits block is not a valid YAML mapping declares no key.
 
 #### Scenario: Two tracks declare forge.vendor
 - **WHEN** `engineering/ADR-0011-forge` and `platform/ADR-0004-forge` are `proposed` and both declare `forge.vendor`
