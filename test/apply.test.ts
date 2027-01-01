@@ -671,5 +671,5 @@ test('apply --json: a carried action', async () => {
   const root = withAgents(synced(ruled(), shipped(2)));
   const document = JSON.parse((await run(root, '--json', 'apply')).stdout);
   assert.deepEqual(document.actions.map((a: { kind: string; from: string | null; to: string }) => [a.kind, a.from, a.to]), [['carried', null, FILE]]);
-  assert.deepEqual(document.next, { proposed: 0, revised: 0 });
+  assert.deepEqual(document.next, { proposed: 0, revised: 0, reread: 0 });
 });

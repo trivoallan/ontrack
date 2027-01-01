@@ -1,0 +1,17 @@
+Re-read the decisions of this repository that supersede a convention its track has revised, one at a time, in this order:
+
+- `docs/adr/trivoallan/ADR-0012-delivery.md` (Delivery), superseded by `docs/adr/local/ADR-0001-deliver-by-hand.md` (Deliver by hand), reference `local/ADR-0001-deliver-by-hand`: the copy holds revision 1, and `node_modules/trivoallan/adr/ADR-0012-delivery.md` is at revision 2
+  - Revision 2: a new key, `delivery.release_notes`.
+
+Each line names the superseded copy, the decision in force that supersedes it, the track's copy, and what changed in the convention, as the track's copy lists it. The superseded copy is no longer in force: do not rule it again. The revision may still concern the decision that replaced it. Say whether it does; the user keeps the decision or changes it.
+
+For each line, in turn:
+
+1. Read in full the decision, the superseded copy and the track's copy. Write nothing yet. When several decisions supersede the copy, take steps 3 to 5 for each of them.
+2. List what the revision changed in the convention, from the notes above and the two copies: every key under `traits:` added, removed or renamed, every set of allowed values that changed, and every recommendation that changed.
+3. Compare each change with the decision: say whether the decision already covers it, contradicts it or does not address it, and whether it removes a reason the decision gives for departing from the convention. Cite the text, file or command output that shows it. If no change concerns the decision, say so in one line.
+4. Present the changes, what each means for the decision, and your recommendation: keep the decision as it is, or supersede it, with the reason. Then stop and ask the user which, with a question tool such as `AskUserQuestion` when you have one. Write nothing until the user answers.
+5. When the user keeps the decision, leave its file untouched. When the user changes it, run `npx ontrack review <reference>` with the decision's reference, and follow the prompt it prints: it writes a new decision that supersedes this one.
+6. Once the user has answered, and the new decision is written when there is one: in the superseded copy, set `revision:` to the revision the track asks, and change nothing else. Then run `npx ontrack apply`, which brings the track's check and instructions into that copy and updates AGENTS.md. If the user does not answer, leave the copy untouched: the revision stays pending.
+
+Then take the next line in the list. Do not start one before the user has answered on the previous one.

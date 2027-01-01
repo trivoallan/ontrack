@@ -17,6 +17,7 @@
         "review",
         "revision",
         "revisions",
+        "reread",
         "supersession",
         "none"
       ]
@@ -120,6 +121,88 @@
               "revision"
             ],
             "description": "For `revision` and `revisions`."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "description": "`<namespace>/<file name without .md>`."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "path": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ]
+              },
+              "supersededBy": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "description": "`<namespace>/<file name without .md>`."
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ref",
+                    "title",
+                    "status",
+                    "path"
+                  ]
+                },
+                "description": "The decisions in force to re-read."
+              }
+            },
+            "required": [
+              "ref",
+              "title",
+              "status",
+              "path",
+              "revision",
+              "supersededBy"
+            ],
+            "description": "A superseded ADR, for `reread`."
           }
         ]
       }

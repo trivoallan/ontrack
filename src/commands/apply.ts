@@ -12,7 +12,7 @@ import { APPLY_EXIT_NOTE, buildPlan, confirmNext, formatPlan, hasPendingChanges,
 import { repositoryVisibility } from '../tracks.ts';
 import type { Plan } from '../plan.ts';
 import { qualify, supersedesNaming } from '../instructions.ts';
-import { pendingAdrs, revisedAdrs } from '../review.ts';
+import { isSuperseded, pendingAdrs, revisedAdrs } from '../review.ts';
 
 export const command = 'apply';
 export const describe = 'Import new ADRs, move flat-layout files and update AGENTS.md, as plan reports';
@@ -54,13 +54,18 @@ function agentsStep(
 // is at a shell or is a coding agent. Proposed ADRs do not make `plan` or
 // `check` fail, so the hint says the repository works with them open.
 // The ADRs left to rule once this run is done: the proposed ones first.
-const toRule = (root: string, plan: Plan) => ({ proposed: pendingAdrs(root).length, revised: revisedAdrs(root, plan).length });
+// The ones a decision supersedes are not ruled again: that decision is re-read.
+const toRule = (root: string, plan: Plan) => {
+  const revised = revisedAdrs(root, plan);
+  const reread = revised.filter(isSuperseded).length;
+  return { proposed: pendingAdrs(root).length, revised: revised.length - reread, reread };
+};
 
 function nextStep(io: Io, root: string, plan: Plan): void {
   if (noTrack(plan)) io.stderr.write(qualify(root, noTrackNext(root)));
   io.stderr.write(qualify(root, confirmNext(plan)));
-  const { proposed, revised } = toRule(root, plan);
-  const n = proposed || revised;
+  const { proposed, revised, reread } = toRule(root, plan);
+  const n = proposed || revised || reread;
   if (n === 0) return;
   const s = n > 1 ? 's' : '';
   io.stderr.write(qualify(
@@ -68,7 +73,9 @@ function nextStep(io: Io, root: string, plan: Plan): void {
     (proposed
       ? `next: ${n} proposed ADR${s}, ruled when you choose: the repository works as it is\n` +
         '  check runs only the decided ADRs. Start with a few:\n'
-      : `next: ${n} revised ADR${s} to rule again\n`) +
+      : revised
+        ? `next: ${n} revised ADR${s} to rule again\n`
+        : `next: ${n} revised ADR${s} superseded by a decision, to re-read against the revision\n`) +
       '  from a shell:  claude "$(npx ontrack review)"\n' +
       '  as a prompt:   Run `npx ontrack review` and follow its output.\n',
   ));

@@ -5,6 +5,7 @@ import path from 'node:path';
 import {
   formatCarried,
   formatImport,
+  formatReread,
   formatReview,
   formatRevision,
   formatRevisions,
@@ -12,13 +13,16 @@ import {
   formatSupersession,
   newAdrs,
   pendingAdrs,
+  rereads,
   revisedAdrs,
   selectAdr,
 } from '../src/review.ts';
 import { main } from '../src/cli.ts';
+import { buildPlan } from '../src/plan.ts';
+import { reviewDocument } from '../src/documents.ts';
 import { CHECK_SCOPE, NUMBERING, TRAIT_KEYS, writeAdr } from '../src/new-adr.ts';
 import type { Adr } from '../src/instructions.ts';
-import { readAdrs, supersededBy, withExitNote } from '../src/instructions.ts';
+import { readAdrs, supersededBy, supersedingInForce, withExitNote } from '../src/instructions.ts';
 import { cleanup, makeProject, makeTree } from './helpers/project.ts';
 
 after(cleanup);
@@ -389,6 +393,7 @@ test('prompt: every form is its fixture, byte for byte', () => {
   const revised = revisedAdrs(stale());
   assert.equal(formatRevision(revised[1]), fixture('revision'));
   assert.equal(formatRevisions(revised), fixture('revisions'));
+  assert.equal(formatReread(revisedAdrs(replaced())), fixture('reread'));
   const fresh = newAdrs(
     makeProject({
       tracks: {
@@ -549,8 +554,8 @@ test('revised: ruled ADRs behind their track, in reference order, with the track
   assert.deepEqual(
     revisedAdrs(stale()).map(({ adr: a, notes, ...rest }) => ({ ref: a.ref, ...rest })),
     [
-      { ref: 'trivoallan/ADR-0001-record-architecture-decisions', track: 'node_modules/trivoallan/adr/ADR-0001-record-architecture-decisions.md', from: 1, to: 3 },
-      { ref: 'trivoallan/ADR-0012-delivery', track: 'node_modules/trivoallan/adr/ADR-0012-delivery.md', from: 1, to: 2 },
+      { ref: 'trivoallan/ADR-0001-record-architecture-decisions', track: 'node_modules/trivoallan/adr/ADR-0001-record-architecture-decisions.md', from: 1, to: 3, by: [] },
+      { ref: 'trivoallan/ADR-0012-delivery', track: 'node_modules/trivoallan/adr/ADR-0012-delivery.md', from: 1, to: 2, by: [] },
     ],
   );
 });
@@ -641,6 +646,108 @@ test('carried: with nothing to review, stderr lists them; exit 0', async () => {
   assert.equal(r.stderr, canonical(`ontrack: no ADR is proposed or revised, nothing to review\n${formatCarried(revisedAdrs(root, undefined, 'carried'))}`));
   assert.equal(formatCarried(revisedAdrs(root, undefined, 'carried')), 'carried over: 1 revised ADR whose revision changes no trait key; `npx ontrack apply` keeps the ruling, `npx ontrack review <adr>` rules one again\n  trivoallan/ADR-0007-tests (revision 1 → 2)\n');
   assert.equal(formatCarried([]), '');
+});
+
+// "Superseded revised ADRs" (trivoallan/ontrack#436)
+
+const OWN_DELIVERY = 'docs/adr/local/ADR-0001-deliver-by-hand.md';
+const superseding = (title: string, ...names: string[]) => adr(title, 'status: accepted', `supersedes: [${names.join(', ')}]`);
+/** The track moved the key of `ADR-0012-delivery`, which a local decision supersedes. */
+const replaced = (local: Record<string, string> = {}) => {
+  const ships = (revision: number, key: string, value = '') => ['status: proposed', `revision: ${revision}`, 'check: exit 0', 'traits:', '  delivery:', `    ${key}:${value}`];
+  return makeProject({
+    tracks: { trivoallan: { 'ADR-0012-delivery.md': `${adr('Delivery', ...ships(2, 'release_notes'))}\n- Revision 2: a new key, \`delivery.release_notes\`.\n` } },
+    local: {
+      [DELIVERY]: adr('Delivery', ...ships(1, 'target', ' package')).replace('proposed', 'accepted'),
+      [OWN_DELIVERY]: superseding('Deliver by hand', 'trivoallan/ADR-0012-delivery'),
+      ...local,
+    },
+  });
+};
+const inForce = (root: string) => {
+  const adrs = readAdrs(root);
+  return refs(supersedingInForce(adrs, adrs.find((a) => a.path === DELIVERY) as Adr));
+};
+
+test('reread: the decision in force is the end of the chain, or each of several; none for a cycle or a proposed one', () => {
+  assert.deepEqual(inForce(replaced()), ['local/ADR-0001-deliver-by-hand']);
+  const second = { 'docs/adr/local/ADR-0002-b.md': superseding('B', 'ADR-0001-deliver-by-hand', 'trivoallan/ADR-0012-delivery') };
+  assert.deepEqual(inForce(replaced(second)), ['local/ADR-0002-b']);
+  assert.deepEqual(inForce(replaced({ 'docs/adr/local/ADR-0002-b.md': superseding('B', 'trivoallan/ADR-0012-delivery') })), ['local/ADR-0001-deliver-by-hand', 'local/ADR-0002-b']);
+  assert.deepEqual(inForce(replaced({ [OWN_DELIVERY]: superseding('A', 'trivoallan/ADR-0012-delivery', 'ADR-0002-b'), ...second })), []);
+  assert.deepEqual(inForce(replaced({ [OWN_DELIVERY]: superseding('A', 'trivoallan/ADR-0012-delivery').replace('accepted', 'proposed') })), []);
+});
+
+test('reread prompt: names the decision, the copies and the notes, and asks for no new ruling', async () => {
+  const root = replaced();
+  const before = snapshot(root);
+  const prompt = formatReread(revisedAdrs(root));
+  for (const named of [DELIVERY, OWN_DELIVERY, 'node_modules/trivoallan/adr/ADR-0012-delivery.md', 'local/ADR-0001-deliver-by-hand', '- Revision 2: a new key, `delivery.release_notes`.']) assert.ok(prompt.includes(named), named);
+  assert.doesNotMatch(prompt, /Rule again|ruling stands/);
+  assert.ok(prompt.indexOf('Write nothing until the user answers') < prompt.indexOf('set `revision:`'));
+  const expected = { code: 2, stdout: canonical(withExitNote(prompt)), stderr: '' };
+  assert.deepEqual(await review(root), expected);
+  assert.deepEqual(await review(root, 'ADR-0012-delivery'), expected);
+  assert.deepEqual(snapshot(root), before);
+});
+
+test('reread: comes after the revised ADRs to rule again, which name no superseded one', async () => {
+  const root = stale({ [OWN_DELIVERY]: superseding('Deliver by hand', 'trivoallan/ADR-0012-delivery') });
+  const [record, delivery] = revisedAdrs(root);
+  assert.equal((await review(root)).stdout, canonical(withExitNote(formatRevisions([record]))));
+  assert.equal((await review(root, 'ADR-0012-delivery')).stdout, canonical(withExitNote(formatReread([delivery]))));
+});
+
+test('reread: a carried ADR is not selected, and named it is re-read', async () => {
+  const root = makeProject({
+    tracks: { trivoallan: { 'ADR-0007-tests.md': keyed('proposed', 2) } },
+    local: { [TESTS]: keyed('accepted', 1, ' 95'), 'docs/adr/local/ADR-0001-t.md': superseding('T', 'trivoallan/ADR-0007-tests') },
+  });
+  assert.equal((await review(root)).code, 0);
+  assert.match((await review(root, 'ADR-0007-tests')).stdout, /^Re-read the decisions/);
+});
+
+test('reread: --json gives the kind, both revisions and the decisions', async () => {
+  const document = JSON.parse((await review(replaced(), '--json')).stdout);
+  assert.equal(document.kind, 'reread');
+  assert.deepEqual(document.adrs, [
+    {
+      ref: 'trivoallan/ADR-0012-delivery', title: 'Delivery', status: 'accepted', path: DELIVERY, revision: { from: 1, to: 2 },
+      supersededBy: [{ ref: 'local/ADR-0001-deliver-by-hand', title: 'Deliver by hand', status: 'accepted', path: OWN_DELIVERY }],
+    },
+  ]);
+  assert.ok(reviewDocument.safeParse(document).success);
+});
+
+test('reread: plan names the decision and exits 2; once the copy takes the revision and apply runs, it exits 0', async () => {
+  const root = replaced();
+  const run = async (...args: string[]) => {
+    let stdout = '';
+    let stderr = '';
+    const code = await main(args, { cwd: () => root, stdout: { write: (s: string) => { stdout += s; } }, stderr: { write: (s: string) => { stderr += s; } } });
+    return { code, stdout, stderr };
+  };
+  const applied = await run('apply');
+  assert.match(applied.stderr, /^next: 1 revised ADR superseded by a decision, to re-read against the revision\n {2}from a shell: /);
+  assert.deepEqual(JSON.parse((await run('apply', '--json')).stdout).next, { proposed: 0, revised: 0, reread: 1 });
+  const planned = await run('plan');
+  assert.equal(planned.code, 2);
+  assert.ok(planned.stdout.includes('\nreread: 1 decision superseding a revised ADR, to re-read against the revision\n  reread        local/ADR-0001-deliver-by-hand supersedes trivoallan/ADR-0012-delivery\n'), planned.stdout);
+  const document = JSON.parse((await run('plan', '--json')).stdout);
+  assert.deepEqual(document.reread, [{ ref: 'local/ADR-0001-deliver-by-hand', supersedes: 'trivoallan/ADR-0012-delivery' }]);
+  // What the prompt asks for when the user keeps the decision.
+  const copy = path.join(root, DELIVERY);
+  const decision = readFileSync(path.join(root, OWN_DELIVERY), 'utf8');
+  writeFileSync(copy, readFileSync(copy, 'utf8').replace('revision: 1', 'revision: 2'));
+  await run('apply');
+  const settled = await run('plan');
+  assert.deepEqual([settled.code, settled.stdout.includes('reread')], [0, false]);
+  assert.equal(readFileSync(path.join(root, OWN_DELIVERY), 'utf8'), decision);
+});
+
+test('reread: ADRs that cannot be read give none, and leave the report to AGENTS.md', () => {
+  const root = replaced({ 'docs/adr/local/ADR-0003-x.md': adr('X', 'status: accepted', 'traits: nope') });
+  assert.deepEqual(rereads(root, buildPlan(root)), []);
 });
 
 // "New ADRs found", "New ADRs imported first" and "New ADRs not named"

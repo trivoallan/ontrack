@@ -502,13 +502,17 @@
         },
         "revised": {
           "type": "number"
+        },
+        "reread": {
+          "type": "number"
         }
       },
       "required": [
         "proposed",
-        "revised"
+        "revised",
+        "reread"
       ],
-      "description": "The ADRs left to rule, and to rule again."
+      "description": "The ADRs left to rule, those to rule again, and the revised ones whose superseding decision is to re-read."
     },
     "pending": {
       "type": "boolean",

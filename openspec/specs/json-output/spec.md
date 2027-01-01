@@ -64,7 +64,7 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 - **THEN** the document has `"pending": true` and the exit code is `2`
 
 ### Requirement: The apply document
-`apply --json` SHALL print the keys `dryRun`, `actions`, `links`, `supersedes`, `agents`, `remaining`, `next` and `pending`, whether or not there was anything to apply. An action SHALL hold `kind`, `track`, `adr`, `from` and `to`. `remaining` SHALL be what `plan --json` gives under `tracks` once the actions are done, and `next` the numbers of ADRs left to rule (`proposed`) and to rule again (`revised`).
+`apply --json` SHALL print the keys `dryRun`, `actions`, `links`, `supersedes`, `agents`, `remaining`, `next` and `pending`, whether or not there was anything to apply. An action SHALL hold `kind`, `track`, `adr`, `from` and `to`. `remaining` SHALL be what `plan --json` gives under `tracks` once the actions are done, and `next` the numbers of ADRs left to rule (`proposed`), to rule again (`revised`), and revised but superseded, whose decision is to re-read (`reread`).
 
 #### Scenario: An import
 - **WHEN** `ontrack apply --json` imports `B.md` of track `platform`
@@ -101,7 +101,7 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 - **THEN** its entry has `"traits": ""` and `"instructions": ["Do it."]`
 
 ### Requirement: The review document
-`review --json` SHALL print the keys `kind`, `adrs` and `prompt`. `kind` SHALL name the prompt: `import`, `sequence`, `review`, `revision`, `revisions` or `supersession`. `prompt` SHALL be the text the text form prints. When there is nothing to review, the document SHALL hold `"kind": "none"`, `"adrs": []` and `"prompt": null`, with exit code `0`.
+`review --json` SHALL print the keys `kind`, `adrs` and `prompt`. `kind` SHALL name the prompt: `import`, `sequence`, `review`, `revision`, `revisions`, `reread` or `supersession`. For `reread`, each ADR SHALL carry `revision`, and `supersededBy`, the decisions to re-read. `prompt` SHALL be the text the text form prints. When there is nothing to review, the document SHALL hold `"kind": "none"`, `"adrs": []` and `"prompt": null`, with exit code `0`.
 
 #### Scenario: A named proposed ADR
 - **WHEN** `ontrack review ADR-0002-b --json` names a `proposed` ADR
@@ -114,6 +114,10 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 #### Scenario: Nothing to review
 - **WHEN** every ADR is ruled and the tracks are read
 - **THEN** the document has `"kind": "none"`, standard error is empty, and the exit code is `0`
+
+#### Scenario: A decision to re-read
+- **WHEN** the only revised ADR is superseded by `local/ADR-0001-deliver-by-hand`
+- **THEN** `kind` is `reread`, and the ADR carries its `revision` and that decision under `supersededBy`
 
 ### Requirement: The error document
 With `--json`, a failure SHALL leave standard output empty and write to standard error one JSON document `{ "error": { "code", "message", "docs" } }`. `code` SHALL be the code of the error (see `cli`, *Error codes*) and `docs` the address of its row on the documentation's page on error messages. Both SHALL be `null` for a failure the command did not foresee. A refused command line SHALL carry `E001`.
@@ -209,7 +213,7 @@ In `plan --json`, a `carried` ADR SHALL carry `revision` as a `revised` one does
 
 #### Scenario: The apply action
 - **WHEN** `ontrack apply --json` carries `ADR-0006-commits` over
-- **THEN** `actions` holds one entry of kind `carried`, from `null` to its copy, and `next` is `{ "proposed": 0, "revised": 0 }`
+- **THEN** `actions` holds one entry of kind `carried`, from `null` to its copy, and `next` is `{ "proposed": 0, "revised": 0, "reread": 0 }`
 
 ### Requirement: The invalid YAML entries
 In `plan --json` and `apply --json`, an ADR SHALL hold `invalidYaml`: for an `accepted` `revised` ADR, one `{ "path", "error" }` per copy whose frontmatter is not valid YAML, as `plan` prints them; an empty list otherwise.
@@ -228,3 +232,10 @@ In `plan --json` and `apply --json`, an ADR SHALL hold `invalidYaml`: for an `ac
 #### Scenario: A dry run in an empty directory
 - **WHEN** `ontrack --json init --track --dry-run` runs in an empty directory `product`
 - **THEN** `name` and `namespace` are `product`, every action is `created`, `dryRun` is `true`, and standard error is empty
+
+### Requirement: The plan reread entries
+`plan --json` SHALL print the key `reread`: one `{ "ref", "supersedes" }` per decision `plan` reports as to re-read, in the same order; an empty list when there is none.
+
+#### Scenario: A superseded ADR is revised
+- **WHEN** `trivoallan/ADR-0012-delivery` is revised, and `local/ADR-0001-deliver-by-hand` supersedes it
+- **THEN** the document has `"reread": [{ "ref": "local/ADR-0001-deliver-by-hand", "supersedes": "trivoallan/ADR-0012-delivery" }]`, and `pending` is `true`
