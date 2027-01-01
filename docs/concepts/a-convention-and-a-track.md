@@ -42,8 +42,8 @@ the way it installs a library. The name it is installed under is its
 **namespace**: the ADRs of a track installed as `platform` live in
 `docs/adr/platform/`. A repository can install several tracks, and they do
 not collide. The ADRs a repository writes for itself live in
-`docs/adr/local/`: those are its own **decisions**, which no track
-proposed, and they are not conventions.
+`docs/adr/local/`: those are its **local decisions**, which no
+track proposed, and they are not conventions.
 
 [Find a track](../find-a-track.md) shows where to look for one, and
 [Write your own track](../write-your-own-track.md) how to make one.
