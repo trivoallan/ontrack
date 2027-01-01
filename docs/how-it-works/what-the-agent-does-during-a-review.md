@@ -27,7 +27,8 @@ For each convention, the agent:
 3. proposes a value for every trait key, marked `observed`, `absent` or
    `adopted`, each with its evidence;
 4. proposes `rejected` only on evidence that the convention does not apply;
-5. presents the ruling and waits for your agreement;
+5. presents the ruling, says whether its check is expected to fail at
+   first, and waits for your agreement;
 6. writes it: the trait keys, the status, and the reason for every departure
    from what the track recommends.
 
@@ -49,8 +50,9 @@ agent compares the revision with the decision instead. You keep the decision or
 change it, and the superseded copy takes the track's revision. A decision you accepted is never edited: to change it, the
 agent writes a new ADR that supersedes it.
 
-Once the rulings are taken, the agent offers a tracking item for each one the
-repository does not follow yet, in the tracker your `tracking` trait names.
+Last, the agent offers a tracking item for each ruling the repository does not
+follow yet, in the tracker your `tracking` trait names. The item names the
+ruling's check when it fails until then.
 
 The full text of each prompt is in the repository's
 [test fixtures](https://github.com/trivoallan/ontrack/tree/main/test/fixtures/review).
