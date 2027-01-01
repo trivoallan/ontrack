@@ -13,7 +13,7 @@ It needs a coding agent that takes a prompt. The examples use Claude Code.
 
 When the track revised the convention, rather than your repository moving
 away from it, follow [Revise a convention](revise-a-convention.md#in-each-repository)
-instead.
+instead. That guide also covers a revision of a convention you superseded.
 
 ## 1. Ask the agent
 

@@ -48,9 +48,9 @@ traits as the instructions block.
 between the two markers, reports its state, and writes it. It is the only
 module that writes `AGENTS.md`.
 
-**`src/review.ts`** selects the ADRs to review and formats the three
-prompts: every proposed ADR in sequence, one proposed ADR, or the
-supersession of one accepted ADR.
+**`src/review.ts`** selects the ADRs to review and formats the prompts:
+importing new ADRs, ruling proposed ones, ruling revised ones again, re-reading
+the decisions that supersede a revised one, and superseding an accepted one.
 
 **`src/suggest.ts`** formats the audit prompt: the ADRs the repository
 holds, those its tracks would import, and the steps an agent follows to

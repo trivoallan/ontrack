@@ -1,13 +1,14 @@
 // Prints the prompt that asks a coding agent to rule `proposed` ADRs: every
 // one in sequence, or a single named one; to import first the ADRs the
 // repository does not hold yet; to rule again the ruled ADRs whose
-// track revised the convention; or, for a named `accepted` ADR, to supersede it. The prompt is fixed text plus paths, titles and references:
+// track revised the convention; to re-read the decisions that supersede such
+// an ADR; or, for a named `accepted` ADR, to supersede it. The prompt is fixed text plus paths, titles and references:
 // everything specific to a convention is in its ADR, which the agent reads.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { qualify, readAdrs, supersededBy } from './instructions.ts';
+import { qualify, readAdrs, supersededBy, supersedingInForce } from './instructions.ts';
 import type { Adr, SharedKey } from './instructions.ts';
-import { buildPlan } from './plan.ts';
+import { buildPlan, row } from './plan.ts';
 import type { InvalidYaml, Plan } from './plan.ts';
 import { OntrackError } from './errors.ts';
 import { revisionNotes } from './revision.ts';
@@ -113,9 +114,10 @@ ${adrs.map(({ path: file, title }) => `   - \`${file}\`${title ? ` (${title})` :
 /**
  * A ruled ADR whose track ships a later revision of the convention. `notes`
  * holds what the track's copy says changed at each revision after `from`;
- * `invalidYaml`, the copies whose trait keys `plan` could not compare.
+ * `by`, the decisions in force that supersede the ADR: they are re-read, and
+ * the ADR is not ruled again. `invalidYaml`, the copies whose trait keys `plan` could not compare.
  */
-export type Revised = { adr: Adr; track: string; from: number; to: number; notes: ReturnType<typeof revisionNotes>; invalidYaml?: InvalidYaml[] };
+export type Revised = { adr: Adr; track: string; from: number; to: number; notes: ReturnType<typeof revisionNotes>; by: Adr[]; invalidYaml?: InvalidYaml[] };
 
 /**
  * The ruled ADRs whose track has revised the convention, in reference order:
@@ -136,10 +138,39 @@ export function revisedAdrs(root: string, plan: Plan = tracksPlan(root), categor
         const copy = path.relative(root, file).split(path.sep).join('/');
         const [from, to] = [planned.from as number, planned.to as number];
         const notes = revisionNotes(readFileSync(file, 'utf8'), from, to);
-        return [{ adr, track: copy, from, to, notes, ...(planned.invalidYaml ? { invalidYaml: planned.invalidYaml } : {}) }];
+        return [{ adr, track: copy, from, to, notes, by: supersedingInForce(adrs, adr), ...(planned.invalidYaml ? { invalidYaml: planned.invalidYaml } : {}) }];
       }),
     )
     .sort((a, b) => a.adr.ref.localeCompare(b.adr.ref));
+}
+
+/** Whether a decision in force supersedes the revised ADR, and is to be re-read in its place. */
+export const isSuperseded = ({ by }: Revised) => by.length > 0;
+
+/** A decision in force, `ref`, and the revised ADR it supersedes, `supersedes`. */
+export type Reread = { ref: string; supersedes: string };
+
+/**
+ * The decisions to re-read since the track revised the ADR they supersede, in
+ * the order of those ADRs. Empty when the ADRs cannot be read: `plan` reports
+ * that through AGENTS.md.
+ */
+export function rereads(root: string, plan: Plan): Reread[] {
+  try {
+    return revisedAdrs(root, plan).flatMap(({ adr, by }) => by.map(({ ref }) => ({ ref, supersedes: adr.ref })));
+  } catch {
+    return [];
+  }
+}
+
+/** The lines of `plan` on the decisions to re-read (see docs/commands/plan.mdx); none when there is none. */
+export function formatRereads(found: Reread[]): string[] {
+  if (found.length === 0) return [];
+  const n = found.length;
+  return [
+    `reread: ${n} decision${n === 1 ? '' : 's'} superseding a revised ADR, to re-read against the revision`,
+    ...found.map(({ ref, supersedes }) => row('reread', `${ref} supersedes ${supersedes}`)),
+  ];
 }
 
 /** The `proposed` ADRs, in reference order. */
@@ -219,19 +250,51 @@ const invalidYamlNote = (invalid: InvalidYaml[] = []) =>
     ? ''
     : `ontrack could not compare its trait keys with the track's, since ${invalid.map(({ path: file, error }) => `\`${file}\` is not valid YAML (${error})`).join(' and ')}. Before ruling again, fix the repository's copy when it is at fault, often a \`check:\` value to quote, and run \`npx ontrack review\` again: the ruling may then carry over. A track's copy at fault is the track's to fix.\n\n`;
 
+// What the track's copy says changed, one list item per revision.
+const noteLines = (notes: Revised['notes']) =>
+  notes.map(({ revision, note }) => `- Revision ${revision}: ${note ?? "the track's copy does not say; read it in full."}`);
+
 /** The contract prompt to rule one revised ADR again (see docs/commands.md). */
 export function formatRevision({ adr, track, from, to, notes, invalidYaml }: Revised): string {
-  const changes = notes.map(({ revision, note }) => `- Revision ${revision}: ${note ?? "the track's copy does not say; read it in full."}`);
   return `Rule again one architecture decision record of this repository: ${named(adr)}.
 
 Its track has revised the convention: this repository ruled on revision ${from}, and \`${track}\` asks revision ${to}. The ruling stands until it is taken again. Propose the new ruling; the user decides. Where the track's copy itself says how to rule, it prevails over this prompt.
 
 ${invalidYamlNote(invalidYaml)}What changed in the convention, as the track's copy lists it:
 
-${changes.join('\n')}
+${noteLines(notes).join('\n')}
 
 ${RULE_AGAIN}
 ${TRACKING}`;
+}
+
+// The copy takes the revision alone: it is no longer in force, so there is no
+// ruling to write in it, and `apply` then brings its check and instructions.
+const REREAD = `1. Read in full the decision, the superseded copy and the track's copy. Write nothing yet. When several decisions supersede the copy, take steps 3 to 5 for each of them.
+2. List what the revision changed in the convention, from the notes above and the two copies: every key under \`traits:\` added, removed or renamed, every set of allowed values that changed, and every recommendation that changed.
+3. Compare each change with the decision: say whether the decision already covers it, contradicts it or does not address it, and whether it removes a reason the decision gives for departing from the convention. Cite the text, file or command output that shows it. If no change concerns the decision, say so in one line.
+4. Present the changes, what each means for the decision, and your recommendation: keep the decision as it is, or supersede it, with the reason. Then stop and ask the user which, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user answers.
+5. When the user keeps the decision, leave its file untouched. When the user changes it, run \`npx ontrack review <reference>\` with the decision's reference, and follow the prompt it prints: it writes a new decision that supersedes this one.
+6. Once the user has answered, and the new decision is written when there is one: in the superseded copy, set \`revision:\` to the revision the track asks, and change nothing else. Then run \`npx ontrack apply\`, which brings the track's check and instructions into that copy and updates AGENTS.md. If the user does not answer, leave the copy untouched: the revision stays pending.
+`;
+
+/** The contract prompt to re-read the decisions that supersede a revised ADR (see docs/commands/review.md). */
+export function formatReread(revised: Revised[]): string {
+  const lines = revised.flatMap(({ adr, track, from, to, notes, by }) => [
+    `- ${named(adr)}, superseded by ${by.map((b) => `${named(b)}, reference \`${b.ref}\``).join(', and by ')}: the copy holds revision ${from}, and \`${track}\` is at revision ${to}`,
+    ...noteLines(notes).map((l) => `  ${l}`),
+  ]);
+  return `Re-read the decisions of this repository that supersede a convention its track has revised, one at a time, in this order:
+
+${lines.join('\n')}
+
+Each line names the superseded copy, the decision in force that supersedes it, the track's copy, and what changed in the convention, as the track's copy lists it. The superseded copy is no longer in force: do not rule it again. The revision may still concern the decision that replaced it. Say whether it does; the user keeps the decision or changes it.
+
+For each line, in turn:
+
+${REREAD}
+Then take the next line in the list. Do not start one before the user has answered on the previous one.
+`;
 }
 
 // The revised ADRs `apply` carries over, which the user may still choose to rule again.

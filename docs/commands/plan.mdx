@@ -49,6 +49,15 @@ cause is an unquoted `check:` value that holds `: `. Fix your copy and run
     ! docs/adr/engineering/ADR-0006-commits.md: not valid YAML, trait keys not compared: Nested mappings are not allowed in compact mappings (line 4, column 8)
 ```
 
+When one of your decisions supersedes a `revised` ADR, `plan` names that
+decision after the tracks. [`review`](review.md) then has the agent re-read it
+against the revision:
+
+```text
+reread: 1 decision superseding a revised ADR, to re-read against the revision
+  reread        local/ADR-0001-commits supersedes engineering/ADR-0006-commits
+```
+
 After the tracks, `plan` also reports your own ADRs to move to
 `docs/adr/local/`, the `supersedes:` entries that designate no ADR, the ADRs
 whose status it does not recognize, the trait keys that ADRs of two tracks

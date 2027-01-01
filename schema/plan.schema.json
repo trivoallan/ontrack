@@ -332,6 +332,27 @@
       },
       "description": "The trait keys that ADRs of more than one track declare, before the repository has accepted them all; a warning that does not change the exit code."
     },
+    "reread": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "The decision in force."
+          },
+          "supersedes": {
+            "type": "string",
+            "description": "The `revised` ADR it supersedes."
+          }
+        },
+        "required": [
+          "ref",
+          "supersedes"
+        ]
+      },
+      "description": "The decisions in force that supersede a `revised` ADR, to re-read against the revision; that ADR is not ruled again."
+    },
     "agents": {
       "type": "array",
       "items": {
@@ -366,6 +387,7 @@
     "unresolved",
     "unknownStatus",
     "shared",
+    "reread",
     "agents",
     "visibility",
     "pending"

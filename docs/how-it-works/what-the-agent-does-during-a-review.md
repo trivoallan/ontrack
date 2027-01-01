@@ -14,6 +14,7 @@ state of your ADRs:
 | Sequence | No argument, once nothing is left to import | Rules every `proposed` ADR, one at a time |
 | One ADR | A `proposed` ADR named | Rules that ADR alone |
 | Rule again | A revised ADR named, or no argument once no ADR is `proposed` | Rules again where the convention moved |
+| Re-read | A revised ADR named that a decision supersedes, or no argument once only such ones are left | Compares the revision with that decision |
 | Supersession | An `accepted` ADR named | Writes a new ADR in `docs/adr/local/` that supersedes it |
 
 ## Ruling one convention
@@ -43,7 +44,9 @@ has to be ruled for `plan` or `check` to pass.
 
 When a track revises a convention you ruled, the agent lists what changed at
 each revision, keeps your ruling where nothing moved, and proposes one where
-something did. A decision you accepted is never edited: to change it, the
+something did. When one of your decisions supersedes that convention, the
+agent compares the revision with the decision instead. You keep the decision or
+change it, and the superseded copy takes the track's revision. A decision you accepted is never edited: to change it, the
 agent writes a new ADR that supersedes it.
 
 Once the rulings are taken, the agent offers a tracking item for each one the

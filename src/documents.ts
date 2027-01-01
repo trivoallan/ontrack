@@ -69,6 +69,10 @@ const shared = z
   .array(z.strictObject({ key: z.string().describe('The dotted trait key.'), refs: z.array(z.string()).describe('The ADRs that declare it, sorted.') }))
   .describe('The trait keys that ADRs of more than one track declare, before the repository has accepted them all; a warning that does not change the exit code.');
 
+const reread = z
+  .array(z.strictObject({ ref: z.string().describe('The decision in force.'), supersedes: z.string().describe('The `revised` ADR it supersedes.') }))
+  .describe('The decisions in force that supersede a `revised` ADR, to re-read against the revision; that ADR is not ruled again.');
+
 const own = z.array(adr).describe("The repository's own ADRs, those of docs/adr/local/, which no track ships.");
 
 export const planDocument = document('plan', {
@@ -77,6 +81,7 @@ export const planDocument = document('plan', {
   unresolved,
   unknownStatus,
   shared,
+  reread,
   agents,
   visibility: visibility.describe("Who can read the repository, as the `ontrack` key of its package.json declares it; null when undeclared."),
   pending,
@@ -97,7 +102,9 @@ export const applyDocument = document('apply', {
   supersedes: z.array(link),
   agents,
   remaining: tracks.describe('The tracks of `ontrack --json plan`, once the actions are done.'),
-  next: z.strictObject({ proposed: z.number(), revised: z.number() }).describe('The ADRs left to rule, and to rule again.'),
+  next: z
+    .strictObject({ proposed: z.number(), revised: z.number(), reread: z.number() })
+    .describe('The ADRs left to rule, those to rule again, and the revised ones whose superseding decision is to re-read.'),
   pending,
 });
 
@@ -125,12 +132,15 @@ export const instructionsDocument = document('instructions', {
 });
 
 export const reviewDocument = document('review', {
-  kind: z.enum(['import', 'sequence', 'review', 'revision', 'revisions', 'supersession', 'none']),
+  kind: z.enum(['import', 'sequence', 'review', 'revision', 'revisions', 'reread', 'supersession', 'none']),
   adrs: z.array(
     z.union([
       z.strictObject({ path: z.string(), title: text }).describe('A new ADR, for `import`.'),
       adr,
       adr.extend({ revision: z.strictObject({ from: z.number(), to: z.number() }) }).describe('For `revision` and `revisions`.'),
+      adr
+        .extend({ revision: z.strictObject({ from: z.number(), to: z.number() }), supersededBy: z.array(adr).describe('The decisions in force to re-read.') })
+        .describe('A superseded ADR, for `reread`.'),
     ]),
   ),
   prompt: text.describe('The prompt, as the text form prints it; null for `none`.'),

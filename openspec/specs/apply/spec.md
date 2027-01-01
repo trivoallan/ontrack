@@ -178,7 +178,7 @@ When at least one ADR under `docs/adr/` is `proposed` after the run, `apply` SHA
 - **THEN** stderr starts with `next: 1 proposed ADR, ruled when you choose: the repository works as it is`
 
 ### Requirement: Next step for revised ADRs
-When no ADR is `proposed` and at least one is revised (see the `review` capability), `apply` SHALL write to stderr the count of the revised ADRs to rule again, then the same two `ontrack review` lines.
+When no ADR is `proposed` and at least one is revised (see the `review` capability), `apply` SHALL write to stderr the count of the revised ADRs to rule again, then the same two `ontrack review` lines. When every revised ADR is superseded, the first line SHALL instead be `next: <n> revised ADR(s) superseded by a decision, to re-read against the revision`.
 
 #### Scenario: Next step for revised ADRs
 - **WHEN** no ADR is `proposed` after the run and one `accepted` ADR is `revised`
@@ -187,6 +187,10 @@ When no ADR is `proposed` and at least one is revised (see the `review` capabili
 #### Scenario: No next step
 - **WHEN** no ADR under `docs/adr/` is `proposed` or revised after the run
 - **THEN** `apply` writes nothing to stderr
+
+#### Scenario: Next step for a superseded ADR
+- **WHEN** no ADR is `proposed` after the run, and the only revised ADR is superseded
+- **THEN** stderr starts with `next: 1 revised ADR superseded by a decision, to re-read against the revision`, followed by the two `ontrack review` lines
 
 ### Requirement: Check line synchronized
 For each `check` ADR (see `plan`), `apply` SHALL make the check line of the local copy the same as the track's, with no option needed. Nothing else in the file SHALL change: status, traits, date, authors and body stay as the repository wrote them. After the run, the ADR is `unchanged`.

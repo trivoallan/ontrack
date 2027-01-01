@@ -87,6 +87,7 @@ model {
     // Imports: commands to domain modules
     commands.plan -> planner "buildPlan"
     commands.plan -> agents "agentsStatus"
+    commands.plan -> review "rereads"
     commands.apply -> planner "buildPlan"
     commands.apply -> applier "planActions, runActions"
     commands.apply -> links "findLinks"

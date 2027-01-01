@@ -151,6 +151,23 @@ export function supersededBy(adrs: Adr[]): Map<Adr, Adr> {
   return superseded;
 }
 
+/**
+ * The decisions in force that supersede `adr`, sorted by reference: when the
+ * one that names it is itself superseded, the one at the end of the chain.
+ * Empty when nothing supersedes it.
+ */
+export function supersedingInForce(adrs: Adr[], adr: Adr): Adr[] {
+  const chain = new Set([adr]);
+  const inForce: Adr[] = [];
+  // A Set yields the entries added while it is read, each once: a cycle ends.
+  for (const old of chain) {
+    const by = adrs.filter((a) => a.supersedes.some((name) => supersedable(adrs, a, name).includes(old)));
+    if (by.length === 0 && old !== adr) inForce.push(old);
+    by.forEach((a) => chain.add(a));
+  }
+  return inForce.sort(byRef);
+}
+
 // The ADRs other than `adr` that `name`, one of its `supersedes:` entries, designates.
 function supersedable(adrs: Adr[], adr: Adr, name: string): Adr[] {
   const slash = name.indexOf('/');

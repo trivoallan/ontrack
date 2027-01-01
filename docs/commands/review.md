@@ -20,6 +20,8 @@ claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0001)"  # an accepted on
 | A `proposed` ADR | Rule that ADR alone |
 | None, once no ADR is new or `proposed`, and ADRs the track revised | Rule them again, one at a time |
 | A revised ADR, `carried` ones included | Rule that ADR again |
+| A revised ADR that a decision supersedes | Re-read that decision against the revision |
+| None, once the only ADRs left are such ones | Re-read each of those decisions, one at a time |
 | An `accepted` ADR | Write a new ADR that supersedes it |
 
 [What the agent does during a review](../how-it-works/what-the-agent-does-during-a-review.md)
@@ -34,6 +36,10 @@ whose ruling `apply` carries over: the agent rules them again only when you
 ask. When a revised ADR could not be carried over because a copy's frontmatter
 is not valid YAML, the prompt names that copy and the parser's message, and
 asks to fix your copy and run `review` again before ruling.
+
+A revised ADR that one of your decisions supersedes is not ruled again, since
+it is no longer in force. The prompt names the decision instead: you keep it,
+or change it.
 
 **Exit code.** `2` when it prints a prompt, because a ruling is pending. `0`
 when no ADR is new, `proposed` or revised: it then says so on standard error,

@@ -35,6 +35,9 @@ depth, and at least one key. The values never count. `apply` then writes the
 track's `revision`, `check` and `instructions` into the copy, and keeps the
 ruling.
 
+A `revised` copy that one of your decisions supersedes is not ruled again:
+`review` has the agent re-read that decision, then set the copy's `revision`.
+
 Nothing else decides whether a ruling must be taken again: not the text. `apply --confirm` writes the track's
 `revision` into an `undetermined` copy. With carrying a ruling over, it is
 the only case where ontrack writes this key.

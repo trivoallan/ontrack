@@ -1,11 +1,13 @@
 import {
   formatCarried,
   formatImport,
+  formatReread,
   formatReview,
   formatRevision,
   formatRevisions,
   formatSequence,
   formatSupersession,
+  isSuperseded,
   newAdrs,
   pendingAdrs,
   revisedAdrs,
@@ -26,16 +28,23 @@ export const command = 'review [adr]';
 export const describe = 'Print the prompt a coding agent follows to rule the ADRs that await a ruling, or the one you name';
 
 export const builder = (y: Argv) =>
-  y.positional('adr', { type: 'string', describe: 'A reference, file name or identifier: a proposed ADR to rule, a revised one to rule again, or an accepted one to supersede (default: the new ADRs to import, or else every proposed ADR, in sequence, or else every revised one)' });
+  y.positional('adr', { type: 'string', describe: 'A reference, file name or identifier: a proposed ADR to rule, a revised one to rule again, or to re-read the decision that supersedes it, or an accepted one to supersede (default: the new ADRs to import, or else every proposed ADR, in sequence, or else every revised one)' });
 
 /** What `review` found to print: the kind of prompt, the ADRs it names, and the prompt. */
 type Found = { kind: Exclude<ReviewDocument['kind'], 'none'>; adrs: ReviewDocument['adrs']; prompt: string };
 
 const revisedJson = ({ adr, from, to }: Revised) => ({ ...adrJson(adr), revision: { from, to } });
 
+const reread = (revised: Revised[]): Found => ({
+  kind: 'reread',
+  adrs: revised.map((r) => ({ ...revisedJson(r), supersededBy: r.by.map(adrJson) })),
+  prompt: formatReread(revised),
+});
+
 function find(root: string, adr: string | undefined): Found | null {
   if (adr !== undefined) {
     const revised = selectRevised(root, adr);
+    if (revised && isSuperseded(revised)) return reread([revised]);
     if (revised) return { kind: 'revision', adrs: [revisedJson(revised)], prompt: formatRevision(revised) };
     const selected = selectAdr(root, adr);
     return selected.status === 'accepted'
@@ -49,9 +58,12 @@ function find(root: string, adr: string | undefined): Found | null {
   if (fresh.length > 0) return { kind: 'import', adrs: fresh, prompt: formatImport(fresh) };
   const pending = pendingAdrs(root);
   if (pending.length > 0) return { kind: 'sequence', adrs: pending.map(adrJson), prompt: formatSequence(pending, sharedTraitKeys(plan)) };
-  const revised = revisedAdrs(root, plan);
+  const all = revisedAdrs(root, plan);
+  const revised = all.filter((r) => !isSuperseded(r));
   const carried = revisedAdrs(root, plan, 'carried');
   if (revised.length > 0) return { kind: 'revisions', adrs: revised.map(revisedJson), prompt: formatRevisions(revised, carried) };
+  // Last, as they wait for nothing: the decision stays in force meanwhile.
+  if (all.length > 0) return reread(all);
   // "Nothing to review" holds only when the tracks were read: when they
   // cannot be, say why, as `plan` does, instead of reporting all ruled.
   buildPlan(root);

@@ -93,6 +93,11 @@ which carries the new revision, writes the ruling in it, and runs
 `ontrack apply` alone never does this. It does not write to a `revised` ADR:
 a person rules.
 
+When one of your decisions supersedes the convention, there is nothing to rule
+again. `plan` names the decision on a `reread` line, and the agent compares it
+with the revision. Keep it, or change it with a new decision: either way, the
+superseded copy takes the new revision.
+
 ### 7. Check, then commit
 
 ```bash

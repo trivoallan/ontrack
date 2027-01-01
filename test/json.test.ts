@@ -45,7 +45,7 @@ test('plan --json: every ADR of every track, the unchanged ones too, and the exi
   assert.equal(r.code, 2);
   assert.equal(r.stderr, '');
   const doc = r.json();
-  assert.deepEqual(Object.keys(doc), ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'shared', 'agents', 'visibility', 'pending']);
+  assert.deepEqual(Object.keys(doc), ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'shared', 'reread', 'agents', 'visibility', 'pending']);
   assert.equal(doc.$schema, 'https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/plan.schema.json');
   assert.deepEqual(doc.tracks, [
     {
@@ -67,7 +67,7 @@ test('plan --json: every ADR of every track, the unchanged ones too, and the exi
 
 test('plan --json with no track: no track, and no hint on standard error', async () => {
   const r = await run(makeTree({ 'package.json': '{}' }), ['plan', '--json']);
-  assert.deepEqual(r.json(), { $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], shared: [], agents: [], visibility: null, pending: false });
+  assert.deepEqual(r.json(), { $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], shared: [], reread: [], agents: [], visibility: null, pending: false });
   assert.equal(r.stderr, '');
   assert.equal(r.code, 0);
 });
@@ -104,7 +104,7 @@ test('apply --json: the actions, what remains, and what is left to rule', async 
   ]);
   assert.ok(existsSync(path.join(root, 'docs/adr/platform/B.md')));
   assert.deepEqual(doc.remaining[0].adrs.map((a: { category: string }) => a.category), ['revised', 'unchanged', 'unchanged']);
-  assert.deepEqual(doc.next, { proposed: 1, revised: 1 });
+  assert.deepEqual(doc.next, { proposed: 1, revised: 1, reread: 0 });
   assert.equal(doc.pending, true);
   assert.equal(r.code, 2);
   // The next step is in the document, not on standard error.
@@ -125,7 +125,7 @@ test('apply --json with nothing to apply: no action, the plan as what remains', 
   const doc = r.json();
   assert.deepEqual(doc.actions, []);
   assert.deepEqual(doc.remaining[0].adrs, [planned('A', 'unchanged', { status: 'rejected' })]);
-  assert.deepEqual(doc.next, { proposed: 0, revised: 0 });
+  assert.deepEqual(doc.next, { proposed: 0, revised: 0, reread: 0 });
 });
 
 test('apply --json: a moved file has no ADR, and its two paths', async () => {
@@ -266,10 +266,10 @@ test('schemas: each published file is the one derived from its model, and schema
 test('schemas: every key is required, and a key a later version adds is let through', async () => {
   const { documentJsonSchema } = await import('../src/documents.ts');
   const schema = documentJsonSchema('plan') as any;
-  assert.deepEqual(schema.required, ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'shared', 'agents', 'visibility', 'pending']);
+  assert.deepEqual(schema.required, ['$schema', 'tracks', 'own', 'unresolved', 'unknownStatus', 'shared', 'reread', 'agents', 'visibility', 'pending']);
   assert.doesNotMatch(JSON.stringify(schema), /additionalProperties/);
   // The model itself refuses the unknown key: that is what the tests above rely on.
-  assert.equal(documents.plan.model.safeParse({ $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], shared: [], agents: [], visibility: null, pending: false, extra: 1 }).success, false);
+  assert.equal(documents.plan.model.safeParse({ $schema: schemaOf('plan'), tracks: [], own: [], unresolved: [], unknownStatus: [], shared: [], reread: [], agents: [], visibility: null, pending: false, extra: 1 }).success, false);
 });
 
 test('$schema: a document names its own schema, whose $id is that address, and no other schema takes it', async () => {
