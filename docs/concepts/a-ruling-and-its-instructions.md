@@ -31,7 +31,8 @@ A coding agent does not read ADRs before it works. It reads `AGENTS.md`, a
 file at the root of the repository that holds its instructions.
 
 So ontrack copies the traits of every accepted ADR into a marked section of
-that file, the **instructions block**, and lists the conventions not yet ruled on.
+that file, the **instructions block**. The block also lists the conventions not
+yet decided, and opens with the ontrack commands an agent runs.
 The block is rewritten from the ADRs each time: the instructions an agent
 follows and the rulings on record cannot disagree.
 

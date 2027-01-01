@@ -81,7 +81,7 @@ sequenceDiagram
     Plan-->>Cmd: plan
     Cmd->>Apply: planActions(root, plan, prune, confirm)
     Note right of Apply: throws before any write on a<br/>name it cannot confirm or a taken target
-    Apply-->>Cmd: actions (imported, moved, confirmed, pruned)
+    Apply-->>Cmd: actions (renamed, imported, moved, confirmed,<br/>carried, synced, pruned)
     opt at least one file moves
         Cmd->>Links: findLinks(root, moves)
         Links-->>Cmd: links the moves break
@@ -93,7 +93,7 @@ sequenceDiagram
         Apply-->>Cmd: remaining plan
     else
         Cmd->>Apply: runActions(root, actions)
-        Note right of Apply: copies, moves (git mv or rename),<br/>sets revision, deletes under docs/adr/
+        Note right of Apply: copies, moves (git mv or rename),<br/>sets revision, check and instructions,<br/>deletes under docs/adr/
         Cmd->>Agents: agentsStatus(root)
         Agents-->>Cmd: state of the instructions block
         opt block missing or out of date

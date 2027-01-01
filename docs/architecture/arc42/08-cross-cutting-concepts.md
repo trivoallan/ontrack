@@ -11,9 +11,10 @@ How a module reports an error, and how it becomes an exit code, is in
 
 ## Read-only by default, check before write
 
-`plan`, `instructions`, `review`, `suggest`, `decide` and `check` write no file. `apply` is the
-only command that writes, and it separates deciding from doing: all actions
-are computed and checked first, then executed. No command opens a network
+`plan`, `instructions`, `review`, `suggest`, `decide` and `check` write no file.
+`apply` writes to a repository, and `init` scaffolds a track.
+`apply` separates deciding from doing: all actions are computed and checked
+first, then executed. No command opens a network
 connection. Specified in
 [plan](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/plan/spec.md)
 and
@@ -22,9 +23,10 @@ and
 ## Idempotence of `apply`
 
 `apply` acts on the difference `plan` reports, so once that difference is
-empty a new run has nothing to do. An ADR the repository already holds is
-never overwritten: when its convention moved upstream it is reported as
-`revised` and left for a person. Specified in
+empty a new run has nothing to do. The ruling in an ADR the repository already
+holds is never overwritten. When its convention moved upstream, the ADR is
+`carried`, and only the lines the track owns move, or `revised`, and left for a
+person. Specified in
 [apply](https://github.com/trivoallan/ontrack/blob/main/openspec/specs/apply/spec.md).
 
 ## The managed block of `AGENTS.md`

@@ -26,12 +26,12 @@ keys line by line, and reads the traits with a YAML parser.
 ADR, for the prompts of `review`.
 
 **`src/plan.ts`** builds the plan: for each track, each ADR and its
-category (`new`, `revised`, `removed`, `undetermined`, `unreadable`,
-`unchanged`), and the files waiting to move out of a flat layout. It reads
+category (`new`, `revised`, `carried`, `removed`, `undetermined`, `unreadable`,
+`check`, `instructions`, `unchanged`), and the files waiting to move out of a flat layout. It reads
 only. It also formats the plan as the text `ontrack plan` prints.
 
-**`src/apply.ts`** turns a plan into actions (`imported`, `moved`,
-`confirmed`, `pruned`), checks all of them before any write, executes them,
+**`src/apply.ts`** turns a plan into actions (`renamed`, `imported`,
+`moved`, `confirmed`, `carried`, `synced`, `pruned`), checks all of them before any write, executes them,
 and formats the result. It is the only module that writes under
 `docs/adr/`. It runs `git mv` when the repository is a git work tree.
 
@@ -41,8 +41,9 @@ module.
 
 **`src/instructions.ts`** reads the ADRs the repository holds under
 `docs/adr/`, resolves which are in force (accepted and not superseded),
-refuses two ADRs that decide the same trait key, and formats the decided
-traits as the instructions block.
+refuses two ADRs that decide the same trait key, and formats the instructions
+block: the commands to run, the decided traits and their instructions, and the
+conventions not yet decided.
 
 **`src/agents.ts`** compares the instructions block with what `AGENTS.md` holds
 between the two markers, reports its state, and writes it. It is the only

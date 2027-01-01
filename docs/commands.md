@@ -11,7 +11,7 @@ ontrack has eight commands. Only `apply` writes to a repository, and `init` to a
 | [`check`](commands/check.mdx) | Runs the check command of each decided ADR | Nothing itself |
 | [`decide`](commands/decide.md) | Prints a prompt asking a coding agent to record a new decision with you | Nothing |
 | [`init`](commands/init.md) | Turns the current directory into the skeleton of a track | `package.json`, `adr/`, `README.md` |
-| [`instructions`](commands/instructions.mdx) | Prints the decided traits as the instructions block of `AGENTS.md` | Nothing |
+| [`instructions`](commands/instructions.mdx) | Prints the instructions block of `AGENTS.md` | Nothing |
 | [`plan`](commands/plan.mdx) | Shows what importing the tracks would change | Nothing |
 | [`review`](commands/review.md) | Prints a prompt asking a coding agent to import the new ADRs and rule on them | Nothing |
 | [`suggest`](commands/suggest.md) | Prints a prompt asking a coding agent to find the decisions the repository never recorded | Nothing |

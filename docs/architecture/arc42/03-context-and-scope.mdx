@@ -26,7 +26,7 @@ ontrack runs.
 | The repository's `package.json` | read | the aliases under `dependencies` and `devDependencies` | `src/tracks.ts` |
 | Installed packages, `node_modules/<alias>/` | read | each dependency's `package.json` and its `ontrack` key; the ADR files of each track | `src/tracks.ts`, `src/plan.ts`, `src/apply.ts` |
 | The repository's ADR directory, `docs/adr/` and `docs/adr/<namespace>/` | read | local copies, compared with the track's by `revision:`; frontmatter status, traits, `supersedes:` and `check:` | `src/plan.ts`, `src/instructions.ts` |
-| The same directory | write | a new ADR copied, a flat-layout file moved, a `revision:` line set, a removed ADR deleted | `src/apply.ts` |
+| The same directory | write | a new ADR copied, a flat-layout file moved, the `revision:`, `check:` and `instructions:` lines set, a removed ADR deleted | `src/apply.ts` |
 | `AGENTS.md` at the repository root | read and write | the instructions block between the two `ontrack` markers; the rest of the file is written back as it was read | `src/agents.ts` |
 | `CLAUDE.md`, `CLAUDE.local.md` | read | whether they exist and whether `CLAUDE.md` imports `AGENTS.md`, to print a warning | `src/agents.ts` |
 | Every other Markdown file of the repository | read | relative links that a flat-layout migration breaks; they are listed, never rewritten | `src/links.ts` |

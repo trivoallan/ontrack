@@ -49,10 +49,14 @@ has to be ruled for `plan` or `check` to pass.
 
 ## Over time
 
-When a track revises a convention you ruled, the agent lists what changed at
-each revision, keeps your ruling where nothing moved, and proposes one where
-something did. A decision you accepted is never edited: to change it, the
-agent writes a new ADR that supersedes it.
+When a track revises a convention, `apply` may
+[carry your ruling over](../file-formats/status-and-revision.md#how-revision-is-compared).
+Otherwise the agent lists what changed, keeps your ruling where nothing moved,
+and proposes one where something did. Once you agree, the track's copy
+replaces yours, with the ruling in it.
+
+To change your own mind, you do not edit an accepted ruling: the agent writes
+a new ADR that supersedes it.
 
 Last, the agent offers a tracking item for each ruling the repository does not
 follow yet, in the tracker your `tracking` trait names. The item names the
