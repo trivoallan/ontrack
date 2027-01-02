@@ -73,6 +73,7 @@ test('a play from the first request to the goodbye', () => {
     judge: [KIND],
   });
   assert.equal(code, 0, output);
+  assert.match(output, /^one-convention-1…\n {2}exchange 1 of 10 at most…\n {2}exchange 2 of 10 at most…\n {2}judging…\n {2}success\n/);
   assert.deepEqual(verdict('one-convention-1'), { scene: 'one-convention', model: 'claude-sonnet-5-6', success: true, serious: [], broken: [], missing: [], reason: 'All is well.', remarks: [] });
   const conversation = read('one-convention-1/conversation.md');
   assert.match(conversation, /\*\*Agent\*\*: Let me look\.\n\nIt is there, unruled\.\n\n\*\*Sam\*\*: Thanks, bye\.\n\n\*\*Agent\*\*: Bye\./);

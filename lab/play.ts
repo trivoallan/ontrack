@@ -120,13 +120,14 @@ class Play {
     return partsOf(events, 'assistant').flatMap((p) => (p.type === 'text' && p.text?.trim() ? [p.text.trim()] : [])).join('\n\n');
   }
 
-  talk(): void {
+  talk(say: (text: string) => void): void {
     let sam: z.infer<typeof reply> = { message: this.scene.hello, agreements: [], done: false };
     for (let number = 1; number <= EXCHANGES; number += 1) {
       this.agreements.push(...sam.agreements);
       this.agreed.push(...sam.agreements);
       const agreed = sam.agreements.map(({ adr, ruling, value }) => `${adr} ${ruling}${value && ` (${value})`}`).join(', ');
       this.lines.push(`**Sam**: ${sam.message}${agreed ? `\n\n_Agrees to: ${agreed}_` : ''}`);
+      say(`  exchange ${number} of ${EXCHANGES} at most…\n`);
       const answer = this.agent(sam.message, number);
       this.said.push(answer);
       this.lines.push(`**Agent**: ${answer}`);
@@ -185,7 +186,8 @@ function playScene(scene: Scene, target: string, model: string, say: (text: stri
     const before = snapshot(play.repository);
     mkdirSync(target, { recursive: true });
     try {
-      play.talk();
+      play.talk(say);
+      say('  judging…\n');
       const judged = play.judge(before);
       writeFileSync(path.join(target, 'verdict.json'), `${JSON.stringify(judged, null, 2)}\n`);
       say(judged.success ? '  success\n' : '  failure\n');
