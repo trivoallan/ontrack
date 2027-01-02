@@ -37,7 +37,8 @@ What it does, per track:
 
 An `available` ADR is never imported: the repository has not selected it, in a
 track it [imports on demand](../file-formats/on-demand-import.md). [`add`](add.md)
-selects it. When the repository subscribes to a domain that no ADR declares,
+selects it. With nothing to apply, `apply` prints what [`plan`](plan.mdx) does,
+its line on the available ADRs included. When the repository subscribes to a domain that no ADR declares,
 `apply` names it under `remaining:` and exits with `2`. An ADR that a selected one
 [requires](../file-formats/on-demand-import.md#required-adrs) is imported too.
 

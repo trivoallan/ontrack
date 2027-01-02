@@ -8,14 +8,14 @@ import { actionJson, planJson, printJson } from '../json.ts';
 import path from 'node:path';
 import type { Argv } from 'yargs';
 import { findLinks } from '../links.ts';
-import { APPLY_EXIT_NOTE, buildPlan, confirmNext, formatPlan, hasPendingChanges, markdownFiles, noTrack, noTrackNext, visibilityNote } from '../plan.ts';
+import { APPLY_EXIT_NOTE, availableNote, buildPlan, confirmNext, formatPlan, hasPendingChanges, markdownFiles, noTrack, noTrackNext, visibilityNote } from '../plan.ts';
 import { repositoryVisibility } from '../tracks.ts';
 import type { Plan } from '../plan.ts';
 import { qualify, supersedesNaming } from '../instructions.ts';
 import { carriedNext, isSuperseded, pendingAdrs, revisedAdrs } from '../review.ts';
 
 export const command = 'apply';
-export const describe = 'Import new ADRs, move flat-layout files and update AGENTS.md, as plan reports';
+export const describe = 'Import new ADRs (of a track imported on demand, only the selected ones), move flat-layout files and update AGENTS.md, as plan reports';
 
 export const builder = (y: Argv) =>
   y
@@ -143,7 +143,7 @@ export function handler({
     return pending ? 2 : 0;
   }
   if (actions.length === 0 && !agents.wrote) {
-    io.stdout.write(formatPlan(plan) + agents.lines.map((l) => `${l}\n`).join(''));
+    io.stdout.write(formatPlan(plan, { onAvailable: qualify(root, availableNote(plan)) }) + agents.lines.map((l) => `${l}\n`).join(''));
     nextStep(io, root, plan);
     return exit(io, hasPendingChanges(plan) || agents.pending);
   }
