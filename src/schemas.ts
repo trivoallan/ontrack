@@ -3,6 +3,7 @@
 import { z } from 'zod';
 
 const stringMap = z.record(z.string(), z.string());
+const filled = z.string().min(1);
 
 /** The repository's package.json: only the two maps ontrack walks. */
 export const repositoryManifest = z.looseObject({
@@ -18,11 +19,16 @@ export const visibility = z.enum(['public', 'private']).optional().catch(undefin
 export type Visibility = 'public' | 'private';
 
 /**
- * The tracks the repository imports on demand, by alias. An entry has no key
- * of its own yet, and an unknown one is refused: it would otherwise select
+ * The tracks the repository imports on demand, by alias, each with the domains
+ * it subscribes to. An unknown key is refused: it would otherwise select
  * nothing without a word.
  */
-export const importEntries = z.record(z.string(), z.strictObject({}));
+export const importEntries = z.record(
+  z.string(),
+  z.strictObject({
+    domains: z.array(filled).optional().describe('The domains whose ADRs are all imported, those the track ships later too: each is the `domain:` of an ADR of the track, in the same case.'),
+  }),
+);
 
 /**
  * The `ontrack` key of the repository's own package.json: its `visibility`,
@@ -55,7 +61,6 @@ export const trackManifest = z.looseObject({
 });
 
 const unquote = (v: string) => v.replace(/^(["'])(.*)\1$/, '$2');
-const filled = z.string().min(1);
 // The title and the status lose the spaces inside their quotes too.
 const trimmed = z.string().trim().min(1);
 // A sentence, where a `#` is text.
@@ -74,6 +79,7 @@ export const adrFrontmatter = z.object({
   title: sentence.pipe(trimmed),
   status: scalar.pipe(trimmed),
   revision: z.string().regex(/^\d+$/).transform(Number),
+  domain: scalar.pipe(trimmed),
   check: scalar,
   supersedes: z.array(scalar),
   instructions: z.array(sentence),
@@ -106,7 +112,7 @@ export function repositoryJsonSchema(): Record<string, unknown> {
     .extend({
       import: importEntries
         .optional()
-        .describe('The tracks imported on demand, by alias: an ADR the repository holds no copy of is then `available`, and `apply` does not import it. An ADR the track ships as `accepted` is always imported. A track without an entry imports everything. Each alias must be an installed track, a rule ontrack enforces and JSON Schema cannot state.'),
+        .describe('The tracks imported on demand, by alias: an ADR the repository holds no copy of is then `available`, and `apply` does not import it. An ADR of a domain listed in `domains`, or that the track ships as `accepted`, is always imported. A track without an entry imports everything. Each alias must be an installed track, a rule ontrack enforces and JSON Schema cannot state.'),
     })
     .describe('What a repository declares about itself and the tracks it installs. `visibility` says who can read the repository.');
   return {

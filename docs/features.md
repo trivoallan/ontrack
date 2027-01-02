@@ -25,6 +25,7 @@ To see most of it at work in one repository, follow the
 | Propose the same convention to every repository | A track: an npm package of ADRs, each a convention with recommended values | [A track](concepts/a-convention-and-a-track.md#a-track) |
 | Bring the conventions into a repository | `ontrack apply` copies them, byte for byte, under `docs/adr/` | [`ontrack apply`](commands/apply.mdx) |
 | Import only some conventions of a track | An entry in the repository's `package.json`; the others stay `available` | [On-demand import](file-formats/on-demand-import.md) |
+| Follow a whole domain of a track | The `domains` of that entry; an ADR a later release adds comes too | [Subscribe to a domain](file-formats/on-demand-import.md#subscribe-to-a-domain) |
 | Follow several tracks at once | One folder per track, named after the alias it is installed under | [Several tracks](how-it-works/over-time.md#several-tracks) |
 | Rename a track without losing a ruling | `apply` moves the folder as a whole; its files are unchanged | [`ontrack apply`](commands/apply.mdx) |
 | Drop a convention the track no longer ships | `apply --prune` | [`ontrack apply`](commands/apply.mdx) |

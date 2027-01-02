@@ -5,7 +5,7 @@ description: The frontmatter keys of an ADR that ontrack reads.
 
 Part of [File formats](../file-formats.md).
 
-An ADR is a Markdown file with a frontmatter. ontrack reads seven keys of it.
+An ADR is a Markdown file with a frontmatter. ontrack reads nine keys of it.
 Any other key belongs to the track, which decides the rest of the format and
 how to check it.
 
@@ -49,6 +49,7 @@ traits:
 | `adr` | A string. Defaults to the file name without `.md`. | The track | Identifies the ADR in `review <adr>` and in `supersedes`. |
 | `title` | A string. Surrounding quotes are removed. Defaults to the first `# ` heading of the body. | The track | Shows it in `plan` and in the headings of the instructions block. |
 | `revision` | An integer, written with digits only. | The track | Compares the repository's value with the track's. See [below](status-and-revision.md#how-revision-is-compared). |
+| `domain` | One domain, as free text. Optional. | The track | Selects the ADR in a repository that [subscribes to the domain](on-demand-import.md#subscribe-to-a-domain). Changing it needs no new revision. |
 | `status` | `proposed`, `accepted` or `rejected`. | The repository | Decides how the ADR is treated. See [below](status-and-revision.md#what-status-decides). |
 | `check` | A shell command, on one line. | The track | Runs it in `check`, once the ADR is `accepted`. `apply` copies the track's line into the repository's copy. |
 | `instructions` | A list of sentences for coding agents, one `- item` per line below. | The track | Writes them under the ADR's traits in the instructions block, once the ADR is `accepted`. `apply` copies the track's lines into the repository's copy. |

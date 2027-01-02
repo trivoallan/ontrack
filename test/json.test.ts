@@ -31,7 +31,7 @@ async function run(root: string, argv: string[], commands?: Command[]) {
   };
 }
 
-const planned = (name: string, category: string, rest: object = {}) => ({ name, title: null, category, status: null, revision: null, check: null, instructions: null, invalidYaml: [], ...rest });
+const planned = (name: string, category: string, rest: object = {}) => ({ name, title: null, domain: null, category, status: null, revision: null, check: null, instructions: null, invalidYaml: [], ...rest });
 
 // One revised ADR the repository accepted, one new, one up to date.
 const mixed = () =>
@@ -58,6 +58,8 @@ test('plan --json: every ADR of every track, the unchanged ones too, and the exi
       rename: null,
       migration: [],
       visibility: null,
+      domains: [],
+      unknownDomains: [],
     },
   ]);
   assert.equal(doc.visibility, null);
@@ -79,7 +81,7 @@ test('plan --json: a rename and a migration are told as data', async () => {
   });
   const [track, own] = (await run(root, ['plan', '--json'])).json().tracks;
   assert.deepEqual(track.rename, { from: 'docs/adr/old/', to: 'docs/adr/engineering/' });
-  assert.deepEqual(own, { namespace: 'local', adrs: [], rename: null, migration: ['mine.md'], visibility: null });
+  assert.deepEqual(own, { namespace: 'local', adrs: [], rename: null, migration: ['mine.md'], visibility: null, domains: [], unknownDomains: [] });
 });
 
 test('plan --json: the visibility of each track and of the repository', async () => {

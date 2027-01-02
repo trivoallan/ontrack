@@ -114,7 +114,7 @@ together.
 
 | You | The repository sees in `plan` | What it does |
 | --- | --- | --- |
-| Add a convention | `new`, or `available` in a track [imported on demand](file-formats/on-demand-import.md) | Rules it with `review`, whose prompt has the agent run `npx -p @trivoallan/ontrack ontrack apply` first |
+| Add a convention | `new`, or `available` in a track [imported on demand](file-formats/on-demand-import.md), unless the repository subscribes to its domain | Rules it with `review`, whose prompt has the agent run `npx -p @trivoallan/ontrack ontrack apply` first |
 | Change the `check` line only | `check` | `npx -p @trivoallan/ontrack ontrack apply` copies the new line |
 | Change the instructions only | `instructions` | `npx -p @trivoallan/ontrack ontrack apply` copies them |
 | Remove a convention | `removed` | `npx -p @trivoallan/ontrack ontrack apply --prune` deletes its copy |

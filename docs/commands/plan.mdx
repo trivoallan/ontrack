@@ -38,7 +38,7 @@ Two more categories need nothing. The summary line counts them, and only
 | Category | Meaning |
 | --- | --- |
 | `unchanged` | Up to date |
-| `available` | Not selected, in a track the repository [imports on demand](../file-formats/on-demand-import.md) |
+| `available` | Not selected, in a track the repository [imports on demand](../file-formats/on-demand-import.md). The line ends with the ADR's domain, when it has one |
 
 Under a `check`, `instructions` or `carried` line, or a `revised` line whose
 instructions change, `plan` shows what `apply` would write, the line that goes
@@ -65,6 +65,9 @@ against the revision:
 reread: 1 decision superseding a revised ADR, to re-read against the revision
   reread        local/ADR-0001-commits supersedes engineering/ADR-0006-commits
 ```
+
+A `domain:` line names a [subscribed domain](../file-formats/on-demand-import.md#subscribe-to-a-domain)
+that no ADR of the track declares, and those that exist.
 
 After the tracks, `plan` also reports your own ADRs to move to
 `docs/adr/local/`, the `supersedes:` entries that designate no ADR, the ADRs

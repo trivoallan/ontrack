@@ -69,6 +69,10 @@ We recommend `tool: commitlint`. List the scopes of this repository under
 Name each top trait key after its domain, as `commits` here: `plan` warns a
 repository when two tracks declare the same key.
 
+To let repositories [subscribe to a domain](file-formats/on-demand-import.md#subscribe-to-a-domain)
+of your track, name it in each ADR under `domain:`, such as `domain: quality`.
+Use the same names in the table of your README.
+
 Save it as `adr/ADR-0001-commits.md`. The file name, without `.md`, is how
 `plan` and `apply` name the ADR.
 

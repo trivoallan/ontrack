@@ -58,12 +58,16 @@ npx -p @trivoallan/ontrack ontrack --json plan
 | --- | --- |
 | `name` | The file name without `.md` |
 | `title` | The title, or `null` |
+| `domain` | The domain the track's copy declares, or `null` |
 | `category` | `revised`, `carried`, `new`, `removed`, `undetermined`, `unreadable`, `check`, `instructions`, `available` or `unchanged` |
 | `status` | The status of your copy, as `plan --all` prints it; `null` where it prints `-` |
 | `revision` | `{ "from", "to" }` for a `revised`, `carried` or `undetermined` ADR, each a number or `null`; else `null` |
 | `check` | `{ "from", "to" }` for a `check` ADR, or a `carried` one whose line differs: the line of your copy and the line of the track, each `null` when absent; else `null` |
 | `instructions` | `{ "from", "to" }` for a `check`, `instructions`, `revised` or `carried` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
 | `invalidYaml` | For an `accepted` `revised` ADR, the copies whose frontmatter is not valid YAML, each `{ "path", "error" }`: the copy from the repository root and the parser's message. Empty otherwise |
+
+A track also holds `domains`, the domains its ADRs declare, and
+`unknownDomains`, those the repository subscribes to that no ADR declares.
 
 ## An ADR of the repository
 

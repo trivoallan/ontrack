@@ -33,6 +33,7 @@ export type AdrDocument = {
   id: string | null;
   status: string | null;
   revision: number | null;
+  domain: string | null;
   check: { line: string; command: string | null } | null;
   supersedes: { name: string; line: number }[];
   /** Null when there is none, and when a problem says why it cannot be read. */
@@ -84,7 +85,7 @@ function frontmatter(text: string): string[] | null {
 }
 
 const { shape } = adrFrontmatter;
-type Fields = Pick<z.infer<typeof adrFrontmatter>, 'adr' | 'title' | 'status' | 'revision' | 'check'>;
+type Fields = Pick<z.infer<typeof adrFrontmatter>, 'adr' | 'title' | 'status' | 'revision' | 'domain' | 'check'>;
 
 // What `model` reads in `raw`; null when it refuses it, which is "no value",
 // never an error.
@@ -206,6 +207,7 @@ export function readAdr(text: string): AdrDocument | null {
     id: values(fm, 'adr')[0] ?? null,
     status: values(fm, 'status')[0] ?? null,
     revision: values(fm, 'revision').find((v) => v !== null) ?? null,
+    domain: values(fm, 'domain')[0] ?? null,
     check: check && { line: fm[check.at].trimEnd(), command: values(fm, 'check')[0] ?? null },
     supersedes: readSupersedes(fm),
     traits: broken ? null : traits,

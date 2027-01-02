@@ -32,6 +32,13 @@
                     "null"
                   ]
                 },
+                "domain": {
+                  "description": "The domain the track's copy declares; null when it declares none, or for a `removed` ADR.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "category": {
                   "type": "string",
                   "enum": [
@@ -167,6 +174,7 @@
               "required": [
                 "name",
                 "title",
+                "domain",
                 "category",
                 "status",
                 "revision",
@@ -220,6 +228,20 @@
               }
             ],
             "description": "Who can read the track, as its `ontrack` key declares it; null when undeclared."
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The domains the track's ADRs declare, sorted."
+          },
+          "unknownDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The domains the repository subscribes to that no ADR of the track declares; `pending` is then true."
           }
         },
         "required": [
@@ -227,7 +249,9 @@
           "adrs",
           "rename",
           "migration",
-          "visibility"
+          "visibility",
+          "domains",
+          "unknownDomains"
         ]
       }
     },

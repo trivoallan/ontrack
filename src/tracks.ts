@@ -13,6 +13,8 @@ export type Track = {
   visibility: Visibility | null;
   /** Whether the repository imports the track's ADRs on demand rather than all of them. */
   onDemand: boolean;
+  /** The domains it subscribes to, whose ADRs are all imported; empty unless on demand. */
+  domains: string[];
   packageName: string;
   adrDir: string;
 };
@@ -37,20 +39,21 @@ export function manifestError(manifest: string, err: unknown): OntrackError {
 }
 
 /**
- * The aliases the repository imports on demand: the entries of `import` under
- * the `ontrack` key of its package.json. Unlike `visibility`, an invalid one
+ * The domains subscribed to, by alias of a track imported on demand: the
+ * entries of `import` under the `ontrack` key of the repository's package.json. Unlike `visibility`, an invalid one
  * is refused: ignoring it would import every ADR of the track.
  */
-function onDemandAliases(manifest: string, pkg: unknown): Set<string> {
+function importedOnDemand(manifest: string, pkg: unknown): Map<string, string[]> {
   const declared = repositoryOntrack.parse(pkg).ontrack?.import;
   const entries = importEntries.optional().safeParse(declared);
-  if (entries.success) return new Set(Object.keys(entries.data ?? {}));
+  if (entries.success) return new Map(Object.entries(entries.data ?? {}).map(([alias, { domains = [] }]) => [alias, [...new Set(domains)]]));
   const [issue] = entries.error.issues;
-  const [alias] = issue.path;
+  const [alias, key] = issue.path;
   const entry = `"ontrack.import.${String(alias)}"`;
   const why =
     alias === undefined ? '"ontrack.import" must map aliases of installed tracks to objects, such as "import": { "<alias>": {} }'
-    : issue.code === 'unrecognized_keys' ? `${entry} has an unknown key "${issue.keys[0]}"; remove it`
+    : issue.code === 'unrecognized_keys' ? `${entry} has an unknown key "${issue.keys[0]}"; "domains" is the only one it takes`
+    : key === 'domains' ? `"ontrack.import.${String(alias)}.domains" must be a list of domain names, such as "import": { "${String(alias)}": { "domains": ["<domain>"] } }`
     : `${entry} must be an object, such as "import": { "${String(alias)}": {} }`;
   throw new OntrackError('E114', `cannot read ${manifest}: ${why}`);
 }
@@ -71,7 +74,7 @@ export function discoverTracks(repositoryRoot: string): Track[] {
     throw manifestError(manifest, err);
   }
 
-  const onDemand = onDemandAliases(manifest, repository);
+  const onDemand = importedOnDemand(manifest, repository);
   const tracks: Track[] = [];
 
   for (const alias of aliases) {
@@ -115,6 +118,7 @@ export function discoverTracks(repositoryRoot: string): Track[] {
       declaredNamespace: namespace ?? null,
       visibility: visibility ?? null,
       onDemand: onDemand.has(alias),
+      domains: onDemand.get(alias) ?? [],
       packageName: pkg.data.name,
       adrDir,
     });
@@ -122,7 +126,7 @@ export function discoverTracks(repositoryRoot: string): Track[] {
 
   tracks.sort((a, b) => a.namespace.localeCompare(b.namespace));
   const installed = tracks.map((t) => t.namespace);
-  for (const alias of onDemand) {
+  for (const alias of onDemand.keys()) {
     if (installed.includes(alias)) continue;
     const fix = installed.length > 0 ? `use one of ${installed.join(', ')}` : 'none is installed: install it under that alias';
     throw new OntrackError('E115', `${manifest}: "ontrack.import" names "${alias}", which is not an installed track; ${fix}, or remove the entry`);

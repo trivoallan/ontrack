@@ -19,6 +19,7 @@ const revision = z.strictObject({ from: z.number().nullable(), to: z.number().nu
 const plannedAdr = z.strictObject({
   name: z.string().describe('The file name without `.md`.'),
   title: text,
+  domain: text.describe("The domain the track's copy declares; null when it declares none, or for a `removed` ADR."),
   category: z
     .enum(['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'available', 'unchanged'])
     .describe('`available` is an ADR of a track imported on demand that the repository has not selected: it is not pending, and `apply` does not import it.'),
@@ -53,6 +54,8 @@ const tracks = z.array(
     rename: z.strictObject({ from: z.string(), to: z.string() }).nullable(),
     migration: z.array(z.string()).describe('The files to move into the folder of the namespace.'),
     visibility: visibility.describe('Who can read the track, as its `ontrack` key declares it; null when undeclared.'),
+    domains: z.array(z.string()).describe("The domains the track's ADRs declare, sorted."),
+    unknownDomains: z.array(z.string()).describe('The domains the repository subscribes to that no ADR of the track declares; `pending` is then true.'),
   }),
 );
 const agents = z.array(z.string()).describe('The lines about AGENTS.md, as the text form prints them.');
