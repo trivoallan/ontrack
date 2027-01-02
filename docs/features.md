@@ -25,6 +25,7 @@ To see most of it at work in one repository, follow the
 | Propose the same convention to every repository | A track: an npm package of ADRs, each a convention with recommended values | [A track](concepts/a-convention-and-a-track.md#a-track) |
 | Bring the conventions into a repository | `ontrack apply` copies them, byte for byte, under `docs/adr/` | [`ontrack apply`](commands/apply.mdx) |
 | Import only some conventions of a track | An entry in the repository's `package.json`; the others stay `available` | [On-demand import](file-formats/on-demand-import.md) |
+| Import one convention now | `ontrack add` copies that one and leaves the others | [`ontrack add`](commands/add.md) |
 | Follow several tracks at once | One folder per track, named after the alias it is installed under | [Several tracks](how-it-works/over-time.md#several-tracks) |
 | Rename a track without losing a ruling | `apply` moves the folder as a whole; its files are unchanged | [`ontrack apply`](commands/apply.mdx) |
 | Drop a convention the track no longer ships | `apply --prune` | [`ontrack apply`](commands/apply.mdx) |
@@ -47,7 +48,7 @@ To see most of it at work in one repository, follow the
 
 | You want to | ontrack gives you | Specified in |
 | --- | --- | --- |
-| Have coding agents follow your rulings | One marked block in `AGENTS.md`, written by `apply` | [The instructions block](file-formats/the-instructions-block-in-agentsmd.md) |
+| Have coding agents follow your rulings | One marked block in `AGENTS.md`, written by `apply` and `add` | [The instructions block](file-formats/the-instructions-block-in-agentsmd.md) |
 | Use any coding agent that reads `AGENTS.md` | Nothing to install in the agent: the block is plain Markdown in the file it already reads | [The instructions block](file-formats/the-instructions-block-in-agentsmd.md) |
 | See the block before it is written | `ontrack instructions` | [`ontrack instructions`](commands/instructions.mdx) |
 | Know when Claude Code would not read it | A warning while a `CLAUDE.md` exists without importing `AGENTS.md` | [The instructions block](file-formats/the-instructions-block-in-agentsmd.md) |
@@ -87,8 +88,8 @@ To see most of it at work in one repository, follow the
   writes only the lines the track owns: the check, the instructions and the
   revision. When a revision changes the trait keys, or there are none, a person rules
   again. Only `apply --prune` deletes an ADR its track no longer ships.
-- **Your history.** Only `apply` writes to your repository, and it never commits.
-  `init` writes the skeleton of a new track.
+- **Your history.** Only `apply` and `add` write to your repository, and they never
+  commit. `init` writes the skeleton of a new track.
 - **Your linters.** ontrack judges nothing itself: `check` runs the command
   an ADR names.
 - **Your network.** No server and no account. `plan`, `instructions` and

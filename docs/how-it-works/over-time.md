@@ -28,7 +28,8 @@ flowchart TD
 
 A person runs `plan`, then `review`. `apply` is the step that writes: the
 agent runs it from the prompt, to import the conventions and again after each
-ruling. Run it yourself where there is no agent, in CI for instance.
+ruling. Run it yourself where there is no agent, in CI for instance. To import
+one convention at a time, use [`add`](../commands/add.md).
 
 `check` closes the loop. A decision can name the command that verifies it,
 such as `npx commitlint --from origin/main`, and `ontrack check` runs them
@@ -62,10 +63,10 @@ it with the tools it already uses.
 
 ## What ontrack guarantees
 
-- **One writer.** `apply` is the only command that writes your ADRs and
-  `AGENTS.md`. `init` writes only the skeleton of a new track. `apply` never
-  commits, and it runs every check before the first write, so an error
-  never leaves a half-applied repository.
+- **Two writers.** Only `apply` and `add` write your ADRs and `AGENTS.md`.
+  `add` imports one ADR and nothing else. `init` writes only the skeleton of
+  a new track. Neither `apply` nor `add` commits. Both run every check before
+  the first write, so an error never leaves a half-applied repository.
 - **One exit-code scheme.** `0` nothing to do, `2` something pending, `1`
   error, for every command. A CI job needs no output parsing.
 - **Stable output.** The format of each command is a documented contract.
