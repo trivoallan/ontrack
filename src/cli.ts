@@ -35,7 +35,7 @@ const defaultCommands: Command[] = [plan, apply, add, instructions, review, sugg
 
 /**
  * Testable entry point: parses `argv`, writes to `io`, returns the contract
- * exit code (0 nothing to do, 2 changes pending, 1 error).
+ * exit code (0 nothing to do, 2 changes pending or a check failed, 1 error).
  * `commands` is only overridden by tests.
  */
 export async function main(argv: string[], io: Io, commands: Command[] = defaultCommands): Promise<ExitCode> {

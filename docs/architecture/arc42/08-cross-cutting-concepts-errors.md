@@ -7,7 +7,7 @@ title: Errors and exit codes
 A cross-cutting concept of section 8, [Cross-cutting Concepts](08-cross-cutting-concepts.md).
 
 Every command returns one of three codes: `0` nothing to do, `2` something
-is pending, `1` error. A module reports an error by throwing an `Error`
+is pending or a check failed, `1` error. A module reports an error by throwing an `Error`
 whose message names what is wrong (a dependency that is not installed, a
 field of an `ontrack` key, a file that already exists). Nothing catches it
 on the way up except `main`, which prints `ontrack: <message>` on standard

@@ -59,7 +59,9 @@ is still a `fail`: the [instructions block](instructions.mdx) tells the agent
 to cite that item rather than widen its change.
 
 **Exit code.** `2` when at least one check failed, `0` otherwise, `1` on an
-error. `unchecked` ADRs do not change it.
+error. `unchecked` ADRs do not change it. Here `2` is a failure: without
+`--json`, the last line on standard error says so. After `plan` or `review`,
+[it is not](../commands.md#exit-codes).
 
 ## JSON output
 
