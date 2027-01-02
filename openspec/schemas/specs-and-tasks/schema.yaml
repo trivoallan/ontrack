@@ -11,6 +11,8 @@ artifacts:
 
 
       The issue says what is wanted and why: read it first, and do not copy it.
+      Read the ADRs in force under docs/adr/ too: a requirement honors them. A new
+      durable decision gets its ADR first, through `ontrack decide`.
 
       Write one spec file per capability whose behavior changes. The first one, by
       name, starts with one `Issue served:` line, as ADR-0014 (work tracking) and
@@ -110,7 +112,10 @@ artifacts:
       Create the task list that breaks down the implementation work.
 
 
-      Start the file with one sentence for each choice the issue left open.
+      Start the file with one sentence for each choice the issue left open. When
+      the change serves no issue, say instead in two sentences at most why it is
+      made. When it declares `skip_specs`, this file is its first artifact: it
+      starts with the `Issue served:` line.
 
 
       **IMPORTANT: Follow the template below exactly.** The apply phase parses

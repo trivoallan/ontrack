@@ -61,6 +61,14 @@ admission:
 
 - Never run the lab (`mise run lab`) in a workflow, nor with an API key: a person starts it, on their own Claude subscription. Never commit or publish its conversations. An issue on a defect quotes only the passage it needs.
 
+### The issue holds the request, and the change its specs (local/ADR-0043-the-issue-holds-the-request-and-the-change-its-specs)
+
+```yaml
+changes:
+  framework: openspec
+  schema: specs-and-tasks
+```
+
 ### Localization (ontrack-engineering/ADR-0002-localization)
 
 ```yaml
@@ -186,14 +194,6 @@ secrets:
 
 - Never write a secret's value into a file or a commit; read it through the mechanism `secrets.storage` names.
 - When a secret has been pushed, do not rewrite history to remove it, no `git filter-repo`, no rebase, no force-push: say it must be revoked at its provider and a new one issued, and leave the history as it is.
-
-### Changes (ontrack-engineering/ADR-0016-changes)
-
-```yaml
-changes:
-  framework: openspec
-  schema: spec-driven-with-adr
-```
 
 ### Agent tooling (ontrack-engineering/ADR-0017-agent-tooling)
 
