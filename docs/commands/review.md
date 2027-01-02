@@ -46,8 +46,11 @@ or change it.
 
 When a `proposed` ADR [requires](../file-formats/on-demand-import.md#required-adrs)
 one you rejected, the prompt names the rejected one. Before it proposes a
-ruling, the agent asks whether you accept the ADR all the same, rule on the
-rejected one again, or reject both.
+ruling, the agent asks you to choose:
+
+- accept the ADR all the same;
+- rule on the rejected one again, in an ADR of your own that supersedes it;
+- reject both.
 
 In a repository that [declares itself public](../file-formats/visibility.md),
 the prompts that lead to writing in an ADR remind the agent that anyone can

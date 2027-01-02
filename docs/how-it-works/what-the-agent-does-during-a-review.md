@@ -46,8 +46,8 @@ an ADR in force already decides it, the agent names that ADR and proposes no
 second one.
 
 When the convention requires one you rejected, the agent says so before it
-proposes a ruling, with the reason you gave then. You choose: accept it all the
-same, decide again on the rejected one, or reject both.
+proposes a ruling, with the reason you gave then. You
+[choose what to do](../commands/review.md).
 
 When an ADR says how to rule on it, its own instructions come first.
 

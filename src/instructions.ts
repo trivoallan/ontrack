@@ -195,13 +195,13 @@ export function unresolvedSupersedes(root: string): Unresolved[] {
     .sort((a, b) => a.ref.localeCompare(b.ref));
 }
 
-/** A `rejected` ADR, `ref`, and a decision that requires it, `requiredBy`. */
+/** A `rejected` ADR, `ref`, and an ADR that requires it, `requiredBy`. */
 export type RejectedRequired = { ref: string; requiredBy: string };
 
 // Each ADR of a track with the status `status` and each rejected one it
 // directly requires, as the track's copy says: their references in the track's
 // namespace, and, under `held`, where the copies are until `apply` moves them.
-function refusals(plan: Plan, status: string): (RejectedRequired & { held: RejectedRequired })[] {
+function rejectedRequirements(plan: Plan, status: string): (RejectedRequired & { held: RejectedRequired })[] {
   return plan.flatMap(({ namespace, adrs, rename, migration }) => {
     const held = (name: string) => `${migration.includes(`${name}.md`) ? OWN : (rename ?? namespace)}/${name}`;
     const rejected = new Set(adrs.filter((a) => a.status === 'rejected').map((a) => stem(a.name)));
@@ -226,13 +226,13 @@ export function rejectedRequired(root: string, plan: Plan): RejectedRequired[] {
   } catch {
     return [];
   }
-  return refusals(plan, 'accepted')
+  return rejectedRequirements(plan, 'accepted')
     .filter(({ held }) => !superseded.has(held.requiredBy))
     .map(({ ref, requiredBy }) => ({ ref, requiredBy }));
 }
 
 /** The same for the `proposed` ADRs, each named where its copy is now: ruling on one meets the rejection. */
-export const rejectedRequiredByProposed = (plan: Plan): RejectedRequired[] => refusals(plan, 'proposed').map(({ held }) => held);
+export const rejectedRequiredByProposed = (plan: Plan): RejectedRequired[] => rejectedRequirements(plan, 'proposed').map(({ held }) => held);
 
 /**
  * The repository's own ADRs, those of docs/adr/local/, in reference order:

@@ -7,7 +7,7 @@ Issue served: trivoallan/ontrack#470 (`review` does not say that the ADR require
 
 ## Why
 
-A repository rejected ADR-0003, then rules on ADR-0004, which requires it. In three plays out of three of the lab, the agent did not say so. The maintainer learns it from `plan`, once the ruling is written, when they are told to rule again.
+A repository rejected its tests convention, then rules on its pipeline convention, which requires it. In three plays out of three of the lab, the agent did not say so. The maintainer learns it from `plan`, once the ruling is written, when they are told to rule again.
 
 ## What Changes
 

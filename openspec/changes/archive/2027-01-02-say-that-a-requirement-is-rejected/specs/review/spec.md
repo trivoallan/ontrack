@@ -21,7 +21,7 @@ In the sequence prompt, the line of each ADR that directly requires an ADR the r
 ### Requirement: Choice on a rejected requirement
 Both forms SHALL tell the agent, before it proposes a ruling on such an ADR, to read the rejected one, to say that the ADR requires it and why it was rejected, and to ask the user to choose between:
 - accepting the ADR all the same;
-- ruling on the rejected one again, through `ontrack decide`;
+- ruling on the rejected one again, in a new ADR of the repository that supersedes it, written as `ontrack decide` says;
 - rejecting the ADR too.
 
 They SHALL tell the agent not to choose for the user, and still to ask for agreement to the ruling.
@@ -31,10 +31,14 @@ They SHALL tell the agent not to choose for the user, and still to ask for agree
 - **THEN** the three choices come before the first of the seven steps
 
 ### Requirement: No rejected requirement
-When no ADR directly required is `rejected`, both forms SHALL be the same, byte for byte, as without a `requires:` key.
+When no ADR directly required is `rejected`, or an ADR in force supersedes each that is, both forms SHALL be the same, byte for byte, as without a `requires:` key.
 
 #### Scenario: Required ADR accepted or proposed
 - **WHEN** the ADR that `ADR-0004-pipeline` requires is `accepted` or `proposed`
+- **THEN** the prompt says nothing of a requirement
+
+#### Scenario: Ruled on again
+- **WHEN** `ADR-0003-tests` is `rejected`, and the `accepted` ADR `local/ADR-0001-tests` has `supersedes: [platform/ADR-0003-tests]`
 - **THEN** the prompt says nothing of a requirement
 
 #### Scenario: Indirect requirement
