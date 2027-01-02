@@ -12,6 +12,17 @@ export function byDefault(plan: Plan): { track: string; count: number }[] {
 
 const entry = (tracks: string[]) => `"ontrack": { "import": { ${tracks.map((t) => `"${t}": {}`).join(', ')} } }`;
 
+/**
+ * The line that offers `add` beside an `apply` that would import whole tracks:
+ * those the repository holds nothing of, with several ADRs to pick from.
+ */
+export function addOffer(plan: Plan): string {
+  const fresh = plan.filter(({ adrs, onDemand }) => !onDemand && adrs.length > 1 && adrs.every((a) => a.category === 'new'));
+  if (fresh.length === 0) return '';
+  const [every, track] = fresh.length === 1 ? [fresh[0].namespace, fresh[0].namespace] : ['a track', '<track>'];
+  return `optional: \`apply\` imports every ADR of ${every}; \`npx ontrack add ${track} <adr>\` imports one\n`;
+}
+
 /** The lines `add` prints on standard error before its next step, about the track it imported from; empty when nothing else would come. */
 export function importNote(plan: Plan, alias: string): string {
   const found = byDefault(plan).find(({ track }) => track === alias);

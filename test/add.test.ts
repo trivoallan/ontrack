@@ -251,3 +251,24 @@ test('add --json lists the required ADRs it imported, each with the one that req
     { ref: 'platform/ADR-0003-c', title: 'C', status: 'proposed', path: 'docs/adr/platform/ADR-0003-c.md', requiredBy: 'platform/ADR-0002-b' },
   ]);
 });
+
+test('a held ADR: the instructions block out of date or missing is said, and left to apply', async () => {
+  const held = { 'docs/adr/platform/ADR-0006-commits.md': COMMITS };
+  const missing = onDemand(held);
+  const stale = onDemand({ ...held, 'AGENTS.md': '<!-- ontrack:begin -->\n<!-- ontrack:end -->\n' });
+  for (const [root, state] of [[missing, 'missing'], [stale, 'out of date']]) {
+    const before = snapshot(root);
+    const r = await run(root, 'add', 'platform', 'ADR-0006');
+    assert.deepEqual([r.code, r.stderr], [0, `next: the instructions block of AGENTS.md is ${state}, \`npx -p @trivoallan/ontrack ontrack apply\` updates it\n`]);
+    const json = await run(root, '--json', 'add', 'platform', 'ADR-0006');
+    const document = documents.add.model.parse(JSON.parse(json.stdout));
+    assert.deepEqual([json.code, json.stderr, document.agents, document.pending], [0, '', [`AGENTS.md: instructions block ${state}`], false]);
+    assert.deepEqual(snapshot(root), before);
+  }
+});
+
+test('a held ADR: what apply would import comes before the advice to run it', async () => {
+  const root = makeRepository({ tracks: { platform: PLATFORM }, local: { 'docs/adr/platform/ADR-0006-commits.md': COMMITS } });
+  const { stderr } = await run(root, 'add', 'platform', 'ADR-0006');
+  assert.match(stderr, /^note: .* would import another ADR of platform, .*\n.*\nnext: the instructions block/);
+});

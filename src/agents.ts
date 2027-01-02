@@ -71,10 +71,14 @@ export function agentsStatus(root: string): AgentsStatus {
 /** True when the block still needs a human or an `apply`. */
 export const agentsPending = ({ state }: AgentsStatus) => state === 'missing' || state === 'out of date' || state === 'skipped';
 
+/** The line on a block `apply` would write; null when it has nothing to write, or cannot. */
+export const staleLine = ({ state }: AgentsStatus): string | null =>
+  state === 'missing' || state === 'out of date' ? `AGENTS.md: instructions block ${state}` : null;
+
 /** The lines `plan` prints about the block ('' when there is nothing to say). */
 export function agentsReport(status: AgentsStatus): string[] {
-  const lines: string[] = [];
-  if (status.state === 'missing' || status.state === 'out of date') lines.push(`AGENTS.md: instructions block ${status.state}`);
+  const stale = staleLine(status);
+  const lines = stale ? [stale] : [];
   if (status.state === 'skipped') lines.push(`AGENTS.md: skipped, ${status.reason}`);
   if (status.warning) lines.push(status.warning);
   return lines;

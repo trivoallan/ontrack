@@ -24,7 +24,7 @@ Each ADR that is not up to date falls in one category:
 
 | Category | Meaning |
 | --- | --- |
-| `new` | Not imported yet |
+| `new` | Not imported yet. In a track you import on demand, the line may end with the reason it comes all the same |
 | `revised` | The convention moved upstream: the line ends with `(revision <yours> → <upstream>)` |
 | `carried` | Revised upstream, but the revision adds, removes or renames no trait key of your `accepted` ruling, and the track does not ask for a new one: `apply` carries the ruling over. Same line ending |
 | `removed` | No longer shipped by the track |
@@ -47,6 +47,13 @@ they ask for nothing, and which command imports one:
 ```text
 platform: 5 available, 1 unchanged
   available: not imported, nothing to do or to record; `apply` leaves them out, `npx -p @trivoallan/ontrack ontrack add platform <adr>` imports one
+```
+
+When you hold nothing yet of a track that imports everything, `plan` offers on
+standard error to import one ADR instead of all:
+
+```text
+optional: `apply` imports every ADR of platform; `npx -p @trivoallan/ontrack ontrack add platform <adr>` imports one
 ```
 
 Under a `check`, `instructions` or `carried` line, or a `revised` line whose

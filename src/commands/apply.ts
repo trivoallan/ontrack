@@ -9,7 +9,7 @@ import path from 'node:path';
 import type { Argv } from 'yargs';
 import { findLinks } from '../links.ts';
 import { APPLY_EXIT_NOTE, availableNote, buildPlan, confirmNext, formatPlan, hasPendingChanges, markdownFiles, noTrack, noTrackNext, visibilityNote } from '../plan.ts';
-import { repositoryVisibility } from '../tracks.ts';
+import { repositoryKeyWarnings, repositoryVisibility } from '../tracks.ts';
 import type { Plan } from '../plan.ts';
 import { qualify, supersedesNaming } from '../instructions.ts';
 import { carriedNext, isSuperseded, pendingAdrs, revisedAdrs } from '../review.ts';
@@ -101,6 +101,8 @@ export function handler({
 `);
   }
   const actions = planActions(root, plan, { prune, confirm });
+  // After the refusals: under --json, a failure is one document on stderr.
+  io.stderr.write(repositoryKeyWarnings(root));
   // A renamed folder moves each of its files.
   const moves = actions.flatMap((a) =>
     a.kind === 'moved'

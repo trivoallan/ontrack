@@ -19,8 +19,10 @@ minor version may change them: parse the document, not the text.
   is `null`, or an empty list.
 - A path is relative to the repository, with forward slashes.
 - The exit codes do not change.
-- Nothing else is printed, except the visibility warning of `apply` and `add`,
-  and the requirement warning of `add`, on standard error. The lines the text form writes on standard error
+- Nothing else is printed, except warnings on standard error: those of `apply`
+  and `add` on visibility and on a
+  [mistyped key](../file-formats/on-demand-import.md#errors-and-schema), and
+  that of `add` on a requirement. The lines the text form writes on standard error
   (the next step of `apply` and of `plan`, the `nothing to review` line of
   `review`) are keys of the document.
 - A key may be added in a later version. A key is not removed or given

@@ -64,7 +64,7 @@ track, or several: tell the track's author.
 | `available`, in a track [imported on demand](../file-formats/on-demand-import.md) | Imports it |
 | `new`, in a track that imports everything | Imports it, ahead of the others |
 | No longer shipped by the track, even when the repository holds a copy | Stops: no ADR of the track has that name |
-| Already in the repository, whatever its status | Changes no file, and gives its status |
+| Already in the repository, whatever its status | Changes no file, and gives its status. When the instructions block is missing or out of date, says to run `apply` |
 | Of a track whose folder waits for a `rename:` in `plan` | Stops: run `apply` first, which moves your rulings to the new folder |
 
 Before it imports an ADR of a private track, `add` gives the same warning as
@@ -82,6 +82,8 @@ nothing written: [`E501` to `E505`](../error-messages.md#add).
 `ontrack --json add <alias> <adr>` prints one document, which follows the rules of
 [JSON output](json-output.md). Its keys are those of
 [`schema/add.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/add.schema.json).
-`result` is `imported`, or `held` when the repository already had the ADR.
+`result` is `imported`, or `held` when the repository already had the ADR:
+`agents` then tells only whether the instructions block is missing or out of
+date.
 `required` lists the ADRs imported with it, each with `requiredBy`, the
 reference of the ADR that requires it.
