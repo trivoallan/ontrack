@@ -13,7 +13,7 @@ description: What ontrack 0.14.0 brings to adopters, and what they must do after
 npx -p @trivoallan/ontrack ontrack add ontrack-engineering ADR-0006
 ```
 
-The other ADRs are `available`: they ask for nothing, and `apply` leaves them out. Without the `import` entry, `apply` still imports the whole track, even after an `add`.
+The other ADRs are `available`: they ask for nothing, and `apply` leaves them out. Without the `import` entry, `apply` still imports the whole track: `add` and the prompts say so first.
 
 - **Domains.** List `domains` in the entry to import every ADR of a domain, later ones included.
 - **Requirements.** An ADR brings those its track says it requires.

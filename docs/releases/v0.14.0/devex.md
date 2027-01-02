@@ -83,6 +83,38 @@ Where it hesitated or went astray:
 11. The README of the track still installs it under an alias, unlike `plan`.
 12. Nothing ran the check in CI, and it added no workflow.
 
+## Since the replay
+
+Replayed again on 2 January 2027 with the package packed from `main` at
+`185e5af`. Since `cb41f2c`, `src/` changed in `plan` (#475, a superseded
+rejection) and for findings 1, 2 and 4 (#478, what `apply` would import).
+
+The adopter journey:
+
+- `add` prints that `apply` would import 31 other ADRs, and the `import`
+  entry that leaves them out. `decide`, `suggest` and `review ADR-0006` say it
+  too, and exit `2`.
+- With that entry, the prompts no longer say it, and `apply` imports
+  `ADR-0001` only.
+- Once a local ADR supersedes the rejected one, `plan` no longer names it.
+
+The agent journey, from a new subagent with the same request and the same
+limits. It wrote the `import` entry as `add` gave it, with no trial, and
+`plan` showed `31 available`. It ruled ADR-0006, and `check` passed, then
+failed on a wrong commit. It met points 5 to 8 and 10 to 12 again.
+
+Where it hesitated or went astray:
+
+13. It did not run `apply`, which would also import `ADR-0001`, for no reason
+    `plan` gives. It pasted the output of `instructions` into `AGENTS.md`, and
+    `plan` still exits `2`.
+14. The first `plan` lists 33 `new` ADRs, and names neither `add` nor
+    on-demand import. It found `add` in `--help`.
+15. `review` on an ADR not imported yet stops with `E301`, which does not
+    suggest `add`.
+16. `add` announced 31 other ADRs, then `plan` showed 32 `new`. The entry
+    does not leave out `ADR-0001`, so the note does not count it.
+
 ## Findings
 
 1. Fixed in #478 (say what `apply` would import), before the tag.
@@ -97,3 +129,7 @@ Where it hesitated or went astray:
 10. None: the last line of the output tells them apart.
 11. Moved to ontrack-engineering#367: the README installs under an alias.
 12. None: the agent was not asked for a workflow.
+13. Moved to #479, with 5.
+14. Moved to #479: `plan` does not name `add`.
+15. Moved to #479: `E301` does not name `add`.
+16. None: the note counts what its entry leaves out.
