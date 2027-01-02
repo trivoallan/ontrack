@@ -123,7 +123,9 @@ const isItem = (l: string) => ITEM.test(l);
 
 // A list of ADR names, each with its line in the file.
 function readNames(fm: string[], key: 'supersedes' | 'requires'): { name: string; line: number }[] {
-  const found = entry(fm, key, (l) => /^\s*-\s/.test(l));
+  // A comment between two items of `requires:` must not drop those below it without a word.
+  const item = key === 'requires' ? /^\s*(-\s|#)/ : /^\s*-\s/;
+  const found = entry(fm, key, (l) => item.test(l));
   if (found === null) return [];
   const inline = accept(scalar, found.inline) ?? '';
   // A lone name is easy to write, and would otherwise be dropped without a word.

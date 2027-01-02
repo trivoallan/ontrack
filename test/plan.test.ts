@@ -1127,6 +1127,17 @@ test('requires: a rejected ADR that a decision requires is reported, not importe
   assert.equal((await plan(at('proposed'))).stdout, 'platform: 2 unchanged\n');
   const superseding = { 'docs/adr/local/mine.md': '---\nstatus: accepted\nsupersedes: [platform/A]\n---\n' };
   assert.equal((await plan(at('accepted', superseding))).stdout, 'platform: 2 unchanged\n', 'a superseded ADR is no longer a decision');
+  // The superseding ADR names the copy where it is until `apply` moves it.
+  const moving = (dir: string, name: string) =>
+    plan(makeRepository({
+      tracks: { platform: { 'A.md': requiring(['B']), 'B.md': adr(1) } },
+      local: { [`docs/adr/${dir}A.md`]: adr(1, 'accepted'), [`docs/adr/${dir}B.md`]: adr(1, 'rejected'), 'docs/adr/local/mine.md': superseding['docs/adr/local/mine.md'].replace('platform/A', name) },
+    }));
+  for (const [dir, name] of [['old/', 'old/A'], ['', 'A']]) {
+    const { stdout } = await moving(dir, name);
+    assert.match(stdout, dir ? /^rename: /m : /^migration: /m);
+    assert.doesNotMatch(stdout, /^requires:/m, dir);
+  }
   const unreadable = { 'docs/adr/local/mine.md': '---\nstatus: accepted\ntraits: no\n---\n' };
   assert.doesNotMatch((await plan(repository('accepted', unreadable))).stdout, /^requires:/m);
 });

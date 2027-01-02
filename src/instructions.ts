@@ -210,11 +210,13 @@ export function rejectedRequired(root: string, plan: Plan): RejectedRequired[] {
   } catch {
     return [];
   }
-  return plan.flatMap(({ namespace, adrs }) => {
+  return plan.flatMap(({ namespace, adrs, rename, migration }) => {
+    // Where the copy is now: `apply` has not moved it yet.
+    const held = (file: string) => `${migration.includes(file) ? OWN : (rename ?? namespace)}/${stem(file)}`;
     const rejected = new Set(adrs.filter((a) => a.status === 'rejected').map((a) => stem(a.name)));
     return adrs
       .map((adr) => ({ adr, ref: `${namespace}/${stem(adr.name)}` }))
-      .filter(({ adr, ref }) => adr.status === 'accepted' && !superseded.has(ref))
+      .filter(({ adr }) => adr.status === 'accepted' && !superseded.has(held(adr.name)))
       .flatMap(({ adr, ref }) => (adr.requires ?? []).filter((name) => rejected.has(name)).map((name) => ({ ref: `${namespace}/${name}`, requiredBy: ref })));
   });
 }
