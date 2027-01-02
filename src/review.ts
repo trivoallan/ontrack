@@ -245,7 +245,7 @@ export function formatReview(adr: Adr, shared: SharedKey[] = []): string {
   const note = keys.length === 0 ? '' : `\nIt shares trait keys with ADRs of another track: ${keys.join('; ')}. Read them too: ${SHARED} Propose a ruling in which only one of them decides each key.\n`;
   return `Review one architecture decision record of this repository: ${named(adr)}.
 
-It is \`proposed\`: a convention this repository has not ruled on yet, shipped with the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.
+It is \`proposed\`: a convention this repository has not ruled on yet. Its Decision section gives the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.
 ${note}
 ${STEPS}
 ${TRACKING}`;
@@ -388,7 +388,7 @@ export function formatSequence(adrs: Adr[], shared: SharedKey[] = []): string {
 
 ${lines.join('\n')}
 ${note}
-Each is a convention this repository has not ruled on yet, shipped with the values its track recommends. Propose a ruling; the user decides. Where an ADR itself says how to rule, it prevails over this prompt.
+Each is a convention this repository has not ruled on yet. Its Decision section gives the values its track recommends. Propose a ruling; the user decides. Where an ADR itself says how to rule, it prevails over this prompt.
 
 None of them has to be ruled now: the repository works with them open, and \`npx ontrack check\` runs only the decided ADRs. The user rules as many as they choose.
 

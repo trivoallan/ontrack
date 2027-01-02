@@ -68,15 +68,55 @@ test('the next step says file: needs no commit nor publish, and when to publish'
   assert.match(r.stderr, /^then publish it before other repositories install it from npm: https:\/\/trivoallan\.github\.io\/ontrack\/write-your-own-track\/publish-it\/$/m);
 });
 
-test('the next step shows the frontmatter of a first convention, and what each key asks', async () => {
-  const r = await run(dir('platform-governance'), 'init', '--track');
-  assert.match(r.stderr, /^next: write a first convention in adr\/, for instance adr\/ADR-0001-<slug>\.md:\n {2}---\n {2}adr: ADR-0001\n/);
-  for (const line of ['  status: proposed', '  revision: 1', '  traits:']) assert.ok(r.stderr.includes(`\n${line}\n`), line);
-  assert.match(r.stderr, /^- status: always proposed/m);
-  assert.match(r.stderr, /^- revision: required/m);
-  assert.match(r.stderr, /^- traits: one top key per domain.*plan warns a repository when two tracks declare the same key$/m);
-  assert.match(r.stderr, /^- check: optional, a command that reads the ruling from ONTRACK_TRAITS/m);
-  assert.match(r.stderr, /^then try the track from a repository next to it:$/m);
+// "Format of a first convention" (trivoallan/ontrack#395, trivoallan/ontrack#401)
+
+/** The convention the next step shows, as an author saves it. */
+async function firstConvention(): Promise<string> {
+  const { stderr } = await run(dir('product'), 'init', '--track');
+  return stderr.match(/^```markdown\n([\s\S]*?)^```$/m)?.[1] ?? assert.fail(stderr);
+}
+
+test('the convention of the next step, saved as is, imports with no warning, and its check follows the ruling', async () => {
+  const repository = makeRepository({ tracks: { product: { 'ADR-0001-commits.md': await firstConvention() } } });
+  const plan = await run(repository, 'plan');
+  assert.match(plan.stdout, /product: 1 new/);
+  assert.doesNotMatch(plan.stdout + plan.stderr, /^\s*!|warning/m);
+  assert.equal((await run(repository, 'apply')).code, 0);
+
+  const copy = path.join(repository, 'docs/adr/product/ADR-0001-commits.md');
+  const accepted = readFileSync(copy, 'utf8').replace('status: proposed', 'status: accepted');
+  writeFileSync(copy, accepted);
+  const empty = await run(repository, 'check');
+  assert.match(empty.stdout, /1 failed, 0 passed, 0 unchecked/);
+  assert.match(empty.stdout, /commits\.tool is empty/);
+  assert.equal(empty.code, 2);
+
+  writeFileSync(copy, accepted.replace(/^ {4}tool:$/m, '    tool: commitlint'));
+  const ruled = await run(repository, 'check');
+  assert.match(ruled.stdout, /0 failed, 1 passed, 0 unchecked/);
+  assert.equal(ruled.code, 0);
+});
+
+test('the next step explains its convention: the trait, the recommended value and the check', async () => {
+  const r = await run(dir('product'), 'init', '--track');
+  assert.match(r.stderr, /^next: write a first convention in adr\/, such as this one, saved as adr\/ADR-0001-commits\.md:\n```markdown\n---\nadr: ADR-0001\n/);
+  for (const line of [
+    /^- status: always proposed/m,
+    /^- revision: required/m,
+    /^- traits: what each repository chooses.*here `tool`; name the top key after the subject, as `commits`$/m,
+    /^ {2}plan warns a repository when two tracks declare the same key$/m,
+    /^ {2}a convention with nothing to choose, such as "a README exists", needs no traits$/m,
+    /^- recommended value: write it under ## Decision, and leave the key empty in the frontmatter$/m,
+    /^- check: optional, a frontmatter key that holds a command on one line$/m,
+    /^ {2}it runs in a shell at the root of each repository that accepted the ADR$/m,
+    /ONTRACK_TRAITS, here \{"commits":\{"tool":"commitlint"\}\}/,
+    /^then try the track from a repository next to it:$/m,
+  ]) assert.match(r.stderr, line);
+});
+
+test('the guide shows the same first convention', async () => {
+  const guide = readFileSync(new URL('../docs/write-your-own-track.md', import.meta.url), 'utf8');
+  assert.ok(guide.includes(`\`\`\`markdown\n${await firstConvention()}\`\`\`\n`));
 });
 
 test('the next step quotes a directory name the shell would split', async () => {
