@@ -38,7 +38,8 @@ export function handler({ io, alias, adr: name, json }: { io: Io; alias: string;
   // The person named this one: what else requires it is not why it comes.
   const planned = [{ ...adr.planned, requiredBy: undefined }, ...required.map((r) => r.planned)];
   const actions = planned.map((p) => importAction(root, track, p));
-  runActions(root, actions);
+  // The named ADR last: if a copy fails, it is not held yet, and the same command can run again.
+  runActions(root, [...actions].reverse());
   const agents = updateAgents(agentsStatus(root));
 
   if (json) {
