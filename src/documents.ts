@@ -19,7 +19,9 @@ const revision = z.strictObject({ from: z.number().nullable(), to: z.number().nu
 const plannedAdr = z.strictObject({
   name: z.string().describe('The file name without `.md`.'),
   title: text,
-  category: z.enum(['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged']),
+  category: z
+    .enum(['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'available', 'unchanged'])
+    .describe('`available` is an ADR of a track imported on demand that the repository has not selected: it is not pending, and `apply` does not import it.'),
   status: text.describe("The status of the repository's copy; null when it has none or states none."),
   revision: revision.nullable().describe('Set for a `revised`, `carried` or `undetermined` ADR.'),
   check: z

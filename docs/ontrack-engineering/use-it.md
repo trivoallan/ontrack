@@ -75,7 +75,9 @@ To be told when the track moves, rather than remember to update it, see
 
 The alias names the folder and every reference to the track's ADRs. To
 install the track under another one, `eng` for example, reinstall it and let
-ontrack move the folder:
+ontrack move the folder. When you
+[import the track on demand](../file-formats/on-demand-import.md), also rename
+its entry in `package.json` before you run `plan`:
 
 ```bash
 npm uninstall ontrack-engineering

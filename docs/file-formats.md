@@ -17,6 +17,7 @@ writes, and what it leaves to you.
 
 - [The ontrack key of a track](file-formats/the-ontrack-key-of-a-track.md): what makes an npm package a track.
 - [Visibility](file-formats/visibility.md): how a private track and a public repository are told apart.
+- [On-demand import](file-formats/on-demand-import.md): how a repository imports only some ADRs of a track.
 - [The frontmatter of an ADR](file-formats/the-frontmatter-of-an-adr.md): the keys ontrack reads.
 - [Status and revision](file-formats/status-and-revision.md): what the status decides, and how a revision is compared.
 - [How the frontmatter is read](file-formats/how-the-frontmatter-is-read.md): the parsing rules, and the keys that belong to the track.

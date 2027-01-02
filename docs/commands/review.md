@@ -42,7 +42,7 @@ it is no longer in force. The prompt names the decision instead: you keep it,
 or change it.
 
 **Exit code.** `2` when it prints a prompt, because a ruling is pending. `0`
-when no ADR is new, `proposed` or revised: it then says so on standard error,
+when no ADR is new, `proposed` or revised, `available` ones aside: it then says so on standard error,
 followed by the `carried` ADRs if any, and prints nothing. `1` for an unknown or ambiguous name, a `rejected` ADR, or one
 already superseded.
 

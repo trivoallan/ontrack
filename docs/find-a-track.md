@@ -32,8 +32,8 @@ to install it and follow its releases.
 
 ## Read it before you install it
 
-A repository installs a whole track. Each of its conventions then waits for
-a ruling. Before you install, read in the README and in the ADRs of the
+By default a repository imports a whole track. Each of its conventions then
+waits for a ruling. Before you install, read in the README and in the ADRs of the
 track:
 
 - how many conventions it ships, and on which subjects;
@@ -58,7 +58,7 @@ npx -p @trivoallan/ontrack ontrack plan
 
 ## Keep what applies, reject the rest
 
-You cannot install part of a track. You rule on each convention instead:
+You rule on each convention the repository imports:
 
 - Every convention arrives as `proposed`, and is listed in `AGENTS.md` under
   "Not yet decided" until you rule.
@@ -67,6 +67,9 @@ You cannot install part of a track. You rule on each convention instead:
 - When the author revises a convention you rejected, it comes back for a ruling.
   One you accepted comes back only when its trait keys change, or when it has
   none.
+
+To import only some of them,
+[import the track on demand](file-formats/on-demand-import.md).
 
 [How ontrack works](how-it-works/the-life-of-one-convention.md) follows a
 convention from its arrival to its revision. A repository may install

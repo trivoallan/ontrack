@@ -239,3 +239,10 @@ In `plan --json` and `apply --json`, an ADR SHALL hold `invalidYaml`: for an `ac
 #### Scenario: A superseded ADR is revised
 - **WHEN** `trivoallan/ADR-0012-delivery` is revised, and `local/ADR-0001-deliver-by-hand` supersedes it
 - **THEN** the document has `"reread": [{ "ref": "local/ADR-0001-deliver-by-hand", "supersedes": "trivoallan/ADR-0012-delivery" }]`, and `pending` is `true`
+
+### Requirement: The available entries
+In the documents of `plan` and `apply`, an `available` ADR SHALL have `"category": "available"` and `"status": null`, whether or not `--all` is given. It SHALL NOT make `pending` true.
+
+#### Scenario: An available ADR
+- **WHEN** on-demand track `platform` ships `A.md` as `proposed`, the repository has no copy, and nothing else is pending
+- **THEN** the entry of `A` in `plan --json` has `"category": "available"` and `"status": null`, and the document has `"pending": false`

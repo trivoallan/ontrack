@@ -927,3 +927,15 @@ test('invalid YAML: the revision prompts say which copy kept the ruling from car
   assert.ok(prompt.includes(`these copies are not valid YAML:\n\n- \`${TESTS}\`: ${error} (line `), prompt);
   assert.ok(!formatRevisions(revisedAdrs(stale())).includes('not valid YAML'));
 });
+
+test('on-demand: available ADRs are not to import, and alone leave nothing to review', async () => {
+  const shipped = { 'ADR-0001-a.md': adr('A', 'status: proposed', 'revision: 1'), 'ADR-0002-b.md': adr('B', 'status: proposed', 'revision: 1') };
+  const ontrack = { import: { platform: {} } };
+  const empty = await review(makeRepository({ ontrack, tracks: { platform: shipped } }));
+  assert.equal(empty.code, 0);
+  assert.equal(empty.stdout, '');
+  const held = await review(makeRepository({ ontrack, tracks: { platform: shipped }, local: { 'docs/adr/platform/ADR-0001-a.md': shipped['ADR-0001-a.md'] } }));
+  assert.equal(held.code, 2);
+  assert.match(held.stdout, /ADR-0001-a/);
+  assert.doesNotMatch(held.stdout, /ADR-0002-b|Import the/);
+});

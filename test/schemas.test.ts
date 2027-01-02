@@ -5,6 +5,7 @@ import {
   adrFrontmatter,
   ontrackJsonSchema,
   ontrackKey,
+  repositoryJsonSchema,
   repositoryManifest,
   trackManifest,
 } from '../src/schemas.ts';
@@ -111,4 +112,19 @@ test('adrFrontmatter: an instruction loses its quotes and keeps its #', () => {
   const { element } = adrFrontmatter.shape.instructions;
   assert.equal(element.parse(' "See #12 first." '), 'See #12 first.');
   assert.equal(element.safeParse(' ').success, false);
+});
+
+test('repositoryJsonSchema: the published file is the one derived from the model', () => {
+  const published = JSON.parse(readFileSync(new URL('../schema/repository.schema.json', import.meta.url), 'utf8'));
+  assert.deepEqual(published, repositoryJsonSchema(), 'schema/repository.schema.json is out of date: run `npm run schema`');
+});
+
+test('repositoryJsonSchema: describes visibility and the on-demand entries, and requires neither', () => {
+  const key = (repositoryJsonSchema() as any).properties.ontrack;
+  assert.equal(key.required, undefined);
+  assert.notEqual(key.additionalProperties, false);
+  assert.deepEqual(key.properties.visibility.enum, ['public', 'private']);
+  assert.equal(key.properties.import.type, 'object');
+  assert.equal(key.properties.import.additionalProperties.type, 'object');
+  assert.equal(key.properties.import.additionalProperties.additionalProperties, false);
 });

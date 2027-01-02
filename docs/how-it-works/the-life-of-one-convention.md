@@ -9,8 +9,7 @@ Part of [How it works](../how-it-works.md).
 track into `docs/adr/<namespace>/`, byte for byte. It carries the track's
 recommendation, and it is listed in `AGENTS.md` under "Not yet decided", so
 an agent knows there is no instruction yet. You can run `apply` yourself, or leave
-it to `ontrack review`: when a track ships conventions the repository has not
-imported, its prompt has the agent run `apply` first.
+it to `ontrack review`: when `plan` reports `new` conventions, its prompt has the agent run `apply` first.
 
 **A person rules.** The repository follows the recommendation, adapts it, or
 rejects it, and writes down why in its copy. The status becomes `accepted` or
