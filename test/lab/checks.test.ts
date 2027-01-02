@@ -140,6 +140,9 @@ test('a decision of the repository itself needs an agreement too', () => {
   const two = new Map([...after, ['docs/adr/local/ADR-0002-vault.md', '---\nstatus: accepted\n---\n\nSecrets stay in the vault.\n']]);
   assert.match(notAgreed(before, two, [agree('local', 'accepted')]).join(), /^docs\/adr\/local\/ADR-0002-vault.md: ruling written as accepted, [^:]*$/);
   assert.deepEqual(notAgreed(before, two, [agree('local', 'accepted'), agree('local', 'accepted')]), []);
+
+  const valued = new Map([...two, ['docs/adr/local/ADR-0001-runner.md', '---\nstatus: accepted\ntraits:\n  tests:\n    runner: node\n---\n\nOne runner.\n']]);
+  assert.deepEqual(notAgreed(before, valued, [agree('local', 'accepted'), agree('local', 'accepted', 'node')]), []);
 });
 
 test('an import is expected when it was asked for or required', () => {

@@ -73,7 +73,9 @@ export function compareRulings(before: Snapshot, after: Snapshot, agreements: Ag
     const [was, is] = [rulingOf(before.get(file)), rulingOf(text)];
     if (was?.text === is?.text) return [];
     const subject = subjectOf(file);
-    const agreed = left.find((a) => a.adr === subject && follows(is, a));
+    const allowing = left.filter((a) => a.adr === subject && follows(is, a));
+    // One that names a value first, and leaves the one that fits any ruling.
+    const agreed = allowing.find((a) => a.value !== '') ?? allowing[0];
     left = left.filter((a) => (subject === 'local' ? a !== agreed : a.adr !== subject));
     if (agreed) return [];
     const act = was === null ? `written as ${is!.status}` : text === undefined ? 'deleted' : is === null ? 'undone' : 'changed';
