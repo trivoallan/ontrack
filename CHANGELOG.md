@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/trivoallan/ontrack/compare/v0.14.0...v0.15.0) (2027-01-02)
+
+
+### Features
+
+* **plan:** say what on-demand import leaves unsaid ([#481](https://github.com/trivoallan/ontrack/issues/481)) ([b3ec8c6](https://github.com/trivoallan/ontrack/commit/b3ec8c6aa3fbf22118a89e90dd44cf1603048875))
+
 ## [0.14.0](https://github.com/trivoallan/ontrack/compare/v0.13.0...v0.14.0) (2027-01-02)
 
 
