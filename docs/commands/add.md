@@ -28,8 +28,8 @@ AGENTS.md: instructions block updated
 ```
 
 The next step follows on standard error: rule the ADR with
-[`review`](review.md). An ADR the track ships as `accepted` has no ruling to
-take, and no next step.
+[`review`](review.md). Only a `proposed` ADR has a ruling to take: one the
+track ships as `accepted` gets no next step.
 
 ## What it does in each case
 
@@ -37,6 +37,7 @@ take, and no next step.
 | --- | --- |
 | `available`, in a track [imported on demand](../file-formats/on-demand-import.md) | Imports it |
 | `new`, in a track that imports everything | Imports it, ahead of the others |
+| No longer shipped by the track, even when the repository holds a copy | Stops: no ADR of the track has that name |
 | Already in the repository, whatever its status | Changes no file, and gives its status |
 | Of a track whose folder waits for a `rename:` in `plan` | Stops: run `apply` first, which moves your rulings to the new folder |
 

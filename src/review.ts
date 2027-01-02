@@ -11,7 +11,7 @@ import type { Adr, SharedKey } from './instructions.ts';
 import { buildPlan, row } from './plan.ts';
 import type { InvalidYaml, Plan } from './plan.ts';
 import { OntrackError } from './errors.ts';
-import { closest, matching } from './names.ts';
+import { matching, suggestion } from './names.ts';
 import { CHECK_SCOPE, NUMBERING, TRAIT_KEYS, writeAdr } from './new-adr.ts';
 import { revisionNotes } from './revision.ts';
 
@@ -202,11 +202,7 @@ export function pendingAdrs(root: string): Adr[] {
 function findAdr(root: string, adrs: Adr[], name: string): Adr {
   const matches = matching(adrs, name);
   if (matches.length === 0) {
-    const near = closest(adrs, name);
-    const next = near.length > 0
-      ? `did you mean ${near.map((a) => a.ref).join(', ')}?`
-      : qualify(root, 'run `npx ontrack plan --all` to list them');
-    throw new OntrackError('E301', `no ADR named "${name}" under docs/adr/; ${next}`);
+    throw new OntrackError('E301', `no ADR named "${name}" under docs/adr/; ${suggestion(root, adrs, name)}`);
   }
   if (matches.length > 1) {
     throw new OntrackError('E302', `"${name}" names several ADRs: ${matches.map((a) => a.ref).join(', ')}; name one by its reference`);

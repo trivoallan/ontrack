@@ -37,7 +37,7 @@ const plannedAdr = z.strictObject({
     .describe('For an accepted `revised` ADR, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise.'),
 });
 
-/** An ADR under docs/adr/, as `check`, `instructions` and `review` describe it. */
+/** An ADR under docs/adr/, as `add`, `check`, `instructions` and `review` describe it. */
 const adr = z.strictObject({
   ref: z.string().describe('`<namespace>/<file name without .md>`.'),
   title: text,

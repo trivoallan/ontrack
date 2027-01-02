@@ -138,13 +138,13 @@ test('a held ADR is left as it is, whatever its status, and no file changes', as
 });
 
 test('a held copy still in the flat layout is not moved', async () => {
-  const root = onDemand({ 'docs/adr/ADR-0006-commits.md': adr(1, 'rejected') });
+  const root = onDemand({ 'docs/adr/ADR-0006-commits.md': adr(1, 'rejected', 'Our commits') });
   const before = snapshot(root);
   const r = await run(root, '--json', 'add', 'platform', 'ADR-0006');
   assert.equal(r.code, 0);
   assert.deepEqual(documents.add.model.parse(JSON.parse(r.stdout)), {
     $schema: schemaOf('add'),
-    adr: { ref: 'platform/ADR-0006-commits', title: 'Commits', status: 'rejected', path: 'docs/adr/ADR-0006-commits.md' },
+    adr: { ref: 'platform/ADR-0006-commits', title: 'Our commits', status: 'rejected', path: 'docs/adr/ADR-0006-commits.md' },
     result: 'held',
     agents: [],
     pending: false,

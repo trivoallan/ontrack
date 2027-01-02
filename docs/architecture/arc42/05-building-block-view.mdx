@@ -29,8 +29,8 @@ standard error), so that tests call `main` without a process.
 `instructions`, `review`, `suggest`, `decide` and `check`. Each exports its name, its
 description, its options and a handler. A handler calls domain modules,
 writes their formatted result to `Io` and returns the exit code. Only
-`commands/apply.ts` holds logic of its own: it orders the steps of an apply
-run (see [Runtime View](06-runtime-view.md)).
+`commands/apply.ts` and `commands/add.ts` hold logic of their own: each orders
+the steps of its run (see [Runtime View](06-runtime-view.md)).
 
 ## Domain modules
 
@@ -48,7 +48,7 @@ and no domain module imports a command. The `commands` import `cli` for the
 | `cli` | the `commands`, `yargs`, and `package.json` for the version |
 | `commands/plan` | `plan`, `agents`, `instructions`, `review` |
 | `commands/apply` | `plan`, `apply`, `links`, `agents` |
-| `commands/add` | `add`, `plan`, `apply`, `agents`, `instructions` |
+| `commands/add` | `add`, `plan`, `apply`, `agents`, `instructions`, `tracks` |
 | `commands/instructions` | `instructions` |
 | `commands/review` | `review` |
 | `commands/suggest` | `suggest` |
@@ -65,7 +65,7 @@ and no domain module imports a command. The `commands` import `cli` for the
 | `instructions` | `plan` (its listing of Markdown files), `adr-document` |
 | `tracks` | `schemas`, which imports `zod` |
 | `adr-document` | `schemas`, `yaml` |
-| `names` | the `Adr` type of `instructions` |
+| `names` | `instructions` |
 | `links`, `revision`, `schemas` | no other module of `src/` |
 
 Two groups follow from the table. The modules that deal with *tracks*

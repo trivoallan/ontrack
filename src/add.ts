@@ -2,11 +2,11 @@
 // is made by `apply`'s own import, so that the two write the same bytes.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { readAdr } from './adr-document.ts';
+import { readAdr, readTitle } from './adr-document.ts';
 import { OntrackError } from './errors.ts';
 import { qualify } from './instructions.ts';
 import type { Adr } from './instructions.ts';
-import { closest, matching } from './names.ts';
+import { matching, suggestion } from './names.ts';
 import type { Named } from './names.ts';
 import { OWN, stem } from './plan.ts';
 import type { Plan, PlannedAdr, TrackPlan } from './plan.ts';
@@ -33,19 +33,21 @@ export function selectTrack(root: string, plan: Plan, alias: string): TrackPlan 
 }
 
 // The ADRs the track ships: a `removed` one is only in the repository.
-function shippedAdrs(track: TrackPlan): Shipped[] {
+function shippedAdrs(root: string, track: TrackPlan): Shipped[] {
   const { namespace: ns } = track;
   return track.adrs.filter((a) => a.category !== 'removed').map((planned) => {
-    const { name, title, category } = planned;
+    const { name, category } = planned;
     const doc = readAdr(readFileSync(path.join(track.adrDir, name), 'utf8'));
     const held = category !== 'new' && category !== 'available';
+    const file = track.migration.includes(name) ? `docs/adr/${name}` : `docs/adr/${ns}/${name}`;
     return {
       ref: `${ns}/${stem(name)}`,
       ns,
       id: doc?.id ?? stem(name),
-      title,
+      // A copy may hold its own title, as it holds its own status.
+      title: held ? readTitle(readFileSync(path.join(root, file), 'utf8'), stem(name)) : planned.title,
       status: (held ? planned.status : doc?.status) ?? null,
-      path: track.migration.includes(name) ? `docs/adr/${name}` : `docs/adr/${ns}/${name}`,
+      path: file,
       planned,
       held,
     };
@@ -59,12 +61,10 @@ export function selectShipped(root: string, track: TrackPlan, name: string): Shi
   if (name.includes('/') && !name.startsWith(`${alias}/`)) {
     throw new OntrackError('E503', `"${name}" is not a reference to an ADR of track "${alias}", which starts with ${alias}/`);
   }
-  const adrs = shippedAdrs(track);
+  const adrs = shippedAdrs(root, track);
   const matches = matching(adrs, name);
   if (matches.length === 0) {
-    const near = closest(adrs, name);
-    const next = near.length > 0 ? `did you mean ${near.map((a) => a.ref).join(', ')}?` : qualify(root, 'run `npx ontrack plan --all` to list them');
-    throw new OntrackError('E504', `track "${alias}" ships no ADR named "${name}"; ${next}`);
+    throw new OntrackError('E504', `track "${alias}" ships no ADR named "${name}"; ${suggestion(root, adrs, name)}`);
   }
   if (matches.length > 1) {
     throw new OntrackError('E505', `"${name}" names several ADRs of track "${alias}": ${matches.map((a) => a.ref).join(', ')}; name one by its reference`);
