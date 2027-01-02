@@ -46,6 +46,8 @@ To report a defect, open an issue that quotes only the passage it needs. The con
 
 It writes only in the throwaway repository, and runs only ontrack and a few local `git` commands. Claude Code denies the rest, the short form `npx ontrack` included: the agent has to use the form ontrack prints. That ontrack is the one of your checkout, and it runs no `check:` command there.
 
+The lab needs Claude Code 2.1.314 or later, the first version that can block writes outside the repository.
+
 Your own `CLAUDE.md` and settings are not read.
 
 ## Change a scene

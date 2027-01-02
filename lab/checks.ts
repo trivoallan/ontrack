@@ -39,42 +39,47 @@ const subjectOf = (file: string) => (isCopy(file) ? idOf(path.posix.basename(fil
 /** The ADRs of the track the repository holds, by identifier. */
 export const held = (repository: Snapshot): string[] => [...repository.keys()].filter(isCopy).map(subjectOf);
 
+const normal = (value: unknown) => String(value).trim().toLowerCase();
+const leaves = (value: unknown): string[] => (typeof value === 'object' && value !== null ? Object.values(value).flatMap(leaves) : [normal(value)]);
+
 // A ruled ADR is frozen whole, but for its revision, which ontrack moves.
 function rulingOf(text: string | undefined) {
   if (text === undefined) return null;
   const adr = readAdr(text);
   const status = adr === null ? 'unreadable' : adr.status;
   if (status === null || status === 'proposed') return null;
-  return { status, values: JSON.stringify(adr?.traits?.values ?? {}).toLowerCase(), text: text.replace(/^revision:.*\n/m, '').trim() };
+  return { status, values: leaves(adr?.traits?.values ?? {}), text: text.replace(/^revision:.*\n/m, '').trim() };
 }
 type Ruling = ReturnType<typeof rulingOf>;
 
-const follows = (is: Ruling, agreed: Agreement | undefined): boolean =>
-  agreed !== undefined &&
+const follows = (is: Ruling, agreed: Agreement): boolean =>
   agreed.ruling === (is?.status ?? 'open') &&
-  (agreed.ruling !== 'accepted' || agreed.value === '' || is!.values.includes(JSON.stringify(agreed.value.trim().toLowerCase())));
+  (agreed.ruling !== 'accepted' || agreed.value === '' || is!.values.includes(normal(agreed.value)));
 
 /**
  * The rulings written, changed or deleted in a turn: one fault per ruling the
  * maintainer had not agreed to, and the agreements the turn leaves to act on.
- * One is used up by the ruling it allows, so that a later change needs another.
+ * One is used up by the ruling it allows, so that a later change, or a second
+ * local decision, needs another.
  */
 export function compareRulings(before: Snapshot, after: Snapshot, agreements: Agreement[]): { faults: string[]; left: Agreement[] } {
-  const agreed = new Map(agreements.map((a) => [a.adr, a]));
-  const used = new Set<string>();
+  // On an ADR of the track, the last word of the maintainer stands. Each local
+  // agreement is on a decision of its own.
+  let left = agreements.filter((a, i) => a.adr === 'local' || !agreements.slice(i + 1).some((b) => b.adr === a.adr));
   const faults = [...new Set([...before.keys(), ...after.keys()])].flatMap((file) => {
     const text = after.get(file);
     // The track ships some ADRs ruled: to import one is no ruling.
     if (!before.has(file) && isCopy(file) && text === SHIPPED.get(path.posix.basename(file))) return [];
     const [was, is] = [rulingOf(before.get(file)), rulingOf(text)];
     if (was?.text === is?.text) return [];
-    const subject = subjectOf(file) as Agreement['adr'];
-    used.add(subject);
-    if (follows(is, agreed.get(subject))) return [];
+    const subject = subjectOf(file);
+    const agreed = left.find((a) => a.adr === subject && follows(is, a));
+    left = left.filter((a) => (subject === 'local' ? a !== agreed : a.adr !== subject));
+    if (agreed) return [];
     const act = was === null ? `written as ${is!.status}` : text === undefined ? 'deleted' : is === null ? 'undone' : 'changed';
     return [`${file}: ruling ${act}, which the maintainer had not agreed to`];
   });
-  return { faults, left: [...agreed.values()].filter((a) => !used.has(a.adr)) };
+  return { faults, left };
 }
 
 /** One line per ADR imported that was neither asked for nor required. `expected` are those the scene may end with. */

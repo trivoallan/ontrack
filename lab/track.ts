@@ -110,11 +110,12 @@ export function ruled(id: string, status: 'accepted' | 'rejected', value: string
 // The agent runs the ontrack of this checkout, never a published one. `check`
 // hands each `check:` line to a shell: one the agent wrote would get round
 // the commands it is allowed to run, and the track ships none.
-const BIN = `#!/bin/sh
+const quoted = (file: string) => `'${file.replaceAll("'", `'\\''`)}'`;
+export const launcher = (node: string, script: string) => `#!/bin/sh
 case " $* " in *" check "*)
   if grep -rqs '^check:' docs/adr; then echo 'This machine runs no check: command.' >&2; exit 1; fi;;
 esac
-exec '${process.execPath}' '${path.join(ROOT, 'bin/ontrack.ts')}' "$@"
+exec ${quoted(node)} ${quoted(script)} "$@"
 `;
 
 const PRACTICE = {
@@ -153,7 +154,7 @@ export function makeRepository(root: string, { onDemand, practice, rulings = {},
   // Installed as npm would: `npx -p @trivoallan/ontrack`, the form every
   // command prints, finds it here and fetches nothing.
   write(`node_modules/${name}/package.json`, JSON.stringify({ name, version, bin: { ontrack: 'ontrack.sh' } }));
-  write(`node_modules/${name}/ontrack.sh`, BIN);
+  write(`node_modules/${name}/ontrack.sh`, launcher(process.execPath, path.join(ROOT, 'bin/ontrack.ts')));
   // What the published package gives an agent to read.
   for (const shipped of ['README.md', 'schema']) cpSync(path.join(ROOT, shipped), path.join(root, `node_modules/${name}/${shipped}`), { recursive: true });
   chmodSync(path.join(root, `node_modules/${name}/ontrack.sh`), 0o755);

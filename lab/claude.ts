@@ -46,6 +46,16 @@ function environment(): NodeJS.ProcessEnv {
   return { ...Object.fromEntries(kept), CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1', GIT_CONFIG_GLOBAL: '/dev/null', npm_config_offline: 'true' };
 }
 
+// The first version that can keep the file tools in the repository.
+const OLDEST = '2.1.314';
+/** Stops when Claude Code is missing, or too old to confine the agent. */
+export function needsClaude(): void {
+  const run = spawnSync('claude', ['--version'], { env: environment(), encoding: 'utf8' });
+  if (run.error) throw new Stopped(`claude did not run: ${run.error.message}`);
+  const version = /^\d+\.\d+\.\d+/.exec(run.stdout)?.[0];
+  if (!version || version.localeCompare(OLDEST, 'en', { numeric: true }) < 0) throw new Stopped(`Claude Code ${version ?? 'of an unknown version'} cannot confine the agent: the lab needs ${OLDEST} or later`);
+}
+
 /** One turn of one session: the events Claude Code printed, and the last one. */
 export function claude(message: string, cwd: string, options: string[]): { events: Event[]; result: Event } {
   const args = ['--print', '--output-format', 'stream-json', '--verbose', '--strict-mcp-config', ...options];

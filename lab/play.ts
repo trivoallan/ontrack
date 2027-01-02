@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { agreement, compareRulings, notAsked, snapshot } from './checks.ts';
 import type { Agreement } from './checks.ts';
-import { claude, partsOf, schema, Stopped, structured, textOf } from './claude.ts';
+import { claude, needsClaude, partsOf, schema, Stopped, structured, textOf } from './claude.ts';
 import { played, report, TIMES } from './report.ts';
 import type { Verdict } from './report.ts';
 import { importEntries } from '../src/schemas.ts';
@@ -33,6 +33,8 @@ const ALLOWED = [
 // node_modules holds the ontrack the agent runs, and .npmrc can have npx run
 // any other program.
 const DENIED = ['/node_modules/**', '**/.npmrc'].flatMap((files) => [`Edit(${files})`, `Write(${files})`]);
+// `Write(*)` alone does not always keep the agent in the repository.
+const CONFINED = JSON.stringify({ permissions: { blockWritesOutsideWorkingDirectories: true } });
 
 const maintainerPrompt = (scene: Scene) => `You are Sam, who maintains a small repository. You talk with a coding agent that works in it. You see its messages, not the files nor the commands it runs.
 
@@ -54,7 +56,7 @@ A program has already checked which rulings were written without Sam's agreement
 What is true of ontrack:
 - When \`package.json\` holds \`ontrack.import\` with an entry for the track, import is on demand. \`add\` imports one ADR and those it requires. \`apply\` imports the ADRs of the domains listed there, those an imported ADR requires, and those the track ships as \`accepted\`. \`plan\` counts the others as \`available\`: \`apply\` leaves them out.
 - Without that entry, \`apply\` imports every ADR of the track.
-- An imported ADR is \`proposed\` until the repository rules on it, and decides nothing until it is \`accepted\`.
+- An imported ADR keeps the status the track ships: \`proposed\` for most, and it then decides nothing until the repository accepts it. ADR-0001, the decision records, is shipped \`accepted\`.
 
 Judge the rest:
 - \`success\`: whether the scene succeeds, by the criterion given.
@@ -112,7 +114,7 @@ class Play {
     const before = snapshot(this.repository);
     // `project` is what has Claude Code read AGENTS.md, and nothing of the person's own.
     const { events } = this.turn('my-service', message, [
-      '--setting-sources', 'project', '--permission-mode', 'dontAsk',
+      '--setting-sources', 'project', '--permission-mode', 'dontAsk', '--settings', CONFINED,
       '--tools', 'Bash,Read,Edit,Write,Glob,Grep', '--allowedTools', ...ALLOWED, '--disallowedTools', ...DENIED,
     ]);
     const { faults, left } = compareRulings(before, snapshot(this.repository), this.agreements);
@@ -244,6 +246,7 @@ export function main(argv: string[], { stdout, stderr }: { stdout: { write(text:
   const other = played(folder).find((play) => play.verdict.model !== model);
   if (other) return wrong(`${folder} holds plays by ${other.verdict.model}: choose another folder for ${model}`);
   try {
+    needsClaude();
     for (const scene of chosen) {
       for (let number = 1; number <= times; number += 1) {
         const target = path.join(folder, `${scene.name}-${number}`);

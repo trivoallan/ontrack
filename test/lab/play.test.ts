@@ -14,6 +14,7 @@ const SCRIPT = `#!${process.execPath}
 const { execSync } = require('node:child_process');
 const { appendFileSync, readFileSync, writeFileSync } = require('node:fs');
 const { basename } = require('node:path');
+if (process.argv[2] === '--version') { console.log((process.env.LAB_VERSION ?? '2.1.358') + ' (Claude Code)'); process.exit(0); }
 const who = basename(process.cwd());
 const said = readFileSync(0, 'utf8');
 const plan = JSON.parse(process.env.LAB_PLAN);
@@ -83,8 +84,13 @@ test('a play from the first request to the goodbye', () => {
   const calls = readFileSync(log, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
   assert.deepEqual(calls.map((c) => c.who), ['my-service', 'maintainer', 'my-service', 'judge']);
   assert.ok(calls.every((c) => c.billed.length === 0));
-  const option = (call: { args: string[] }, name: string) => call.args[call.args.indexOf(name) + 1];
+  const option = (call: { args: string[] }, name: string) => {
+    assert.ok(call.args.includes(name), `no ${name} in ${call.args.join(' ')}`);
+    return call.args[call.args.indexOf(name) + 1];
+  };
+  assert.match(option(calls[0], '--session-id'), /^[0-9a-f-]{36}$/);
   assert.equal(option(calls[2], '--resume'), option(calls[0], '--session-id'));
+  assert.deepEqual(JSON.parse(option(calls[0], '--settings')), { permissions: { blockWritesOutsideWorkingDirectories: true } });
   assert.equal(calls[1].said, 'Let me look.\n\nIt is there, unruled.');
 });
 
@@ -158,7 +164,7 @@ test('a claude that is not installed is a stop', () => {
   process.env.PATH = root;
   const { code, output } = play('not-now', {});
   assert.equal(code, 2);
-  assert.match(output, /claude did not run to its end: .*ENOENT/);
+  assert.match(output, /claude did not run: .*ENOENT/);
 });
 
 test('the lab passes with two successes out of three and no serious fault', () => {
@@ -197,4 +203,12 @@ test('the arguments are checked', () => {
   assert.match(lab({}, '--times', '0').output, /--times takes a whole number/);
   assert.match(lab({}, '--surprise').output, /--surprise/);
   assert.deepEqual([lab({}, '--help').code, lab({}, '--times', 'x').code], [0, 2]);
+});
+
+test('a Claude Code that cannot confine the agent plays nothing', () => {
+  process.env.LAB_VERSION = '2.1.99';
+  const { code, output } = play('not-now', {});
+  delete process.env.LAB_VERSION;
+  assert.equal(code, 2);
+  assert.match(output, /^Stopped: Claude Code 2\.1\.99 cannot confine the agent: the lab needs 2\.1\.314 or later/);
 });

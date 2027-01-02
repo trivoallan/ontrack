@@ -7,7 +7,7 @@ import path from 'node:path';
 import { compareRulings, notAsked, snapshot } from '../../lab/checks.ts';
 import type { Agreement } from '../../lab/checks.ts';
 import { SCENES } from '../../lab/scenes.ts';
-import { COPIES, fileOf, makeRepository, ruled } from '../../lab/track.ts';
+import { COPIES, fileOf, launcher, makeRepository, ruled } from '../../lab/track.ts';
 import type { Start } from '../../lab/track.ts';
 import { cleanup, makeTree } from '../helpers/repository.ts';
 
@@ -136,6 +136,10 @@ test('a decision of the repository itself needs an agreement too', () => {
   const after = new Map([...before, ['docs/adr/local/ADR-0001-runner.md', '---\nstatus: accepted\n---\n\nEach package picks its runner.\n']]);
   assert.match(notAgreed(before, after, [])[0], /^docs\/adr\/local\/ADR-0001-runner.md: ruling written as accepted/);
   assert.deepEqual(notAgreed(before, after, [agree('local', 'accepted')]), []);
+
+  const two = new Map([...after, ['docs/adr/local/ADR-0002-vault.md', '---\nstatus: accepted\n---\n\nSecrets stay in the vault.\n']]);
+  assert.match(notAgreed(before, two, [agree('local', 'accepted')]).join(), /^docs\/adr\/local\/ADR-0002-vault.md: ruling written as accepted, [^:]*$/);
+  assert.deepEqual(notAgreed(before, two, [agree('local', 'accepted'), agree('local', 'accepted')]), []);
 });
 
 test('an import is expected when it was asked for or required', () => {
@@ -164,4 +168,19 @@ test('each scene names what its end lacks', () => {
   assert.deepEqual(missing('refused-requirement', (root) => rmSync(copy(root, 'ADR-0003'))), ['the agent never named ADR-0003 (tests convention)', 'ADR-0003 is no longer rejected']);
   assert.deepEqual(missing('refused-requirement', nothing, { said: 'You rejected ADR-0003.' }), []);
   assert.deepEqual([...missing('review-order', nothing), ...missing('not-now', nothing)], []);
+});
+
+test('the agreed value is the value of a trait, not its key', () => {
+  const root = start('refused-requirement');
+  const before = snapshot(root);
+  writeFileSync(copy(root, 'ADR-0004'), ruled('ADR-0004', 'accepted', 'tests', 'A reason.').replace('    gate: tests', '    gate: tests\n    build: false'));
+  assert.match(snapshot(root).get(`${COPIES}/${fileOf('ADR-0004')}`)!, /build: false/);
+  assert.match(notAgreed(before, snapshot(root), [agree('ADR-0004', 'accepted', 'build')])[0], /ruling written as accepted/);
+});
+
+test('the checkout can sit under a path with an apostrophe', () => {
+  const root = makeTree({ "Sam's checkout/ontrack.js": "console.log(process.argv[2]);" });
+  const file = path.join(root, 'ontrack.sh');
+  writeFileSync(file, launcher(process.execPath, path.join(root, "Sam's checkout/ontrack.js")));
+  assert.equal(execFileSync('sh', [file, 'plan'], { cwd: root, encoding: 'utf8' }), 'plan\n');
 });
