@@ -5,7 +5,7 @@ import path from 'node:path';
 import { main } from '../src/cli.ts';
 import { documents } from '../src/documents.ts';
 import { planInit } from '../src/init.ts';
-import { cleanup, makeProject, makeTree } from './helpers/project.ts';
+import { cleanup, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -182,12 +182,12 @@ test('the skeleton is a track a repository can plan', async () => {
   const at = dir('product');
   await run(at, 'init', '--track');
   writeFileSync(path.join(at, 'adr', 'ADR-0001-personas.md'), '---\nadr: ADR-0001\ntitle: Personas\nstatus: proposed\nrevision: 1\n---\n\n# Personas\n');
-  const project = makeProject();
-  writeFileSync(path.join(project, 'package.json'), JSON.stringify({ name: 'service', devDependencies: { product: 'file:x' } }));
-  mkdirSync(path.join(project, 'node_modules', 'product', 'adr'), { recursive: true });
-  writeFileSync(path.join(project, 'node_modules', 'product', 'package.json'), readFileSync(path.join(at, 'package.json')));
-  writeFileSync(path.join(project, 'node_modules', 'product', 'adr', 'ADR-0001-personas.md'), readFileSync(path.join(at, 'adr', 'ADR-0001-personas.md')));
-  const r = await run(project, 'plan');
+  const repository = makeRepository();
+  writeFileSync(path.join(repository, 'package.json'), JSON.stringify({ name: 'service', devDependencies: { product: 'file:x' } }));
+  mkdirSync(path.join(repository, 'node_modules', 'product', 'adr'), { recursive: true });
+  writeFileSync(path.join(repository, 'node_modules', 'product', 'package.json'), readFileSync(path.join(at, 'package.json')));
+  writeFileSync(path.join(repository, 'node_modules', 'product', 'adr', 'ADR-0001-personas.md'), readFileSync(path.join(at, 'adr', 'ADR-0001-personas.md')));
+  const r = await run(repository, 'plan');
   assert.match(r.stdout, /product: 1 new/);
 });
 

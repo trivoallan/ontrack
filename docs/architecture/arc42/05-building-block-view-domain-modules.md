@@ -36,7 +36,7 @@ and formats the result. It is the only module that writes under
 `docs/adr/`. It runs `git mv` when the repository is a git work tree.
 
 **`src/links.ts`** finds the Markdown links a flat-layout migration breaks,
-in every Markdown file of the project. It reads only and imports no other
+in every Markdown file of the repository. It reads only and imports no other
 module.
 
 **`src/instructions.ts`** reads the ADRs the repository holds under

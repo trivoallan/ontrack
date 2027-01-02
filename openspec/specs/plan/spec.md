@@ -7,11 +7,11 @@
 ## Requirements
 
 ### Requirement: Read-only and offline
-`ontrack plan` MUST NOT create, modify or delete any file, and MUST NOT make any network call. It reads the project's `package.json`, `node_modules`, `docs/adr/`, and the root `AGENTS.md`, `CLAUDE.md` and `CLAUDE.local.md` only.
+`ontrack plan` MUST NOT create, modify or delete any file, and MUST NOT make any network call. It reads the repository's `package.json`, `node_modules`, `docs/adr/`, and the root `AGENTS.md`, `CLAUDE.md` and `CLAUDE.local.md` only.
 
 #### Scenario: Tree unchanged
-- **WHEN** `ontrack plan` runs on a project with revised, new and flat-layout ADRs
-- **THEN** every file under the project is byte-identical before and after, and no file was added or removed
+- **WHEN** `ontrack plan` runs on a repository with revised, new and flat-layout ADRs
+- **THEN** every file under the repository is byte-identical before and after, and no file was added or removed
 
 ### Requirement: Track ADRs and their local copy
 For each track, the track's ADRs SHALL be the `*.md` files placed directly in its ADR directory. An ADR is identified by its file name. Its local copy SHALL be `docs/adr/<alias>/<file>` when it exists, otherwise `docs/adr/<file>` (historical flat layout) when that exists, otherwise there is none.
@@ -108,9 +108,9 @@ Each `*.md` file in `docs/adr/<alias>/` that the track no longer ships SHALL be 
 - **THEN** `SDR-0012` is `removed`
 
 ### Requirement: Own ADRs are not classified
-The `*.md` files of `docs/adr/local/` are the project's own ADRs and SHALL be ignored.
+The `*.md` files of `docs/adr/local/` are the repository's own ADRs and SHALL be ignored.
 
-#### Scenario: Project's own ADR
+#### Scenario: The repository's own ADR
 - **WHEN** `docs/adr/local/0001-use-postgres.md` exists
 - **THEN** it appears nowhere in the output
 
@@ -161,7 +161,7 @@ Step 1 SHALL be `<alias>: <counts>`, with counts in the order revised, carried, 
 Step 2 SHALL be one line per ADR that is not `unchanged`, sorted by name: two spaces, the category left-aligned in a 12-character column, two spaces, the file name without `.md`, then two spaces and the ADR's title when it has one and the file name carries no slug after its number, as `ADR-0006-commits` does (see `adr-revision`); for `revised` and `carried`, followed by ` (revision <local> → <upstream>)`.
 
 #### Scenario: New ADR with its title
-- **WHEN** track `trivoallan` ships `ADR-0001.md` whose first heading is `# ADR-0001: Record significant decisions as ADRs`, and the project has no copy
+- **WHEN** track `trivoallan` ships `ADR-0001.md` whose first heading is `# ADR-0001: Record significant decisions as ADRs`, and the repository has no copy
 - **THEN** the ADR line is `  new           ADR-0001  Record significant decisions as ADRs`
 
 #### Scenario: Revised ADR with its title
@@ -240,13 +240,13 @@ Step 5 SHALL be the migration lines, when there are any: `migration: <n> file(s)
 - **THEN** the output holds `migration: 1 file docs/adr/ → docs/adr/platform/`, then `  move          SDR-0006.md`
 
 ### Requirement: Output without a track
-When the project has no track, `plan` SHALL print `no track found`, and SHALL write to stderr `next: install a track, for instance the public engineering track`, then `  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`; standard output and the exit code are what they are without it.
+When the repository has no track, `plan` SHALL print `no track found`, and SHALL write to stderr `next: install a track, for instance the public engineering track`, then `  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`; standard output and the exit code are what they are without it.
 
 #### Scenario: No track
-- **WHEN** the project has no dependency carrying an `ontrack` key
+- **WHEN** the repository has no dependency carrying an `ontrack` key
 - **THEN** the output starts with `no track found`
 - **AND** stderr reads `next: install a track, for instance the public engineering track`, then `  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering` and `  other tracks: https://trivoallan.github.io/ontrack/find-a-track/`
-- **AND** the exit code is `0` when the project has no ADR of its own
+- **AND** the exit code is `0` when the repository has no ADR of its own
 
 ### Requirement: AGENTS.md lines after the tracks
 After the track lines, `plan` SHALL print the `AGENTS.md` lines described in `agents-file`, when there are any.
@@ -378,7 +378,7 @@ The exit code of `ontrack plan --all` SHALL be the one `ontrack plan` returns on
 - **THEN** the exit code is `2`
 
 ### Requirement: Migration of own ADRs
-When at least one `*.md` file directly under `docs/adr/` matches no track ADR, `plan` SHALL report a migration of the project's own ADRs: after the lines of every track, the line `migration: <n> file(s) docs/adr/ → docs/adr/local/`, then one line per file laid out like the lines of a track's migration, sorted by name.
+When at least one `*.md` file directly under `docs/adr/` matches no track ADR, `plan` SHALL report a migration of the repository's own ADRs: after the lines of every track, the line `migration: <n> file(s) docs/adr/ → docs/adr/local/`, then one line per file laid out like the lines of a track's migration, sorted by name.
 
 #### Scenario: Own ADRs to move
 - **WHEN** `docs/adr/ADR-0001-cache.md` and `docs/adr/ADR-0002-queue.md` match no track ADR
@@ -389,21 +389,21 @@ When at least one `*.md` file directly under `docs/adr/` matches no track ADR, `
 - **THEN** the output holds no migration to `docs/adr/local/`
 
 ### Requirement: Migration of own ADRs without a track
-The migration of the project's own ADRs SHALL be reported when the project has no track too, after the line that says so.
+The migration of the repository's own ADRs SHALL be reported when the repository has no track too, after the line that says so.
 
 #### Scenario: No track
-- **WHEN** the project has no track and `docs/adr/ADR-0001-cache.md` exists
+- **WHEN** the repository has no track and `docs/adr/ADR-0001-cache.md` exists
 - **THEN** the output holds `migration: 1 file docs/adr/ → docs/adr/local/` and `  move          ADR-0001-cache.md`
 
 ### Requirement: Migration of own ADRs and the exit code
-The migration of the project's own ADRs SHALL count toward the exit code as a track's flat-layout migration does.
+The migration of the repository's own ADRs SHALL count toward the exit code as a track's flat-layout migration does.
 
 #### Scenario: Own ADRs to move only
 - **WHEN** the only finding is `docs/adr/ADR-0001-cache.md`, which matches no track ADR
 - **THEN** the exit code is `2`
 
 ### Requirement: Migration of own ADRs in the full listing
-`plan --all` SHALL report the migration of the project's own ADRs the same way as `plan`.
+`plan --all` SHALL report the migration of the repository's own ADRs the same way as `plan`.
 
 #### Scenario: Own ADRs to move with the option
 - **WHEN** `docs/adr/ADR-0001-cache.md` matches no track ADR and `ontrack plan --all` runs
@@ -479,15 +479,15 @@ After the last track, `plan` SHALL print `supersedes: <n> reference(s) to no ADR
 When a track's visibility is `private`, step 6 SHALL be one line: `  visibility: private track, public repository` when the repository's visibility is `public`, and `  visibility: private track; declare this repository's visibility in its package.json` when the repository declares none. A `public` or undeclared track, or a `private` repository, SHALL give no visibility line. The line SHALL be printed whether or not the track has other findings, and with or without `--all`.
 
 #### Scenario: Private track, public repository
-- **WHEN** track `platform` declares `"visibility": "private"`, every one of its 14 ADRs is up to date, and the project's `package.json` declares `"visibility": "public"`
+- **WHEN** track `platform` declares `"visibility": "private"`, every one of its 14 ADRs is up to date, and the repository's `package.json` declares `"visibility": "public"`
 - **THEN** the output is `platform: 14 unchanged`, then `  visibility: private track, public repository`
 
 #### Scenario: Private track, undeclared repository
-- **WHEN** track `platform` declares `"visibility": "private"` and the project's `package.json` declares no visibility
+- **WHEN** track `platform` declares `"visibility": "private"` and the repository's `package.json` declares no visibility
 - **THEN** the track's lines end with `  visibility: private track; declare this repository's visibility in its package.json`
 
 #### Scenario: Private track, private repository
-- **WHEN** track `platform` declares `"visibility": "private"` and the project's `package.json` declares `"visibility": "private"`
+- **WHEN** track `platform` declares `"visibility": "private"` and the repository's `package.json` declares `"visibility": "private"`
 - **THEN** no visibility line is printed
 
 ### Requirement: Visibility and the exit code
@@ -549,7 +549,7 @@ When `plan` would print only `no track found`, it SHALL add `local: N ADR(s) of 
 - **THEN** it prints `no track found`, `local: 1 ADR of this repository, nothing to change` and `AGENTS.md: instructions block up to date`, and exits with `0`
 
 ### Requirement: Invalid YAML lines after a revised ADR line
-Step 3 SHALL then hold, after a `revised` ADR's line whose local copy is `accepted`, one line per copy, the local one first, whose frontmatter cannot be parsed as YAML: four spaces, `! `, the copy's path from the project root, `: not valid YAML, trait keys not compared: `, and the parser's message with ` (line <n>, column <m>)`, the line counted in the file. These lines SHALL NOT change the category or the exit code.
+Step 3 SHALL then hold, after a `revised` ADR's line whose local copy is `accepted`, one line per copy, the local one first, whose frontmatter cannot be parsed as YAML: four spaces, `! `, the copy's path from the repository root, `: not valid YAML, trait keys not compared: `, and the parser's message with ` (line <n>, column <m>)`, the line counted in the file. These lines SHALL NOT change the category or the exit code.
 
 #### Scenario: An unquoted check line
 - **WHEN** `ADR-0006-commits` is revised from 1 to 2, accepted, and its local copy holds `check: node -e 'process.exit(t.commits?.tool ? 0 : 1)'` on line 4
@@ -572,7 +572,7 @@ When `plan` exits with `2` in its text form, the last line on standard error SHA
 - **THEN** it exits with `0` and writes no such line
 
 ### Requirement: Run in a track's own directory
-When the project has no track and its `package.json` has a `name` and an `ontrack` key with `adr`, `plan` SHALL write on standard error, in place of the track offer, `this directory is the track <name>: plan and apply run in a repository that installs it, for instance one next to it`, then the `npm i -D <namespace>@file:../<directory>` and `npx ontrack plan` lines that `init --track` prints. `<namespace>` SHALL be the declared `ontrack.namespace`, or the package name without its scope.
+When the repository has no track and its `package.json` has a `name` and an `ontrack` key with `adr`, `plan` SHALL write on standard error, in place of the track offer, `this directory is the track <name>: plan and apply run in a repository that installs it, for instance one next to it`, then the `npm i -D <namespace>@file:../<directory>` and `npx ontrack plan` lines that `init --track` prints. `<namespace>` SHALL be the declared `ontrack.namespace`, or the package name without its scope.
 
 #### Scenario: Right after init --track
 - **WHEN** `ontrack plan` runs in the directory `init --track` created for `@acme/platform-track`

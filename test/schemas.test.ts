@@ -5,21 +5,21 @@ import {
   adrFrontmatter,
   ontrackJsonSchema,
   ontrackKey,
-  projectManifest,
+  repositoryManifest,
   trackManifest,
 } from '../src/schemas.ts';
 
 const { revision, title } = adrFrontmatter.shape;
 
-test('projectManifest: both maps are optional, other keys are kept', () => {
-  assert.deepEqual(projectManifest.parse({ name: 'p' }), { name: 'p' });
-  assert.deepEqual(projectManifest.parse({ dependencies: { a: '^1' } }).dependencies, { a: '^1' });
+test('repositoryManifest: both maps are optional, other keys are kept', () => {
+  assert.deepEqual(repositoryManifest.parse({ name: 'p' }), { name: 'p' });
+  assert.deepEqual(repositoryManifest.parse({ dependencies: { a: '^1' } }).dependencies, { a: '^1' });
 });
 
-test('projectManifest: a dependency map must map strings to strings', () => {
-  assert.equal(projectManifest.safeParse({ dependencies: ['a'] }).success, false);
-  assert.equal(projectManifest.safeParse({ devDependencies: { a: 1 } }).success, false);
-  assert.equal(projectManifest.safeParse(null).success, false);
+test('repositoryManifest: a dependency map must map strings to strings', () => {
+  assert.equal(repositoryManifest.safeParse({ dependencies: ['a'] }).success, false);
+  assert.equal(repositoryManifest.safeParse({ devDependencies: { a: 1 } }).success, false);
+  assert.equal(repositoryManifest.safeParse(null).success, false);
 });
 
 test('trackManifest: name is required, ontrack is left unparsed', () => {

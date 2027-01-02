@@ -6,7 +6,7 @@ import { main } from '../src/cli.ts';
 import { decidedTraits } from '../src/check.ts';
 import { adrsInForce } from '../src/instructions.ts';
 import { readAdr } from '../src/adr-document.ts';
-import { cleanup, makeProject, makeTree } from './helpers/project.ts';
+import { cleanup, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -53,7 +53,7 @@ test('superseded ADR: its command does not run', async () => {
 });
 
 test('shipped ADRs are not read', async () => {
-  const root = makeProject({ tracks: { trivoallan: { 'ADR-0001-a.md': adr('A', 'status: accepted', 'check: exit 1') } } });
+  const root = makeRepository({ tracks: { trivoallan: { 'ADR-0001-a.md': adr('A', 'status: accepted', 'check: exit 1') } } });
   const r = await check(root);
   assert.equal(r.stdout, '0 failed, 0 passed, 0 unchecked\n');
 });
@@ -98,7 +98,7 @@ test('unknown program: fail, with the shell message', async () => {
   assert.match(r.stdout, /^ {2}\| .*no-such-program-xyz/m);
 });
 
-test('commands run from the project root', async () => {
+test('commands run from the repository root', async () => {
   const root = makeTree({ 'docs/adr/ADR-0001-a.md': adr('A', 'status: accepted', 'check: test -d docs/adr') });
   const r = await check(root);
   assert.match(r.stdout, /^pass /);

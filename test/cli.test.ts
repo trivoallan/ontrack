@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { main } from '../src/cli.ts';
 import type { Command } from '../src/cli.ts';
-import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
+import { adr, cleanup, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -76,7 +76,7 @@ test('a subcommand that throws exits with code 1', async () => {
 });
 
 test('exit codes: pending changes give 2', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'A.md': adr(2) } },
     local: { 'docs/adr/platform/A.md': adr(1) },
   });

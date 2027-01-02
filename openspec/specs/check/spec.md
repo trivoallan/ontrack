@@ -21,7 +21,7 @@ The ADRs read, their status and their supersession SHALL be those of `instructio
 - **THEN** the command of `trivoallan/ADR-0006-commits` does not run
 
 #### Scenario: Shipped ADRs are not read
-- **WHEN** track `trivoallan` ships an `accepted` ADR with `check: exit 1` in `node_modules` and the project has no copy of it
+- **WHEN** track `trivoallan` ships an `accepted` ADR with `check: exit 1` in `node_modules` and the repository has no copy of it
 - **THEN** no command runs
 
 #### Scenario: Empty value
@@ -47,14 +47,14 @@ An ADR that carries decided traits (see `instructions`) and no check SHALL be re
 - **THEN** it is reported as `unchecked`, its output is not printed, and it counts as unchecked in the last line
 
 ### Requirement: How a command runs
-`ontrack check` SHALL run each command through the system shell, with the project root as working directory, one at a time, in the order of the ADR references.
+`ontrack check` SHALL run each command through the system shell, with the repository root as working directory, one at a time, in the order of the ADR references.
 
 #### Scenario: Working directory
-- **WHEN** an ADR carries the check `test -d docs/adr` and `ontrack check` runs at the project root
+- **WHEN** an ADR carries the check `test -d docs/adr` and `ontrack check` runs at the repository root
 - **THEN** it is reported as `pass`
 
 ### Requirement: The environment of a command
-The command's environment SHALL be the caller's, with `ONTRACK_ADR` set to the path of the ADR's file relative to the project root, with forward slashes: the value of the `adr:` line of a `fail`. When the caller's environment does not set `npm_config_loglevel`, the command's environment SHALL set it to `warn`; when it does, its value SHALL be kept.
+The command's environment SHALL be the caller's, with `ONTRACK_ADR` set to the path of the ADR's file relative to the repository root, with forward slashes: the value of the `adr:` line of a `fail`. When the caller's environment does not set `npm_config_loglevel`, the command's environment SHALL set it to `warn`; when it does, its value SHALL be kept.
 
 #### Scenario: The command knows its ADR
 - **WHEN** `docs/adr/trivoallan/ADR-0006-commits.md` carries the check `test "$ONTRACK_ADR" = docs/adr/trivoallan/ADR-0006-commits.md`
@@ -102,8 +102,8 @@ A command SHALL pass when it exits with code `0`, and SHALL be unchecked when it
 `ontrack check` itself MUST NOT create, modify or delete any file, and MUST NOT make any network call; what the commands do is theirs.
 
 #### Scenario: A run that only passes
-- **WHEN** `ontrack check` runs on a project whose only ADR carries the check `true`
-- **THEN** no file of the project is created, modified or deleted
+- **WHEN** `ontrack check` runs on a repository whose only ADR carries the check `true`
+- **THEN** no file of the repository is created, modified or deleted
 
 ### Requirement: Conflicting traits stop the run
 When `instructions` would fail on a trait conflict or on an inline `traits:` value, `ontrack check` MUST fail the same way, with exit code `1` and an empty standard output, without running any command.
@@ -120,7 +120,7 @@ The output SHALL be lines on standard output, starting with one line per reporte
 - **THEN** the output is `test/fixtures/check/output.txt`, byte for byte: an `unchecked` line for ADR-0001, a `fail` line for ADR-0006 followed by `  adr: docs/adr/trivoallan/ADR-0006-commits.md`, its `  check:` line and `  | scope may not be empty`, a `pass` line for ADR-0009, then `1 failed, 1 passed, 1 unchecked`
 
 ### Requirement: The lines after a failure
-After each `fail` line, the output SHALL hold `  adr: <path of the ADR's file relative to the project root, with forward slashes>`, then `  check: <command>`, then each line of the command's standard output followed by each line of its standard error, prefixed with `  | `, with trailing blank lines removed. The output of a passing command SHALL NOT be printed.
+After each `fail` line, the output SHALL hold `  adr: <path of the ADR's file relative to the repository root, with forward slashes>`, then `  check: <command>`, then each line of the command's standard output followed by each line of its standard error, prefixed with `  | `, with trailing blank lines removed. The output of a passing command SHALL NOT be printed.
 
 #### Scenario: Standard output, then standard error
 - **WHEN** `docs/adr/ADR-0001-a.md` carries the check `echo out; echo err >&2; exit 1`
@@ -130,7 +130,7 @@ After each `fail` line, the output SHALL hold `  adr: <path of the ADR's file re
 The output SHALL end with a last line `<f> failed, <p> passed, <u> unchecked`. With no ADR to report, the output SHALL be the last line alone, with three zeros.
 
 #### Scenario: Nothing to report
-- **WHEN** the project has no `docs/adr/` directory
+- **WHEN** the repository has no `docs/adr/` directory
 - **THEN** the output is exactly `0 failed, 0 passed, 0 unchecked`
 
 ### Requirement: Exit code

@@ -53,7 +53,7 @@ npm i -D <alias>@npm:<track-package>
 ```
 
 npm 12 fetches no git dependency by default. To install ontrack or a track
-from a git repository, set `allow-git=root` in the project's `.npmrc`.
+from a git repository, set `allow-git=root` in the repository's `.npmrc`.
 
 ## Usage
 

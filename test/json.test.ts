@@ -5,7 +5,7 @@ import path from 'node:path';
 import { main } from '../src/cli.ts';
 import type { Command } from '../src/cli.ts';
 import { documents, schemaOf } from '../src/documents.ts';
-import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
+import { adr, cleanup, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -35,7 +35,7 @@ const planned = (name: string, category: string, rest: object = {}) => ({ name, 
 
 // One revised ADR the repository accepted, one new, one up to date.
 const mixed = () =>
-  makeProject({
+  makeRepository({
     tracks: { platform: { 'A.md': adr(2, 'proposed', 'Commits'), 'B.md': adr(1), 'C.md': adr(1) } },
     local: { 'docs/adr/platform/A.md': adr(1, 'accepted', 'Commits'), 'docs/adr/platform/C.md': adr(1, 'accepted') },
   });
@@ -73,7 +73,7 @@ test('plan --json with no track: no track, and no hint on standard error', async
 });
 
 test('plan --json: a rename and a migration are told as data', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { engineering: { 'A.md': adr(1) } },
     local: { 'docs/adr/old/A.md': adr(1), 'docs/adr/mine.md': adr() },
   });
@@ -83,7 +83,7 @@ test('plan --json: a rename and a migration are told as data', async () => {
 });
 
 test('plan --json: the visibility of each track and of the repository', async () => {
-  const root = makeProject({ tracks: { platform: { 'A.md': adr(1) } } });
+  const root = makeRepository({ tracks: { platform: { 'A.md': adr(1) } } });
   const manifest = `${root}/node_modules/platform/package.json`;
   writeFileSync(manifest, JSON.stringify({ name: 'platform', ontrack: { adr: 'adr', visibility: 'private' } }));
   const doc = (await run(root, ['plan', '--json'])).json();
@@ -120,7 +120,7 @@ test('apply --dry-run --json: the same document, and nothing written', async () 
 });
 
 test('apply --json with nothing to apply: no action, the plan as what remains', async () => {
-  const root = makeProject({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1, 'rejected') } });
+  const root = makeRepository({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1, 'rejected') } });
   const r = await run(root, ['apply', '--json']);
   const doc = r.json();
   assert.deepEqual(doc.actions, []);
@@ -129,7 +129,7 @@ test('apply --json with nothing to apply: no action, the plan as what remains', 
 });
 
 test('apply --json: a moved file has no ADR, and its two paths', async () => {
-  const root = makeProject({ local: { 'docs/adr/mine.md': adr() } });
+  const root = makeRepository({ local: { 'docs/adr/mine.md': adr() } });
   const doc = (await run(root, ['apply', '--json'])).json();
   assert.deepEqual(doc.actions, [{ kind: 'moved', track: 'local', adr: null, from: 'docs/adr/mine.md', to: 'docs/adr/local/mine.md' }]);
 });
@@ -203,12 +203,12 @@ test('review --json with nothing to review: kind none, no prompt, nothing on sta
 });
 
 test('review --json: new ADRs to import, then the revised ones, with their revisions', async () => {
-  const root = makeProject({ tracks: { platform: { 'A.md': adr(2), 'B.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1, 'accepted') } });
+  const root = makeRepository({ tracks: { platform: { 'A.md': adr(2), 'B.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1, 'accepted') } });
   const first = (await run(root, ['review', '--json'])).json();
   assert.equal(first.kind, 'import');
   assert.deepEqual(first.adrs, [{ path: 'docs/adr/platform/B.md', title: null }]);
 
-  const ruled = makeProject({ tracks: { platform: { 'A.md': adr(2) } }, local: { 'docs/adr/platform/A.md': adr(1, 'accepted') } });
+  const ruled = makeRepository({ tracks: { platform: { 'A.md': adr(2) } }, local: { 'docs/adr/platform/A.md': adr(1, 'accepted') } });
   const revised = { ref: 'platform/A', title: null, status: 'accepted', path: 'docs/adr/platform/A.md', revision: { from: 1, to: 2 } };
   assert.deepEqual((await run(ruled, ['review', '--json'])).json().adrs, [revised]);
   assert.equal((await run(ruled, ['review', '--json'])).json().kind, 'revisions');

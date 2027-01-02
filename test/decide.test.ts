@@ -7,7 +7,7 @@ import { formatDecide } from '../src/decide.ts';
 import { documents, schemaOf } from '../src/documents.ts';
 import { NUMBERING } from '../src/new-adr.ts';
 import { formatSuggest, NO_RULES, suggestInputs } from '../src/suggest.ts';
-import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
+import { adr, cleanup, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -32,7 +32,7 @@ function snapshot(dir: string, base = dir): [string, string][] {
 
 // The example of the prompt fixture: one ADR here, one to import.
 const example = () =>
-  makeProject({
+  makeRepository({
     tracks: { platform: { 'ADR-0006-commits.md': adr(1, 'proposed', 'Commits') } },
     local: { 'docs/adr/local/ADR-0001-release.md': adr(undefined, 'accepted', 'Release') },
   });

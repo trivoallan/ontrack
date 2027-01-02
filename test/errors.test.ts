@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { main } from '../src/cli.ts';
-import { cleanup, makeTree } from './helpers/project.ts';
+import { cleanup, makeTree } from './helpers/repository.ts';
 import { after } from 'node:test';
 
 after(cleanup);
