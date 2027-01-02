@@ -57,6 +57,10 @@ admission:
   install_scripts: ignored
 ```
 
+### The lab runs by hand, never in CI (local/ADR-0042-the-lab-runs-by-hand)
+
+- Never run the lab (`mise run lab`) in a workflow, nor with an API key: a person starts it, on their own Claude subscription. Never commit or publish its conversations. An issue on a defect quotes only the passage it needs.
+
 ### Localization (ontrack-engineering/ADR-0002-localization)
 
 ```yaml
