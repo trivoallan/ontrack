@@ -52,9 +52,9 @@ In a new repository there is no practice to read, so the agent takes two steps
 instead:
 
 1. **One list to adopt.** It lists the ADRs whose every value has an
-   unconditional recommendation: ADR, key, value. You agree to the list, or
-   take ADRs out of it, to discuss them or change a value. The agent writes
-   nothing before you agree. Each ADR adopted this way says that its values
+   [unconditional recommendation](../glossary.md): ADR, key, value. You agree
+   to the list, or take ADRs out of it, to discuss them or change a value. The
+   agent writes nothing before you agree. Each ADR adopted this way says that its values
    were adopted from the track's recommendation.
 2. **The rest, one at a time.** The agent orders the other ADRs by dependency:
    an ADR comes after those its recommendation depends on, which the agent
@@ -62,10 +62,9 @@ instead:
    first, and the agent says why for each. You agree to that order or give
    another.
 
-An ADR with a condition, or with a key that has no recommended value, is never
-in the list. An ADR you take out takes with it those that depend on it. A
-ruling you took earlier then answers the conditions that rest on it, and the
-agent does not ask you again.
+An ADR you take out takes with it those that depend on it. A ruling you took
+earlier answers the conditions that rest on it, and the agent does not ask you
+again.
 
 ## Over time
 

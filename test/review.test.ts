@@ -308,7 +308,7 @@ test('sequence: an order by dependency, in place of the survey, in a repository 
   assert.match(text, /When the list holds a single ADR, go straight to its ruling\. Otherwise, do not survey them: read every ADR in the list/);
   assert.match(text, /An ADR depends on another when its recommendation, or a condition it states, rests on a value the other decides\./);
   assert.match(text, /Read the dependencies in the ADRs themselves/);
-  assert.match(text, /Order by dependency the ADRs left to rule, .*writing nothing: put every ADR after those it depends on, the foundations first/);
+  assert.match(text, /When more than one ADR is left to rule, order them by dependency, writing nothing\. Put every ADR after those it depends on, the foundations first/);
   assert.match(text, /for each foundation, and for an ADR put first among those that depend on each other, why it comes first/);
   assert.match(text, /ask the user to agree to that order or give another, with a question tool such as `AskUserQuestion`/);
   assert.match(text, /In any other repository, adopt nothing from a list: rule every ADR one at a time, after surveying them as follows\.\n\n$/);
@@ -319,14 +319,18 @@ test('sequence: one list of unconditional recommendations, agreed before anythin
   const start = out.indexOf('When this repository has no practice of its own to read');
   const text = out.slice(start, out.indexOf('First, when the list holds more than one ADR, survey them'));
   const present = text.indexOf('Present the list of recommendations: one row per value, with the ADR, the key and the value.');
-  const agree = text.indexOf('Write nothing until the user agrees to the list.');
+  const agree = text.indexOf('Write nothing until the user agrees to the list of recommendations.');
   const write = text.indexOf('Once the user agrees, write every ADR left in the list of recommendations');
-  const order = text.indexOf('Order by dependency the ADRs left to rule');
+  const order = text.indexOf('When more than one ADR is left to rule, order them by dependency');
   assert.ok(present > 0 && present < agree && agree < write && write < order);
   assert.match(text, /only when the ADR recommends exactly one value for every key under `traits:`, with no condition/);
-  assert.match(text, /a key without a recommended value/);
+  assert.match(text, /A key the ADR recommends to leave empty has a recommended value: empty\./);
+  assert.match(text, /Leave out an ADR with a key that has no recommended value/);
+  assert.match(text, /Leave out an ADR that names, anywhere in its text, a kind of repository it does not apply to or for which another value is better; a general note that any ADR can be rejected does not count\./);
+  assert.match(text, /depends on an ADR already ruled, put it in only if that ruling supports the recommendation/);
+  assert.match(text, /when there is one, present the list of recommendations again and ask again\./);
   assert.match(text, /The user can take any ADR out of it, to discuss it or to change a value: it is then ruled one at a time, like the rest\./);
-  assert.match(text, /take out with it every ADR of the list of recommendations that depends on it/);
+  assert.match(text, /Take out with it every ADR of the list of recommendations that depends on it/);
   assert.match(text, /write in it that its values were adopted from the track's recommendation/);
 });
 

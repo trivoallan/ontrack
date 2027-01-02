@@ -911,11 +911,20 @@ When the sequence prompt lists more than one ADR, it SHALL tell the agent, on a 
 - **THEN** it contains no instruction on a list of recommendations
 
 ### Requirement: Unconditional recommendation
-The sequence prompt SHALL say that a recommendation is unconditional when the ADR gives exactly one value for every key under `traits:`, states no condition, and depends on no ADR outside the list of recommendations. An ADR that asks for no value, or whose recommendation the agent doubts is unconditional, stays out of the list.
+The sequence prompt SHALL say that a recommendation is unconditional when the ADR gives exactly one value for every key under `traits:`, which may be empty, with no condition. The list leaves out an ADR:
+- that asks for no value;
+- that names a kind of repository it does not apply to, or for which another value is better;
+- that depends on one still to rule outside the list, or on a ruling that does not support it;
+- that the agent doubts about.
 
 #### Scenario: Recommendation with a condition or without a value
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
 - **THEN** it tells the agent to leave out of the list an ADR with a condition, and one with a key that has no recommended value
+- **AND** it says that a key the ADR recommends to leave empty has a recommended value
+
+#### Scenario: Dependency on an earlier ruling
+- **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
+- **THEN** it tells the agent to list an ADR that depends on one already ruled only if that ruling supports the recommendation
 
 ### Requirement: Agreement to the list of recommendations
 The sequence prompt SHALL tell the agent to ask the user to agree to the list of recommendations, with a question tool such as `AskUserQuestion` when it has one, and to write nothing until they do. The user can take any ADR out, to discuss it or to change a value: it is then ruled one at a time, like the rest, and so is every ADR of the list that depends on it.
@@ -927,6 +936,7 @@ The sequence prompt SHALL tell the agent to ask the user to agree to the list of
 #### Scenario: ADR taken out
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
 - **THEN** it says that an ADR the user takes out of the list is ruled one at a time, like the rest, with those of the list that depend on it
+- **AND** it tells the agent, when others leave with it, to present the list again and ask again
 
 ### Requirement: Adopted recommendations written
 Once the user agrees to the list of recommendations, the sequence prompt SHALL tell the agent to fill the trait keys of every ADR left in it, set its status to `accepted`, write in it that its values were adopted from the track's recommendation, with no practice to observe, and run `npx ontrack apply` once.
