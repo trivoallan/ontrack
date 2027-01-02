@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Mistyped repository key
-When a key of the `ontrack` object of the repository's `package.json` is close to `import` or `visibility` without being a key ontrack reads, `plan`, `apply` and `add` SHALL write on standard error `warning: package.json: "ontrack.<key>" is not a key ontrack reads; did you mean "<name>"?`. Close means one letter added, removed or replaced, or two neighbors swapped, whatever the case. `plan --json` SHALL stay silent. They SHALL NOT report any other unknown key, nor change their exit code.
+When a key of the `ontrack` object of the repository's `package.json` is close to `import` or `visibility` without being a key ontrack reads, `plan`, `apply` and `add` SHALL write on standard error `warning: package.json: "ontrack.<key>" is not a key ontrack reads; did you mean "<name>"?`. Close means one letter added, removed or replaced, or two neighbors swapped, whatever the case. `plan --json`, and `apply` and `add` when they refuse to run, SHALL stay silent. They SHALL NOT report any other unknown key, nor change their exit code.
 
 #### Scenario: A plural
 - **WHEN** the repository holds `"ontrack": { "imports": { "platform": {} } }` and `ontrack plan` runs

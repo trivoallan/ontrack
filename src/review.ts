@@ -303,9 +303,9 @@ function unheld(root: string, adrs: Adr[], name: string): string {
   const found = addable(root, tracksPlan(root), name);
   if (found.length === 0) return suggestion(root, adrs, name);
   const refs = found.map((a) => a.ref).join(', ');
-  return qualify(root, found.length === 1
-    ? `the track ships ${refs}: run \`npx ontrack add ${found[0].ns} ${stem(found[0].planned.name)}\` to import it`
-    : `the tracks ship ${refs}: run \`npx ontrack add <track> <adr>\` to import one`);
+  const sameTrack = found.every((a) => a.ns === found[0].ns);
+  const command = `npx ontrack add ${sameTrack ? found[0].ns : '<track>'} ${found.length === 1 ? stem(found[0].planned.name) : '<adr>'}`;
+  return qualify(root, `${sameTrack ? 'the track ships' : 'tracks ship'} ${refs}: run \`${command}\` to import ${found.length === 1 ? 'it' : 'one'}`);
 }
 
 // The one ADR `name` designates. Throws when it matches none, or several.

@@ -3,7 +3,7 @@ import { agentsPending, agentsReport, agentsStatus } from '../agents.ts';
 import { ownAdrs, qualify, rejectedRequired, sharedTraitKeys, unknownStatuses, unresolvedSupersedes } from '../instructions.ts';
 import { availableNote, buildPlan, confirmNext, exposed, formatOwn, formatPlan, formatRejectedRequired, formatShared, formatUnknownStatus, formatSettled, formatUnresolved, hasPendingChanges, noTrack, noTrackNext, PLAN_EXIT_NOTE } from '../plan.ts';
 import { formatRereads, rereads } from '../review.ts';
-import { pickOne } from '../import-note.ts';
+import { addOffer } from '../import-note.ts';
 import { repositoryKeyWarnings, repositoryVisibility } from '../tracks.ts';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
@@ -48,7 +48,7 @@ export function handler({ io, all, json }: { io: Io; all: boolean; json: boolean
   // On stderr, so that stdout keeps its documented format (as apply's `next:`).
   io.stderr.write(repositoryKeyWarnings(root));
   if (noTrack(plan)) io.stderr.write(qualify(root, noTrackNext(root)));
-  io.stderr.write(qualify(root, pickOne(plan) + confirmNext(plan)));
+  io.stderr.write(qualify(root, addOffer(plan) + confirmNext(plan)));
   if (pending) io.stderr.write(PLAN_EXIT_NOTE);
   return pending ? 2 : 0;
 }

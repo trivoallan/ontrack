@@ -1,3 +1,5 @@
+Issue served: trivoallan/ontrack#479 (say what on-demand import leaves unsaid)
+
 ## ADDED Requirements
 
 ### Requirement: Instructions block out of date beside a held ADR

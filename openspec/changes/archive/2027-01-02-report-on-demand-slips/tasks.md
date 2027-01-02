@@ -1,5 +1,3 @@
-Issue served: trivoallan/ontrack#479 (say what on-demand import leaves unsaid)
-
 The issue left one choice open: on a held ADR, `add` says that `AGENTS.md` is out of date and writes nothing.
 
 ## 1. Code

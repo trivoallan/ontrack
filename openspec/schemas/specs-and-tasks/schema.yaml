@@ -12,7 +12,9 @@ artifacts:
 
       The issue says what is wanted and why: read it first, and do not copy it.
 
-      Write one spec file per capability whose behavior changes.
+      Write one spec file per capability whose behavior changes. The first one, by
+      name, starts with one `Issue served:` line, as ADR-0014 (work tracking) and
+      ADR-0016 (changes) rule.
 
       - New capabilities: use a kebab-case name (specs/<capability>/spec.md).
 
@@ -108,8 +110,7 @@ artifacts:
       Create the task list that breaks down the implementation work.
 
 
-      Start the file with one `Issue served:` line, as ADR-0014 (work tracking)
-      rules. Under it, write in one sentence each choice the issue left open.
+      Start the file with one sentence for each choice the issue left open.
 
 
       **IMPORTANT: Follow the template below exactly.** The apply phase parses

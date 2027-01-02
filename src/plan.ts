@@ -97,7 +97,7 @@ export type PlannedAdr = {
  * `domains` are those its ADRs declare, sorted, and `unknownDomains` those the
  * repository subscribes to that none declares.
  */
-export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string; visibility?: Visibility | null; domains?: string[]; unknownDomains?: string[] };
+export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string; onDemand?: boolean; visibility?: Visibility | null; domains?: string[]; unknownDomains?: string[] };
 export type Plan = TrackPlan[];
 
 const ORDER: Category[] = ['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'available', 'unchanged'];
@@ -217,6 +217,7 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     adrs,
     migration,
     ...(rename ? { rename } : {}),
+    onDemand: track.onDemand,
     visibility: track.visibility,
     domains: [...domains].sort(),
     unknownDomains: track.domains.filter((domain) => !domains.has(domain)),

@@ -1,6 +1,6 @@
 import type { Argv } from 'yargs';
 import { addNext, formatHeld, requiredWith, selectShipped, selectTrack } from '../add.ts';
-import { agentsStatus, updateAgents } from '../agents.ts';
+import { agentsStatus, staleLine, updateAgents } from '../agents.ts';
 import { formatApply, importAction, runActions } from '../apply.ts';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
@@ -30,13 +30,13 @@ export function handler({ io, alias, adr: name, json }: { io: Io; alias: string;
 
   if (adr.held) {
     // Nothing is written here, the block included: `apply` updates it.
-    const { state } = agentsStatus(root);
-    const stale = state === 'missing' || state === 'out of date';
+    const status = agentsStatus(root);
+    const stale = staleLine(status);
     if (json) {
-      printJson(io.stdout, document({ result: 'held', required: [], agents: stale ? [`AGENTS.md: instructions block ${state}`] : [], pending: false }));
+      printJson(io.stdout, document({ result: 'held', required: [], agents: stale ? [stale] : [], pending: false }));
     } else {
       io.stdout.write(formatHeld(adr));
-      if (stale) io.stderr.write(qualify(root, importNote(plan, alias) + `next: the instructions block of AGENTS.md is ${state}, \`npx ontrack apply\` updates it\n`));
+      if (stale) io.stderr.write(qualify(root, importNote(plan, alias) + `next: the instructions block of AGENTS.md is ${status.state}, \`npx ontrack apply\` updates it\n`));
     }
     return 0;
   }

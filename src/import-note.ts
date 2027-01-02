@@ -16,8 +16,8 @@ const entry = (tracks: string[]) => `"ontrack": { "import": { ${tracks.map((t) =
  * The line that offers `add` beside an `apply` that would import whole tracks:
  * those the repository holds nothing of, with several ADRs to pick from.
  */
-export function pickOne(plan: Plan): string {
-  const fresh = plan.filter(({ adrs }) => adrs.length > 1 && adrs.every((a) => a.category === 'new') && adrs.some((a) => a.byDefault));
+export function addOffer(plan: Plan): string {
+  const fresh = plan.filter(({ adrs, onDemand }) => !onDemand && adrs.length > 1 && adrs.every((a) => a.category === 'new'));
   if (fresh.length === 0) return '';
   const [every, track] = fresh.length === 1 ? [fresh[0].namespace, fresh[0].namespace] : ['a track', '<track>'];
   return `optional: \`apply\` imports every ADR of ${every}; \`npx ontrack add ${track} <adr>\` imports one\n`;

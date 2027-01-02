@@ -94,7 +94,6 @@ export function handler({
   const plan = buildPlan(root);
   // apply is what copies a track's ADRs: warn before anything else, on
   // stderr, so that stdout and the exit code stay what they are.
-  io.stderr.write(repositoryKeyWarnings(root));
   const repository = repositoryVisibility(root);
   for (const track of plan) {
     const note = visibilityNote(track, repository);
@@ -102,6 +101,8 @@ export function handler({
 `);
   }
   const actions = planActions(root, plan, { prune, confirm });
+  // After the refusals: under --json, a failure is one document on stderr.
+  io.stderr.write(repositoryKeyWarnings(root));
   // A renamed folder moves each of its files.
   const moves = actions.flatMap((a) =>
     a.kind === 'moved'

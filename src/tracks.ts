@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ZodError } from 'zod';
-import { importEntries, ontrackKey, REPOSITORY_KEYS, repositoryManifest, repositoryOntrack, trackManifest } from './schemas.ts';
+import { importEntries, ontrackKey, REPOSITORY_KEYS, repositoryKeyNames, repositoryManifest, repositoryOntrack, trackManifest } from './schemas.ts';
 import type { Visibility } from './schemas.ts';
 import { OntrackError } from './errors.ts';
 
@@ -217,12 +217,11 @@ export function repositoryKeyWarnings(repositoryRoot: string): string {
   } catch {
     return '';
   }
-  const key = (pkg as { ontrack?: unknown } | null)?.ontrack;
-  if (key === undefined) return '';
-  if (typeof key !== 'object' || key === null || Array.isArray(key)) {
+  const parsed = repositoryKeyNames.safeParse(pkg);
+  if (!parsed.success) {
     return 'warning: package.json: "ontrack" must be an object, such as "ontrack": { "import": { "<alias>": {} } }; it is ignored\n';
   }
-  return Object.keys(key)
+  return Object.keys(parsed.data.ontrack ?? {})
     .filter((k) => !REPOSITORY_KEYS.includes(k))
     .flatMap((k) => REPOSITORY_KEYS.filter((name) => oneSlip(k, name)).map((name) => `warning: package.json: "ontrack.${k}" is not a key ontrack reads; did you mean "${name}"?\n`))
     .join('');

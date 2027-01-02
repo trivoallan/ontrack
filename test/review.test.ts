@@ -1188,5 +1188,20 @@ test('an ADR a track ships and the repository does not hold: the error names add
     assert.equal(await error(one, name), `ontrack[E301]: no ADR named "${name}" under docs/adr/; the track ships platform/ADR-0006-commits: run \`npx -p @trivoallan/ontrack ontrack add platform ADR-0006-commits\` to import it\n`);
   }
   const two = makeRepository({ tracks: { one: shipped, two: shipped } });
-  assert.equal(await error(two, 'ADR-0006'), 'ontrack[E301]: no ADR named "ADR-0006" under docs/adr/; the tracks ship one/ADR-0006-commits, two/ADR-0006-commits: run `npx -p @trivoallan/ontrack ontrack add <track> <adr>` to import one\n');
+  assert.equal(await error(two, 'ADR-0006'), 'ontrack[E301]: no ADR named "ADR-0006" under docs/adr/; tracks ship one/ADR-0006-commits, two/ADR-0006-commits: run `npx -p @trivoallan/ontrack ontrack add <track> <adr>` to import one\n');
+});
+
+test('two ADRs of one track under one identifier: the error names that track', async () => {
+  const twin = adr('Commits', 'adr: ADR-0006', 'status: proposed', 'revision: 1');
+  const root = makeRepository({ tracks: { platform: { 'ADR-0006-a.md': twin, 'ADR-0006-b.md': twin } } });
+  assert.equal((await review(root, 'ADR-0006')).stderr, 'ontrack[E301]: no ADR named "ADR-0006" under docs/adr/; the track ships platform/ADR-0006-a, platform/ADR-0006-b: run `npx -p @trivoallan/ontrack ontrack add platform <adr>` to import one\n');
+});
+
+test('a track whose folder waits to be renamed is not offered: add would refuse it', async () => {
+  const shipped = { 'A.md': adr('A', 'status: proposed', 'revision: 1'), 'B.md': adr('B', 'status: proposed', 'revision: 1') };
+  const root = makeRepository({ tracks: { platform: shipped }, local: { 'docs/adr/old/B.md': shipped['B.md'] } });
+  assert.equal(buildPlan(root)[0].rename, 'old');
+  for (const name of ['A', 'typo']) {
+    assert.equal((await review(root, name)).stderr, `ontrack[E301]: no ADR named "${name}" under docs/adr/; run \`npx -p @trivoallan/ontrack ontrack plan --all\` to list them\n`);
+  }
 });
