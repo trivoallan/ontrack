@@ -67,7 +67,7 @@ it with the tools it already uses.
   `add` imports one ADR, with those it requires, and nothing else. `init` writes only the skeleton of
   a new track. Neither `apply` nor `add` commits. Both run every check before
   the first write, so an error never leaves a half-applied repository.
-- **One exit-code scheme.** `0` nothing to do, `2` something pending, `1`
+- **One exit-code scheme.** `0` nothing to do, `2` something pending or a failed check, `1`
   error, for every command. A CI job needs no output parsing.
 - **Stable output.** The format of each command is a documented contract.
 - **Plain files.** Decisions are Markdown under `docs/adr/`, reviewed in pull

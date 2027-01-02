@@ -26,7 +26,8 @@ carries the code and the address of its row: see
 Nothing was written: `apply` and `add` run every check before their first write. In the
 messages below, `<…>` stands for a name or a path of your repository.
 
-A command that exits with `2` did not fail: it reports work for a person.
+A command that exits with `2` did not hit an error: it reports work for a
+person or, for `check`, a check that failed.
 See [exit codes](commands.md#exit-codes).
 
 ## The command line
