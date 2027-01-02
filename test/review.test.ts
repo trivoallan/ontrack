@@ -249,7 +249,7 @@ test('sequence: an adopted ADR says so in the same place as a ruled one', () => 
 test('prompt: both forms say that apply keeps the ruling and plan does not report it', () => {
   for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
     const write = out.match(/^7\. .*$/m)?.[0] ?? '';
-    assert.ok(write.endsWith("Editing the ADR's file is how a ruling is recorded: `npx ontrack apply` keeps it, and `npx ontrack plan` does not report it as a change, since it compares the revision, not the text."));
+    assert.ok(write.endsWith("Editing the ADR's file is how a ruling is recorded: `npx ontrack apply` keeps its status, its traits and its text, and `npx ontrack plan` does not report them as a change. When the ADR comes from a track, leave its `check:` and `instructions:` lines alone: `npx ontrack apply` writes the track's back."));
   }
 });
 

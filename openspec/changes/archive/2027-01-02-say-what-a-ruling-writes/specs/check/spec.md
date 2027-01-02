@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Exit code explained
-When `check` exits with `2` in its text form, the last line on standard error SHALL say that at least one check failed and that this is a failure. The `--json` output SHALL NOT carry it, and standard output SHALL NOT change.
+When `check` exits with `2` in its text form, the last line on standard error SHALL say that at least one check failed. It SHALL say that this is a failure. The `--json` output SHALL NOT carry it, and standard output SHALL NOT change.
 
 #### Scenario: A failed check
 - **WHEN** one ADR's check fails and `ontrack check` runs

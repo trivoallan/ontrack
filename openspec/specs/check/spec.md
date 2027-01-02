@@ -175,7 +175,7 @@ When the traits block of an ADR in force is not valid YAML, `ontrack check` MUST
 - **THEN** the exit code is `1`, standard output is empty, standard error names the ADR's file, and the file is not created
 
 ### Requirement: Exit code explained
-When `check` exits with `2` in its text form, the last line on standard error SHALL say that at least one check failed and that this is a failure. The `--json` output SHALL NOT carry it, and standard output SHALL NOT change.
+When `check` exits with `2` in its text form, the last line on standard error SHALL say that at least one check failed. It SHALL say that this is a failure. The `--json` output SHALL NOT carry it, and standard output SHALL NOT change.
 
 #### Scenario: A failed check
 - **WHEN** one ADR's check fails and `ontrack check` runs

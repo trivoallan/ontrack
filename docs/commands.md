@@ -55,7 +55,7 @@ command it ran:
 | --- | --- | --- |
 | `check` | At least one check failed | Yes |
 | `review`, `decide`, `suggest` | A prompt was printed, to follow | No |
-| The others | Something is pending, for a person or for `apply` | No |
+| `plan`, `apply`, `add` | Something is pending, for a person or for `apply` | No |
 
 On `1`, standard error holds one line that starts with `ontrack[E<nnn>]:`.
 The code between the brackets is a contract, like the exit codes: it names the

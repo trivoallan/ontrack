@@ -13,7 +13,7 @@ An agent replayed the review with the prompts alone, for the devex review of 0.1
 
 - The prompts that rule name `accepted` and `rejected`, and when each applies.
 - They say where the reasons go: at the end of the ADR's Decision section, without a new heading.
-- The review prompts say that editing the ADR's file is how a ruling is recorded, that `apply` keeps it, and that `plan` does not report it.
+- The review prompts say that editing the ADR's file is how a ruling is recorded, and that `apply` keeps it. They name the two lines that follow the track instead.
 - When a check fails, the last line of `check` on standard error says that this `2` is a failure.
 
 No exit code, JSON key or error code changes, nor the standard output of `check`.
