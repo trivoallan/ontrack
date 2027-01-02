@@ -716,7 +716,7 @@ const askingAgain = (list: string, local: Record<string, string> = {}) =>
 
 test('rule again: review prepares the new ruling, and has the reasons of the values that did not move checked too', async () => {
   const root = askingAgain('[2, 3]');
-  const asks = 'The track asks for a new ruling at revisions 2 and 3, whether or not a trait key moved: check every value, and the reason written for it, against what changed before keeping it.';
+  const asks = 'The track asks for a new ruling at revisions 2 and 3, whether or not a trait key moved: in step 3, keep a value only once you have checked it, and the reason written for it, against what changed.';
   const [revised] = revisedAdrs(root);
   for (const [prompt, args] of [[formatRevisions([revised]), []], [formatRevision(revised), ['ADR-0007-tests']]] as const) {
     assert.ok(prompt.includes(asks), prompt);
@@ -727,7 +727,7 @@ test('rule again: review prepares the new ruling, and has the reasons of the val
 
 test('rule again: an invalid entry is named in the prompt as the reason', () => {
   const [revised] = revisedAdrs(askingAgain('[two, 9]'));
-  assert.ok(formatRevision(revised).includes("The track's copy lists \"two\" and \"9\" under `rule_again:`, which are none of its revisions after the first, so ontrack could not tell whether the ruling carries over: tell the user, so that the track's author hears of it."));
+  assert.ok(formatRevision(revised).includes("The track's copy lists \"two\" and \"9\" under `rule_again:`, which are none of its revisions after the first, and ontrack carries no ruling over until they are corrected: tell the user, so that the track's author hears of it."));
 });
 
 test('rule again: for a superseded ADR, the decision in force is re-read', async () => {

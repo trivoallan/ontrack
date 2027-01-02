@@ -308,12 +308,13 @@ const invalidYamlNote = (invalid: InvalidYaml[] = []) =>
 
 // Why an ADR is ruled again when its trait keys may not have moved. The steps
 // keep a value whose key did not move, which is what such a revision asks to check.
+const listed = (items: string[]) => new Intl.ListFormat('en').format(items);
 function ruleAgainNote({ ruleAgain = [], invalidRuleAgain = [] }: Revised): string | null {
   if (ruleAgain.length > 0) {
-    return `The track asks for a new ruling at revision${ruleAgain.length > 1 ? 's' : ''} ${ruleAgain.join(' and ')}, whether or not a trait key moved: check every value, and the reason written for it, against what changed before keeping it.`;
+    return `The track asks for a new ruling at revision${ruleAgain.length > 1 ? 's' : ''} ${listed(ruleAgain.map(String))}, whether or not a trait key moved: in step 3, keep a value only once you have checked it, and the reason written for it, against what changed.`;
   }
   if (invalidRuleAgain.length > 0) {
-    return `The track's copy lists ${invalidRuleAgain.map((entry) => `"${entry}"`).join(' and ')} under \`rule_again:\`, which ${invalidRuleAgain.length > 1 ? 'are' : 'is'} none of its revisions after the first, so ontrack could not tell whether the ruling carries over: tell the user, so that the track's author hears of it.`;
+    return `The track's copy lists ${listed(invalidRuleAgain.map((entry) => `"${entry}"`))} under \`rule_again:\`, which ${invalidRuleAgain.length > 1 ? 'are' : 'is'} none of its revisions after the first, and ontrack carries no ruling over until ${invalidRuleAgain.length > 1 ? 'they are' : 'it is'} corrected: tell the user, so that the track's author hears of it.`;
   }
   return null;
 }

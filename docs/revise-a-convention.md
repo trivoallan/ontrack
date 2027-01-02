@@ -28,8 +28,9 @@ This is what tells a repository that the convention moved. Raise it only when th
 to rule again on a fixed typo.
 
 When the revision adds, removes or renames no trait key, a repository that
-accepted the convention does not rule again: `apply` carries its ruling over
-and moves only the revision, the check and the instructions.
+accepted the convention does not rule again, unless you ask for it in step 3.
+`apply` carries its ruling over, and moves only the revision, the check and the
+instructions.
 
 ### 3. Ask for a new ruling, when one is needed
 

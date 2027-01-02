@@ -4,8 +4,8 @@
 // Text in, data or text out: this module reads and writes no file.
 //
 // Two readings, on purpose. The keys are found line by line, which accepts an
-// unquoted `check:` no YAML parser would; the traits are a YAML document of
-// their own, whose keys only a parser knows for certain. `compareAdr` alone
+// unquoted `check:` no YAML parser would; the traits and `rule_again:` are each
+// a YAML document of their own, whose content only a parser knows for certain. `compareAdr` alone
 // parses the whole frontmatter, and reports one that is not valid YAML.
 import { parse } from 'yaml';
 import type { z } from 'zod';
@@ -206,21 +206,24 @@ function readTraits(fm: string[]): Traits | Problem | null {
 // that no way to write the list drops an entry without a word.
 function readRuleAgain(fm: string[], revision: number | null): AdrDocument['ruleAgain'] {
   const found = entry(fm, 'rule_again', (l) => /^[\s#-]/.test(l));
-  if (found === null) return { revisions: [], invalid: [] };
+  const revisions = new Set<number>();
+  // The key written twice, or in a form that the line scanner does not find.
+  const invalid = new Set(fm.filter((l, i) => i !== found?.at && /^rule_again\s*:/.test(l)).map((l) => l.trim()));
+  const text = found === null ? [] : [found.inline, ...found.below];
   let read: unknown;
   try {
-    read = parseYaml([found.inline, ...found.below]) ?? [];
+    read = parseYaml(text) ?? [];
+    // An alias to its own parent has no JSON.
+    JSON.stringify(read);
   } catch {
-    read = [found.inline, ...found.below.map((l) => l.trim())].join(' ').trim();
+    read = text.join(' ');
   }
-  const revisions = new Set<number>();
-  const invalid = new Set<string>();
   for (const item of Array.isArray(read) ? read : [read]) {
-    const text = typeof item === 'string' ? item : JSON.stringify(item);
-    const n = accept(shape.rule_again.element, text);
+    const written = (typeof item === 'string' ? item : JSON.stringify(item)).replace(/\s+/g, ' ').trim();
+    const n = accept(shape.rule_again.element, written);
     // No repository has ruled before revision 1, and a later one than the ADR's is a typo.
     if (n !== null && n > 1 && (revision === null || n <= revision)) revisions.add(n);
-    else invalid.add(text);
+    else invalid.add(written);
   }
   return { revisions: [...revisions].sort((a, b) => a - b), invalid: [...invalid] };
 }
@@ -329,7 +332,7 @@ export function compareAdr(copy: string, shipped: string): AdrComparison {
   // What the track asks comes before the keys. An invalid entry may be meant
   // for any revision, so it carries nothing over (trivoallan/ontrack#445).
   const { revisions, invalid } = track?.ruleAgain ?? { revisions: [], invalid: [] };
-  const { revision: ruledOn } = local;
+  const ruledOn = local.revision;
   const ruleAgain = revisions.filter((n) => n > ruledOn);
   if (ruleAgain.length > 0) return { ...revised, ruleAgain };
   if (invalid.length > 0) return revised;

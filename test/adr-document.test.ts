@@ -274,6 +274,11 @@ test('rule again: an entry that is no revision after the first is invalid, and c
   assert.deepEqual(invalid('rule_again:', '  -', '  - [2]'), ['null', '[2]']);
   assert.deepEqual(invalid('rule_again:', '  revision: 2'), ['{"revision":2}']);
   assert.deepEqual(invalid('rule_again: [2'), ['[2']);
+  // No alias loop stops a command, no text spans two lines, and no second key is lost.
+  assert.deepEqual(invalid('rule_again: &a [*a]'), ['&a [*a]']);
+  assert.deepEqual(invalid('rule_again: |', '  two', '  three'), ['two three']);
+  assert.deepEqual(invalid('rule_again : [2]'), ['rule_again : [2]']);
+  assert.deepEqual(readAdr(at(3, 'rule_again: [2]', 'rule_again: [3]'))?.ruleAgain, { revisions: [2], invalid: ['rule_again: [3]'] });
   assert.equal(category(ruled(...REVIEW), at(2, 'rule_again: [3]')), 'revised');
 });
 

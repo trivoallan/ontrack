@@ -983,3 +983,14 @@ The prompt for a `proposed` ADR and the sequence prompt SHALL say that the Decis
 #### Scenario: One ADR or several
 - **WHEN** `ontrack review` prints the prompt for one `proposed` ADR, or for several
 - **THEN** it says that the Decision section gives the values the track recommends
+
+### Requirement: New ruling asked by the track in the prompts to rule again
+The prompt to rule one revised ADR again, and the prompt for every revised ADR, SHALL say of each `accepted` ADR with revisions that ask for a new ruling which revisions these are, and ask to check every value, and the reason written for it, against what changed before keeping it. When no valid one does and the key holds an invalid entry, they SHALL name that entry, and ask to tell the user.
+
+#### Scenario: Two revisions ask
+- **WHEN** `ADR-0007-tests` is ruled on revision 1, and the track ships `revision: 3` and `rule_again: [2, 3]`
+- **THEN** the prompt says that the track asks for a new ruling at revisions 2 and 3, whether or not a trait key moved
+
+#### Scenario: An invalid entry
+- **WHEN** the track's copy holds `rule_again: two`
+- **THEN** the prompt names `"two"` and says that ontrack carries no ruling over until it is corrected

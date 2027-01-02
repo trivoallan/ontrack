@@ -189,7 +189,7 @@
                       "error"
                     ]
                   },
-                  "description": "For an accepted `revised` ADR, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise."
+                  "description": "For an accepted `revised` ADR whose trait keys decide the category, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise."
                 },
                 "ruleAgain": {
                   "type": "array",
