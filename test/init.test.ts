@@ -109,7 +109,7 @@ test('the next step explains its convention: the trait, the recommended value an
     /^- recommended value: write it under ## Decision, and leave the key empty in the frontmatter$/m,
     /^- check: optional, a frontmatter key that holds a command on one line$/m,
     /^ {2}it runs in a shell at the root of each repository that accepted the ADR$/m,
-    /ONTRACK_TRAITS, here \{"commits":\{"tool":"commitlint"\}\}/,
+    /ONTRACK_TRAITS, a JSON object of every decided trait, here \{"commits":\{"tool":"commitlint"\}\}/,
     /^then try the track from a repository next to it:$/m,
   ]) assert.match(r.stderr, line);
 });
