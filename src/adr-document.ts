@@ -126,7 +126,11 @@ function readNames(fm: string[], key: 'supersedes' | 'requires'): { name: string
   const found = entry(fm, key, (l) => /^\s*-\s/.test(l));
   if (found === null) return [];
   const inline = accept(scalar, found.inline) ?? '';
-  const items = inline.startsWith('[')
+  // A lone name is easy to write, and would otherwise be dropped without a word.
+  const lone = key === 'requires' && inline !== '' && !inline.startsWith('[');
+  const items = lone
+    ? [{ name: inline, line: found.at + 2 }]
+    : inline.startsWith('[')
     ? inline.replace(/^\[|\]$/g, '').split(',').map((name) => ({ name, line: found.at + 2 }))
     : found.below.map((l, i) => ({ name: l.replace(/^\s*-/, ''), line: found.at + 3 + i }));
   return items.flatMap(({ name: raw, line }) => {

@@ -1099,7 +1099,7 @@ test('requires: an entry that designates no single ADR of the track is its fault
   const twin = '---\nadr: TWIN\nstatus: proposed\nrevision: 1\n---\n';
   const root = withAgents(makeRepository({
     ontrack: subscribed(),
-    tracks: { platform: { 'A.md': requiring(['ADR-99', 'TWIN', 'platform/B', 'B']), 'B.md': twin, 'C.md': twin } },
+    tracks: { platform: { 'A.md': requiring(['ADR-99', 'ADR-99', 'TWIN', 'platform/B', 'B']), 'B.md': twin, 'C.md': twin } },
   }));
   const r = await plan(root);
   const line = (name: string) => `  requires: A requires "${name}", which designates no single ADR of the track: tell its author\n`;

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Reading the requirements
-The requirements of an ADR SHALL be the entries of the `requires:` key of its recognized frontmatter, written as those of `supersedes:` are: a flow list, or `- ` lines below. An ADR SHALL require nothing when its frontmatter is unreadable, or when the key is absent or empty. An entry designates the ADR of the same track whose identifier, or file name without `.md`, it is. It SHALL be unknown when it designates no ADR of the track, or several.
+The requirements of an ADR SHALL be the entries of the `requires:` key of its recognized frontmatter, written as those of `supersedes:` are: a flow list, or `- ` lines below. A lone name on the line SHALL be one entry. An ADR SHALL require nothing when its frontmatter is unreadable, or when the key is absent or empty. An entry designates the ADR of the same track whose identifier, or file name without `.md`, it is. It SHALL be unknown when it designates no ADR of the track, or several.
 
 #### Scenario: Two forms
 - **WHEN** the track ships `ADR-0006-commits.md` with `adr: ADR-0006`, and another ADR holds `requires: [ADR-0006]` or `requires: [ADR-0006-commits]`

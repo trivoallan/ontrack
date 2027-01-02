@@ -35,7 +35,7 @@ For each unknown entry of a `requires:` key in the track's copies, step 7 SHALL 
 - **AND** the exit code is `0`
 
 ### Requirement: Rejected ADR that a decision requires
-After the last track, `plan` SHALL report each `rejected` ADR that a decision in force requires, as the track's copy of that decision says: `requires: <n> rejected ADR(s) that an accepted one requires, rule on one of them again`, then one line per pair: two spaces, `rejected` in the 12-character column, two spaces, the reference of the rejected ADR, ` required by `, and the reference of the decision.
+After the last track, `plan` SHALL report each `rejected` ADR that a decision in force directly requires, as the track's copy of that decision says: `requires: <n> rejected ADR(s) that an accepted one requires, rule on one of them again`, then one line per pair: two spaces, `rejected` in the 12-character column, two spaces, the reference of the rejected ADR, ` required by `, and the reference of the decision.
 
 #### Scenario: Rejected, and required by an accepted ADR
 - **WHEN** `platform/A` is `accepted` and requires `B`, `platform/B` is `rejected`, and nothing else is pending

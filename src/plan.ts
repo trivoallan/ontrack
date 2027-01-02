@@ -107,11 +107,17 @@ function trackFiles(track: Track): string[] {
 // the track's copies. An entry designates an ADR by its identifier or its file
 // name, never by a reference: the track does not choose its alias.
 function resolveRequires(adrs: PlannedAdr[], ids: Map<string, string>, entries: Map<string, string[]>): void {
+  const designated = (entry: string) => [...ids].filter(([file, id]) => id === entry || stem(file) === entry).map(([file]) => stem(file));
   for (const adr of adrs) {
-    const found = (entries.get(adr.name) ?? []).map((entry) => ({ entry, files: [...ids].filter(([file, id]) => id === entry || stem(file) === entry).map(([file]) => stem(file)) }));
-    const known = found.filter(({ files }) => files.length === 1);
-    if (known.length > 0) adr.requires = [...new Set(known.flatMap(({ files }) => files))];
-    if (known.length < found.length) adr.unknownRequires = found.filter(({ files }) => files.length !== 1).map(({ entry }) => entry);
+    const known = new Set<string>();
+    const unknown = new Set<string>();
+    for (const entry of entries.get(adr.name) ?? []) {
+      const names = designated(entry);
+      if (names.length === 1) known.add(names[0]);
+      else unknown.add(entry);
+    }
+    if (known.size > 0) adr.requires = [...known];
+    if (unknown.size > 0) adr.unknownRequires = [...unknown];
   }
 }
 
