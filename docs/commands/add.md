@@ -1,9 +1,10 @@
 ---
 title: ontrack add
-description: Imports one ADR of a track and updates AGENTS.md, with the names it accepts and its exit code.
+description: Imports one ADR of a track, with those it requires, and updates AGENTS.md, with the names it accepts and its exit code.
 ---
 
-Imports one ADR of a track, and leaves the others where they are. A repository
+Imports one ADR of a track, with those it requires, and leaves the others where
+they are. A repository
 can then adopt one convention, pass its check, and add the next. It makes no
 network call and never commits.
 
@@ -31,6 +32,22 @@ The next step follows on standard error: rule the ADR with
 [`review`](review.md). Only a `proposed` ADR has a ruling to take: one the
 track ships as `accepted` gets no next step.
 
+## The ADRs it requires
+
+When the ADR [requires](../file-formats/on-demand-import.md#required-adrs)
+others of its track, `add` imports those the repository does not hold, and
+those they require in turn:
+
+```text
+platform: 2 imported
+  imported      ADR-0001-tests
+  imported      ADR-0005-pipeline (required by ADR-0001-tests)
+```
+
+A required ADR you already hold stays as it is, a `rejected` one included. A
+warning on standard error names a requirement that designates no ADR of the
+track, or several: tell the track's author.
+
 ## What it does in each case
 
 | The ADR | `add` |
@@ -57,3 +74,5 @@ nothing written: [`E501` to `E505`](../error-messages.md#add).
 [JSON output](json-output.md). Its keys are those of
 [`schema/add.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/add.schema.json).
 `result` is `imported`, or `held` when the repository already had the ADR.
+`required` lists the ADRs imported with it, each with `requiredBy`, the
+reference of the ADR that requires it.

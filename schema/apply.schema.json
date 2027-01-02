@@ -54,6 +54,27 @@
                       "null"
                     ]
                   },
+                  "requires": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The ADRs of the track that the `requires:` key of the track's copy names, each by its file name without `.md`."
+                  },
+                  "unknownRequires": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The entries of that key that designate no ADR of the track, or several, as written: the track is at fault, and `pending` does not change."
+                  },
+                  "requiredBy": {
+                    "description": "For a `new` ADR that nothing else selects, the ADR that requires it, by its file name without `.md`; null otherwise.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "category": {
                     "type": "string",
                     "enum": [
@@ -190,6 +211,9 @@
                   "name",
                   "title",
                   "domain",
+                  "requires",
+                  "unknownRequires",
+                  "requiredBy",
                   "category",
                   "status",
                   "revision",
@@ -308,6 +332,27 @@
                 },
                 "domain": {
                   "description": "The domain the track's copy declares; null when it declares none, or for a `removed` ADR.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "requires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The ADRs of the track that the `requires:` key of the track's copy names, each by its file name without `.md`."
+                },
+                "unknownRequires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The entries of that key that designate no ADR of the track, or several, as written: the track is at fault, and `pending` does not change."
+                },
+                "requiredBy": {
+                  "description": "For a `new` ADR that nothing else selects, the ADR that requires it, by its file name without `.md`; null otherwise.",
                   "type": [
                     "string",
                     "null"
@@ -449,6 +494,9 @@
                 "name",
                 "title",
                 "domain",
+                "requires",
+                "unknownRequires",
+                "requiredBy",
                 "category",
                 "status",
                 "revision",

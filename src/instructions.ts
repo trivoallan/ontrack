@@ -195,6 +195,32 @@ export function unresolvedSupersedes(root: string): Unresolved[] {
     .sort((a, b) => a.ref.localeCompare(b.ref));
 }
 
+/** A `rejected` ADR, `ref`, and a decision that requires it, `requiredBy`. */
+export type RejectedRequired = { ref: string; requiredBy: string };
+
+/**
+ * The ADRs the repository rejected while a decision requires them, as the
+ * track's copy of that decision says, in the order of the decisions. Empty
+ * when the ADRs cannot be read: `plan` reports that through AGENTS.md.
+ */
+export function rejectedRequired(root: string, plan: Plan): RejectedRequired[] {
+  let superseded: Set<string>;
+  try {
+    superseded = new Set([...supersededBy(readAdrs(root)).keys()].map(({ ref }) => ref));
+  } catch {
+    return [];
+  }
+  return plan.flatMap(({ namespace, adrs, rename, migration }) => {
+    // Where the copy is now: `apply` has not moved it yet.
+    const held = (file: string) => `${migration.includes(file) ? OWN : (rename ?? namespace)}/${stem(file)}`;
+    const rejected = new Set(adrs.filter((a) => a.status === 'rejected').map((a) => stem(a.name)));
+    return adrs
+      .map((adr) => ({ adr, ref: `${namespace}/${stem(adr.name)}` }))
+      .filter(({ adr }) => adr.status === 'accepted' && !superseded.has(held(adr.name)))
+      .flatMap(({ adr, ref }) => (adr.requires ?? []).filter((name) => rejected.has(name)).map((name) => ({ ref: `${namespace}/${name}`, requiredBy: ref })));
+  });
+}
+
 /**
  * The repository's own ADRs, those of docs/adr/local/, in reference order:
  * no track ships them, so the plan holds none. Empty when the ADRs cannot be

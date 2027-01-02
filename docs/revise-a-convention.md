@@ -114,9 +114,10 @@ together.
 
 | You | The repository sees in `plan` | What it does |
 | --- | --- | --- |
-| Add a convention | `new`, or `available` in a track [imported on demand](file-formats/on-demand-import.md), unless the repository subscribes to its domain | Rules it with `review`, whose prompt has the agent run `npx -p @trivoallan/ontrack ontrack apply` first. Selects an `available` one with [`add`](commands/add.md) |
+| Add a convention | `new`, or `available` in a track [imported on demand](file-formats/on-demand-import.md), unless the repository subscribes to its domain or an ADR it selected requires it | Rules it with `review`, whose prompt has the agent run `npx -p @trivoallan/ontrack ontrack apply` first. Selects an `available` one with [`add`](commands/add.md) |
 | Change the `check` line only | `check` | `npx -p @trivoallan/ontrack ontrack apply` copies the new line |
 | Change the instructions only | `instructions` | `npx -p @trivoallan/ontrack ontrack apply` copies them |
+| Add an ADR under `requires:` | That ADR as `new`, when a repository that [imports on demand](file-formats/on-demand-import.md#required-adrs) selected the ADR you change and does not hold the required one | `npx -p @trivoallan/ontrack ontrack apply` imports it |
 | Remove a convention | `removed` | `npx -p @trivoallan/ontrack ontrack apply --prune` deletes its copy |
 
 None of these needs a new revision.

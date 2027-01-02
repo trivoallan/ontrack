@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Imports one ADR of a track, so that a repository can adopt a convention, pass its check, then widen.
+Imports one ADR of a track, with those it requires, so that a repository can adopt a convention, pass its check, then widen.
 
 ## Requirements
 
 ### Requirement: Importing one ADR
-`ontrack add <alias> <ADR>` SHALL copy the named ADR of the track installed as `<alias>` to `docs/adr/<alias>/<file>`, byte for byte, as `apply` does, then create or update the instructions block of `AGENTS.md` (see `agents-file`). It SHALL do so for an `available` ADR and for a `new` one. It MUST NOT import, move, confirm, synchronize or delete any other ADR, and MUST NOT make a network call.
+`ontrack add <alias> <ADR>` SHALL copy the named ADR of the track installed as `<alias>` to `docs/adr/<alias>/<file>`, byte for byte, as `apply` does, then create or update the instructions block of `AGENTS.md` (see `agents-file`). It SHALL do so for an `available` ADR and for a `new` one. Apart from the ADRs it requires (see "Required ADRs"), it MUST NOT import, move, confirm, synchronize or delete any other ADR, and MUST NOT make a network call.
 
 #### Scenario: An available ADR
 - **WHEN** on-demand track `platform` ships `ADR-0006-commits` and `ADR-0007-tests` as `proposed`, the repository holds neither, and `ontrack add platform ADR-0006` runs
@@ -62,7 +62,7 @@ When `plan` reports a `rename:` for the track, `add` SHALL write nothing and sto
 - **THEN** nothing is written, the exit code is `1`, and `plan` still reports the rename
 
 ### Requirement: add output
-After an import, `add` SHALL print on standard output the line of the track, the `imported` line of the ADR and the lines on `AGENTS.md`, as `apply` prints them. When the ADR arrived as `proposed`, standard error SHALL give the next step: to rule it with `review`, naming its reference.
+After an import, `add` SHALL print on standard output the line of the track, the `imported` line of the ADR, those of the ADRs it requires, and the lines on `AGENTS.md`, as `apply` prints them. When the ADR arrived as `proposed`, standard error SHALL give the next step: to rule it with `review`, naming its reference.
 
 #### Scenario: Next step
 - **WHEN** `ontrack add platform ADR-0006` imports a `proposed` ADR
@@ -89,3 +89,21 @@ Before an import, `add` SHALL write on standard error the visibility warning `ap
 #### Scenario: Malformed markers
 - **WHEN** `AGENTS.md` holds a begin marker without an end marker
 - **THEN** the ADR is imported, the output says why `AGENTS.md` was skipped, and the exit code is `2`
+
+### Requirement: Required ADRs
+`add` SHALL also import the ADRs the named one requires, directly or through other ADRs, that the repository does not hold, each once. The line of each SHALL end with ` (required by <name>)`, the file name without `.md` of the ADR that requires it. `add` SHALL leave a required ADR the repository holds as it is. It SHALL follow the requirements of a held ADR, unless that one is `rejected`. The line of the named ADR SHALL carry no such ending.
+
+#### Scenario: A chain with a cycle
+- **WHEN** `ADR-0001-a` requires `ADR-0002-b`, which requires `ADR-0003-c` and `ADR-0001-a`, the repository holds none, and `ontrack add platform ADR-0001-a` runs
+- **THEN** it imports the three, and prints `  imported      ADR-0001-a`, `  imported      ADR-0002-b (required by ADR-0001-a)` and `  imported      ADR-0003-c (required by ADR-0002-b)`
+
+#### Scenario: A rejected ADR on the way
+- **WHEN** the repository holds `ADR-0002-b` as `rejected` in that chain
+- **THEN** `add` imports `ADR-0001-a` only
+
+### Requirement: Unknown requirement warning
+Before an import, `add` SHALL write on standard error, under `--json` too, `warning: <alias>: <name> requires "<entry>", which designates no single ADR of the track: tell its author` for each unknown entry among the requirements it follows. It SHALL NOT change the exit code.
+
+#### Scenario: The required ADR has an unknown entry
+- **WHEN** `A.md` requires `B`, `B.md` requires `ADR-0099`, which the track does not ship, and `ontrack add platform A` runs
+- **THEN** it imports both, warns that `B requires "ADR-0099"`, and exits with `0`

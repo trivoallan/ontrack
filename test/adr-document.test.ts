@@ -55,6 +55,15 @@ test('id and check: their value, null when absent or empty; the check line is ke
 
 // "Supersedes entries"
 
+test('requires: a list read as supersedes: is, none when absent or empty', () => {
+  const names = (...lines: string[]) => read('status: proposed', ...lines).requires;
+  assert.deepEqual(names('requires: [ADR-1, "ADR-2"] # two'), ['ADR-1', 'ADR-2']);
+  assert.deepEqual(names('requires:', '  - ADR-1 # first', "- 'ADR-2'", 'traits:'), ['ADR-1', 'ADR-2']);
+  assert.deepEqual(names('requires: ADR-1 # alone'), ['ADR-1']);
+  assert.deepEqual(names('requires:', '  - ADR-1', '  # Needed to deploy.', '  - ADR-2'), ['ADR-1', 'ADR-2']);
+  for (const line of ['requires: []', 'requires:', 'adr: A']) assert.deepEqual(names(line), []);
+});
+
 test('supersedes: a flow list or items below, each with its line in the file', () => {
   assert.deepEqual(read('status: accepted', 'supersedes: [a/ADR-1, "ADR-2"] # two').supersedes, [
     { name: 'a/ADR-1', line: 3 },

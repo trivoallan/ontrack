@@ -451,3 +451,10 @@ When the plan left after the run has an `undetermined` ADR whose track copy has 
 #### Scenario: One domain known, one misspelled
 - **WHEN** the repository subscribes to `quality` and `securty`, and the track ships `A.md` with `domain: quality`
 - **THEN** `apply` imports `A.md`, names `securty` under `remaining:`, and exits with `2`
+
+### Requirement: Required ADRs imported
+`apply` SHALL import an ADR that only a requirement selects as any other `new` one, and its `imported` line SHALL end with ` (required by <name>)`, as in `plan`. It SHALL NOT import a required ADR the repository holds, a `rejected` one included.
+
+#### Scenario: A chain that ends on a rejected ADR
+- **WHEN** the repository subscribes to the domain of `A.md`, which requires `B`, which requires `C`, and it holds `C.md` as `rejected`
+- **THEN** `apply` prints `  imported      A`, then `  imported      B (required by A)`, and `docs/adr/platform/C.md` is byte-identical to what it was
