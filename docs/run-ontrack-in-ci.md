@@ -26,7 +26,9 @@ Add `plan` to the workflow that runs on pull requests:
 `plan` fails the job when the installed track ships a convention the
 repository has not imported, or has revised one it ruled on. A ruling that is
 [carried over](file-formats/status-and-revision.md#how-revision-is-compared)
-fails it only when the convention's check or instructions changed.
+fails it only when the convention's check or instructions changed. A track that
+needs every repository to rule again [asks for it](revise-a-convention.md#3-ask-for-a-new-ruling-when-one-is-needed),
+and the job then fails.
 
 The job fails on the pull request that updates the track, and keeps failing
 until the conventions are imported and ruled.
@@ -117,7 +119,7 @@ cases the badge stays `passing` whatever the track does.
 | --- | --- | --- |
 | `plan`, on a pull request | The installed track is ahead of the repository | Rule with `review`: its prompt has the agent run `npx -p @trivoallan/ontrack ontrack apply` first when the track ships new conventions |
 | `check` | The work breaks a decision | Fix the work, or supersede the decision |
-| The weekly job | The track has moved upstream, and there is something to rule on or apply | Follow [Revise a convention](revise-a-convention.md#in-each-repository), from step 4 |
+| The weekly job | The track has moved upstream, and there is something to rule on or apply | Follow [Revise a convention](revise-a-convention.md#in-each-repository), from step 5 |
 
 ## Related
 

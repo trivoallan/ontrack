@@ -23,7 +23,8 @@ instructions coding agents read.
 When a convention changes, `ontrack plan` says so once the repository has
 installed the track's new release. Its [exit code](commands/plan.mdx) stays
 `0` when the ruling is [carried over](file-formats/status-and-revision.md#how-revision-is-compared),
-unless the convention's check or instructions changed.
+unless the convention's check or instructions changed. When the track asks for
+a new ruling, nothing is carried over and the exit code is `2`.
 
 [How it works](how-it-works/proposed-not-imposed.md) says what this costs,
 and when a shared configuration does better.

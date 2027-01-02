@@ -69,6 +69,8 @@ const sentence = z.string().transform((raw) => unquote(raw.trim())).pipe(filled)
 /** A value on a line, without its trailing `# comment` nor its quotes; an empty one is refused. */
 export const scalar = z.string().transform((raw) => unquote(raw.replace(/(^|\s)#.*$/, '').trim())).pipe(filled);
 
+const revision = z.string().regex(/^\d+$/).transform(Number);
+
 /**
  * The frontmatter values ontrack uses, as the line scanner yields them: raw
  * strings, one per item for a list. The rest of the frontmatter is
@@ -78,11 +80,12 @@ export const adrFrontmatter = z.object({
   adr: scalar,
   title: sentence.pipe(trimmed),
   status: scalar.pipe(trimmed),
-  revision: z.string().regex(/^\d+$/).transform(Number),
+  revision,
   domain: scalar.pipe(trimmed),
   check: scalar,
   supersedes: z.array(scalar),
   requires: z.array(scalar),
+  rule_again: z.array(revision),
   instructions: z.array(sentence),
 });
 

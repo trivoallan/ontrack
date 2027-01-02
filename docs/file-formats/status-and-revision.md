@@ -33,7 +33,8 @@ A `revised` copy that is `accepted`, and whose trait keys are those of the
 track's copy, is `carried` instead: no key added, removed or renamed, at any
 depth, and at least one key. The values never count. `apply` then writes the
 track's `revision`, `check` and `instructions` into the copy, and keeps the
-ruling.
+ruling. The track can [ask for a new ruling](#when-the-track-asks-for-a-new-ruling)
+instead.
 
 A `revised` copy that one of your decisions supersedes is not ruled again:
 `review` has the agent re-read that decision, then set the copy's `revision`.
@@ -46,6 +47,28 @@ When the copy is up to date, `plan` also compares the two keys the track
 owns. A different `check` line makes the ADR `check`. Otherwise, different
 `instructions` lines make it `instructions`. `apply` copies the track's
 lines in both cases, without a new ruling.
+
+## When the track asks for a new ruling
+
+A track can change a recommendation, or the reason for it, without touching a
+trait key. To have each repository check that its ruling still holds, the
+track lists that revision in its copy:
+
+```yaml
+revision: 4
+rule_again: [4]
+```
+
+A copy ruled before a listed revision is `revised`, never `carried`, even when
+it jumps over that revision to a later one. A copy ruled on it, or after it, is
+not asked again. Keep the earlier entries when you add one: a repository may be
+several revisions behind.
+
+An entry must be a revision of the ADR, from 2 to its current `revision`. `plan`
+names any other entry on a `rule_again:` line, and carries no ruling over for
+that ADR until the track corrects it. Only the track's copy counts.
+
+ontrack 0.13.0 and earlier ignore this key, and carry the ruling over.
 
 ## What changed at each revision
 
@@ -71,4 +94,5 @@ the list is free. A revision with no item is printed as one the track's copy
 does not say.
 
 `plan` and `apply` print the same items under a `carried` ADR, and say which
-revisions the track does not describe. Nothing else reads these items.
+revisions the track does not describe. Nothing else reads these items: an item
+that says "rule on it again" has no effect without `rule_again`.

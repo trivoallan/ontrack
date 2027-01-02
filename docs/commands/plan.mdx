@@ -26,7 +26,7 @@ Each ADR that is not up to date falls in one category:
 | --- | --- |
 | `new` | Not imported yet |
 | `revised` | The convention moved upstream: the line ends with `(revision <yours> → <upstream>)` |
-| `carried` | Revised upstream, but the revision adds, removes or renames no trait key of your `accepted` ruling: `apply` carries the ruling over. Same line ending |
+| `carried` | Revised upstream, but the revision adds, removes or renames no trait key of your `accepted` ruling, and the track does not ask for a new one: `apply` carries the ruling over. Same line ending |
 | `removed` | No longer shipped by the track |
 | `undetermined` | No usable `revision:` to compare. A `! ` line names the copy that lacks it. When it is yours, `plan` prints the `apply --confirm` to run |
 | `unreadable` | No recognizable frontmatter |
@@ -41,6 +41,14 @@ Two more categories need nothing. The summary line counts them, and only
 | `unchanged` | Up to date. The status, traits and text you wrote to rule do not count as a change |
 | `available` | Not selected, in a track the repository [imports on demand](../file-formats/on-demand-import.md). The line ends with the ADR's domain, when it has one |
 
+Under the first summary line that counts `available` ADRs, `plan` says that
+they ask for nothing, and which command imports one:
+
+```text
+platform: 5 available, 1 unchanged
+  available: not imported, nothing to do or to record; `apply` leaves them out, `npx -p @trivoallan/ontrack ontrack add platform <adr>` imports one
+```
+
 Under a `check`, `instructions` or `carried` line, or a `revised` line whose
 instructions change, `plan` shows what `apply` would write, the line that goes
 after `- ` and the one that comes after `+ `:
@@ -54,7 +62,16 @@ of the track's copy:
 
 <Code code={carried} lang="text" />
 
-Under a `revised` line whose ruling is `accepted`, a `! ` line names each copy
+Under a `revised` line whose ruling is `accepted`, `plan` names each revision
+for which the track [asks for a new ruling](../file-formats/status-and-revision.md#when-the-track-asks-for-a-new-ruling),
+since no trait key may have changed:
+
+```text
+  revised       ADR-0006-commits (revision 1 → 2)
+    revision 2: the track asks for a new ruling
+```
+
+When the trait keys decide, a `! ` line names each copy
 whose frontmatter is not valid YAML, with the parser's message: ontrack could
 not compare its trait keys, so the ruling is not carried over. The usual
 cause is an unquoted `check:` value that holds `: `. Fix your copy and run
@@ -81,6 +98,10 @@ A `requires:` line under a track names an entry of an ADR's
 [`requires`](../file-formats/on-demand-import.md#required-adrs) that
 designates no ADR of the track, or several. The track is at fault: tell its
 author. The exit code does not change.
+
+A `rule_again:` line names an entry of an ADR's `rule_again` that is no
+revision of it after the first. The track is at fault here too. Until its
+author corrects it, a new revision of that ADR is `revised`, never `carried`.
 
 After the tracks, `plan` names each ADR you rejected while one you accepted
 requires it. Rule on one of them again, or leave both when your reasons hold:

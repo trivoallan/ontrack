@@ -28,16 +28,38 @@ This is what tells a repository that the convention moved. Raise it only when th
 to rule again on a fixed typo.
 
 When the revision adds, removes or renames no trait key, a repository that
-accepted the convention does not rule again: `apply` carries its ruling over
-and moves only the revision. Change a key when the change needs a new ruling.
+accepted the convention does not rule again, unless you ask for it in step 3.
+`apply` carries its ruling over, and moves only the revision, the check and the
+instructions.
 
-### 3. Publish
+### 3. Ask for a new ruling, when one is needed
+
+List the revision under `rule_again` when no trait key changes, and a ruling
+taken before may no longer hold:
+
+```yaml
+revision: 2
+rule_again: [2]
+```
+
+- **List it** when you recommend another value, or when a reason or a
+  condition behind the recommendation changed.
+- **Do not list it** for a clearer text, a new example, or a change that
+  confirms the recommendation. Each repository would rule again for nothing.
+- **No need to list it** when a trait key is added, removed or renamed: the
+  repository rules again anyway.
+
+Keep the earlier entries: a repository may jump over several revisions. Say
+what changed in a [`Revision <N>:` item](file-formats/status-and-revision.md#what-changed-at-each-revision),
+which the agent reads before it proposes the new ruling.
+
+### 4. Publish
 
 Commit and push the track, the way you publish any other change to it.
 
 ## In each repository
 
-### 4. Update the track
+### 5. Update the track
 
 ```bash
 npm i -D @acme/platform@latest
@@ -50,7 +72,7 @@ the minor version already installed, without a word.
 `plan` reads the track as it is installed. Until this step, the repository
 cannot see the revision.
 
-### 5. See what moved
+### 6. See what moved
 
 ```bash
 npx -p @trivoallan/ontrack ontrack plan
@@ -65,18 +87,18 @@ platform: 1 revised, 0 unchanged
 until it is taken again: `AGENTS.md` still carries it.
 
 When the repository accepted the convention and revision 2 keeps its trait
-keys, the line reads `carried` instead, followed by what the track says of the
+keys without asking for a new ruling, the line reads `carried` instead, followed by what the track says of the
 revision. Run
 `npx -p @trivoallan/ontrack ontrack apply`: it moves the copy's `revision:`,
 and the `check:` and `instructions:` lines, and keeps the ruling. Skip step
-6, unless you want to take that ruling again: then run `review` with the
+7, unless you want to take that ruling again: then run `review` with the
 ADR's name before `apply`.
 
 No `apply` step comes next. `apply` does not write to a `revised` ADR, so
 there is nothing for it to do until the convention is ruled again. The agent
 runs it at the end of the next step.
 
-### 6. Rule again
+### 7. Rule again
 
 ```bash
 claude "$(npx -p @trivoallan/ontrack ontrack review)"
@@ -98,7 +120,7 @@ again. `plan` names the decision on a `reread` line, and the agent compares it
 with the revision. Keep it, or change it with a new decision: either way, the
 superseded copy takes the new revision.
 
-### 7. Check, then commit
+### 8. Check, then commit
 
 ```bash
 npx -p @trivoallan/ontrack ontrack plan
@@ -126,7 +148,7 @@ None of these needs a new revision.
 ## Related
 
 - To have a weekly job try the track's latest release, without anyone
-  remembering step 4, see [Run ontrack in CI](run-ontrack-in-ci.md#3-notice-when-the-track-has-moved).
+  remembering step 5, see [Run ontrack in CI](run-ontrack-in-ci.md#3-notice-when-the-track-has-moved).
   A ruling carried over does not fail that job, unless the convention's check
   or instructions changed.
 - [File formats](file-formats/status-and-revision.md#how-revision-is-compared) says how `plan`

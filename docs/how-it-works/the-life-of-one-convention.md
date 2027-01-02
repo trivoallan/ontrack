@@ -33,7 +33,8 @@ The track raises it when the convention changes. `ontrack plan` compares the
 repository's value with the track's. What follows
 depends on the convention's trait keys:
 
-- **It has some, they did not change, and you accepted it.** `plan` reports the ADR
+- **It has some, they did not change, you accepted it, and the track asks for no
+  new ruling.** `plan` reports the ADR
   as `carried`, with what the track says changed. `apply` moves its revision, its
   check and its instructions, and keeps your ruling.
 - **Otherwise, a person rules again.** `plan` reports the ADR as `revised`, and

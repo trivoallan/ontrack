@@ -717,6 +717,15 @@ test('carried: apply prints what the track says changed, and the command it name
   assert.equal((await run(root, 'apply')).stderr, '');
 });
 
+test('rule again: apply leaves alone a ruling the track asks to take again', async () => {
+  const root = withAgents(synced(ruled('check: exit 0'), shipped(2, 'rule_again: [2]', 'check: exit 1')));
+  const r = await run(root, 'apply');
+  assert.equal(r.code, 2);
+  assert.match(r.stdout, /  revised       ADR-0006-commits \(revision 1 → 2\)\n    revision 2: the track asks for a new ruling\n/);
+  assert.match(r.stderr, /next: 1 revised ADR to rule again/);
+  assert.equal(read(root, FILE), ruled('check: exit 0'));
+});
+
 test('carried: for a superseded ADR, apply names the decision in force', async () => {
   const root = synced(ruled(), shipped(2));
   mkdirSync(path.join(root, 'docs/adr/local'), { recursive: true });
@@ -756,7 +765,8 @@ test('on-demand: apply imports the ADRs the track ships accepted, never an avail
   assert.deepEqual(readdirSync(path.join(root, 'docs/adr/platform')), ['A.md']);
   const before = snapshot(root);
   const again = await run(root, 'apply');
-  assert.deepEqual([again.code, again.stdout], [0, 'platform: 1 available, 1 unchanged\n']);
+  assert.equal(again.code, 0);
+  assert.match(again.stdout, /^platform: 1 available, 1 unchanged\n  available: not imported, nothing to do .*\n$/);
   assert.deepEqual(snapshot(root), before);
 });
 
@@ -783,7 +793,8 @@ test('domains: apply imports a subscribed domain, and unsubscribing removes noth
   writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('["quality"]', '[]'));
   const before = snapshot(root);
   const again = await run(root, 'apply', '--prune');
-  assert.deepEqual([again.code, again.stdout], [0, 'platform: 1 available, 1 unchanged\n']);
+  assert.equal(again.code, 0);
+  assert.match(again.stdout, /^platform: 1 available, 1 unchanged\n  available: not imported, nothing to do .*\n$/);
   assert.deepEqual(snapshot(root), before);
 });
 
@@ -809,4 +820,20 @@ test('requires: apply imports the required ADRs and names what requires each, an
   assert.match((await run(root, 'apply')).stdout, lines);
   assert.deepEqual(readdirSync(path.join(root, 'docs/adr/platform')), ['A.md', 'B.md', 'C.md']);
   assert.equal(readFileSync(path.join(root, 'docs/adr/platform/C.md'), 'utf8'), adr(1, 'rejected'));
+});
+
+test('the help says which ADRs of a track imported on demand apply imports', async () => {
+  const r = await run(makeRepository({}), 'apply', '--help');
+  assert.match(r.stdout.replace(/\s+/g, ' '), /of a track imported on demand, only the selected ones/);
+});
+
+test('on-demand: what remains after a run does not explain the available ADRs', async () => {
+  const root = makeRepository({
+    ontrack: { import: { platform: {} } },
+    tracks: { platform: { 'A.md': adr(1, 'accepted'), 'B.md': adr(2), 'C.md': adr(1) } },
+    local: { 'docs/adr/platform/B.md': adr(1, 'rejected') },
+  });
+  const r = await run(root, 'apply');
+  assert.equal(r.code, 2);
+  assert.match(r.stdout, /remaining:\nplatform: 1 revised, 1 available, 1 unchanged\n  revised       B/);
 });
