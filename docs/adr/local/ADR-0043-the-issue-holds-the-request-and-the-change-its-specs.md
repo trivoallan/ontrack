@@ -46,8 +46,9 @@ compared the code with the spec deltas, and found a crash.
 - **A durable decision gets an ADR**, through `ontrack decide`, before the
   tasks are written.
 - **The `Issue served` line** of
-  [ADR-0014, work tracking](../ontrack-engineering/ADR-0014-work-tracking.md) starts the first
-  spec delta, by name. In a change that skips specs, it starts `tasks.md`.
+  [ADR-0014, work tracking](../ontrack-engineering/ADR-0014-work-tracking.md)
+  starts `tasks.md`. ADR-0016 places it in the first artifact, here the spec
+  deltas, but OpenSpec warns of any text above their first heading.
 
 The rest of ADR-0016 still holds: when a change opens, when it is archived,
 and its three rules on schemas. `scripts/changes.sh` checks what its command

@@ -28,8 +28,8 @@ An issue says what is wanted and why. OpenSpec says how this repository behaves.
 
 [ADR-0043, what a change holds](../adr/local/ADR-0043-the-issue-holds-the-request-and-the-change-its-specs.md) rules its content:
 
-- **Its spec deltas.** The first one starts with the `Issue served:` line.
-- **Its `tasks.md`.** It opens with the choices the issue left open, one sentence each. Without an issue, it opens with why the change is made.
+- **Its spec deltas.**
+- **Its `tasks.md`.** It opens with the `Issue served:` line, then the choices the issue left open, one sentence each. Without an issue, it says instead why the change is made.
 
 It has no proposal and no design. A durable decision gets an ADR, through `npx -p @trivoallan/ontrack ontrack decide`, before the tasks.
 
