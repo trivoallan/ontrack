@@ -66,7 +66,7 @@ We recommend `tool: commitlint`. List the scopes of this repository under
 `scopes`.
 ```
 
-Name each top trait key after its domain, as `commits` here: `plan` warns a
+Name each top trait key after its subject, as `commits` here: `plan` warns a
 repository when two tracks declare the same key.
 
 To let repositories [subscribe to a domain](file-formats/on-demand-import.md#subscribe-to-a-domain)

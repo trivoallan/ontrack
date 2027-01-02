@@ -8,7 +8,7 @@ The terms of ontrack, in its documentation, its messages and its code.
 | english | avoid english | definition |
 | --- | --- | --- |
 | alias |  | The name a dependency is installed under, the key in the repository's `dependencies` or `devDependencies`. It can differ from the package's own name, and the repository chooses it. |
-| available |  | Said of an ADR the repository has not selected, in a track it imports on demand. The repository holds no copy of it, and the track does not ship it as `accepted`. This lasting state asks for no ruling and does not fail `plan`. A `rejected` ADR is another thing: a ruling that the convention does not apply. |
+| available |  | Said of an ADR the repository has not selected, in a track it imports on demand. The repository holds no copy of it, it is in no domain the repository subscribes to, and the track does not ship it as `accepted`. This lasting state asks for no ruling and does not fail `plan`. A `rejected` ADR is another thing: a ruling that the convention does not apply. |
 | carried over |  | Said of a ruling `apply` keeps when the track revises its convention without adding, removing or renaming a trait key of an `accepted` copy: only the copy's `revision:`, `check:` and `instructions:` move. `plan` shows the ADR as `carried`. |
 | check |  | The command an ADR names in its `check:` key to verify the decision it records. A track owns the check of its conventions, and the repository owns those of its local decisions. `ontrack check` runs them and judges nothing itself. |
 | convention |  | An ADR a track ships: a recommendation, with trait keys left empty for the repository to fill. It is `proposed` until the repository rules on it. Called a question before ontrack 0.6. |

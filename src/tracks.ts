@@ -40,10 +40,11 @@ export function manifestError(manifest: string, err: unknown): OntrackError {
 
 /**
  * The domains subscribed to, by alias of a track imported on demand: the
- * entries of `import` under the `ontrack` key of the repository's package.json. Unlike `visibility`, an invalid one
- * is refused: ignoring it would import every ADR of the track.
+ * entries of `import` under the `ontrack` key of the repository's
+ * package.json. Unlike `visibility`, an invalid one is refused: ignoring it
+ * would import every ADR of the track.
  */
-function importedOnDemand(manifest: string, pkg: unknown): Map<string, string[]> {
+function subscribedDomains(manifest: string, pkg: unknown): Map<string, string[]> {
   const declared = repositoryOntrack.parse(pkg).ontrack?.import;
   const entries = importEntries.optional().safeParse(declared);
   if (entries.success) return new Map(Object.entries(entries.data ?? {}).map(([alias, { domains = [] }]) => [alias, [...new Set(domains)]]));
@@ -74,7 +75,7 @@ export function discoverTracks(repositoryRoot: string): Track[] {
     throw manifestError(manifest, err);
   }
 
-  const onDemand = importedOnDemand(manifest, repository);
+  const subscriptions = subscribedDomains(manifest, repository);
   const tracks: Track[] = [];
 
   for (const alias of aliases) {
@@ -117,8 +118,8 @@ export function discoverTracks(repositoryRoot: string): Track[] {
       namespace: alias,
       declaredNamespace: namespace ?? null,
       visibility: visibility ?? null,
-      onDemand: onDemand.has(alias),
-      domains: onDemand.get(alias) ?? [],
+      onDemand: subscriptions.has(alias),
+      domains: subscriptions.get(alias) ?? [],
       packageName: pkg.data.name,
       adrDir,
     });
@@ -126,7 +127,7 @@ export function discoverTracks(repositoryRoot: string): Track[] {
 
   tracks.sort((a, b) => a.namespace.localeCompare(b.namespace));
   const installed = tracks.map((t) => t.namespace);
-  for (const alias of onDemand.keys()) {
+  for (const alias of subscriptions.keys()) {
     if (installed.includes(alias)) continue;
     const fix = installed.length > 0 ? `use one of ${installed.join(', ')}` : 'none is installed: install it under that alias';
     throw new OntrackError('E115', `${manifest}: "ontrack.import" names "${alias}", which is not an installed track; ${fix}, or remove the entry`);
