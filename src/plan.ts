@@ -233,13 +233,17 @@ export const changeLines = (adr: PlannedAdr): string[] => [
 export const invalidYamlLines = (adr: PlannedAdr): string[] =>
   (adr.invalidYaml ?? []).map(({ path: file, error }) => `    ! ${file}: not valid YAML, trait keys not compared: ${error}`);
 
+/** An `undetermined` ADR whose track's copy has a revision to adopt, above 0. */
+export type ConfirmableAdr = PlannedAdr & { to: number };
+/** Whether `apply --confirm` can confirm `adr`: what `plan` offers is what `apply` accepts. */
+export const confirmable = (adr: PlannedAdr): adr is ConfirmableAdr =>
+  adr.category === 'undetermined' && typeof adr.to === 'number' && adr.to > 0;
+
 /**
  * The `! ` line under an `undetermined` ADR: which copy has no usable
  * `revision:`, and what settles it. An agent found the cause only by reading
  * ontrack's code (trivoallan/ontrack#395).
  */
-const confirmable = (adr: PlannedAdr): boolean => adr.category === 'undetermined' && typeof adr.to === 'number' && adr.to > 0;
-
 export const undeterminedLines = (adr: PlannedAdr): string[] => {
   if (adr.category !== 'undetermined') return [];
   return [

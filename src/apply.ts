@@ -2,13 +2,11 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Link } from './links.ts';
-import { changeLines, formatPlan, hasPendingChanges, label, row, stem } from './plan.ts';
-import type { Plan, PlannedAdr, TrackPlan } from './plan.ts';
+import { changeLines, confirmable, formatPlan, hasPendingChanges, label, row, stem } from './plan.ts';
+import type { ConfirmableAdr, Plan, PlannedAdr, TrackPlan } from './plan.ts';
 import { editAdr } from './adr-document.ts';
 import { OntrackError } from './errors.ts';
 
-// An undetermined ADR whose upstream copy carries a revision to adopt.
-type ConfirmableAdr = PlannedAdr & { to: number };
 // An up-to-date ADR whose check line or instructions differ from its track's.
 type SyncableAdr = PlannedAdr;
 // A revised ADR whose ruling holds: the track's revision changes no trait key.
@@ -27,8 +25,6 @@ type Kind = Action['kind'];
 const KINDS: Kind[] = ['renamed', 'imported', 'moved', 'confirmed', 'carried', 'synced', 'pruned'];
 // A revised ADR carries its new instructions too, but gets them once ruled again.
 const syncable = (adr: PlannedAdr): adr is SyncableAdr => adr.category === 'check' || adr.category === 'instructions';
-const confirmable = (adr: PlannedAdr): adr is ConfirmableAdr =>
-  adr.category === 'undetermined' && typeof adr.to === 'number';
 const carried = (adr: PlannedAdr): adr is CarriedAdr => adr.category === 'carried' && typeof adr.to === 'number';
 
 /**

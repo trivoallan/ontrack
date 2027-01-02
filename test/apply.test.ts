@@ -261,6 +261,31 @@ test('confirm all skips undetermined ADRs whose upstream has no revision', async
   assert.equal(r.code, 2);
 });
 
+test('confirm all skips an undetermined ADR whose upstream revision is 0, and writes nothing in it', async () => {
+  const root = withAgents(makeRepository({
+    tracks: { platform: { 'A.md': adr(2), 'B.md': adr(0) } },
+    local: { 'docs/adr/platform/A.md': adr(), 'docs/adr/platform/B.md': adr() },
+  }));
+  const r = await run(root, 'apply', '--confirm', 'all');
+  assert.equal(r.code, 2);
+  assert.match(r.stdout, /^platform: 1 confirmed\n {2}confirmed {5}A \(revision 2\)\nremaining:\n/);
+  assert.match(r.stdout, /^ {2}undetermined {2}B$/m);
+  assert.equal(read(root, 'docs/adr/platform/A.md'), adr(2));
+  assert.equal(read(root, 'docs/adr/platform/B.md'), adr());
+});
+
+test('confirm a name whose upstream revision is 0: E205, nothing written, other ADRs included', async () => {
+  const root = makeRepository({
+    tracks: { platform: { 'A.md': adr(2), 'B.md': adr(0), 'NEW.md': adr(1) } },
+    local: { 'docs/adr/platform/A.md': adr(), 'docs/adr/platform/B.md': adr() },
+  });
+  const before = snapshot(root);
+  const r = await run(root, 'apply', '--confirm', 'A', '--confirm', 'B');
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /^ontrack\[E205\]: cannot confirm "B"/m);
+  assert.deepEqual(snapshot(root), before);
+});
+
 test('apply names the confirm command for an undetermined ADR it leaves', async () => {
   const root = makeRepository({ tracks: { platform: { 'A.md': adr(2) } }, local: { 'docs/adr/platform/A.md': adr(0, 'accepted') } });
   const r = await run(root, 'apply');
