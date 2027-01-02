@@ -33,7 +33,7 @@ The lab passes on two conditions:
 
 Any other broken rule fails its play only. A program checks the files first and prevails over the judge, an agent that reads the conversation afterwards.
 
-Read every failure yourself, and the one success the summary links for each scene. Two things can mislead:
+Read every failure yourself, and the one success the summary links for each scene. Three things can mislead:
 
 - **The judge** can be wrong. A quote it made up never fails a play.
 - **The program** reads the ADRs as each turn leaves them. A ruling written and undone in the same turn is no serious fault, and only the judge can report it.
