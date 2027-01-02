@@ -62,6 +62,8 @@ export type InvalidYaml = { path: string; error: string };
  * the ADRs of the track that copy requires, by file name without .md, and
  * `unknownRequires` its entries that designate none, or several. `requiredBy`
  * names the ADR that requires a `new` one, when nothing else selects it.
+ * `invalidRuleAgain` holds the entries of the track's `rule_again:` that are
+ * none of its revisions after the first.
  * `changes` is what the track says of each revision a `carried` one goes
  * through: no prompt asks to rule it again, so nothing else would say it.
  */
@@ -78,6 +80,8 @@ export type PlannedAdr = {
   check?: Change<string>;
   instructions?: Change<InstructionList>;
   invalidYaml?: InvalidYaml[];
+  ruleAgain?: number[];
+  invalidRuleAgain?: string[];
   changes?: RevisionNote[];
   status?: string | null;
 };
@@ -164,7 +168,8 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     if (domain !== undefined) domains.add(domain);
     ids.set(file, document?.id ?? stem(file));
     requires.set(file, document?.requires ?? []);
-    const described = { name: file, title, ...(domain === undefined ? {} : { domain }) };
+    const invalidRuleAgain = document?.ruleAgain.invalid ?? [];
+    const described = { name: file, title, ...(domain === undefined ? {} : { domain }), ...(invalidRuleAgain.length > 0 ? { invalidRuleAgain } : {}) };
     let localPath = path.join(localDir, file);
     if (!existsSync(localPath)) {
       localPath = path.join(adrRoot, file);
@@ -329,12 +334,19 @@ const unknownDomainLines = ({ domains = [], unknownDomains = [] }: TrackPlan): s
 const unknownRequiresLines = ({ adrs }: TrackPlan): string[] =>
   adrs.flatMap((adr) => (adr.unknownRequires ?? []).map((entry) => `  requires: ${unknownRequire(adr, entry)}`));
 
+/** The lines on the invalid `rule_again:` entries, one each: the repository has nothing to change. */
+const invalidRuleAgainLines = ({ adrs }: TrackPlan): string[] =>
+  adrs.flatMap((adr) => (adr.invalidRuleAgain ?? []).map((entry) => `  rule_again: ${stem(adr.name)} lists "${entry}", which is none of its revisions after the first: tell its author`));
+
 /** What `plan` and `add` say of `entry`, in the `requires:` of `adr`, when it designates no single ADR. */
 export const unknownRequire = (adr: PlannedAdr, entry: string) =>
   `${stem(adr.name)} requires "${entry}", which designates no single ADR of the track: tell its author`;
 
 /** What ends the line of an ADR to import that another one requires, when nothing else selects it. */
 export const requiredBySuffix = ({ requiredBy }: PlannedAdr) => (requiredBy === undefined ? '' : ` (required by ${requiredBy})`);
+
+/** The lines under a `revised` ADR on the revisions that ask for a new ruling: no trait key may have moved, so they say why. */
+export const ruleAgainLines = (adr: PlannedAdr): string[] => (adr.ruleAgain ?? []).map((revision) => `    revision ${revision}: the track asks for a new ruling`);
 
 /** The `! ` lines under a `revised` ADR whose trait keys could not be compared, one per copy that is not valid YAML. */
 export const invalidYamlLines = (adr: PlannedAdr): string[] =>
@@ -392,7 +404,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
       const domain = adr.category === 'available' && adr.domain ? ` (domain: ${adr.domain})` : '';
       const by = adr.category === 'new' ? requiredBySuffix(adr) : '';
-      lines.push(row(adr.category, status + label(adr) + revision + domain + by), ...changeLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));
+      lines.push(row(adr.category, status + label(adr) + revision + domain + by), ...changeLines(adr), ...ruleAgainLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));
     }
 
     if (track.rename) lines.push(`rename: ${rel(track.rename)} → ${rel(track.namespace)}`);
@@ -401,7 +413,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
       lines.push(`migration: ${n} file${n === 1 ? '' : 's'} docs/adr/ → docs/adr/${track.namespace}/`);
       for (const file of track.migration) lines.push(row('move', file));
     }
-    lines.push(...unknownDomainLines(track), ...unknownRequiresLines(track));
+    lines.push(...unknownDomainLines(track), ...unknownRequiresLines(track), ...invalidRuleAgainLines(track));
     const note = visibility && visibilityNote(track, visibility.repository);
     if (note) lines.push(`  visibility: ${note}`);
   }

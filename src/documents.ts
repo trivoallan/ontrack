@@ -39,6 +39,12 @@ const plannedAdr = z.strictObject({
   invalidYaml: z
     .array(z.strictObject({ path: z.string().describe('The copy, from the repository root.'), error: z.string().describe("The YAML parser's message, with the line and column in the file.") }))
     .describe('For an accepted `revised` ADR, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise.'),
+  ruleAgain: z
+    .array(z.number())
+    .describe("For an accepted `revised` ADR, the revisions after that of the repository's copy that the track lists under `rule_again:`, as asking for a new ruling whatever the trait keys; empty otherwise."),
+  invalidRuleAgain: z
+    .array(z.string())
+    .describe('The entries of `rule_again:` that are none of the revisions of the ADR after the first: the track is at fault, and no ruling is carried over while there is one. Alone, they do not change `pending`.'),
   changes: z
     .array(z.strictObject({ revision: z.number(), note: text.describe("The `Revision <N>:` item of the track's copy; null when it has none.") }))
     .describe("For a `carried` ADR, what the track says changed at each revision after that of the repository's copy, up to the track's; empty otherwise."),

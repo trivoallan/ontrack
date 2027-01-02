@@ -246,6 +246,42 @@ test('revised: no key to compare', () => {
   assert.equal(category(ruled(), revised(...REVIEW)), 'revised');
 });
 
+// "Revisions that ask for a new ruling" (trivoallan/ontrack#445)
+
+const at = (revision: number, ...lines: string[]) => traits('proposed', revision, ...lines, ...REVIEW);
+
+test('rule again: a listed revision the repository has not ruled on makes an accepted ruling revised', () => {
+  assert.deepEqual(compareAdr(ruled(...REVIEW), at(2, 'rule_again: [2]')), { category: 'revised', status: 'accepted', from: 1, to: 2, ruleAgain: [2] });
+  // Jumping over the listed revision, or over several.
+  assert.deepEqual(compareAdr(ruled(...REVIEW), at(5, 'rule_again: [2, 4]')).ruleAgain, [2, 4]);
+  assert.equal(category(traits('accepted', 2, ...REVIEW), at(3, 'rule_again: [2]')), 'carried', 'already ruled on the listed one');
+  assert.equal(category(traits('accepted', 2, ...REVIEW), at(2, 'rule_again: [2]')), 'unchanged');
+  assert.equal(category(ruled('rule_again: [2]', ...REVIEW), at(2)), 'carried', "the repository's copy asks nothing");
+});
+
+test('rule again: the forms of the list', () => {
+  for (const lines of [['rule_again: [2, 3] # why'], ['rule_again:', '  - 2', '# a comment', '  - "3"'], ['rule_again:', '- 2', '- 3'], ['rule_again: [2,', '  3]']]) {
+    assert.deepEqual(readAdr(at(3, ...lines))?.ruleAgain, { revisions: [2, 3], invalid: [] }, lines.join('|'));
+  }
+  assert.deepEqual(readAdr(at(3, 'rule_again: 3'))?.ruleAgain, { revisions: [3], invalid: [] });
+  for (const lines of [[], ['rule_again:'], ['rule_again: []']]) assert.deepEqual(readAdr(at(3, ...lines))?.ruleAgain, { revisions: [], invalid: [] });
+});
+
+test('rule again: an entry that is no revision after the first is invalid, and carries nothing over', () => {
+  const invalid = (...lines: string[]) => readAdr(at(3, ...lines))?.ruleAgain.invalid;
+  assert.deepEqual(readAdr(at(3, 'rule_again: [1, 2, 4, two, 2.5, -1]'))?.ruleAgain, { revisions: [2], invalid: ['1', '4', 'two', '2.5', '-1'] });
+  assert.deepEqual(invalid('rule_again: true'), ['true']);
+  assert.deepEqual(invalid('rule_again:', '  -', '  - [2]'), ['null', '[2]']);
+  assert.deepEqual(invalid('rule_again:', '  revision: 2'), ['{"revision":2}']);
+  assert.deepEqual(invalid('rule_again: [2'), ['[2']);
+  assert.equal(category(ruled(...REVIEW), at(2, 'rule_again: [3]')), 'revised');
+});
+
+test('rule again: the trait keys are not read when the list decides', () => {
+  const check = "check: node -e 't ? 0 : 1'";
+  assert.equal(compareAdr(ruled(check, ...REVIEW), at(2, 'rule_again: [2]')).invalidYaml, undefined);
+});
+
 // "Frontmatter that is not valid YAML" (trivoallan/ontrack#381)
 
 test('invalidYaml: the parser message, with the line and column in the file, of the copy at fault', () => {

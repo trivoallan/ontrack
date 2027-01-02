@@ -709,6 +709,32 @@ test('carried: with nothing to review, stderr lists them; exit 0', async () => {
   assert.equal(formatCarried([]), '');
 });
 
+// "Revisions that ask for a new ruling" (trivoallan/ontrack#445)
+
+const askingAgain = (list: string, local: Record<string, string> = {}) =>
+  makeRepository({ tracks: { trivoallan: { 'ADR-0007-tests.md': keyed('proposed', 3).replace('traits:', `rule_again: ${list}\ntraits:`) } }, local: { [TESTS]: keyed('accepted', 1, ' 95'), ...local } });
+
+test('rule again: review prepares the new ruling, and has the reasons of the values that did not move checked too', async () => {
+  const root = askingAgain('[2, 3]');
+  const asks = 'The track asks for a new ruling at revisions 2 and 3, whether or not a trait key moved: check every value, and the reason written for it, against what changed before keeping it.';
+  const [revised] = revisedAdrs(root);
+  for (const [prompt, args] of [[formatRevisions([revised]), []], [formatRevision(revised), ['ADR-0007-tests']]] as const) {
+    assert.ok(prompt.includes(asks), prompt);
+    assert.deepEqual(await review(root, ...args), { code: 2, stdout: canonical(withExitNote(prompt)), stderr: '' });
+  }
+  assert.ok(formatRevision(revisedAdrs(askingAgain('3'))[0]).includes('a new ruling at revision 3, '));
+});
+
+test('rule again: an invalid entry is named in the prompt as the reason', () => {
+  const [revised] = revisedAdrs(askingAgain('[two, 9]'));
+  assert.ok(formatRevision(revised).includes("The track's copy lists \"two\" and \"9\" under `rule_again:`, which are none of its revisions after the first, so ontrack could not tell whether the ruling carries over: tell the user, so that the track's author hears of it."));
+});
+
+test('rule again: for a superseded ADR, the decision in force is re-read', async () => {
+  const root = askingAgain('[2]', { 'docs/adr/local/ADR-0001-t.md': superseding('T', 'trivoallan/ADR-0007-tests') });
+  assert.equal((await review(root)).stdout, canonical(withExitNote(formatReread(revisedAdrs(root)))));
+});
+
 // "Superseded revised ADRs" (trivoallan/ontrack#436)
 
 const OWN_DELIVERY = 'docs/adr/local/ADR-0001-deliver-by-hand.md';

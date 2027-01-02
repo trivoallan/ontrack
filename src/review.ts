@@ -148,8 +148,10 @@ ${adrs.map(({ path: file, title }) => `   - \`${file}\`${title ? ` (${title})` :
  * holds what the track's copy says changed at each revision after `from`;
  * `by`, the decisions in force that supersede the ADR: they are re-read, and
  * the ADR is not ruled again. `invalidYaml`, the copies whose trait keys `plan` could not compare.
+ * `ruleAgain`, the revisions that ask for a new ruling, and
+ * `invalidRuleAgain`, the entries of `rule_again:` that are no revision.
  */
-export type Revised = { adr: Adr; track: string; from: number; to: number; notes: ReturnType<typeof revisionNotes>; by: Adr[]; invalidYaml?: InvalidYaml[] };
+export type Revised = { adr: Adr; track: string; from: number; to: number; notes: ReturnType<typeof revisionNotes>; by: Adr[]; invalidYaml?: InvalidYaml[]; ruleAgain?: number[]; invalidRuleAgain?: string[] };
 
 /**
  * The ruled ADRs whose track has revised the convention, in reference order:
@@ -170,7 +172,12 @@ export function revisedAdrs(root: string, plan: Plan = tracksPlan(root), categor
         const copy = path.relative(root, file).split(path.sep).join('/');
         const [from, to] = [planned.from as number, planned.to as number];
         const notes = revisionNotes(readFileSync(file, 'utf8'), from, to);
-        return [{ adr, track: copy, from, to, notes, by: supersedingInForce(adrs, adr), ...(planned.invalidYaml ? { invalidYaml: planned.invalidYaml } : {}) }];
+        return [{
+          adr, track: copy, from, to, notes, by: supersedingInForce(adrs, adr),
+          ...(planned.invalidYaml ? { invalidYaml: planned.invalidYaml } : {}),
+          ...(planned.ruleAgain ? { ruleAgain: planned.ruleAgain } : {}),
+          ...(planned.invalidRuleAgain && adr.status === 'accepted' ? { invalidRuleAgain: planned.invalidRuleAgain } : {}),
+        }];
       }),
     )
     .sort((a, b) => a.adr.ref.localeCompare(b.adr.ref));
@@ -299,17 +306,31 @@ const invalidYamlNote = (invalid: InvalidYaml[] = []) =>
     ? ''
     : `ontrack could not compare its trait keys with the track's, since ${invalid.map(({ path: file, error }) => `\`${file}\` is not valid YAML (${error})`).join(' and ')}. Before ruling again, fix the repository's copy when it is at fault, often a \`check:\` value to quote, and run \`npx ontrack review\` again: the ruling may then carry over. A track's copy at fault is the track's to fix.\n\n`;
 
+// Why an ADR is ruled again when its trait keys may not have moved. The steps
+// keep a value whose key did not move, which is what such a revision asks to check.
+function ruleAgainNote({ ruleAgain = [], invalidRuleAgain = [] }: Revised): string | null {
+  if (ruleAgain.length > 0) {
+    return `The track asks for a new ruling at revision${ruleAgain.length > 1 ? 's' : ''} ${ruleAgain.join(' and ')}, whether or not a trait key moved: check every value, and the reason written for it, against what changed before keeping it.`;
+  }
+  if (invalidRuleAgain.length > 0) {
+    return `The track's copy lists ${invalidRuleAgain.map((entry) => `"${entry}"`).join(' and ')} under \`rule_again:\`, which ${invalidRuleAgain.length > 1 ? 'are' : 'is'} none of its revisions after the first, so ontrack could not tell whether the ruling carries over: tell the user, so that the track's author hears of it.`;
+  }
+  return null;
+}
+
 // What the track's copy says changed, one list item per revision.
 const noteLines = (notes: Revised['notes']) =>
   notes.map(({ revision, note }) => `- Revision ${revision}: ${note ?? "the track's copy does not say; read it in full."}`);
 
 /** The contract prompt to rule one revised ADR again (see docs/commands.md). */
-export function formatRevision({ adr, track, from, to, notes, invalidYaml }: Revised): string {
+export function formatRevision(revised: Revised): string {
+  const { adr, track, from, to, notes, invalidYaml } = revised;
+  const asked = ruleAgainNote(revised);
   return `Rule again one architecture decision record of this repository: ${named(adr)}.
 
 Its track has revised the convention: this repository ruled on revision ${from}, and \`${track}\` asks revision ${to}. The ruling stands until it is taken again. Propose the new ruling; the user decides. Where the track's copy itself says how to rule, it prevails over this prompt.
 
-${invalidYamlNote(invalidYaml)}What changed in the convention, as the track's copy lists it:
+${invalidYamlNote(invalidYaml)}${asked === null ? '' : `${asked}\n\n`}What changed in the convention, as the track's copy lists it:
 
 ${noteLines(notes).join('\n')}
 
@@ -381,7 +402,12 @@ Before ruling again, fix those of the repository when they are at fault, often a
 export function formatRevisions(revised: Revised[], carried: Revised[] = []): string {
   return `Rule again the architecture decision records of this repository whose track has revised the convention, one at a time, in this order:
 
-${revised.map(({ adr, track, from, to }) => `- ${named(adr)}, ruled on revision ${from}: \`${track}\` asks revision ${to}`).join('\n')}
+${revised
+  .flatMap((r) => {
+    const asked = ruleAgainNote(r);
+    return [`- ${named(r.adr)}, ruled on revision ${r.from}: \`${r.track}\` asks revision ${r.to}`, ...(asked === null ? [] : [`  ${asked}`])];
+  })
+  .join('\n')}
 ${invalidYamlList(revised)}
 Each holds a ruling of this repository; the file named after it is its track's copy. The ruling stands until it is taken again. Propose the new ruling; the user decides. Where a track's copy itself says how to rule, it prevails over this prompt.
 

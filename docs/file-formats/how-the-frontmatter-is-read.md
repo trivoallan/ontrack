@@ -15,7 +15,8 @@ reports the copy and asks to rule the ADR again.
 - The file starts with a `---` line, and the frontmatter ends at the next
   one.
 - A key is read at column zero, with its value on the same line. Only
-  `instructions`, `requires`, `supersedes` and `traits` continue on the lines below.
+  `instructions`, `requires`, `rule_again`, `supersedes` and `traits` continue on
+  the lines below.
 - A value can be quoted, except `revision`. For `adr`, `domain`, `status`, `check`,
   `requires` and `supersedes`, a `#` that follows a space starts a comment and ends the
   value. This holds inside a `check` command too.
@@ -33,6 +34,8 @@ reports the copy and asks to rule the ADR again.
   it depends on a trait, it names the trait's key, such as
   `localization.language.documentation`, and the agent reads the value from
   the traits printed above it.
+- `rule_again` is read as YAML, like the block under `traits`. `plan` reports
+  each entry that is no revision of the ADR after the first.
 - An entry of `supersedes` is the `adr` value of another ADR in the same
   namespace, or `<namespace>/<adr>` for one in another namespace.
 - Between the two `---` lines, ontrack accepts blank lines, `#` comments,

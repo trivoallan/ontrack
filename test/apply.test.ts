@@ -717,6 +717,15 @@ test('carried: apply prints what the track says changed, and the command it name
   assert.equal((await run(root, 'apply')).stderr, '');
 });
 
+test('rule again: apply leaves alone a ruling the track asks to take again', async () => {
+  const root = withAgents(synced(ruled('check: exit 0'), shipped(2, 'rule_again: [2]', 'check: exit 1')));
+  const r = await run(root, 'apply');
+  assert.equal(r.code, 2);
+  assert.match(r.stdout, /  revised       ADR-0006-commits \(revision 1 → 2\)\n    revision 2: the track asks for a new ruling\n/);
+  assert.match(r.stderr, /next: 1 revised ADR to rule again/);
+  assert.equal(read(root, FILE), ruled('check: exit 0'));
+});
+
 test('carried: for a superseded ADR, apply names the decision in force', async () => {
   const root = synced(ruled(), shipped(2));
   mkdirSync(path.join(root, 'docs/adr/local'), { recursive: true });

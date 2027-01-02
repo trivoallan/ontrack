@@ -37,6 +37,8 @@ const plannedJson = (adr: PlannedAdr): PlannedJson => ({
   check: adr.check ?? null,
   instructions: adr.instructions ? { from: adr.instructions.from?.texts ?? [], to: adr.instructions.to?.texts ?? [] } : null,
   invalidYaml: adr.invalidYaml ?? [],
+  ruleAgain: adr.ruleAgain ?? [],
+  invalidRuleAgain: adr.invalidRuleAgain ?? [],
   changes: adr.category === 'carried' ? (adr.changes ?? []) : [],
 });
 

@@ -931,7 +931,7 @@ test('carried output: the line, its - and + lines; exit 0 alone, 2 with a check 
 test('plan --json: a carried ADR with its revisions', async () => {
   const r = await plan(withAgents(one(ruled(), shipped(2))), '--json');
   const document = JSON.parse(r.stdout);
-  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, domain: null, requires: [], unknownRequires: [], requiredBy: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null, invalidYaml: [], changes: [{ revision: 2, note: null }] });
+  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, domain: null, requires: [], unknownRequires: [], requiredBy: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null, invalidYaml: [], ruleAgain: [], invalidRuleAgain: [], changes: [{ revision: 2, note: null }] });
   assert.equal(document.pending, false);
 });
 
@@ -950,6 +950,32 @@ test('carried: a revised ADR, ruled again with review, has no such lines', async
   const root = one(ruled(), `${moved(2)}- Revision 2: a new key.\n`);
   assert.doesNotMatch((await plan(root)).stdout, /a new key/);
   assert.deepEqual(JSON.parse((await plan(root, '--json')).stdout).tracks[0].adrs[0].changes, []);
+});
+
+// "Revisions that ask for a new ruling" (trivoallan/ontrack#445)
+
+test('rule again: a listed revision makes the ruling revised, says so, and exits 2 until it is taken again', async () => {
+  const root = withAgents(one(ruled(), shipped(4, 'rule_again: [2, 3]')));
+  const r = await plan(root);
+  assert.equal(r.stdout, 'trivoallan: 1 revised, 0 unchanged\n  revised       ADR-0006-commits (revision 1 → 4)\n    revision 2: the track asks for a new ruling\n    revision 3: the track asks for a new ruling\n');
+  assert.equal(r.code, 2);
+  const document = planDocument.parse(JSON.parse((await plan(root, '--json')).stdout));
+  const [entry] = document.tracks[0].adrs;
+  assert.deepEqual([entry.category, entry.ruleAgain, entry.invalidRuleAgain, document.pending], ['revised', [2, 3], [], true]);
+  const ruledSince = withAgents(one(ruled().replace('revision: 1', 'revision: 3'), shipped(4, 'rule_again: [2, 3]')));
+  assert.equal((await plan(ruledSince)).code, 0);
+});
+
+test('rule again: an invalid entry is named whatever the category, and alone does not change the exit code', async () => {
+  const line = '  rule_again: ADR-0006-commits lists "two", which is none of its revisions after the first: tell its author\n';
+  const behind = await plan(withAgents(one(ruled(), shipped(2, 'rule_again: two'))));
+  assert.deepEqual([behind.code, behind.stdout], [2, `trivoallan: 1 revised, 0 unchanged\n  revised       ADR-0006-commits (revision 1 → 2)\n${line}`]);
+  const current = withAgents(one(ruled(), shipped(1, 'rule_again: two')));
+  const r = await plan(current);
+  assert.deepEqual([r.code, r.stdout], [0, `trivoallan: 1 unchanged\n${line}`]);
+  assert.deepEqual(JSON.parse((await plan(current, '--json')).stdout).tracks[0].adrs[0].invalidRuleAgain, ['two']);
+  const fresh = makeRepository({ tracks: { trivoallan: { 'ADR-0006-commits.md': shipped(1, 'rule_again: two') } } });
+  assert.ok((await plan(fresh)).stdout.includes(line));
 });
 
 // "Frontmatter that is not valid YAML" (trivoallan/ontrack#381)
