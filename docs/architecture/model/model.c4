@@ -131,6 +131,7 @@ model {
     agents -> instructions "buildInstructions"
     review -> instructions "readAdrs"
     review -> planner "buildPlan"
+    planner -> revision "revisionNotes"
     review -> revision "revisionNotes"
     review -> names "matching, suggestion"
     review -> newAdr "NUMBERING, writeAdr"

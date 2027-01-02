@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { qualify, readAdrs, supersededBy, supersedingInForce } from './instructions.ts';
 import type { Adr, SharedKey } from './instructions.ts';
-import { buildPlan, row } from './plan.ts';
+import { buildPlan, row, stem } from './plan.ts';
 import type { InvalidYaml, Plan } from './plan.ts';
 import { OntrackError } from './errors.ts';
 import { matching, suggestion } from './names.ts';
@@ -193,6 +193,47 @@ export function rereads(root: string, plan: Plan): Reread[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * What `apply` adds when it carries rulings over, the copies at `carried`: the
+ * command that rules each of them again, on the decision in force when one
+ * supersedes the ADR, since `review` refuses a superseded one. Worded as an
+ * option, as NO_TRACK_NEXT is: nothing asks for a new ruling.
+ * Called before the run, whose `moves` and `renames` say what each ADR is
+ * then called: the supersessions are those of the tree it leaves, and the
+ * command names an ADR as the repository holds it once `apply` returns. All
+ * paths are from the repository root.
+ */
+export function carriedNext(
+  root: string,
+  { carried, moves, renames, dryRun }: { carried: string[]; moves: Map<string, string>; renames: Map<string, string>; dryRun: boolean },
+): string {
+  if (carried.length === 0) return '';
+  const now = new Map<Adr, Adr>();
+  const after = sorted(root).map((adr) => {
+    const file = moves.get(adr.path) ?? adr.path;
+    const supersedes = adr.supersedes.map((name) => {
+      const [ns, ...rest] = name.split('/');
+      return [rest.length > 0 ? (renames.get(ns) ?? ns) : ns, ...rest].join('/');
+    });
+    const moved = file === adr.path ? adr : { ...adr, ns: path.posix.basename(path.posix.dirname(file)), ref: stem(file.replace('docs/adr/', '')) };
+    const left = { ...moved, path: file, supersedes };
+    now.set(left, dryRun ? adr : left);
+    return left;
+  });
+  const refs = after
+    .filter((adr) => carried.includes(adr.path))
+    .flatMap((adr) => {
+      const by = supersedingInForce(after, adr);
+      return by.length > 0 ? by : [adr];
+    })
+    .map((adr) => (now.get(adr) ?? adr).ref);
+  const n = carried.length;
+  return (
+    `optional: ${n} ruling${n > 1 ? 's' : ''} carried over, to rule again only if what changed calls for it\n` +
+    [...new Set(refs)].map((ref) => `  npx ontrack review ${ref}\n`).join('')
+  );
 }
 
 /** The lines of `plan` on the decisions to re-read (see docs/commands/plan.mdx); none when there is none. */

@@ -34,8 +34,8 @@ repository's value with the track's. What follows
 depends on the convention's trait keys:
 
 - **It has some, they did not change, and you accepted it.** `plan` reports the ADR
-  as `carried`. `apply` moves its revision, its check and its instructions, and
-  keeps your ruling.
+  as `carried`, with what the track says changed. `apply` moves its revision, its
+  check and its instructions, and keeps your ruling.
 - **Otherwise, a person rules again.** `plan` reports the ADR as `revised`, and
   `apply` leaves it alone. `ontrack review` has the agent prepare the ruling: it
   keeps yours where the convention did not move, and proposes one where it did.

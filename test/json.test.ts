@@ -31,7 +31,7 @@ async function run(root: string, argv: string[], commands?: Command[]) {
   };
 }
 
-const planned = (name: string, category: string, rest: object = {}) => ({ name, title: null, domain: null, requires: [], unknownRequires: [], requiredBy: null, category, status: null, revision: null, check: null, instructions: null, invalidYaml: [], ...rest });
+const planned = (name: string, category: string, rest: object = {}) => ({ name, title: null, domain: null, requires: [], unknownRequires: [], requiredBy: null, category, status: null, revision: null, check: null, instructions: null, invalidYaml: [], changes: [], ...rest });
 
 // One revised ADR the repository accepted, one new, one up to date.
 const mixed = () =>

@@ -24,7 +24,7 @@ changes single lines and leaves every other byte as it was. It finds the
 keys line by line, and reads the traits with a YAML parser.
 
 **`src/revision.ts`** reads the list of revisions in the body of a track's
-ADR, for the prompts of `review`.
+ADR, for the prompts of `review` and the `carried` lines of `plan`.
 
 **`src/plan.ts`** builds the plan: for each track, each ADR and its
 category (`new`, `revised`, `carried`, `removed`, `undetermined`, `unreadable`,

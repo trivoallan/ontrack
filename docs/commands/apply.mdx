@@ -44,9 +44,21 @@ selects it. When the repository subscribes to a domain that no ADR declares,
 In a git repository, moves use `git mv`. A `revised` or `unreadable` ADR is
 never written to: a person rules again, with [`ontrack review`](review.md).
 A `carried` ADR keeps your status, traits, date, authors and text: only the
-track's revision moves. To take its ruling again anyway, run
-`ontrack review <adr>` before `apply`. To
-run another check or give other instructions than the track's, supersede the
+track's revision moves. `apply` prints what the track changed at each
+revision, as [`plan`](plan.mdx) does, and names on standard error the command
+that rules again:
+
+```text
+optional: 1 ruling carried over, to rule again only if what changed calls for it
+  npx ontrack review engineering/ADR-0006-commits
+```
+
+Before `apply`, that command proposes a new ruling in the track's revised copy.
+After it, the copy is up to date, and the command drafts an ADR that supersedes
+it, from a prompt that does not repeat these items. When one of your decisions already supersedes the copy, `apply` names that
+decision.
+
+To run another check or give other instructions than the track's, supersede the
 ADR with one of your own.
 
 `apply` also writes the [instructions block](../file-formats/the-instructions-block-in-agentsmd.md)
