@@ -11,7 +11,7 @@ state of your ADRs:
 | Prompt | When | What the agent does |
 | --- | --- | --- |
 | Import | No argument, and a track ships ADRs not imported yet | Runs `apply`, then `review` again |
-| Sequence | No argument, once nothing is left to import | Rules every `proposed` ADR, one at a time |
+| Sequence | No argument, once nothing is left to import | Rules every `proposed` ADR, one at a time; in a new repository, first adopts the unconditional recommendations from one list |
 | One ADR | A `proposed` ADR named | Rules that ADR alone |
 | Rule again | A revised ADR named, or no argument once no ADR is `proposed` | Rules again where the convention moved |
 | Re-read | A revised ADR named that a decision supersedes, or no argument once only such ones are left | Compares the revision with that decision |
@@ -48,12 +48,23 @@ repository already answers and those that need a discussion, and you agree on
 the order. You can skip one, which stays `proposed`, or stop at any time. None
 has to be ruled for `plan` or `check` to pass.
 
-In a new repository there is no practice to read, so the agent orders the ADRs
-by dependency instead. An ADR comes after those its recommendation depends on,
-which the agent reads in the ADRs themselves. The foundations, which others
-depend on, come first, and the agent says why for each. You agree to that order
-or give another. A ruling you took earlier then answers the conditions that
-rest on it, and the agent does not ask you again.
+In a new repository there is no practice to read, so the agent takes two steps
+instead:
+
+1. **One list to adopt.** It lists the ADRs whose every value has an
+   [unconditional recommendation](../glossary.md): ADR, key, value. You agree
+   to the list, or take ADRs out of it, to discuss them or change a value. The
+   agent writes nothing before you agree. Each ADR adopted this way says that its values
+   were adopted from the track's recommendation.
+2. **The rest, one at a time.** The agent orders the other ADRs by dependency:
+   an ADR comes after those its recommendation depends on, which the agent
+   reads in the ADRs themselves. The foundations, which others depend on, come
+   first, and the agent says why for each. You agree to that order or give
+   another.
+
+An ADR you take out takes with it those that depend on it. A ruling you took
+earlier answers the conditions that rest on it, and the agent does not ask you
+again.
 
 ## Over time
 
