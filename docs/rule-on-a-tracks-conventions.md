@@ -34,6 +34,10 @@ nothing. It sorts the conventions into two groups: those the repository
 already answers, each value with a file that shows it, then those that need
 a discussion. It asks you to agree to that order.
 
+In a new repository, which has no practice to read yet, it puts each
+convention after those its recommendation depends on instead, and says why
+each foundation comes first.
+
 ## 3. Rule, one convention at a time
 
 For each convention, the agent proposes a status and a value for each

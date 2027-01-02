@@ -7,6 +7,15 @@ Each is a convention this repository has not ruled on yet, shipped with the valu
 
 None of them has to be ruled now: the repository works with them open, and `npx ontrack check` runs only the decided ADRs. The user rules as many as they choose.
 
+When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote, say so in one line. There, nothing can be cited yet, and the recommendations rest on each other: when the list holds more than one ADR, order them by dependency instead of surveying them, writing nothing.
+- Read every ADR in the list. An ADR depends on another when its recommendation, or a condition it states, rests on a value the other decides. Read the dependencies in the ADRs themselves, not in what you know of such conventions, and leave out those on an ADR already ruled.
+- Put every ADR after those it depends on, the foundations first: a foundation is an ADR that others in the list depend on and that depends on none of them. When ADRs depend on each other, say so and put first the one that more of the others depend on. Where no dependency decides, keep the order of the list.
+- Present the order as a numbered list: for each foundation, why it comes first, naming the ADRs whose recommendation it settles; for each other ADR, those it depends on, or that it depends on none.
+- Then ask the user to agree to that order or give another, with a question tool such as `AskUserQuestion` when you have one.
+- Then rule the ADRs in the agreed order, as described after the survey. When a condition rests on a value an ADR has already ruled, that ruling settles it: cite it instead of asking the user again.
+
+In any other repository, survey them as follows.
+
 First, when the list holds more than one ADR, survey them, writing nothing. The survey decides which conventions the user meets first: those this repository already answers, which the user can check against what they know, come before those that need a discussion.
 
 Read every ADR in the list and look at this repository's files, configuration, CI and history. For each ADR, take every value it asks for (every key under `traits:`) and look for a citation: a file, a configuration entry or a command output in this repository. Give a count only when it comes from a command you ran, and name the command. Label each citation with exactly one of these two labels, word for word:
@@ -48,6 +57,6 @@ When you present a ruling, the user can also skip the ADR: leave its file untouc
 
 Then take the next ADR in the list. Do not start an ADR before the previous one is ruled or skipped.
 
-When the list is done or the user stops, give a summary: the ADRs ruled in this review, the ADRs still `proposed` with the group each belongs to, and a sentence saying the repository works with them open.
+When the list is done or the user stops, give a summary: the ADRs ruled in this review, the ADRs still `proposed` with the group each belongs to when you surveyed them, and a sentence saying the repository works with them open.
 
 Once the review ends, whether every ADR is ruled or the user stops, list the rulings this repository does not follow yet: a value its code, configuration or tooling does not match, or a tool the ruling names that is not set up. A ruling is identified by its ADR's reference without the slug, in brackets, and its trait key, as in `[trivoallan/ADR-0015] secrets.guard`. The tracker is the one named by the decided `tracking` trait in AGENTS.md. Before proposing, list the items in that tracker that carry the label `ontrack`, open and closed: propose nothing for a ruling whose identifier starts the title of one of those items, and say in one line which closed items name a ruling this repository still does not follow. When you cannot list the tracker's items, propose every ruling and say that duplicates were not checked. For each ruling left, propose a tracking item: its title starts with the ruling's identifier, as in `[trivoallan/ADR-0015] secrets.guard: install gitleaks`, and it names the ADR it serves. When that ADR's `check:` command fails until this repository follows the ruling, the item names that command too, so that whoever meets the failure finds the item. Create in the tracker (`tracking.tool`, in `tracking.project`) only the items the user agrees to, asked with a question tool such as `AskUserQuestion` when you have one, each with the label `ontrack`, creating the label first when the tracker requires it. When no `tracking` trait is decided, or `tracking.tool` is `none`, give the list in your reply and create nothing.

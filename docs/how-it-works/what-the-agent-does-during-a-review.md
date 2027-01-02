@@ -48,6 +48,13 @@ repository already answers and those that need a discussion, and you agree on
 the order. You can skip one, which stays `proposed`, or stop at any time. None
 has to be ruled for `plan` or `check` to pass.
 
+In a new repository there is no practice to read, so the agent orders the ADRs
+by dependency instead. An ADR comes after those its recommendation depends on,
+which the agent reads in the ADRs themselves. The foundations, which others
+depend on, come first, and the agent says why for each. You agree to that order
+or give another. A ruling you took earlier then answers the conditions that
+rest on it, and the agent does not ask you again.
+
 ## Over time
 
 When a track revises a convention, `apply` may

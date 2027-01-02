@@ -383,7 +383,8 @@ ${TRACKING}`;
 
 /** The contract prompt for every pending ADR, ruled one at a time (see docs/commands.md). */
 // The order is the agent's reading of the repository, agreed by the user:
-// the CLI lists in reference order and judges nothing. The survey, skip,
+// the CLI lists in reference order and judges nothing, so the prompt holds both
+// orders, by dependency and by evidence, and the agent picks one. They, skip,
 // stop and summary stay outside STEPS, which both forms share.
 export function formatSequence(adrs: Adr[], shared: SharedKey[] = []): string {
   const lines = adrs.map((adr) => [`- ${named(adr)}`, ...sharing(adr, shared)].join('; '));
@@ -397,6 +398,15 @@ ${note}
 Each is a convention this repository has not ruled on yet, shipped with the values its track recommends. Propose a ruling; the user decides. Where an ADR itself says how to rule, it prevails over this prompt.
 
 None of them has to be ruled now: the repository works with them open, and \`npx ontrack check\` runs only the decided ADRs. The user rules as many as they choose.
+
+When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote, say so in one line. There, nothing can be cited yet, and the recommendations rest on each other: when the list holds more than one ADR, order them by dependency instead of surveying them, writing nothing.
+- Read every ADR in the list. An ADR depends on another when its recommendation, or a condition it states, rests on a value the other decides. Read the dependencies in the ADRs themselves, not in what you know of such conventions, and leave out those on an ADR already ruled.
+- Put every ADR after those it depends on, the foundations first: a foundation is an ADR that others in the list depend on and that depends on none of them. When ADRs depend on each other, say so and put first the one that more of the others depend on. Where no dependency decides, keep the order of the list.
+- Present the order as a numbered list: for each foundation, why it comes first, naming the ADRs whose recommendation it settles; for each other ADR, those it depends on, or that it depends on none.
+- Then ask the user to agree to that order or give another, with a question tool such as \`AskUserQuestion\` when you have one.
+- Then rule the ADRs in the agreed order, as described after the survey. When a condition rests on a value an ADR has already ruled, that ruling settles it: cite it instead of asking the user again.
+
+In any other repository, survey them as follows.
 
 First, when the list holds more than one ADR, survey them, writing nothing. The survey decides which conventions the user meets first: those this repository already answers, which the user can check against what they know, come before those that need a discussion.
 
@@ -424,7 +434,7 @@ When you present a ruling, the user can also skip the ADR: leave its file untouc
 
 Then take the next ADR in the list. Do not start an ADR before the previous one is ruled or skipped.
 
-When the list is done or the user stops, give a summary: the ADRs ruled in this review, the ADRs still \`proposed\` with the group each belongs to, and a sentence saying the repository works with them open.
+When the list is done or the user stops, give a summary: the ADRs ruled in this review, the ADRs still \`proposed\` with the group each belongs to when you surveyed them, and a sentence saying the repository works with them open.
 
 ${TRACKING}`;
 }
