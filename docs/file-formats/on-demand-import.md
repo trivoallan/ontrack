@@ -36,7 +36,11 @@ you picked one ADR with `add`.
 | Any other | `available` | Leaves it out |
 
 An ADR shipped as `accepted` says how the others are ruled, so it always
-comes.
+comes. Its line in `plan` gives the reason:
+
+```text
+  new           ADR-0001-record (always imported: the track ships it accepted)
+```
 
 An `available` ADR does not make `plan` exit with `2`, and `review` does not
 offer it. It differs from a `rejected` one, which is a ruling: the convention
@@ -118,6 +122,16 @@ selected, and only the ADRs it does not hold become `available`. Remove the
 entry, and they are `new` again.
 
 ## Errors and schema
+
+`plan`, `apply` and `add` warn about a key of `ontrack` that is one slip away
+from `import` or `visibility`, and about an `ontrack` that is not an object.
+They ignore both, so the track is still imported whole:
+
+```text
+warning: package.json: "ontrack.imports" is not a key ontrack reads; did you mean "import"?
+```
+
+Any other unknown key is left alone: another tool may read it.
 
 An entry of the wrong shape is [`E114`](../error-messages.md#e114). A name
 that is not an installed track's is [`E115`](../error-messages.md#e115).

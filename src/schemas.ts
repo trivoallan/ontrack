@@ -37,6 +37,10 @@ export const importEntries = z.record(
  * where an invalid one is reported.
  */
 const repositoryKey = z.looseObject({ visibility, import: z.unknown().optional() });
+/** The keys ontrack reads there, which a mistyped one was meant for. */
+export const REPOSITORY_KEYS = Object.keys(repositoryKey.shape);
+/** The same key for its names only, where a value that is not an object is reported. */
+export const repositoryKeyNames = z.looseObject({ ontrack: z.looseObject({}).optional() });
 export const repositoryOntrack = z.looseObject({ ontrack: repositoryKey.optional().catch(undefined) });
 
 /**

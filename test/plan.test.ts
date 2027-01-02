@@ -1066,7 +1066,7 @@ test('on-demand: a pending ADR still gives 2', async () => {
   const root = withAgents(makeRepository({ ontrack: onDemand('platform'), tracks: { platform: { 'A.md': adr(1, 'accepted'), 'B.md': adr(1) } } }));
   const r = await plan(root);
   assert.equal(r.code, 2);
-  assert.equal(r.stdout, `platform: 1 new, 1 available, 0 unchanged\n${availableLine('platform')}  new           A\n`);
+  assert.equal(r.stdout, `platform: 1 new, 1 available, 0 unchanged\n${availableLine('platform')}  new           A (always imported: the track ships it accepted)\n`);
 });
 
 test('on-demand: plan --json carries the category', async () => {
@@ -1229,4 +1229,55 @@ test('requires: a rejected ADR that a decision requires is reported, not importe
   assert.match((await plan(at('accepted', again('proposed')))).stdout, /^  rejected      platform\/B required by platform\/A$/m);
   const unreadable = { 'docs/adr/local/mine.md': '---\nstatus: accepted\ntraits: no\n---\n' };
   assert.doesNotMatch((await plan(repository('accepted', unreadable))).stdout, /^requires:/m);
+});
+
+// What on-demand import left unsaid (trivoallan/ontrack#479)
+
+const warnings = async (ontrack: unknown, ...argv: string[]) => {
+  const root = withAgents(makeRepository({ ontrack, tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1, 'accepted') } }));
+  let stderr = '';
+  await main(argv, { stdout: { write: () => true }, stderr: { write: (s: string) => ((stderr += s), true) }, cwd: () => root });
+  return stderr.split('\n').filter((l) => l.startsWith('warning: '));
+};
+
+test('a key under `ontrack` one slip away from one ontrack reads is reported, and no other', async () => {
+  const slip = (key: string, name: string) => `warning: package.json: "ontrack.${key}" is not a key ontrack reads; did you mean "${name}"?`;
+  for (const [key, name] of [['imports', 'import'], ['Import', 'import'], ['improt', 'import'], ['visiblity', 'visibility']]) {
+    assert.deepEqual(await warnings({ [key]: {} }, 'plan'), [slip(key, name)]);
+  }
+  for (const key of ['owner', 'export', 'adr', 'namespace']) assert.deepEqual(await warnings({ [key]: 'x' }, 'plan'), []);
+  assert.deepEqual(await warnings({ import: { platform: {} }, visibility: 'public' }, 'plan'), []);
+  assert.deepEqual(await warnings({ imports: {} }, 'apply'), [slip('imports', 'import')]);
+  assert.deepEqual(await warnings({ imports: {} }, 'add', 'platform', 'A'), [slip('imports', 'import')]);
+  assert.deepEqual(await warnings({ imports: {} }, '--json', 'plan'), []);
+  // A refusal under --json leaves one document on standard error.
+  assert.deepEqual(await warnings({ imports: {} }, '--json', 'apply', '--confirm', 'nope'), []);
+  assert.deepEqual(await warnings({ imports: {} }, '--json', 'add', 'platform', 'nope'), []);
+});
+
+test('an `ontrack` value that is not an object is reported, and ignored', async () => {
+  const expected = 'warning: package.json: "ontrack" must be an object, such as "ontrack": { "import": { "<alias>": {} } }; it is ignored';
+  for (const value of ['platform', ['platform'], null]) assert.deepEqual(await warnings(value, 'plan'), [expected]);
+  assert.deepEqual(await warnings(undefined, 'plan'), []);
+});
+
+test('on-demand: plan says why an ADR shipped accepted is new, and only there', async () => {
+  const tracks = { platform: { 'ADR-0001-record.md': adr(1, 'accepted'), 'ADR-0002-b.md': adr(1) } };
+  const demand = await plan(makeRepository({ ontrack: onDemand('platform'), tracks }));
+  assert.match(demand.stdout, /\n  new           ADR-0001-record \(always imported: the track ships it accepted\)\n/);
+  assert.doesNotMatch((await plan(makeRepository({ tracks }))).stdout, /always imported/);
+});
+
+test('plan offers to import one ADR of a track never imported, in one line, and not once one is held', async () => {
+  const two = { 'A.md': adr(1), 'B.md': adr(1) };
+  const offer = async (options: Parameters<typeof makeRepository>[0], ...argv: string[]) =>
+    (await plan(makeRepository(options), ...argv)).stderr.split('\n').filter((l) => l.startsWith('optional: '));
+  assert.deepEqual(await offer({ tracks: { platform: two } }), ['optional: `apply` imports every ADR of platform; `npx -p @trivoallan/ontrack ontrack add platform <adr>` imports one']);
+  assert.deepEqual(await offer({ tracks: { one: two, platform: two } }), ['optional: `apply` imports every ADR of a track; `npx -p @trivoallan/ontrack ontrack add <track> <adr>` imports one']);
+  assert.equal((await offer({ tracks: { platform: { 'A.md': adr(1, 'accepted'), 'B.md': adr(1, 'accepted') } } })).length, 1);
+  // Nothing to pick from, already imported, on demand, or a document.
+  assert.deepEqual(await offer({ tracks: { platform: { 'A.md': adr(1) } } }), []);
+  assert.deepEqual(await offer({ tracks: { platform: { ...two, 'C.md': adr(1) } }, local: { 'docs/adr/platform/C.md': adr(1, 'rejected') } }), []);
+  assert.deepEqual(await offer({ ontrack: onDemand('platform'), tracks: { platform: two } }), []);
+  assert.deepEqual(await offer({ tracks: { platform: two } }, '--json'), []);
 });

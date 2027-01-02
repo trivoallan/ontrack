@@ -66,6 +66,8 @@ export type InvalidYaml = { path: string; error: string };
  * none of its revisions after the first.
  * `changes` is what the track says of each revision a `carried` one goes
  * through: no prompt asks to rule it again, so nothing else would say it.
+ * `shippedAccepted` is set on a `new` one of an on-demand track that comes
+ * because the track ships it `accepted`.
  * `byDefault` is set on a `new` one that comes only because the repository does
  * not import the track on demand.
  */
@@ -78,6 +80,7 @@ export type PlannedAdr = {
   unknownRequires?: string[];
   requiredBy?: string;
   byDefault?: boolean;
+  shippedAccepted?: boolean;
   from?: number | null;
   to?: number | null;
   check?: Change<string>;
@@ -94,7 +97,7 @@ export type PlannedAdr = {
  * `domains` are those its ADRs declare, sorted, and `unknownDomains` those the
  * repository subscribes to that none declares.
  */
-export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string; visibility?: Visibility | null; domains?: string[]; unknownDomains?: string[] };
+export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string; onDemand?: boolean; visibility?: Visibility | null; domains?: string[]; unknownDomains?: string[] };
 export type Plan = TrackPlan[];
 
 const ORDER: Category[] = ['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'available', 'unchanged'];
@@ -178,8 +181,9 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
       localPath = path.join(adrRoot, file);
       if (!existsSync(localPath)) {
         // What the track ships as `accepted` says how the others are ruled: always imported.
-        const selected = document?.status === 'accepted' || (domain !== undefined && track.domains.includes(domain));
-        adrs.push({ ...described, category: selected || !track.onDemand ? 'new' : 'available', ...(selected || track.onDemand ? {} : { byDefault: true }) });
+        const accepted = document?.status === 'accepted';
+        const selected = accepted || (domain !== undefined && track.domains.includes(domain));
+        adrs.push({ ...described, category: selected || !track.onDemand ? 'new' : 'available', ...(selected || track.onDemand ? {} : { byDefault: true }), ...(accepted && track.onDemand ? { shippedAccepted: true } : {}) });
         continue;
       }
       migration.push(file);
@@ -213,6 +217,7 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     adrs,
     migration,
     ...(rename ? { rename } : {}),
+    onDemand: track.onDemand,
     visibility: track.visibility,
     domains: [...domains].sort(),
     unknownDomains: track.domains.filter((domain) => !domains.has(domain)),
@@ -428,7 +433,7 @@ export function formatPlan(
       const revision = adr.category === 'revised' || adr.category === 'carried' ? ` (revision ${adr.from} → ${adr.to})` : '';
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
       const domain = adr.category === 'available' && adr.domain ? ` (domain: ${adr.domain})` : '';
-      const by = adr.category === 'new' ? requiredBySuffix(adr) : '';
+      const by = adr.category === 'new' ? requiredBySuffix(adr) + (adr.shippedAccepted ? ' (always imported: the track ships it accepted)' : '') : '';
       lines.push(row(adr.category, status + label(adr) + revision + domain + by), ...changeLines(adr), ...ruleAgainLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));
     }
 

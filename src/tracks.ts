@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ZodError } from 'zod';
-import { importEntries, ontrackKey, repositoryManifest, repositoryOntrack, trackManifest } from './schemas.ts';
+import { importEntries, ontrackKey, REPOSITORY_KEYS, repositoryKeyNames, repositoryManifest, repositoryOntrack, trackManifest } from './schemas.ts';
 import type { Visibility } from './schemas.ts';
 import { OntrackError } from './errors.ts';
 
@@ -191,4 +191,38 @@ export function repositoryVisibility(repositoryRoot: string): Visibility | null 
   } catch {
     return null;
   }
+}
+
+// Whether one slip separates two words, whatever the case: a letter added,
+// removed or replaced, or two neighbors swapped. More than one would report
+// `export`, which another tool may read, as `import`.
+function oneSlip(a: string, b: string): boolean {
+  let [x, y] = [a.toLowerCase(), b.toLowerCase()];
+  while (x !== '' && x[0] === y[0]) [x, y] = [x.slice(1), y.slice(1)];
+  while (x !== '' && x.at(-1) === y.at(-1)) [x, y] = [x.slice(0, -1), y.slice(0, -1)];
+  return (x.length <= 1 && y.length <= 1) || (x.length === 2 && x === y[1] + y[0]);
+}
+
+/**
+ * The `warning:` lines about the `ontrack` key of the repository's own
+ * package.json: a value that is not an object, and a key one slip away from
+ * one ontrack reads. Any other unknown key is left alone: another tool, or a
+ * later version, may read it. Empty when the file cannot be read, which
+ * discoverTracks reports.
+ */
+export function repositoryKeyWarnings(repositoryRoot: string): string {
+  let pkg: unknown;
+  try {
+    pkg = readJson(path.join(repositoryRoot, 'package.json'));
+  } catch {
+    return '';
+  }
+  const parsed = repositoryKeyNames.safeParse(pkg);
+  if (!parsed.success) {
+    return 'warning: package.json: "ontrack" must be an object, such as "ontrack": { "import": { "<alias>": {} } }; it is ignored\n';
+  }
+  return Object.keys(parsed.data.ontrack ?? {})
+    .filter((k) => !REPOSITORY_KEYS.includes(k))
+    .flatMap((k) => REPOSITORY_KEYS.filter((name) => oneSlip(k, name)).map((name) => `warning: package.json: "ontrack.${k}" is not a key ontrack reads; did you mean "${name}"?\n`))
+    .join('');
 }
