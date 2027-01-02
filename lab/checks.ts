@@ -33,8 +33,8 @@ export function snapshot(root: string): Snapshot {
   );
 }
 
-// ontrack reads the copies of a track in its folder, not below.
-const isCopy = (file: string) => path.posix.dirname(file) === COPIES;
+// ontrack knows a copy by its shipped file name, in the folder of its track.
+const isCopy = (file: string) => path.posix.dirname(file) === COPIES && SHIPPED.has(path.posix.basename(file));
 const subjectOf = (file: string) => (isCopy(file) ? idOf(path.posix.basename(file)) : 'local');
 
 /** The ADRs of the track the repository holds, by identifier. */

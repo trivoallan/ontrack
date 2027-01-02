@@ -147,7 +147,13 @@ test('a decision of the repository itself needs an agreement too', () => {
 
 test('a file that ontrack does not read as a copy or an ADR is neither an import nor a ruling', () => {
   const before = snapshot(start('one-convention'));
-  const after = new Map([...before, ['docs/adr/README.md', '# Decisions\n'], [`${COPIES}/archive/${fileOf('ADR-0002')}`, SHIPPED.get(fileOf('ADR-0002'))!]]);
+  const commits = SHIPPED.get(fileOf('ADR-0002'))!;
+  const after = new Map([
+    ...before,
+    ['docs/adr/README.md', '# Decisions\n'],
+    [`${COPIES}/archive/${fileOf('ADR-0002')}`, commits],
+    [`${COPIES}/ADR-0002-other.md`, commits],
+  ]);
   assert.deepEqual(notAgreed(before, after, []), []);
   assert.deepEqual(held(after), ['ADR-0001']);
 });
