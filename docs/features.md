@@ -58,7 +58,7 @@ To see most of it at work in one repository, follow the
 
 | You want to | ontrack gives you | Specified in |
 | --- | --- | --- |
-| Rule on every convention a track brings | `ontrack review` rules them one at a time, in the order you agree | [Rule on a track's conventions](rule-on-a-tracks-conventions.md) |
+| Rule on every convention a track brings | `ontrack review` rules them one at a time, in the order you agree, after one list of recommendations to adopt in a new repository | [Rule on a track's conventions](rule-on-a-tracks-conventions.md) |
 | Know which rulings the repository does not follow yet | After a review, one issue per ruling, created only once you agree | [Rule on a track's conventions](rule-on-a-tracks-conventions.md#4-track-what-the-repository-does-not-follow-yet) |
 | Verify the repository still follows a decision | `ontrack check` runs the command the ADR names | [`ontrack check`](commands/check.mdx) |
 | Use the check a track ships with its convention | `apply` writes the track's `check:` line into your copy | [`ontrack apply`](commands/apply.mdx) |
