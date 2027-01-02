@@ -698,3 +698,27 @@ test('apply --json: a carried action', async () => {
   assert.deepEqual(document.actions.map((a: { kind: string; from: string | null; to: string }) => [a.kind, a.from, a.to]), [['carried', null, FILE]]);
   assert.deepEqual(document.next, { proposed: 0, revised: 0, reread: 0 });
 });
+
+test('on-demand: apply imports the ADRs the track ships accepted, never an available one', async () => {
+  const root = makeRepository({
+    ontrack: { import: { platform: {} } },
+    tracks: { platform: { 'A.md': adr(1, 'accepted'), 'B.md': adr(1) } },
+  });
+  const r = await run(root, 'apply');
+  assert.equal(r.code, 0);
+  assert.match(r.stdout, /^platform: 1 imported\n  imported      A\n/);
+  assert.deepEqual(readdirSync(path.join(root, 'docs/adr/platform')), ['A.md']);
+  const before = snapshot(root);
+  const again = await run(root, 'apply');
+  assert.deepEqual([again.code, again.stdout], [0, 'platform: 1 available, 1 unchanged\n']);
+  assert.deepEqual(snapshot(root), before);
+});
+
+test('on-demand: an invalid entry stops apply before it writes', async () => {
+  const root = makeRepository({ ontrack: { import: { plattform: {} } }, tracks: { platform: { 'A.md': adr(1) } } });
+  const before = snapshot(root);
+  const r = await run(root, 'apply');
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /^ontrack\[E115\]: /);
+  assert.deepEqual(snapshot(root), before);
+});

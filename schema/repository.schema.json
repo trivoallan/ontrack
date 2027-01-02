@@ -1,0 +1,35 @@
+{
+  "$id": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/repository.schema.json",
+  "title": "The ontrack key of a repository package.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ontrack": {
+      "type": "object",
+      "properties": {
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "import": {
+          "description": "The tracks imported on demand, by alias: an ADR the repository holds no copy of is then `available`, and `apply` does not import it. An ADR the track ships as `accepted` is always imported. A track without an entry imports everything. Each alias must be an installed track, a rule ontrack enforces and JSON Schema cannot state.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": {},
+      "description": "What a repository declares about itself and the tracks it installs. `visibility` says who can read the repository."
+    }
+  },
+  "additionalProperties": {}
+}

@@ -54,6 +54,7 @@ test('one track among other dependencies', () => {
     namespace: 'platform',
     declaredNamespace: 'platform',
     visibility: null,
+    onDemand: false,
     packageName: 'platform',
     adrDir: path.join(root, 'node_modules', 'platform', 'docs', 'adr'),
   }]);
@@ -175,4 +176,32 @@ test('visibility: the repository declares its own in its package.json, never gue
 test('visibility: the repository\'s own ontrack key does not make it a track of itself', () => {
   const root = repository({ ontrack: { adr: 'adr', visibility: 'public' } });
   assert.deepEqual(discoverTracks(root), []);
+});
+
+test('import: an entry for the alias makes the track on-demand, the others import everything', () => {
+  const root = repository({
+    deps: { a: '1', b: '1' },
+    installed: { a: track('a'), b: track('b') },
+    ontrack: { visibility: 'public', import: { b: {} } },
+  });
+  assert.deepEqual(discoverTracks(root).map((t) => [t.namespace, t.onDemand]), [['a', false], ['b', true]]);
+  assert.equal(repositoryVisibility(root), 'public');
+});
+
+test('import: an entry of the wrong shape is an error that shows the right one', () => {
+  const fails = (entries: unknown, message: RegExp) =>
+    assert.throws(() => discoverTracks(repository({ deps: { a: '1' }, installed: { a: track('a') }, ontrack: { import: entries } })), { code: 'E114', message });
+  for (const entries of [['a'], 'a', null, true]) fails(entries, /"ontrack\.import" must map aliases of installed tracks to objects, such as "import": \{ "<alias>": \{\} \}$/);
+  for (const entry of [true, null, [], 'all']) fails({ a: entry }, /"ontrack\.import\.a" must be an object, such as "import": \{ "a": \{\} \}$/);
+  fails({ a: { domain: [] } }, /"ontrack\.import\.a" has an unknown key "domain"; remove it$/);
+});
+
+test('import: an alias that is no installed track is an error that names the tracks', () => {
+  const at = (installed: Record<string, unknown>) =>
+    repository({ deps: Object.fromEntries(Object.keys(installed).map((a) => [a, '1'])), installed, ontrack: { import: { plattform: {} } } });
+  assert.throws(() => discoverTracks(at({ platform: track('platform'), acme: track('acme'), plattform: { name: 'not-a-track' } })), {
+    code: 'E115',
+    message: /"ontrack\.import" names "plattform", which is not an installed track; use one of acme, platform, or remove the entry$/,
+  });
+  assert.throws(() => discoverTracks(at({})), { code: 'E115', message: /not an installed track; none is installed: install it under that alias, or remove the entry$/ });
 });

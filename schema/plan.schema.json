@@ -43,8 +43,10 @@
                     "unreadable",
                     "check",
                     "instructions",
+                    "available",
                     "unchanged"
-                  ]
+                  ],
+                  "description": "`available` is an ADR of a track imported on demand that the repository has not selected: it is not pending, and `apply` does not import it."
                 },
                 "status": {
                   "description": "The status of the repository's copy; null when it has none or states none.",

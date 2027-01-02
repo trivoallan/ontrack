@@ -14,7 +14,8 @@ traits, which a YAML parser reads.
 **`src/tracks.ts`** lists the repository's tracks. It reads the repository's
 `package.json`, then the `package.json` of each installed dependency, and
 keeps those with an `ontrack` key. It returns, per track, the namespace
-(the npm alias) and the directory of its ADRs.
+(the npm alias), the directory of its ADRs, and whether the repository
+imports it on demand.
 
 **`src/adr-document.ts`** holds everything ontrack knows about the text of
 an ADR, and touches no file. `readAdr` reads the frontmatter, `compareAdr`
@@ -27,7 +28,7 @@ ADR, for the prompts of `review`.
 
 **`src/plan.ts`** builds the plan: for each track, each ADR and its
 category (`new`, `revised`, `carried`, `removed`, `undetermined`, `unreadable`,
-`check`, `instructions`, `unchanged`), and the files waiting to move out of a flat layout. It reads
+`check`, `instructions`, `available`, `unchanged`), and the files waiting to move out of a flat layout. It reads
 only. It also formats the plan as the text `ontrack plan` prints.
 
 **`src/apply.ts`** turns a plan into actions (`renamed`, `imported`,

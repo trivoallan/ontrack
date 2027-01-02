@@ -35,6 +35,9 @@ What it does, per track:
 | `carried` | A `carried` ADR | Gets the upstream `revision:`, `check:` and `instructions:` lines; the ruling stays |
 | `synced` | A `check` or `instructions` ADR | Gets the track's `check:` and `instructions:` lines |
 
+An `available` ADR is never imported: the repository has not selected it, in a
+track it [imports on demand](../file-formats/on-demand-import.md).
+
 In a git repository, moves use `git mv`. A `revised` or `unreadable` ADR is
 never written to: a person rules again, with [`ontrack review`](review.md).
 A `carried` ADR keeps your status, traits, date, authors and text: only the

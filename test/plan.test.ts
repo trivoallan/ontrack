@@ -5,6 +5,7 @@ import { buildPlan, formatPlan, formatSettled, formatShared, hasPendingChanges, 
 import { sharedTraitKeys } from '../src/instructions.ts';
 import type { Plan } from '../src/plan.ts';
 import { main } from '../src/cli.ts';
+import { planDocument } from '../src/documents.ts';
 import { adr, cleanup, makeRepository, makeTree, withAgents } from './helpers/repository.ts';
 import type { Files } from './helpers/repository.ts';
 
@@ -944,4 +945,66 @@ test('invalid YAML: a revised ADR says which copy cannot be read, and why; a car
   assert.equal(r.code, 2);
   const document = JSON.parse((await plan(root, '--json')).stdout);
   assert.deepEqual(document.tracks[0].adrs[0].invalidYaml, [{ path: 'docs/adr/trivoallan/ADR-0006-commits.md', error }]);
+});
+
+// On-demand import
+
+const onDemand = (...aliases: string[]) => ({ import: Object.fromEntries(aliases.map((a) => [a, {}])) });
+
+test('on-demand: an ADR the repository holds no copy of is available; one it holds, or the track ships accepted, is as before', () => {
+  const root = makeRepository({
+    ontrack: onDemand('platform'),
+    tracks: { platform: { 'A.md': adr(1), 'B.md': adr(2), 'C.md': adr(1), 'D.md': adr(1, 'accepted'), 'E.md': adr(1) }, other: { 'F.md': adr(1) } },
+    local: { 'docs/adr/platform/B.md': adr(1, 'accepted'), 'docs/adr/platform/C.md': adr(1, 'rejected'), 'docs/adr/E.md': adr(1) },
+  });
+  const [other, platform] = buildPlan(root);
+  assert.deepEqual(categories([platform]), { 'A.md': 'available', 'B.md': 'revised', 'C.md': 'unchanged', 'D.md': 'new', 'E.md': 'unchanged' });
+  assert.deepEqual(categories([other]), { 'F.md': 'new' });
+});
+
+test('on-demand: the summary line counts the available ADRs, --all lists them, exit 0', async () => {
+  const root = withAgents(makeRepository({
+    ontrack: onDemand('platform'),
+    tracks: { platform: { 'ADR-0001-a.md': adr(1), 'ADR-0002-b.md': adr(1), 'ADR-0003-c.md': adr(1) } },
+    local: { 'docs/adr/platform/ADR-0002-b.md': adr(1, 'accepted') },
+  }));
+  assert.deepEqual(await plan(root), { code: 0, stdout: 'platform: 2 available, 1 unchanged\n', stderr: '' });
+  const all = await plan(root, '--all');
+  assert.equal(all.code, 0);
+  assert.equal(all.stdout, [
+    'platform: 2 available, 1 unchanged',
+    '  available     -           ADR-0001-a',
+    '  unchanged     accepted    ADR-0002-b',
+    '  available     -           ADR-0003-c',
+    '',
+  ].join('\n'));
+});
+
+test('on-demand: a pending ADR still gives 2', async () => {
+  const root = withAgents(makeRepository({ ontrack: onDemand('platform'), tracks: { platform: { 'A.md': adr(1, 'accepted'), 'B.md': adr(1) } } }));
+  const r = await plan(root);
+  assert.equal(r.code, 2);
+  assert.match(r.stdout, /^platform: 1 new, 1 available, 0 unchanged\n  new           A\n$/);
+});
+
+test('on-demand: plan --json carries the category', async () => {
+  const root = withAgents(makeRepository({ ontrack: onDemand('platform'), tracks: { platform: { 'A.md': adr(1) } } }));
+  const r = await plan(root, '--json');
+  assert.equal(r.code, 0);
+  const document = planDocument.parse(JSON.parse(r.stdout));
+  assert.deepEqual(document.tracks[0].adrs.map((a) => [a.name, a.category, a.status]), [['A', 'available', null]]);
+  assert.equal(document.pending, false);
+});
+
+test('on-demand: an available ADR shares no trait key', () => {
+  const traits = (status: string) => `---\nstatus: ${status}\nrevision: 1\ntraits:\n  commits:\n    tool:\n---\n`;
+  const tracks = { one: { 'A.md': traits('proposed') }, two: { 'B.md': traits('proposed') } };
+  assert.equal(sharedTraitKeys(buildPlan(makeRepository({ tracks }))).length, 1);
+  assert.deepEqual(sharedTraitKeys(buildPlan(makeRepository({ tracks, ontrack: onDemand('two') }))), []);
+});
+
+test('on-demand: an invalid entry fails plan and says how to write it', async () => {
+  const r = await plan(makeRepository({ ontrack: { import: ['platform'] }, tracks: { platform: { 'A.md': adr(1) } } }));
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /^ontrack\[E114\]: /);
 });

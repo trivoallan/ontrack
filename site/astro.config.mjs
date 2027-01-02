@@ -279,6 +279,7 @@ export default defineConfig({
               { slug: 'file-formats', label: 'Overview' },
               'file-formats/the-ontrack-key-of-a-track',
               'file-formats/visibility',
+              'file-formats/on-demand-import',
               'file-formats/the-frontmatter-of-an-adr',
               'file-formats/status-and-revision',
               'file-formats/how-the-frontmatter-is-read',

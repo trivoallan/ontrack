@@ -17,7 +17,7 @@ ontrack has no server and no database. It works on three kinds of files.
 - A **track**: an npm package of conventions. Each one is written as an
   architecture decision record (ADR) that states the convention and
   recommends its values. Repositories install the track as a dependency.
-- The repository's **own copy of every ADR**, under `docs/adr/`. The
+- The repository's **own copy of each ADR it imports**, under `docs/adr/`. The
   repository rules there: a status, and the traits it fills.
 - The **instructions block** of the repository's `AGENTS.md`, where coding agents
   read it. ontrack writes there the decided traits and their instructions, the
