@@ -16,6 +16,7 @@ import {
   selectRevised,
   tracksPlan,
 } from '../review.ts';
+import { importReminder } from '../import-note.ts';
 import { publicReminder } from '../new-adr.ts';
 import { buildPlan } from '../plan.ts';
 import { repositoryVisibility } from '../tracks.ts';
@@ -74,7 +75,10 @@ function find(root: string, adr: string | undefined): Found | null {
 }
 
 // `import` runs `apply`, and `reread` sets a revision: neither writes a reason in an ADR.
-const reminder = (root: string, { kind }: Found) => (kind === 'import' || kind === 'reread' ? '' : publicReminder(repositoryVisibility(root)));
+// `import` is there to import what the others only warn about.
+const reminder = (root: string, { kind }: Found) =>
+  (kind === 'import' ? '' : importReminder(tracksPlan(root))) +
+  (kind === 'import' || kind === 'reread' ? '' : publicReminder(repositoryVisibility(root)));
 
 export function handler({ io, adr, json }: { io: Io; adr?: string; json: boolean }): number {
   const root = io.cwd();

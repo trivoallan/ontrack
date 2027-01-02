@@ -5,6 +5,7 @@ import { formatApply, importAction, runActions } from '../apply.ts';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
 import type { AddDocument } from '../documents.ts';
+import { importNote } from '../import-note.ts';
 import { qualify } from '../instructions.ts';
 import { adrJson, printJson } from '../json.ts';
 import { APPLY_EXIT_NOTE, buildPlan, visibilityNote } from '../plan.ts';
@@ -47,7 +48,8 @@ export function handler({ io, alias, adr: name, json }: { io: Io; alias: string;
   } else {
     // What `plan` still reports on other ADRs is not this command's subject.
     io.stdout.write(formatApply({ actions, links: [], agents: agents.lines, remaining: [] }));
-    io.stderr.write(qualify(root, addNext(adr)));
+    // On the tree after the import: what it brought no longer counts.
+    io.stderr.write(qualify(root, importNote(buildPlan(root), alias) + addNext(adr)));
     if (agents.pending) io.stderr.write(APPLY_EXIT_NOTE);
   }
   return agents.pending ? 2 : 0;

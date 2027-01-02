@@ -462,7 +462,7 @@
           "requiredBy"
         ]
       },
-      "description": "The ADRs the repository rejected while a decision in force requires them; a warning that does not change the exit code."
+      "description": "The ADRs the repository rejected while a decision in force requires them, those a decision supersedes left out; a warning that does not change the exit code."
     },
     "agents": {
       "type": "array",

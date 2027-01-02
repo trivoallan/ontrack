@@ -6,6 +6,8 @@ import { main } from '../src/cli.ts';
 import { documents, schemaOf } from '../src/documents.ts';
 import { formatDecide } from '../src/decide.ts';
 import { formatSuggest, NO_RULES, suggestInputs, visibilityRequest } from '../src/suggest.ts';
+import { importReminder } from '../src/import-note.ts';
+import { tracksPlan } from '../src/review.ts';
 import { EXIT_NOTE } from '../src/instructions.ts';
 import { adr, cleanup, makeRepository, makeTree } from './helpers/repository.ts';
 
@@ -87,7 +89,8 @@ test('suggest: an ADR with neither title nor status is named by its path', () =>
 });
 
 test('suggest: the prompt asks for agreement, at most five candidates with evidence, and sends covered ones to review', async () => {
-  const { stdout } = await suggest(example());
+  const root = example();
+  const { stdout } = await suggest(root);
   assert.match(stdout, /Write nothing until the user agrees/);
   assert.match(stdout, /`AskUserQuestion`/);
   assert.match(stdout, /at most five candidates/);
@@ -103,7 +106,7 @@ test('suggest: the prompt asks for agreement, at most five candidates with evide
   assert.match(stdout, /when the user names a track that decides the subject, the keys that track uses for it/);
   assert.match(stdout, /Write it in the language the rules in force give the documentation, or else in the language of the user's request\./);
   assert.match(stdout, /an ADR with neither traits nor `instructions:` does not reach it/);
-  assert.ok(stdout.endsWith(`Then run \`npx -p @trivoallan/ontrack ontrack apply\` to update AGENTS.md: an ADR with neither traits nor \`instructions:\` does not reach it.\n\n${EXIT_NOTE}\n`));
+  assert.ok(stdout.endsWith(`Then run \`npx -p @trivoallan/ontrack ontrack apply\` to update AGENTS.md: an ADR with neither traits nor \`instructions:\` does not reach it.\n${importReminder(tracksPlan(root)).replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack')}\n${EXIT_NOTE}\n`));
 });
 
 test('suggest: the prompt is its fixture, byte for byte', () => {

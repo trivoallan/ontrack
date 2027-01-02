@@ -53,6 +53,9 @@ agent to:
 In a repository that [declares itself public](../file-formats/visibility.md),
 the prompt also reminds the agent that anyone can read the ADR.
 
+When `apply` would import ADRs that [on-demand import](../file-formats/on-demand-import.md)
+would leave out, the prompt has the agent tell you before it runs `apply`.
+
 Its lists, and the format it gives a repository with no ADR, are those of the
 [`suggest` prompt](suggest.md#the-suggest-prompt). Its full text, with one
 ADR here and one to import, is [a test fixture](https://github.com/trivoallan/ontrack/blob/main/test/fixtures/decide/prompt.txt), and

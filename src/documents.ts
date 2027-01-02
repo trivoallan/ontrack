@@ -92,7 +92,7 @@ const reread = z
 
 const rejectedRequired = z
   .array(z.strictObject({ ref: z.string().describe('The `rejected` ADR.'), requiredBy: z.string().describe('The decision in force that requires it.') }))
-  .describe('The ADRs the repository rejected while a decision in force requires them; a warning that does not change the exit code.');
+  .describe('The ADRs the repository rejected while a decision in force requires them, those a decision supersedes left out; a warning that does not change the exit code.');
 
 const own = z.array(adr).describe("The repository's own ADRs, those of docs/adr/local/, which no track ships.");
 
