@@ -120,7 +120,7 @@ export function newAdrs(root: string, plan: Plan = tracksPlan(root)): NewAdr[] {
 export function formatImport(adrs: NewAdr[]): string {
   return `Import the architecture decision records this repository does not hold yet, then review them.
 
-1. Run \`npx ontrack apply\`. It imports these ADRs as \`proposed\`, and writes nothing to an ADR this repository has ruled:
+1. Run \`npx ontrack apply\`. It imports these ADRs as their track ships them, and writes nothing to an ADR this repository has ruled:
 ${adrs.map(({ path: file, title }) => `   - \`${file}\`${title ? ` (${title})` : ''}`).join('\n')}
    If \`apply\` fails, stop and report its error.
 2. Run \`npx ontrack review\` and follow the prompt it prints. It exits with \`2\` when it prints a prompt: that is not an error.

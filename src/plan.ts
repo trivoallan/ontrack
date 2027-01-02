@@ -183,12 +183,18 @@ export function buildPlan(root: string): Plan {
 }
 
 /**
- * Whether an ADR needs a change: any category but `unchanged` and
- * `available`, which an on-demand track may keep for good, and `carried` only when its check or instructions differ, since those reach AGENTS.md
+ * Whether nothing is to do on an ADR: it is up to date, or the repository has
+ * not selected it, which may last.
+ */
+const settled = ({ category }: { category: Category }) => category === 'unchanged' || category === 'available';
+
+/**
+ * Whether an ADR needs a change: any that is not settled, and a `carried` one
+ * only when its check or instructions differ, since those reach AGENTS.md
  * and `check`; a carried revision alone leaves the ruling as it is.
  */
 const pendingAdr = (a: { category: Category; check?: unknown; instructions?: unknown }) =>
-  a.category !== 'unchanged' && a.category !== 'available' && (a.category !== 'carried' || a.check !== undefined || a.instructions !== undefined);
+  !settled(a) && (a.category !== 'carried' || a.check !== undefined || a.instructions !== undefined);
 
 /** True when anything in the plan needs a human. */
 export function hasPendingChanges(plan: { adrs: { category: Category; check?: unknown; instructions?: unknown }[]; migration: unknown[]; rename?: string }[]): boolean {
@@ -279,7 +285,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
     if (track.namespace !== OWN) lines.push(`${track.namespace}: ${counts.map(([c, n]) => `${n} ${c}`).join(', ')}`);
 
     for (const adr of track.adrs) {
-      if ((adr.category === 'unchanged' || adr.category === 'available') && !all) continue;
+      if (settled(adr) && !all) continue;
       const revision = adr.category === 'revised' || adr.category === 'carried' ? ` (revision ${adr.from} → ${adr.to})` : '';
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
       lines.push(row(adr.category, status + label(adr) + revision), ...changeLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));

@@ -47,11 +47,12 @@ function onDemandAliases(manifest: string, pkg: unknown): Set<string> {
   if (entries.success) return new Set(Object.keys(entries.data ?? {}));
   const [issue] = entries.error.issues;
   const [alias] = issue.path;
+  const entry = `"ontrack.import.${String(alias)}"`;
   const why =
-    alias === undefined ? '" must map aliases of installed tracks to objects, such as "import": { "<alias>": {} }'
-    : issue.code === 'unrecognized_keys' ? `.${String(alias)}" has an unknown key "${issue.keys[0]}"; remove it`
-    : `.${String(alias)}" must be an object, such as "import": { "${String(alias)}": {} }`;
-  throw new OntrackError('E114', `cannot read ${manifest}: "ontrack.import${why}`);
+    alias === undefined ? '"ontrack.import" must map aliases of installed tracks to objects, such as "import": { "<alias>": {} }'
+    : issue.code === 'unrecognized_keys' ? `${entry} has an unknown key "${issue.keys[0]}"; remove it`
+    : `${entry} must be an object, such as "import": { "${String(alias)}": {} }`;
+  throw new OntrackError('E114', `cannot read ${manifest}: ${why}`);
 }
 
 /**

@@ -30,7 +30,7 @@ None.
 - `tracks`: the entry that makes a track on-demand, its errors, and the schema of the repository's key.
 - `plan`: the `available` category, its lines and the exit code.
 - `apply`: an `available` ADR is left out.
-- `review`: an `available` ADR is not to import.
+- `review`: an `available` ADR is not to import. The import prompt no longer says that every ADR arrives as `proposed`, which an on-demand track makes false.
 - `json-output`: the category in the documents, and the new schema file.
 
 ## Impact

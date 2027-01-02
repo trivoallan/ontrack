@@ -30,9 +30,8 @@ export const importEntries = z.record(z.string(), z.strictObject({}));
  * nothing. `import` stays unknown here, and is parsed with `importEntries`
  * where an invalid one is reported.
  */
-export const repositoryOntrack = z.looseObject({
-  ontrack: z.looseObject({ visibility, import: z.unknown().optional() }).optional().catch(undefined),
-});
+const repositoryKey = z.looseObject({ visibility, import: z.unknown().optional() });
+export const repositoryOntrack = z.looseObject({ ontrack: repositoryKey.optional().catch(undefined) });
 
 /**
  * The `ontrack` key of a track's package.json. Unknown keys are kept, and a
@@ -100,15 +99,14 @@ export function ontrackJsonSchema(): Record<string, unknown> {
 /**
  * The JSON Schema published for repositories (schema/repository.schema.json):
  * the `ontrack` key of a package.json that installs tracks, which needs no
- * `adr`. Derived from the models `discoverTracks` reads it with.
+ * `adr`. Derived from the models ontrack reads it with.
  */
 export function repositoryJsonSchema(): Record<string, unknown> {
-  const key = z
-    .looseObject({
-      visibility,
+  const key = repositoryKey
+    .extend({
       import: importEntries
         .optional()
-        .describe('The tracks imported on demand, by alias: an ADR of such a track that the repository holds no copy of is `available`, and `apply` does not import it, unless the track ships it as `accepted`. A track without an entry imports everything. Each alias must be an installed track, a rule ontrack enforces and JSON Schema cannot state.'),
+        .describe('The tracks imported on demand, by alias: an ADR the repository holds no copy of is then `available`, and `apply` does not import it. An ADR the track ships as `accepted` is always imported. A track without an entry imports everything. Each alias must be an installed track, a rule ontrack enforces and JSON Schema cannot state.'),
     })
     .describe('What a repository declares about itself and the tracks it installs. `visibility` says who can read the repository.');
   return {

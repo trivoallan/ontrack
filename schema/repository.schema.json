@@ -15,7 +15,7 @@
           ]
         },
         "import": {
-          "description": "The tracks imported on demand, by alias: an ADR of such a track that the repository holds no copy of is `available`, and `apply` does not import it, unless the track ships it as `accepted`. A track without an entry imports everything. Each alias must be an installed track, a rule ontrack enforces and JSON Schema cannot state.",
+          "description": "The tracks imported on demand, by alias: an ADR the repository holds no copy of is then `available`, and `apply` does not import it. An ADR the track ships as `accepted` is always imported. A track without an entry imports everything. Each alias must be an installed track, a rule ontrack enforces and JSON Schema cannot state.",
           "type": "object",
           "propertyNames": {
             "type": "string"

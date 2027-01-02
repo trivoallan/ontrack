@@ -58,7 +58,7 @@ With an argument, `ontrack review` SHALL NOT consider new ADRs.
 
 ### Requirement: Import prompt output
 The import prompt SHALL be printed to standard output. Its text for the tested case is `test/fixtures/review/import.txt`. It SHALL tell the agent, in this order, to:
-1. run `npx ontrack apply`, which imports the new ADRs as `proposed`;
+1. run `npx ontrack apply`, which imports the new ADRs as their track ships them;
 2. run `npx ontrack review` and follow the prompt it prints.
 
 It SHALL contain none of the seven steps of the review prompt. The output SHALL be the same for the same files, whatever the order the file system lists them in.
