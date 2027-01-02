@@ -38,7 +38,7 @@ const plannedAdr = z.strictObject({
     .describe('For an accepted `revised` ADR, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise.'),
 });
 
-/** An ADR under docs/adr/, as `check`, `instructions` and `review` describe it. */
+/** An ADR under docs/adr/, as `add`, `check`, `instructions` and `review` describe it. */
 const adr = z.strictObject({
   ref: z.string().describe('`<namespace>/<file name without .md>`.'),
   title: text,
@@ -113,6 +113,13 @@ export const applyDocument = document('apply', {
   pending,
 });
 
+export const addDocument = document('add', {
+  adr: adr.describe('The ADR, as the repository holds it once the command is done.'),
+  result: z.enum(['imported', 'held']).describe('`held` when the repository already had a copy, which is left as it is: no file is written.'),
+  agents: agents.describe('The lines about AGENTS.md, as the text form prints them; empty for `held`.'),
+  pending,
+});
+
 export const checkDocument = document('check', {
   results: z.array(
     adr.extend({
@@ -183,6 +190,7 @@ export const errorDocument = document('error', {
 
 export type PlanDocument = z.infer<typeof planDocument>;
 export type ApplyDocument = z.infer<typeof applyDocument>;
+export type AddDocument = z.infer<typeof addDocument>;
 export type CheckDocument = z.infer<typeof checkDocument>;
 export type InstructionsDocument = z.infer<typeof instructionsDocument>;
 export type ReviewDocument = z.infer<typeof reviewDocument>;
@@ -195,6 +203,7 @@ export type ErrorDocument = z.infer<typeof errorDocument>;
 export const documents = {
   plan: { model: planDocument, title: 'What `ontrack --json plan` prints' },
   apply: { model: applyDocument, title: 'What `ontrack --json apply` prints' },
+  add: { model: addDocument, title: 'What `ontrack --json add` prints' },
   check: { model: checkDocument, title: 'What `ontrack --json check` prints' },
   instructions: { model: instructionsDocument, title: 'What `ontrack --json instructions` prints' },
   review: { model: reviewDocument, title: 'What `ontrack --json review` prints' },

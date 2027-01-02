@@ -23,7 +23,7 @@ Under `ontrack --json`, the same error is a JSON document on standard error, whi
 carries the code and the address of its row: see
 [JSON output](commands/json-output.md#an-error).
 
-Nothing was written: `apply` runs every check before its first write. In the
+Nothing was written: `apply` and `add` run every check before their first write. In the
 messages below, `<…>` stands for a name or a path of your repository.
 
 A command that exits with `2` did not fail: it reports work for a person.
@@ -43,7 +43,7 @@ See [exit codes](commands.md#exit-codes).
 ## Tracks
 
 ontrack reads the tracks from `package.json` and `node_modules`. These errors
-come from `plan` and `apply`.
+come from `plan`, `apply` and `add`.
 
 | Code | Message | It means | Do |
 | --- | --- | --- | --- |
@@ -81,7 +81,7 @@ ontrack reads the ADRs under `docs/adr/`. These errors come from `apply`,
 
 | Code | Message | It means | Do |
 | --- | --- | --- | --- |
-| <a id="e301"></a>`E301` | `no ADR named "<name>" under docs/adr/; did you mean <references>?`, or, with no ADR close to the name, `` …; run `npx -p @trivoallan/ontrack ontrack plan --all` to list them `` | No file under `docs/adr/` matches the name. The message suggests up to three ADRs: those with the same number (`ADR-6` for `ADR-0006`), or else those whose file name holds the name | Take a suggested reference, or give the identifier (`ADR-0006`), the file name, or the reference (`<namespace>/<file name without .md>`). If the ADR is not imported yet, run `npx -p @trivoallan/ontrack ontrack apply` first |
+| <a id="e301"></a>`E301` | `no ADR named "<name>" under docs/adr/; did you mean <references>?`, or, with no ADR close to the name, `` …; run `npx -p @trivoallan/ontrack ontrack plan --all` to list them `` | No file under `docs/adr/` matches the name. The message suggests up to three ADRs: those with the same number (`ADR-6` for `ADR-0006`), or else those whose file name holds the name | Take a suggested reference, or give the identifier (`ADR-0006`), the file name, or the reference (`<namespace>/<file name without .md>`). If the ADR is not imported yet, run `npx -p @trivoallan/ontrack ontrack apply` first, or [`add`](commands/add.md) for that one alone |
 | <a id="e302"></a>`E302` | `"<name>" names several ADRs: <references>; name one by its reference` | Two namespaces hold an ADR of that name | Give one of the references the message lists |
 | <a id="e303"></a>`E303` | `<reference> is <status>, neither proposed nor accepted: nothing to review` | The ADR is `rejected`, or its `status:` is one ontrack does not know: there is nothing to rule, and nothing to supersede | To decide again, write a new ADR of your own under `docs/adr/local/` |
 | <a id="e304"></a>`E304` | `<reference> is already superseded by <reference>: name that one` | Another ADR replaced the one you named | Run `review` on the second reference |
@@ -102,9 +102,22 @@ These come from `init --track`, before it writes anything. A
 | <a id="e405"></a>`E405` | `cannot use <directory>/package.json: "<field>" must be <type>`, or `…: it must hold a JSON object` | `package.json` parses, but `keywords` or `files` is not a list, `ontrack` not an object, `name` not text, or the file is not an object | Correct `<field>` |
 | <a id="e406"></a>`E406` | `<directory>/adr exists and is not a directory; nothing was written` | A file named `adr` sits where the ADRs go | Rename or remove the file |
 
+## `add`
+
+These come from `add`, before it writes anything. The errors of
+[Tracks](#tracks) come first.
+
+| Code | Message | It means | Do |
+| --- | --- | --- | --- |
+| <a id="e501"></a>`E501` | `no track is installed as "<alias>"; use one of <aliases>`, or `…; none is installed` | No dependency of that alias is a track | Give an alias the message lists, the key in `devDependencies`, or install the track |
+| <a id="e502"></a>`E502` | `` docs/adr/<old>/ must first become docs/adr/<alias>/; run `npx -p @trivoallan/ontrack ontrack apply`, then add again; nothing was written `` | The alias of the track changed, and the folder that holds your rulings still has the former name | Run `npx -p @trivoallan/ontrack ontrack apply`, which moves the folder, then `add` again |
+| <a id="e503"></a>`E503` | `"<name>" is not a reference to an ADR of track "<alias>", which starts with <alias>/` | The name is a reference to an ADR of another track, or of `local` | Give the alias of the track that ships the ADR, or drop the part before the file name |
+| <a id="e504"></a>`E504` | `track "<alias>" ships no ADR named "<name>"; did you mean <references>?`, or, with no ADR close to the name, `` …; run `npx -p @trivoallan/ontrack ontrack plan --all` to list them `` | The installed version of the track ships no such ADR. The suggestions follow the rules of [`E301`](#e301) | Take a suggested reference, or update the track if the ADR is more recent |
+| <a id="e505"></a>`E505` | `"<name>" names several ADRs of track "<alias>": <references>; name one by its reference` | Several ADRs of the track have that identifier | Give one of the references the message lists |
+
 ## Lines about `AGENTS.md`
 
-`plan` and `apply` print these on standard output, after the tracks. They are
+`plan`, `apply` and `add` print these on standard output, after the tracks. They are
 not errors, but `plan` exits with `2` while one of the first three stands.
 
 | Line | It means | Do |

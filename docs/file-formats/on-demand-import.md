@@ -41,14 +41,14 @@ does not apply here, for the reasons the copy gives.
 
 ## Select an ADR
 
-The copy is the selection. To select an `available` ADR, copy its file from
-the track into `docs/adr/<alias>/`, then run `apply`:
+The copy is the selection: no configuration records it. To select an
+`available` ADR, import it with [`add`](../commands/add.md):
 
 ```bash
-mkdir -p docs/adr/ontrack-engineering
-cp node_modules/ontrack-engineering/adr/ADR-0006-commits.md docs/adr/ontrack-engineering/
-npx -p @trivoallan/ontrack ontrack apply
+npx -p @trivoallan/ontrack ontrack add ontrack-engineering ADR-0006
 ```
+
+`npx -p @trivoallan/ontrack ontrack plan --all` lists the ADRs you can name.
 
 ## Subscribe to a domain
 

@@ -21,6 +21,7 @@ model {
 
       plan = module "commands/plan"
       apply = module "commands/apply"
+      add = module "commands/add"
       instructions = module "commands/instructions"
       review = module "commands/review"
       suggest = module "commands/suggest"
@@ -45,6 +46,12 @@ model {
     }
     applier = module "apply" {
       description "Turns a plan into checked actions and executes them"
+    }
+    adder = module "add" {
+      description "Finds the one ADR of a track that add imports"
+    }
+    names = module "names" {
+      description "Says which ADRs a name designates"
     }
     links = module "links" {
       description "Finds the Markdown links a migration breaks"
@@ -74,6 +81,7 @@ model {
     // Imports: the entry point and its commands
     cli -> commands.plan "dispatches to"
     cli -> commands.apply "dispatches to"
+    cli -> commands.add "dispatches to"
     cli -> commands.instructions "dispatches to"
     cli -> commands.review "dispatches to"
     cli -> commands.suggest "dispatches to"
@@ -81,6 +89,7 @@ model {
     cli -> commands.check "dispatches to"
     commands.plan -> cli "Io type"
     commands.apply -> cli "Io type"
+    commands.add -> cli "Io type"
     commands.instructions -> cli "Io type"
     commands.review -> cli "Io type"
     commands.suggest -> cli "Io type"
@@ -94,7 +103,11 @@ model {
     commands.apply -> planner "buildPlan"
     commands.apply -> applier "planActions, runActions"
     commands.apply -> links "findLinks"
-    commands.apply -> agents "agentsStatus, writeAgents"
+    commands.apply -> agents "agentsStatus, updateAgents"
+    commands.add -> planner "buildPlan"
+    commands.add -> adder "selectTrack, selectShipped"
+    commands.add -> applier "importAction, runActions"
+    commands.add -> agents "agentsStatus, updateAgents"
     commands.instructions -> instructions "buildInstructions"
     commands.review -> review "selectAdr, pendingAdrs"
     commands.suggest -> suggest "suggestInputs, formatSuggest"
@@ -108,12 +121,18 @@ model {
     applier -> planner "plan types and formatting"
     applier -> adrDocument "editAdr"
     applier -> links "Link type"
+    adder -> planner "plan types"
+    adder -> adrDocument "readAdr"
+    adder -> instructions "qualify"
+    adder -> names "matching, suggestion"
+    names -> instructions "qualify"
     instructions -> planner "markdownFiles"
     instructions -> adrDocument "readAdr, readTitle"
     agents -> instructions "buildInstructions"
     review -> instructions "readAdrs"
     review -> planner "buildPlan"
     review -> revision "revisionNotes"
+    review -> names "matching, suggestion"
     review -> newAdr "NUMBERING, writeAdr"
     suggest -> instructions "readAdrs"
     suggest -> review "newAdrs"
@@ -172,6 +191,7 @@ model {
   ontrack.tracks -> installed "reads the ontrack key of"
   ontrack.planner -> installed "reads the ADRs of"
   ontrack.planner -> repository.adrs "reads local copies in"
+  ontrack.adder -> installed "reads the ADRs of"
   ontrack.applier -> installed "copies new ADRs from"
   ontrack.applier -> repository.adrs "imports, moves, confirms and prunes in"
   ontrack.applier -> git "moves files with"

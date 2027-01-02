@@ -56,7 +56,7 @@ export const actionJson = (root: string, a: Action): ApplyDocument['actions'][nu
   to: relative(root, a.to),
 });
 
-export const adrJson = (adr: Adr): AdrJson => ({ ref: adr.ref, title: adr.title, status: adr.status, path: adr.path });
+export const adrJson = (adr: Pick<Adr, 'ref' | 'title' | 'status' | 'path'>): AdrJson => ({ ref: adr.ref, title: adr.title, status: adr.status, path: adr.path });
 
 export const instructionsJson = ({ decided, pending }: Instructions, hint: string, block: string): InstructionsDocument => ({
   $schema: schemaOf('instructions'),

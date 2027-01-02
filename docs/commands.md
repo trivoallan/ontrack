@@ -3,10 +3,11 @@ title: Commands
 description: Every ontrack command, with what it reads and writes, and the exit codes they share.
 ---
 
-ontrack has eight commands. Only `apply` writes to a repository, and `init` to a new track.
+ontrack has nine commands. Only `apply` and `add` write to a repository, and `init` to a new track.
 
 | Command | What it does | Writes |
 | --- | --- | --- |
+| [`add`](commands/add.md) | Imports one ADR of a track and updates `AGENTS.md` | `docs/adr/`, `AGENTS.md` |
 | [`apply`](commands/apply.mdx) | Imports the ADRs and updates `AGENTS.md`, as `plan` reports | `docs/adr/`, `AGENTS.md` |
 | [`check`](commands/check.mdx) | Runs the check command of each decided ADR | Nothing itself |
 | [`decide`](commands/decide.md) | Prints a prompt asking a coding agent to record a new decision with you | Nothing |

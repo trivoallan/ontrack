@@ -19,7 +19,8 @@ minor version may change them: parse the document, not the text.
   is `null`, or an empty list.
 - A path is relative to the repository, with forward slashes.
 - The exit codes do not change.
-- Nothing else is printed: the lines the text form writes on standard error
+- Nothing else is printed, except the visibility warning of `apply` and `add`
+  on standard error. The lines the text form writes on standard error
   (the next step of `apply` and of `plan`, the `nothing to review` line of
   `review`) are keys of the document.
 - A key may be added in a later version. A key is not removed or given
@@ -32,6 +33,7 @@ the package under `schema/`:
 | --- | --- |
 | [`ontrack --json plan`](plan.mdx#json-output) | [`schema/plan.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/plan.schema.json) |
 | [`ontrack --json apply`](apply.mdx#json-output) | [`schema/apply.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/apply.schema.json) |
+| [`ontrack --json add`](add.md#json-output) | [`schema/add.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/add.schema.json) |
 | [`ontrack --json check`](check.mdx#json-output) | [`schema/check.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/check.schema.json) |
 | [`ontrack --json instructions`](instructions.mdx#json-output) | [`schema/instructions.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/instructions.schema.json) |
 | [`ontrack --json review`](review.md#json-output) | [`schema/review.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/review.schema.json) |
@@ -71,7 +73,7 @@ A track also holds `domains`, the domains its ADRs declare, and
 
 ## An ADR of the repository
 
-`check`, `instructions` and `review` describe an ADR under `docs/adr/` the
+`add`, `check`, `instructions` and `review` describe an ADR under `docs/adr/` the
 same way:
 
 | Key | Value |

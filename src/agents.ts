@@ -102,3 +102,15 @@ export function writeAgents(status: WritableStatus): 'created' | 'updated' {
   writeFileSync(file, lines.join('\n'));
   return 'updated';
 }
+
+/**
+ * Brings the block up to date after ADRs were written: the lines to print,
+ * whether it still needs a person, and whether the file was written.
+ */
+export function updateAgents(status: AgentsStatus): { lines: string[]; pending: boolean; wrote: boolean } {
+  if (status.state !== 'missing' && status.state !== 'out of date') {
+    return { lines: agentsReport(status), pending: agentsPending(status), wrote: false };
+  }
+  const verb = writeAgents(status);
+  return { lines: [`AGENTS.md: instructions block ${verb}`, ...(status.warning ? [status.warning] : [])], pending: false, wrote: true };
+}
