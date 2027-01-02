@@ -17,7 +17,8 @@ the conventions are written once, as ADRs in a track repository. Each ADR
 states a convention and recommends its values.
 
 - Every repository that depends on the track imports the ADRs and rules on them for itself.
-- When a convention changes upstream, `ontrack plan` says which rulings must be taken again; a CI job can rely on its exit code.
+- When a convention changes upstream, install the track's new release: `ontrack plan` then says which rulings must be taken again.
+- A CI job can rely on the exit code of `ontrack plan`. A ruling that is [carried over](https://trivoallan.github.io/ontrack/commands/plan/) leaves it at `0`, unless the convention's check or instructions changed.
 - The rulings are written to `AGENTS.md`, so coding agents follow what the repository decided.
 
 ## Installation

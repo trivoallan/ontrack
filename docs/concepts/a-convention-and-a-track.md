@@ -28,10 +28,10 @@ traits:
 ```
 
 A convention also carries a **revision**, an integer. Its author raises it when
-the convention changes, so that a repository that ruled on the earlier
-convention knows it. When the repository accepted the convention, and its
-trait keys did not change, the ruling is **carried over**. Otherwise, or when
-the convention has no trait key, the repository rules again.
+the convention changes, so that `ontrack plan` can tell a repository that
+ruled on the earlier one, once it has installed the track's new release. When the
+repository accepted the convention, and its trait keys did not change, the
+ruling is **carried over**. Otherwise, or when the convention has no trait key, the repository rules again.
 
 ## A track
 

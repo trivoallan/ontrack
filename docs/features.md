@@ -68,9 +68,9 @@ To see most of it at work in one repository, follow the
 
 | You want to | ontrack gives you | Specified in |
 | --- | --- | --- |
-| Learn that a convention you ruled on was revised | `ontrack plan` names each revised ADR and exits with `2` | [`ontrack plan`](commands/plan.mdx) |
+| Learn that a convention you ruled on was revised | Once the track's new release is installed, `ontrack plan` names each revised ADR. It exits with `2`, except for some rulings [carried over](file-formats/status-and-revision.md#how-revision-is-compared) | [`ontrack plan`](commands/plan.mdx) |
 | See every ADR with your status | `plan --all` | [`ontrack plan`](commands/plan.mdx) |
-| Be told when the track itself has moved | A weekly job to copy, which updates the installed track | [Run ontrack in CI](run-ontrack-in-ci.md#3-notice-when-the-track-has-moved) |
+| Be told when the track itself has moved | A weekly job to copy, which installs the latest release and fails when `plan` exits with `2` | [Run ontrack in CI](run-ontrack-in-ci.md#3-notice-when-the-track-has-moved) |
 | Fail a build that is behind its track | A job to copy | [Run ontrack in CI](run-ontrack-in-ci.md#1-fail-when-the-repository-is-behind-its-track) |
 | Rule again on a revised convention | The steps, in the track and in each repository | [Revise a convention](revise-a-convention.md) |
 

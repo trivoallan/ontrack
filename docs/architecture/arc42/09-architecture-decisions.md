@@ -12,8 +12,8 @@ not repeated here.
 
 ontrack maintains that directory with ontrack. The ADRs under
 `docs/adr/<namespace>/` are imported from a track declared in the dev
-dependencies of `package.json`: `ontrack plan` says when a convention moved
-upstream, `ontrack apply` imports new ones, and each is ruled in its own
+dependencies of `package.json`: `ontrack plan` says when the installed
+release revises a convention, `ontrack apply` imports new ones, and each is ruled in its own
 file, where the reason for the ruling is written. That ruling is frozen until
 the track revises the convention. When the repository changes its mind first, a
 new ADR in `docs/adr/local/` supersedes it. The

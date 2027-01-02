@@ -50,5 +50,5 @@ scenarios.
 | Who | What they expect from ontrack |
 | --- | --- |
 | Repository maintainer | to see which shared ADRs are new or need a ruling again, to import them in one command, and to rely on an exit code in CI |
-| Track author | that a track is a plain npm package with an `ontrack` key, and that raising an ADR's `revision:` reaches every repository that depends on it |
+| Track author | that a track is a plain npm package with an `ontrack` key, and that raising an ADR's `revision:` reaches every repository that installs the new release, as a ruling to take again or one carried over |
 | Coding agent | to read the repository's instructions in `AGENTS.md`, and to receive a prompt that says how to propose a ruling |
