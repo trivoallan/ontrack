@@ -39,11 +39,11 @@ It only runs once the repository holds that ADR as `accepted`.
 ## Several tracks
 
 A repository can import more than one track: one from the platform team,
-another from security. The npm alias a track is installed under is its
-**namespace**. Its ADRs live in `docs/adr/<namespace>/`, so tracks sit side
-by side without colliding. The ADRs a repository writes for itself live the
+another from security. A track's package name, without the scope, is its
+**namespace**; an npm alias sets another one. Its ADRs live in
+`docs/adr/<namespace>/`, so tracks sit side by side without colliding. The ADRs a repository writes for itself live the
 same way, in `docs/adr/local/`: `local` is their namespace, and no track
-can be installed under that alias.
+can have it.
 
 ```mermaid
 flowchart TD

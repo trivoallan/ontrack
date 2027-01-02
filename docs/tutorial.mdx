@@ -42,17 +42,15 @@ it did, and you can discard it.
 
    The package is scoped; the command it installs is `ontrack`.
 
-   A **track** is an npm dependency that ships ADRs. Its npm alias is its
-   namespace. [trivoallan/ontrack-engineering](https://github.com/trivoallan/ontrack-engineering)
+   A **track** is an npm dependency that ships ADRs. Its namespace is
+   its package name without the scope. [trivoallan/ontrack-engineering](https://github.com/trivoallan/ontrack-engineering)
    is a public one, published as `@trivoallan/ontrack-engineering`:
 
    ```bash
-   npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering
+   npm i -D @trivoallan/ontrack-engineering
    ```
 
-   `ontrack-engineering@npm:` is npm's alias syntax: the package is installed
-   under the name `ontrack-engineering`, which becomes its namespace. The
-   alias is the package name without its scope.
+   Its namespace is `ontrack-engineering`.
    [Use the ontrack-engineering track](ontrack-engineering/use-it.md) says
    how to check the package and take its later releases.
 

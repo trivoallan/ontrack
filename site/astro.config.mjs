@@ -79,14 +79,14 @@ const pages = () => (tree, file) => {
     const name = file.path.split('/').pop();
     const source = readFileSync(file.path, 'utf8');
     const status = source.match(/^status:\s*(\S+)/m)?.[1] ?? 'proposed';
-    const ruled = existsSync(new URL(`../docs/adr/${track.alias}/${name}`, import.meta.url));
+    const ruled = existsSync(new URL(`../docs/adr/${track.namespace}/${name}`, import.meta.url));
     const block = [{
       type: 'html',
       value:
         `<p><span class="adr-status ${statusTone(status)}">${status}</span> ` +
         (/^check:\s*\S/m.test(source) ? '<span class="adr-status tip">checked</span> ' : '') +
         `A convention of ${track.name} ${track.version}.` +
-        (ruled ? ` <a href="../../adr/${track.alias}/${name.replace(/\.md$/, '').toLowerCase()}/">How ontrack ruled on it</a>.` : '') +
+        (ruled ? ` <a href="../../adr/${track.namespace}/${name.replace(/\.md$/, '').toLowerCase()}/">How ontrack ruled on it</a>.` : '') +
         '</p>',
     }];
     const traits = source.match(/^traits:\n(?:[ \t].*\n?)*/m)?.[0];

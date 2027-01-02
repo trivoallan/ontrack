@@ -20,7 +20,7 @@ export const OWN = 'local';
  */
 export const NO_TRACK_NEXT =
   'optional: a track can rule conventions for this repository, for instance the public engineering track\n' +
-  '  npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering\n' +
+  '  npm i -D @trivoallan/ontrack-engineering\n' +
   '  other tracks: https://trivoallan.github.io/ontrack/find-a-track/\n';
 
 /**
@@ -33,7 +33,7 @@ export function noTrackNext(root: string): string {
   if (track === null) return NO_TRACK_NEXT;
   return (
     `this directory is the track ${track.name}: plan and apply run in a repository that installs it, for instance one next to it\n` +
-    tryFromNeighbour(root, track.namespace)
+    tryFromNeighbour(root, track.name, track.namespace)
   );
 }
 
@@ -78,7 +78,7 @@ export type PlannedAdr = {
 };
 /**
  * `rename` is the namespace of the folder `apply` moves to `docs/adr/<namespace>/`,
- * when the alias changed. `visibility` is the one the track declares.
+ * when the namespace changed. `visibility` is the one the track declares.
  * `domains` are those its ADRs declare, sorted, and `unknownDomains` those the
  * repository subscribes to that none declares.
  */
@@ -207,8 +207,8 @@ const rel = (dir: string) => `docs/adr/${dir}/`;
 
 /**
  * For each track with no folder of its own, the orphan folder of docs/adr/
- * (neither local nor an installed alias) that holds at least one file it
- * ships: the folder of the alias it was installed under before. Throws when
+ * (neither local nor the namespace of an installed track) that holds at least one file it
+ * ships: the folder of its former namespace. Throws when
  * a track has two candidates, or a folder two tracks.
  */
 function findRenames(adrRoot: string, tracks: Track[], shipped: Map<Track, string[]>): Map<Track, string> {

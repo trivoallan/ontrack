@@ -203,12 +203,12 @@ test("in a track's own directory, plan says to try it from a repository next to 
   assert.equal(
     r.stderr,
     'this directory is the track @acme/platform-track: plan and apply run in a repository that installs it, for instance one next to it\n' +
-      `  npm i -D platform-track@file:../${dir}\n  npx -p @trivoallan/ontrack ontrack plan\n`,
+      `  npm i -D @acme/platform-track@file:../${dir}\n  npx -p @trivoallan/ontrack ontrack plan\n`,
   );
   assert.equal(r.code, 0);
 });
 
-test("a track's declared namespace names the alias to install", async () => {
+test("a track's declared namespace names the alias to install when the package name gives another", async () => {
   const manifest = { name: 'platform', ontrack: { adr: 'adr', namespace: 'plat' } };
   const r = await plan(makeTree({ 'package.json': JSON.stringify(manifest) }));
   assert.match(r.stderr, /npm i -D plat@file:/);
@@ -491,6 +491,22 @@ test('alias changed: the old folder is a rename, classified in place', async () 
   const r = await plan(root);
   assert.equal(r.stdout, 'engineering: 2 unchanged\nrename: docs/adr/old/ → docs/adr/engineering/\n');
   assert.equal(r.code, 2);
+});
+
+// Same ADRs, installed under the scoped name: `add`, `apply`, `review` and
+// `check` read the track through the same discovery.
+test('going from the alias to the scoped name: nothing new under the name without the scope, a rename from another alias', async () => {
+  const shipped = { 'A.md': adr(1), 'B.md': adr(2) };
+  const ruled = (folder: string) => ({ [`docs/adr/${folder}/A.md`]: adr(1, 'accepted'), [`docs/adr/${folder}/B.md`]: adr(2, 'accepted') });
+  const same = await plan(makeRepository({ tracks: { '@acme/engineering': shipped }, local: ruled('engineering') }));
+  assert.deepEqual([same.stdout, same.code], ['engineering: 2 unchanged\n', 0]);
+  const other = await plan(makeRepository({ tracks: { '@acme/engineering': shipped }, local: ruled('acme') }));
+  assert.deepEqual([other.stdout, other.code], ['engineering: 2 unchanged\nrename: docs/adr/acme/ → docs/adr/engineering/\n', 2]);
+});
+
+test('an import entry names a scoped track by its namespace', () => {
+  const root = makeRepository({ tracks: { '@acme/engineering': { 'A.md': adr(1) } }, ontrack: { import: { engineering: {} } } });
+  assert.deepEqual(categories(buildPlan(root)), { 'A.md': 'available' });
 });
 
 test('rename line follows the ADR lines; revised and removed read in the old folder', () => {

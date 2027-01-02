@@ -36,25 +36,14 @@ domain linking to that domain's conventions.
 - **THEN** the card "Agents" of its track page links to them
 
 ### Requirement: The page Use it
-A page "Use it" SHALL say, as steps, how to install the track under its
-alias and check its signatures, how to take a new release, and how to reject
-a convention.
+A page "Use it" SHALL say, as steps, how to install the track and
+check its signatures, how to take a new release, and how to reject a
+convention.
 
 #### Scenario: Install steps
 - **WHEN** the site is built
 - **THEN** each catalogued track's page "Use it" is served at `<site name>/use-it/`
 - **AND** its track page links to it and holds no install steps
-
-### Requirement: The alias the page Use it installs under
-The page "Use it" SHALL install the track under the alias the repository
-gives it, and give the rule that alias follows: the package name without its
-scope and without the prefix `ontrack-`, prefixed with the author when two
-installed tracks would get the same alias.
-
-#### Scenario: Alias rule
-- **WHEN** a reader follows the page "Use it" of `ontrack-security`
-- **THEN** the install command is `npm i -D security@npm:@example/ontrack-security`
-- **AND** the page says the alias is the package name without `@example/` and without `ontrack-`
 
 ### Requirement: The page Conventions
 A page "Conventions" SHALL name the release, X.Y.Z, the `version` of the
@@ -169,3 +158,11 @@ are served under `adr/<alias>/`.
 - **WHEN** the site is built with ontrack's rulings in `docs/adr/local/` and `docs/adr/engineering/`
 - **THEN** the navigation holds a collapsed group "Example: how ontrack ruled" listing `local` and `engineering`
 - **AND** `adr/engineering/adr-0006-commits/` is served
+
+### Requirement: The name the page Use it installs under
+The page "Use it" SHALL install the track under its package name, and say that its namespace is that name without the scope. For another installed track with the same namespace, it SHALL link to how to install one of them under an npm alias.
+
+#### Scenario: Install command
+- **WHEN** a reader follows the page "Use it" of `ontrack-security`
+- **THEN** the install command is `npm i -D @example/ontrack-security`
+- **AND** the page says that its conventions land in `docs/adr/ontrack-security/`

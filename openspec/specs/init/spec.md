@@ -57,7 +57,7 @@ A `package.json` whose `ontrack` key already has `adr` SHALL fail with `E401`. O
 - **THEN** the command fails with `E401`, and nothing is written
 
 ### Requirement: adr and README
-The command SHALL create `adr/` when absent, and write nothing in it. It SHALL write a `README.md` only when there is none, holding the npm install command under the namespace, for once the track is published, a "Try it before publishing" section with the `file:` install from a repository next to it, which needs no commit and no publish, and an empty table of domains. An existing `adr/` or `README.md` SHALL be reported `unchanged`. A file named `adr` SHALL fail with `E406`.
+The command SHALL create `adr/` when absent, and write nothing in it. It SHALL write a `README.md` only when there is none, holding the npm install command, for once the track is published, a "Try it before publishing" section with the `file:` install from a repository next to it, which needs no commit and no publish, and an empty table of domains. Both commands SHALL install the track under its package name. When its declared namespace is not that name without the scope, they SHALL use that namespace as an alias. An existing `adr/` or `README.md` SHALL be reported `unchanged`. A file named `adr` SHALL fail with `E406`.
 
 #### Scenario: An existing README
 - **WHEN** `README.md` exists
@@ -65,7 +65,15 @@ The command SHALL create `adr/` when absent, and write nothing in it. It SHALL w
 
 #### Scenario: A new README
 - **WHEN** `ontrack init --track` runs in `platform-governance` with no README
-- **THEN** the README holds `npm i -D platform-governance@npm:platform-governance` under "Use it", and `npm i -D platform-governance@file:../platform-governance` under "Try it before publishing"
+- **THEN** the README holds `npm i -D platform-governance` under "Use it", and `npm i -D platform-governance@file:../platform-governance` under "Try it before publishing"
+
+#### Scenario: A scoped track
+- **WHEN** `ontrack init --track --name @acme/rules` runs in `rules` with no README
+- **THEN** the README holds `npm i -D @acme/rules` and `npm i -D @acme/rules@file:../rules`
+
+#### Scenario: A declared namespace
+- **WHEN** `package.json` names the package `@acme/rules` and declares the namespace `platform`
+- **THEN** the README holds `npm i -D platform@npm:@acme/rules`
 
 ### Requirement: Dry run and next step
 With `--dry-run`, the command SHALL write nothing and print `to create` and `to update` in place of `created` and `updated`. On success, the text form SHALL write the next step on standard error: write a first convention, install the track from a repository next to it, and run `plan`. The exit code SHALL be `0`. A failure found before writing SHALL write nothing. `package.json`, written last and through a temporary file, SHALL never be left truncated, so that a run that fails while writing can be run again.

@@ -40,7 +40,7 @@ sequenceDiagram
     Cli->>Cmd: handler(io)
     Cmd->>Plan: buildPlan(root)
     Plan->>Tracks: discoverTracks(root)
-    Note right of Tracks: reads package.json and each<br/>node_modules/alias/package.json
+    Note right of Tracks: reads package.json and each<br/>node_modules/package/package.json
     Tracks-->>Plan: tracks, sorted by namespace
     loop each ADR file a track ships
         Plan->>Document: readTitle(upstream)

@@ -15,7 +15,7 @@ export const describe = 'Import one ADR of a track, with those it requires, and 
 
 export const builder = (y: Argv) =>
   y
-    .positional('alias', { type: 'string', describe: 'The alias the track is installed under' })
+    .positional('alias', { type: 'string', describe: 'The namespace of the track: its alias, or its package name without the scope' })
     .positional('adr', { type: 'string', describe: 'An ADR the track ships: a reference, file name or identifier' });
 
 export function handler({ io, alias, adr: name, json }: { io: Io; alias: string; adr: string; json: boolean }): number {

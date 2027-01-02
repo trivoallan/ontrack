@@ -74,8 +74,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Each track the repository imports, under its alias.
-      - run: npm i -D platform@npm:platform-governance@latest
+      # Each track the repository imports.
+      - run: npm i -D @acme/platform@latest
       - run: npx -p @trivoallan/ontrack ontrack plan
 ```
 
@@ -98,9 +98,9 @@ work follows them: that is `check`, which already fails on pull requests. It
 reads `failing` when the track has moved upstream, and also when the job
 itself errors, such as when the registry is down: open the run to tell which.
 
-Name each track in the weekly job as `devDependencies` does, alias and
-package. Do not replace the install with `npm update`: it ignores a name it
-does not know, and below 1.0 it stops at the current minor version. In both
+Name each track in the weekly job as `devDependencies` does. Write one
+installed under an alias as `<alias>@npm:<package>@latest`. Do not replace the
+install with `npm update`: it ignores a name it does not know, and below 1.0 it stops at the current minor version. In both
 cases the badge stays `passing` whatever the track does.
 
 ## When a job fails

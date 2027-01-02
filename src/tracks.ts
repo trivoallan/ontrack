@@ -5,7 +5,10 @@ import { importEntries, ontrackKey, repositoryManifest, repositoryOntrack, track
 import type { Visibility } from './schemas.ts';
 import { OntrackError } from './errors.ts';
 
-/** An installed package that ships ADRs. The npm alias is the namespace. */
+/**
+ * An installed package that ships ADRs. Its namespace is the name it is
+ * installed under, without the scope: its alias, or its own name.
+ */
 export type Track = {
   namespace: string;
   declaredNamespace: string | null;
@@ -16,8 +19,25 @@ export type Track = {
   /** The domains it subscribes to, whose ADRs are all imported; empty unless on demand. */
   domains: string[];
   packageName: string;
+  /** Where the package is installed: under its full name, scope included. */
+  packageDir: string;
   adrDir: string;
 };
+
+/** A dependency: its key in `package.json`, and the package it installs. */
+type Dependency = { key: string; packageName: string };
+
+/** The one to move is an alias when there is one: Dependabot updates the other. */
+function namespaceClash(namespace: string, one: Dependency, two: Dependency): OntrackError {
+  const aliased = ({ key, packageName }: Dependency) => key !== packageName;
+  const name = (d: Dependency) => (aliased(d) ? `"${d.key}" (${d.packageName})` : `"${d.key}"`);
+  const moved = aliased(one) ? one : two;
+  const reinstall =
+    one.packageName === two.packageName ? ''
+    : `, then install it under ${aliased(moved) ? 'another' : 'an'} alias, such as npm i -D <alias>@npm:${moved.packageName}`;
+  const same = reinstall ? '' : 'they are the same package: ';
+  return new OntrackError('E116', `tracks ${name(one)} and ${name(two)} have the same namespace "${namespace}"; ${same}run npm uninstall ${moved.key}${reinstall}`);
+}
 
 function readJson(file: string): unknown {
   return JSON.parse(readFileSync(file, 'utf8'));
@@ -39,7 +59,7 @@ export function manifestError(manifest: string, err: unknown): OntrackError {
 }
 
 /**
- * The domains subscribed to, by alias of a track imported on demand: the
+ * The domains subscribed to, by namespace of a track imported on demand: the
  * entries of `import` under the `ontrack` key of the repository's
  * package.json. Unlike `visibility`, an invalid one is refused: ignoring it
  * would import every ADR of the track.
@@ -52,7 +72,7 @@ function subscribedDomains(manifest: string, pkg: unknown): Map<string, string[]
   const [alias, key] = issue.path;
   const entry = `"ontrack.import.${String(alias)}"`;
   const why =
-    alias === undefined ? '"ontrack.import" must map aliases of installed tracks to objects, such as "import": { "<alias>": {} }'
+    alias === undefined ? '"ontrack.import" must map namespaces of installed tracks to objects, such as "import": { "<alias>": {} }'
     : issue.code === 'unrecognized_keys' ? `${entry} has an unknown key "${issue.keys[0]}"; "domains" is the only one it takes`
     : key === 'domains' ? `"ontrack.import.${String(alias)}.domains" must be a list of domain names, such as "import": { "${String(alias)}": { "domains": ["<domain>"] } }`
     : `${entry} must be an object, such as "import": { "${String(alias)}": {} }`;
@@ -77,6 +97,7 @@ export function discoverTracks(repositoryRoot: string): Track[] {
 
   const subscriptions = subscribedDomains(manifest, repository);
   const tracks: Track[] = [];
+  const installedAs = new Map<string, Dependency>();
 
   for (const alias of aliases) {
     const pkgDir = path.join(repositoryRoot, 'node_modules', alias);
@@ -97,30 +118,34 @@ export function discoverTracks(repositoryRoot: string): Track[] {
     // dependency is not a track. Any other issue names a field of the key.
     if (!key.success && key.error.issues[0].path.length === 0) continue;
 
-    if (alias.startsWith('@')) {
-      throw new OntrackError('E107', `track "${alias}" must be installed under an unscoped alias`);
-    }
-    if (alias === 'local') {
-      throw new OntrackError('E108', 'track "local" must be installed under another alias: local names the repository\'s own ADRs');
+    const namespace = namespaceOf(alias);
+    if (namespace === 'local') {
+      throw new OntrackError('E108', `track "${alias}" must be installed under another alias: local names the repository's own ADRs`);
     }
     if (!key.success) {
       const field = key.error.issues[0].path.join('.');
       throw new OntrackError('E109', `track "${alias}" has no "${field}" string in its ontrack key`);
     }
-    const { adr, namespace, visibility } = key.data;
+    const { adr, namespace: declaredNamespace, visibility } = key.data;
     const adrDir = path.resolve(pkgDir, adr);
     const inside = path.relative(pkgDir, adrDir);
     if (inside.startsWith('..') || path.isAbsolute(inside)) {
       throw new OntrackError('E110', `track "${alias}" declares adr "${adr}" outside its package`);
     }
 
+    const packageName = pkg.data.name;
+    const other = installedAs.get(namespace);
+    if (other) throw namespaceClash(namespace, other, { key: alias, packageName });
+    installedAs.set(namespace, { key: alias, packageName });
+
     tracks.push({
-      namespace: alias,
-      declaredNamespace: namespace ?? null,
+      namespace,
+      declaredNamespace: declaredNamespace ?? null,
       visibility: visibility ?? null,
-      onDemand: subscriptions.has(alias),
-      domains: subscriptions.get(alias) ?? [],
-      packageName: pkg.data.name,
+      onDemand: subscriptions.has(namespace),
+      domains: subscriptions.get(namespace) ?? [],
+      packageName,
+      packageDir: pkgDir,
       adrDir,
     });
   }
@@ -129,13 +154,13 @@ export function discoverTracks(repositoryRoot: string): Track[] {
   const installed = tracks.map((t) => t.namespace);
   for (const alias of subscriptions.keys()) {
     if (installed.includes(alias)) continue;
-    const fix = installed.length > 0 ? `use one of ${installed.join(', ')}` : 'none is installed: install it under that alias';
+    const fix = installed.length > 0 ? `use one of ${installed.join(', ')}` : 'none is installed: install it';
     throw new OntrackError('E115', `${manifest}: "ontrack.import" names "${alias}", which is not an installed track; ${fix}, or remove the entry`);
   }
   return tracks;
 }
 
-/** A track's default namespace: its package name without the scope (ADR-0032). */
+/** A track's default namespace: its package name without the scope (ADR-0040). */
 export const namespaceOf = (name: string) => name.replace(/^@[^/]+\//, '');
 
 /**
