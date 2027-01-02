@@ -23,7 +23,7 @@ import { reviewDocument } from '../src/documents.ts';
 import { CHECK_SCOPE, NUMBERING, TRAIT_KEYS, writeAdr } from '../src/new-adr.ts';
 import type { Adr } from '../src/instructions.ts';
 import { readAdrs, supersededBy, supersedingInForce, withExitNote } from '../src/instructions.ts';
-import { cleanup, makeRepository, makeTree } from './helpers/repository.ts';
+import { cleanup, declare, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -1035,4 +1035,43 @@ test('on-demand: available ADRs are not to import, and alone leave nothing to re
   assert.equal(held.code, 2);
   assert.match(held.stdout, /ADR-0001-a/);
   assert.doesNotMatch(held.stdout, /ADR-0002-b|Import the/);
+});
+
+// A repository that declares itself public (trivoallan/ontrack#298)
+
+const REMINDER = /declares itself public/g;
+
+/** The prompts that lead to writing in an ADR: several rulings, one, a supersession, every revised ADR, one. */
+const WRITING: [() => string, ...string[]][] = [[tree], [tree, 'ADR-0006'], [tree, 'ADR-0001'], [stale], [stale, 'ADR-0012-delivery']];
+
+test('public repository: every prompt that leads to writing in an ADR holds the reminder once, before the exit note', async () => {
+  for (const [build, ...args] of WRITING) {
+    const { code, stdout } = await review(declare(build(), { visibility: 'public' }), ...args);
+    const form = `${build === tree ? 'proposed' : 'revised'} ${args.join(' ')}`;
+    assert.equal(code, 2, form);
+    assert.equal(stdout.match(REMINDER)?.length, 1, form);
+    assert.ok(stdout.indexOf('declares itself public') < stdout.indexOf('ontrack exits with `2`'), form);
+    for (const said of ['- a person;\n- an internal system;\n- an open legal question;\n- an unfixed security gap.\n', 'keep it, reword it or drop it', 'only once the user agrees to it', 'it may say less, not something else', 'a reason was given and is not published']) {
+      assert.ok(stdout.includes(said), `${form}: ${said}`);
+    }
+  }
+});
+
+test('public repository: the prompts to import and to re-read, which write no reason, stay the same', async () => {
+  for (const build of [behind, replaced]) {
+    const root = build();
+    const { stdout } = await review(root);
+    assert.equal((await review(declare(root, { visibility: 'public' }))).stdout, stdout);
+  }
+});
+
+test('a repository that declares itself private, nothing or an unknown value gets the same prompts, byte for byte', async () => {
+  for (const [build, ...args] of WRITING) {
+    const root = build();
+    const { code, stdout } = await review(root, ...args);
+    assert.equal(code, 2);
+    for (const ontrack of [{ visibility: 'private' }, {}, { visibility: 'internal' }]) {
+      assert.equal((await review(declare(root, ontrack), ...args)).stdout, stdout, JSON.stringify(ontrack));
+    }
+  }
 });

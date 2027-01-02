@@ -56,6 +56,15 @@ check is expected to fail. You can:
 - skip it, and it stays `proposed`;
 - stop. The agent sums up what you ruled and what is still open.
 
+The reasons you give are as public as the repository. In a public one, anyone
+can read why you rejected a security convention. Reasons written in a private
+repository become public if you open it later: read its ADRs again before you
+do.
+
+When the repository [declares itself public](file-formats/visibility.md), the
+agent shows you the sensitive sentences before it writes them. You keep each
+one, reword it or drop it.
+
 You do not have to rule every convention. The repository works with some
 open: `plan` and `check` pass, and `npx -p @trivoallan/ontrack ontrack review` picks them up again
 later.

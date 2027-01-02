@@ -72,7 +72,8 @@ rules.
 
 **`src/new-adr.ts`** holds the sentences on a new ADR that `review`,
 `suggest` and `decide` share: its number, its traits, its check and how it is
-written.
+written. It also holds the reminder that `review` and `decide` add in a
+repository that declares itself public.
 
 **`src/check.ts`** runs, through the shell, the `check:` command of each
 ADR in force and formats the outcome. It is the only module that uses

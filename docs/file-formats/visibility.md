@@ -61,3 +61,20 @@ The schema cannot state one rule: `adr` must resolve inside the package.
 A repository that is not a track has no `adr`. Use
 [`schema/repository.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/repository.schema.json)
 there instead.
+
+## What a public repository writes about itself
+
+When a repository declares `public`, [`review`](../commands/review.md) and
+[`decide`](../commands/decide.md) remind the agent that anyone can read its
+ADRs. Before it writes, the agent shows you any sentence that names:
+
+- a person;
+- an internal system;
+- an open legal question;
+- an unfixed security gap.
+
+You keep it, reword it or drop it. A reworded reason stays true: it may say
+less, not something else. When you drop a reason, the ADR says that one was
+given and is not published.
+
+The prompts do not change when the repository declares `private` or nothing.
