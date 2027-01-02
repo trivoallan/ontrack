@@ -54,7 +54,7 @@ jobs:
       # Node at the version mise.toml pins, checked against mise.lock
       # (ADR-0025), for both channels. No cache: this job publishes the site,
       # and nothing restored from an earlier run may end up in it.
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
           version: 2026.11.8
           install_args: node
