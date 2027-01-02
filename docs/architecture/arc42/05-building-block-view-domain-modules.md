@@ -14,8 +14,8 @@ traits, which a YAML parser reads.
 **`src/tracks.ts`** lists the repository's tracks. It reads the repository's
 `package.json`, then the `package.json` of each installed dependency, and
 keeps those with an `ontrack` key. It returns, per track, the namespace
-(the npm alias), the directory of its ADRs, and whether the repository
-imports it on demand.
+(the npm alias) and the directory of its ADRs. It also says whether the
+repository imports the track on demand, and the domains it subscribes to.
 
 **`src/adr-document.ts`** holds everything ontrack knows about the text of
 an ADR, and touches no file. `readAdr` reads the frontmatter, `compareAdr`

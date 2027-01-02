@@ -55,6 +55,7 @@ test('one track among other dependencies', () => {
     declaredNamespace: 'platform',
     visibility: null,
     onDemand: false,
+    domains: [],
     packageName: 'platform',
     adrDir: path.join(root, 'node_modules', 'platform', 'docs', 'adr'),
   }]);
@@ -193,7 +194,8 @@ test('import: an entry of the wrong shape is an error that shows the right one',
     assert.throws(() => discoverTracks(repository({ deps: { a: '1' }, installed: { a: track('a') }, ontrack: { import: entries } })), { code: 'E114', message });
   for (const entries of [['a'], 'a', null, true]) fails(entries, /"ontrack\.import" must map aliases of installed tracks to objects, such as "import": \{ "<alias>": \{\} \}$/);
   for (const entry of [true, null, [], 'all']) fails({ a: entry }, /"ontrack\.import\.a" must be an object, such as "import": \{ "a": \{\} \}$/);
-  fails({ a: { domain: [] } }, /"ontrack\.import\.a" has an unknown key "domain"; remove it$/);
+  fails({ a: { domain: [] } }, /"ontrack\.import\.a" has an unknown key "domain"; "domains" is the only one it takes$/);
+  for (const domains of ['quality', null, [1], ['']]) fails({ a: { domains } }, /"ontrack\.import\.a\.domains" must be a list of domain names, such as "import": \{ "a": \{ "domains": \["<domain>"\] \} \}$/);
 });
 
 test('import: an alias that is no installed track is an error that names the tracks', () => {

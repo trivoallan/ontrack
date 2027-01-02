@@ -21,7 +21,7 @@ repository's own `package.json`:
 }
 ```
 
-The entry is an empty object. A track without an entry imports everything.
+A track without an entry imports everything.
 
 ## Which ADRs are imported
 
@@ -29,7 +29,8 @@ The entry is an empty object. A track without an entry imports everything.
 | --- | --- | --- |
 | The repository holds a copy, whatever its status | As for any other track | As for any other track |
 | No copy, and the track ships it as `accepted` | `new` | Imports it |
-| No copy, and the track ships it with another status | `available` | Leaves it out |
+| No copy, in a [domain you subscribe to](#subscribe-to-a-domain) | `new` | Imports it |
+| Any other | `available` | Leaves it out |
 
 An ADR shipped as `accepted` says how the others are ruled, so it always
 comes.
@@ -48,6 +49,41 @@ npx -p @trivoallan/ontrack ontrack add ontrack-engineering ADR-0006
 ```
 
 `npx -p @trivoallan/ontrack ontrack plan --all` lists the ADRs you can name.
+
+## Subscribe to a domain
+
+A track can sort its ADRs by domain. List the domains you want under
+`domains`, in the entry of the track:
+
+```json
+{
+  "ontrack": {
+    "import": { "platform": { "domains": ["quality", "security"] } }
+  }
+}
+```
+
+`apply` then imports every ADR of these domains, including those a later
+release of the track adds.
+
+`plan --all` shows the domain of each `available` ADR that has one:
+
+```text
+platform: 2 available, 1 unchanged
+  available     -           ADR-0001-tests (domain: quality)
+  available     -           ADR-0002-hosting
+  unchanged     accepted    ADR-0003-commits
+```
+
+Write a domain as the track does, case included. `plan` exits with `2` while
+the list holds one that no ADR declares:
+
+```text
+  domain: no ADR of the track declares "qualty"; use one of quality, security, or remove it
+```
+
+Removing a domain from the list removes no copy. To keep one ADR of a domain
+out, reject it: if you delete its copy, it is `new` again.
 
 ## Switch an existing repository
 

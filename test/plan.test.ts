@@ -915,7 +915,7 @@ test('carried output: the line, its - and + lines; exit 0 alone, 2 with a check 
 test('plan --json: a carried ADR with its revisions', async () => {
   const r = await plan(withAgents(one(ruled(), shipped(2))), '--json');
   const document = JSON.parse(r.stdout);
-  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null, invalidYaml: [] });
+  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, domain: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null, invalidYaml: [] });
   assert.equal(document.pending, false);
 });
 
@@ -1007,4 +1007,50 @@ test('on-demand: an invalid entry fails plan and says how to write it', async ()
   const r = await plan(makeRepository({ ontrack: { import: ['platform'] }, tracks: { platform: { 'A.md': adr(1) } } }));
   assert.equal(r.code, 1);
   assert.match(r.stderr, /^ontrack\[E114\]: /);
+});
+
+const inDomain = (domain: string, status = 'proposed') => `---\nstatus: ${status}\nrevision: 1\ndomain: ${domain}\n---\n`;
+const subscribed = (...domains: string[]) => ({ import: { platform: { domains } } });
+
+test('domains: an absent ADR of a subscribed domain is new, the others stay available', () => {
+  const shipped = { 'A.md': inDomain('quality'), 'B.md': inDomain('"Ways of working" # quoted'), 'C.md': inDomain('security'), 'D.md': adr(1) };
+  const at = (files: Files) => buildPlan(makeRepository({ ontrack: subscribed('quality', 'Ways of working'), tracks: { platform: files } }));
+  assert.deepEqual(categories(at(shipped)), { 'A.md': 'new', 'B.md': 'new', 'C.md': 'available', 'D.md': 'available' });
+  assert.equal(categories(at({ ...shipped, 'E.md': inDomain('quality') }))['E.md'], 'new', 'an ADR a later release ships');
+});
+
+test('domains: --all and --json give the domain of an available ADR', async () => {
+  const root = withAgents(makeRepository({
+    ontrack: subscribed(),
+    tracks: { platform: { 'ADR-0001-a.md': inDomain('quality'), 'ADR-0002-b.md': adr(1), 'ADR-0003-c.md': inDomain('quality') } },
+    local: { 'docs/adr/platform/ADR-0003-c.md': inDomain('quality', 'accepted') },
+  }));
+  assert.deepEqual(await plan(root, '--all'), {
+    code: 0,
+    stdout: [
+      'platform: 2 available, 1 unchanged',
+      '  available     -           ADR-0001-a (domain: quality)',
+      '  available     -           ADR-0002-b',
+      '  unchanged     accepted    ADR-0003-c',
+      '',
+    ].join('\n'),
+    stderr: '',
+  });
+  const [track] = planDocument.parse(JSON.parse((await plan(root, '--json')).stdout)).tracks;
+  assert.deepEqual(track.adrs.map((a) => a.domain), ['quality', null, 'quality']);
+  assert.deepEqual([track.domains, track.unknownDomains], [['quality'], []]);
+});
+
+test('domains: a subscribed domain no ADR declares is reported with those that exist, exit 2', async () => {
+  const at = (files: Files) =>
+    withAgents(makeRepository({ ontrack: subscribed('qualty', 'security'), tracks: { platform: files }, local: { 'docs/adr/platform/A.md': files['A.md'] } }));
+  const root = at({ 'A.md': inDomain('security'), 'B.md': inDomain('quality'), 'C.md': inDomain('quality') });
+  const line = '  domain: no ADR of the track declares "qualty"; use one of quality, security, or remove it';
+  const r = await plan(root);
+  assert.deepEqual([r.code, r.stdout.split('\n')[1]], [2, line]);
+  const document = planDocument.parse(JSON.parse((await plan(root, '--json')).stdout));
+  assert.deepEqual([document.tracks[0].domains, document.tracks[0].unknownDomains, document.pending], [['quality', 'security'], ['qualty'], true]);
+
+  const none = await plan(at({ 'A.md': adr(1) }));
+  assert.match(none.stdout, /\n  domain: no ADR of the track declares "qualty"; it declares no domain, remove it\n  domain: no ADR of the track declares "security"; /);
 });

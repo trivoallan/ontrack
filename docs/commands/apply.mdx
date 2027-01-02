@@ -37,7 +37,8 @@ What it does, per track:
 
 An `available` ADR is never imported: the repository has not selected it, in a
 track it [imports on demand](../file-formats/on-demand-import.md). [`add`](add.md)
-selects it.
+selects it. When the repository subscribes to a domain that no ADR declares,
+`apply` names it under `remaining:` and exits with `2`.
 
 In a git repository, moves use `git mv`. A `revised` or `unreadable` ADR is
 never written to: a person rules again, with [`ontrack review`](review.md).

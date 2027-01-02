@@ -56,11 +56,13 @@ export type InvalidYaml = { path: string; error: string };
  * `available` when the repository has not selected it. `invalidYaml`
  * names the copies that are not valid YAML. `status` is the status of the
  * repository's copy: set when there is one, null when it states none.
+ * `domain` is the one the track's copy declares, when it does.
  */
 export type PlannedAdr = {
   name: string;
   category: Category;
   title: string | null;
+  domain?: string;
   from?: number | null;
   to?: number | null;
   check?: Change<string>;
@@ -71,8 +73,10 @@ export type PlannedAdr = {
 /**
  * `rename` is the namespace of the folder `apply` moves to `docs/adr/<namespace>/`,
  * when the alias changed. `visibility` is the one the track declares.
+ * `domains` are those its ADRs declare, sorted, and `unknownDomains` those the
+ * repository subscribes to that none declares.
  */
-export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string; visibility?: Visibility | null };
+export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string; visibility?: Visibility | null; domains?: string[]; unknownDomains?: string[] };
 export type Plan = TrackPlan[];
 
 const ORDER: Category[] = ['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'available', 'unchanged'];
@@ -99,17 +103,22 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
   const localDir = path.join(adrRoot, rename ?? track.namespace);
   const adrs: PlannedAdr[] = [];
   const migration: string[] = [];
+  const domains = new Set<string>();
 
   for (const file of shipped) {
     const upstream = readFileSync(path.join(track.adrDir, file), 'utf8');
     const title = readTitle(upstream, stem(file));
+    const document = readAdr(upstream);
+    const domain = document?.domain ?? undefined;
+    if (domain !== undefined) domains.add(domain);
+    const described = { name: file, title, ...(domain === undefined ? {} : { domain }) };
     let localPath = path.join(localDir, file);
     if (!existsSync(localPath)) {
       localPath = path.join(adrRoot, file);
       if (!existsSync(localPath)) {
         // What the track ships as `accepted` says how the others are ruled: always imported.
-        const selected = !track.onDemand || readAdr(upstream)?.status === 'accepted';
-        adrs.push({ name: file, category: selected ? 'new' : 'available', title });
+        const selected = !track.onDemand || document?.status === 'accepted' || (domain !== undefined && track.domains.includes(domain));
+        adrs.push({ ...described, category: selected ? 'new' : 'available' });
         continue;
       }
       migration.push(file);
@@ -119,7 +128,7 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
       { file: localPath, error: invalidYaml?.copy },
       { file: path.join(track.adrDir, file), error: invalidYaml?.shipped },
     ].flatMap(({ file: at, error }) => (error ? [{ path: path.relative(root, at).split(path.sep).join('/'), error }] : []));
-    adrs.push({ name: file, title, ...comparison, ...(invalid.length > 0 ? { invalidYaml: invalid } : {}) });
+    adrs.push({ ...described, ...comparison, ...(invalid.length > 0 ? { invalidYaml: invalid } : {}) });
   }
 
   for (const file of existsSync(localDir) ? markdownFiles(localDir) : []) {
@@ -128,7 +137,16 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     adrs.push({ name: file, category: 'removed', title: readTitle(local, stem(file)), status: readAdr(local)?.status ?? null });
   }
   adrs.sort((a, b) => a.name.localeCompare(b.name));
-  return { namespace: track.namespace, adrDir: track.adrDir, adrs, migration, ...(rename ? { rename } : {}), visibility: track.visibility };
+  return {
+    namespace: track.namespace,
+    adrDir: track.adrDir,
+    adrs,
+    migration,
+    ...(rename ? { rename } : {}),
+    visibility: track.visibility,
+    domains: [...domains].sort(),
+    unknownDomains: track.domains.filter((domain) => !domains.has(domain)),
+  };
 }
 
 const rel = (dir: string) => `docs/adr/${dir}/`;
@@ -197,8 +215,8 @@ const pendingAdr = (a: { category: Category; check?: unknown; instructions?: unk
   !settled(a) && (a.category !== 'carried' || a.check !== undefined || a.instructions !== undefined);
 
 /** True when anything in the plan needs a human. */
-export function hasPendingChanges(plan: { adrs: { category: Category; check?: unknown; instructions?: unknown }[]; migration: unknown[]; rename?: string }[]): boolean {
-  return plan.some((s) => s.rename !== undefined || s.migration.length > 0 || s.adrs.some(pendingAdr));
+export function hasPendingChanges(plan: { adrs: { category: Category; check?: unknown; instructions?: unknown }[]; migration: unknown[]; rename?: string; unknownDomains?: unknown[] }[]): boolean {
+  return plan.some((s) => s.rename !== undefined || s.migration.length > 0 || (s.unknownDomains ?? []).length > 0 || s.adrs.some(pendingAdr));
 }
 
 /**
@@ -237,6 +255,12 @@ export const changeLines = (adr: PlannedAdr): string[] => [
     ? [...(adr.instructions.from?.texts ?? []).map((i) => `    - ${i}`), ...(adr.instructions.to?.texts ?? []).map((i) => `    + ${i}`)]
     : []),
 ];
+
+/** The lines on the subscribed domains that no ADR of the track declares, one each, with those to choose from. */
+const unknownDomainLines = ({ domains = [], unknownDomains = [] }: TrackPlan): string[] => {
+  const fix = domains.length > 0 ? `use one of ${domains.join(', ')}, or remove it` : 'it declares no domain, remove it';
+  return unknownDomains.map((domain) => `  domain: no ADR of the track declares "${domain}"; ${fix}`);
+};
 
 /** The `! ` lines under a `revised` ADR whose trait keys could not be compared, one per copy that is not valid YAML. */
 export const invalidYamlLines = (adr: PlannedAdr): string[] =>
@@ -292,7 +316,8 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
       if (settled(adr) && !all) continue;
       const revision = adr.category === 'revised' || adr.category === 'carried' ? ` (revision ${adr.from} → ${adr.to})` : '';
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
-      lines.push(row(adr.category, status + label(adr) + revision), ...changeLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));
+      const domain = adr.category === 'available' && adr.domain ? ` (domain: ${adr.domain})` : '';
+      lines.push(row(adr.category, status + label(adr) + revision + domain), ...changeLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));
     }
 
     if (track.rename) lines.push(`rename: ${rel(track.rename)} → ${rel(track.namespace)}`);
@@ -301,6 +326,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
       lines.push(`migration: ${n} file${n === 1 ? '' : 's'} docs/adr/ → docs/adr/${track.namespace}/`);
       for (const file of track.migration) lines.push(row('move', file));
     }
+    lines.push(...unknownDomainLines(track));
     const note = visibility && visibilityNote(track, visibility.repository);
     if (note) lines.push(`  visibility: ${note}`);
   }

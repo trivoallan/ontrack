@@ -38,7 +38,7 @@ Two more categories need nothing. The summary line counts them, and only
 | Category | Meaning |
 | --- | --- |
 | `unchanged` | Up to date |
-| `available` | Not selected, in a track the repository [imports on demand](../file-formats/on-demand-import.md) |
+| `available` | Not selected, in a track the repository [imports on demand](../file-formats/on-demand-import.md). The line ends with the ADR's domain, when it has one |
 
 Under a `check`, `instructions` or `carried` line, or a `revised` line whose
 instructions change, `plan` shows what `apply` would write, the line that goes
@@ -66,6 +66,9 @@ reread: 1 decision superseding a revised ADR, to re-read against the revision
   reread        local/ADR-0001-commits supersedes engineering/ADR-0006-commits
 ```
 
+A `domain:` line names a [subscribed domain](../file-formats/on-demand-import.md#subscribe-to-a-domain)
+that no ADR of the track declares, and those that exist.
+
 After the tracks, `plan` also reports your own ADRs to move to
 `docs/adr/local/`, the `supersedes:` entries that designate no ADR, the ADRs
 whose status it does not recognize, the trait keys that ADRs of two tracks
@@ -73,8 +76,8 @@ declare, the state of the instructions block in `AGENTS.md`, and a private
 track imported into a repository that is public or does not declare its
 [visibility](../file-formats/visibility.md).
 
-**Exit code.** `0` when every ADR is `unchanged` or `available`, or when there is no track at
-all. `2` when anything above needs a change, `1` on an error. A `carried` ADR
+**Exit code.** `0` when nothing above needs a change, as when every ADR is
+`unchanged` or `available`. `2` when something does, `1` on an error. A `carried` ADR
 gives `2` only when its `check:` or `instructions:` lines differ from the
 track's, since those reach `AGENTS.md` and `check`.
 With `2`, the last line on standard error says it is not a failure. In a

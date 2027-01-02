@@ -27,6 +27,7 @@ const folder = (namespace: string) => `docs/adr/${namespace}/`;
 const plannedJson = (adr: PlannedAdr): PlannedJson => ({
   name: stem(adr.name),
   title: adr.title,
+  domain: adr.domain ?? null,
   category: adr.category,
   status: adr.status ?? null,
   revision: adr.category === 'revised' || adr.category === 'carried' || adr.category === 'undetermined' ? { from: adr.from ?? null, to: adr.to ?? null } : null,
@@ -43,6 +44,8 @@ export const planJson = (plan: Plan): PlanDocument['tracks'] =>
     rename: track.rename === undefined ? null : { from: folder(track.rename), to: folder(track.namespace) },
     migration: track.migration,
     visibility: track.visibility ?? null,
+    domains: track.domains ?? [],
+    unknownDomains: track.unknownDomains ?? [],
   }));
 
 export const actionJson = (root: string, a: Action): ApplyDocument['actions'][number] => ({

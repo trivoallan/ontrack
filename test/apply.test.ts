@@ -722,3 +722,31 @@ test('on-demand: an invalid entry stops apply before it writes', async () => {
   assert.match(r.stderr, /^ontrack\[E115\]: /);
   assert.deepEqual(snapshot(root), before);
 });
+
+const domain = (name: string) => `---\nstatus: proposed\nrevision: 1\ndomain: ${name}\n---\n`;
+
+test('domains: apply imports a subscribed domain, and unsubscribing removes nothing', async () => {
+  const root = makeRepository({
+    ontrack: { import: { platform: { domains: ['quality'] } } },
+    tracks: { platform: { 'A.md': domain('quality'), 'B.md': domain('security') } },
+  });
+  const r = await run(root, 'apply');
+  assert.equal(r.code, 0);
+  assert.match(r.stdout, /^platform: 1 imported\n  imported      A\n/);
+  const manifest = path.join(root, 'package.json');
+  writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('["quality"]', '[]'));
+  const before = snapshot(root);
+  const again = await run(root, 'apply', '--prune');
+  assert.deepEqual([again.code, again.stdout], [0, 'platform: 1 available, 1 unchanged\n']);
+  assert.deepEqual(snapshot(root), before);
+});
+
+test('domains: apply imports the rest, and reports a subscribed domain no ADR declares', async () => {
+  const root = makeRepository({
+    ontrack: { import: { platform: { domains: ['quality', 'securty'] } } },
+    tracks: { platform: { 'A.md': domain('quality') } },
+  });
+  const r = await run(root, 'apply');
+  assert.equal(r.code, 2);
+  assert.match(r.stdout, /^platform: 1 imported\n[^]*\nremaining:\nplatform: 1 unchanged\n  domain: no ADR of the track declares "securty"; use one of quality, or remove it\n$/);
+});
