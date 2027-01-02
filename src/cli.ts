@@ -1,5 +1,6 @@
 import yargs from 'yargs';
 import type { Argv } from 'yargs';
+import * as add from './commands/add.ts';
 import * as apply from './commands/apply.ts';
 import * as check from './commands/check.ts';
 import * as decide from './commands/decide.ts';
@@ -30,7 +31,7 @@ export type Command = {
   handler: (args: never) => ExitCode | Promise<ExitCode>;
 };
 
-const defaultCommands: Command[] = [plan, apply, instructions, review, suggest, decide, check, init];
+const defaultCommands: Command[] = [plan, apply, add, instructions, review, suggest, decide, check, init];
 
 /**
  * Testable entry point: parses `argv`, writes to `io`, returns the contract

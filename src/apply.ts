@@ -22,6 +22,15 @@ export type Action =
   | (Target & { kind: 'pruned'; adr: PlannedAdr });
 type Kind = Action['kind'];
 
+/** The import of `adr`, an ADR the repository holds no copy of. */
+export const importAction = (root: string, track: TrackPlan, adr: PlannedAdr): Extract<Action, { kind: 'imported' }> => ({
+  kind: 'imported',
+  track,
+  adr,
+  from: path.join(track.adrDir, adr.name),
+  to: path.join(root, 'docs', 'adr', track.namespace, adr.name),
+});
+
 const KINDS: Kind[] = ['renamed', 'imported', 'moved', 'confirmed', 'carried', 'synced', 'pruned'];
 // A revised ADR carries its new instructions too, but gets them once ruled again.
 const syncable = (adr: PlannedAdr): adr is SyncableAdr => adr.category === 'check' || adr.category === 'instructions';
@@ -47,7 +56,7 @@ export function planActions(
     if (track.rename) actions.push({ kind: 'renamed', track, from: path.join(root, 'docs', 'adr', track.rename), to: dir });
     for (const adr of track.adrs) {
       if (adr.category === 'new') {
-        actions.push({ kind: 'imported', track, adr, from: path.join(track.adrDir, adr.name), to: at(adr.name) });
+        actions.push(importAction(root, track, adr));
       } else if (adr.category === 'removed' && prune) {
         actions.push({ kind: 'pruned', track, adr, to: at(adr.name) });
       } else if (confirmable(adr) && (all || wanted.has(stem(adr.name)))) {

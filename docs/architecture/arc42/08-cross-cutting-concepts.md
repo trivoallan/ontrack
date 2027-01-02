@@ -12,7 +12,7 @@ How a module reports an error, and how it becomes an exit code, is in
 ## Read-only by default, check before write
 
 `plan`, `instructions`, `review`, `suggest`, `decide` and `check` write no file.
-`apply` writes to a repository, and `init` scaffolds a track.
+`apply` and `add` write to a repository, and `init` scaffolds a track.
 `apply` separates deciding from doing: all actions are computed and checked
 first, then executed. No command opens a network
 connection. Specified in

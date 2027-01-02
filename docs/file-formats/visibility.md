@@ -25,7 +25,8 @@ ontrack never guesses a repository's visibility: `"private": true` only stops
 when the repository changes visibility.
 
 When a track declares `private`, `plan` adds a line to its output and `apply`
-warns on stderr:
+warns on stderr. [`add`](../commands/add.md) gives the same warning when it
+imports an ADR of that track:
 
 | Repository | `plan` | `apply` |
 | --- | --- | --- |

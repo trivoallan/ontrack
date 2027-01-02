@@ -1,0 +1,70 @@
+{
+  "$id": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/add.schema.json",
+  "title": "What `ontrack --json add` prints",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/add.schema.json",
+      "description": "The address of this schema."
+    },
+    "adr": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "description": "`<namespace>/<file name without .md>`."
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "title",
+        "status",
+        "path"
+      ],
+      "description": "The ADR, as the repository holds it once the command is done."
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "imported",
+        "held"
+      ],
+      "description": "`held` when the repository already had a copy, which is left as it is: no file is written."
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The lines about AGENTS.md, as the text form prints them; empty for `held`."
+    },
+    "pending": {
+      "type": "boolean",
+      "description": "True when the exit code is 2."
+    }
+  },
+  "required": [
+    "$schema",
+    "adr",
+    "result",
+    "agents",
+    "pending"
+  ]
+}

@@ -36,6 +36,13 @@ only. It also formats the plan as the text `ontrack plan` prints.
 and formats the result. It is the only module that writes under
 `docs/adr/`. It runs `git mv` when the repository is a git work tree.
 
+**`src/add.ts`** finds the track and the one ADR `ontrack add` names, among
+those the track ships. It reads only: the copy is an action of `src/apply.ts`.
+
+**`src/names.ts`** says which ADRs a name given on the command line
+designates, and which are close to one that matches none. `review` and `add`
+share it.
+
 **`src/links.ts`** finds the Markdown links a flat-layout migration breaks,
 in every Markdown file of the repository. It reads only and imports no other
 module.
