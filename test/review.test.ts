@@ -266,7 +266,7 @@ test('sequence: the next ADR comes after agreement and apply', () => {
 });
 
 test('sequence: same steps as the single prompt, and a list of one', () => {
-  const steps = (out: string) => out.slice(out.indexOf('1. '), out.indexOf('AGENTS.md.') + 10);
+  const steps = (out: string) => out.slice(out.indexOf('1. '), out.indexOf('AGENTS.md.', out.indexOf('1. ')) + 10);
   const root = makeTree({ [LOCALIZATION]: adr('Localization', 'status: proposed') });
   const sequence = formatSequence(pendingAdrs(root));
   assert.equal(steps(sequence), steps(formatReview(selectAdr(root, 'ADR-0002-localization'))));
@@ -305,13 +305,29 @@ test('sequence: an order by dependency, in place of the survey, in a repository 
   assert.ok(order > 0 && order < survey);
   const text = out.slice(order, survey);
   assert.match(text, /its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote/);
-  assert.match(text, /when the list holds more than one ADR, order them by dependency instead of surveying them, writing nothing\./);
+  assert.match(text, /When the list holds a single ADR, go straight to its ruling\. Otherwise, do not survey them: read every ADR in the list/);
   assert.match(text, /An ADR depends on another when its recommendation, or a condition it states, rests on a value the other decides\./);
   assert.match(text, /Read the dependencies in the ADRs themselves/);
-  assert.match(text, /Put every ADR after those it depends on, the foundations first/);
+  assert.match(text, /Order by dependency the ADRs left to rule, .*writing nothing: put every ADR after those it depends on, the foundations first/);
   assert.match(text, /for each foundation, and for an ADR put first among those that depend on each other, why it comes first/);
   assert.match(text, /ask the user to agree to that order or give another, with a question tool such as `AskUserQuestion`/);
-  assert.match(text, /In any other repository, survey them as follows\.\n\n$/);
+  assert.match(text, /In any other repository, adopt nothing from a list: rule every ADR one at a time, after surveying them as follows\.\n\n$/);
+});
+
+test('sequence: one list of unconditional recommendations, agreed before anything is written, in a repository with no practice to read', () => {
+  const out = formatSequence(pendingAdrs(tree()));
+  const start = out.indexOf('When this repository has no practice of its own to read');
+  const text = out.slice(start, out.indexOf('First, when the list holds more than one ADR, survey them'));
+  const present = text.indexOf('Present the list of recommendations: one row per value, with the ADR, the key and the value.');
+  const agree = text.indexOf('Write nothing until the user agrees to the list.');
+  const write = text.indexOf('Once the user agrees, write every ADR left in the list of recommendations');
+  const order = text.indexOf('Order by dependency the ADRs left to rule');
+  assert.ok(present > 0 && present < agree && agree < write && write < order);
+  assert.match(text, /only when the ADR recommends exactly one value for every key under `traits:`, with no condition/);
+  assert.match(text, /a key without a recommended value/);
+  assert.match(text, /The user can take any ADR out of it, to discuss it or to change a value: it is then ruled one at a time, like the rest\./);
+  assert.match(text, /take out with it every ADR of the list of recommendations that depends on it/);
+  assert.match(text, /write in it that its values were adopted from the track's recommendation/);
 });
 
 test('sequence: the order by dependency names no convention of a track', () => {
@@ -333,7 +349,7 @@ test('sequence: skip and stop, then a summary, before the tracking items', () =>
 
 test('named ADR: no survey, no skip, no summary', () => {
   const out = formatReview(selectAdr(tree(), 'ADR-0006'));
-  for (const text of ['survey them', 'by dependency', 'skip the ADR', 'give a summary', 'None of them has to be ruled']) assert.ok(!out.includes(text), text);
+  for (const text of ['survey them', 'by dependency', 'list of recommendations', 'skip the ADR', 'give a summary', 'None of them has to be ruled']) assert.ok(!out.includes(text), text);
 });
 
 test('prompt: both forms ask for agreement with a question tool when there is one', () => {
@@ -917,7 +933,7 @@ test('sequence: an ADR that shares a key names the other, and the prompt keeps t
     '- `docs/adr/engineering/ADR-0011-forge.md` (Forge); `forge.vendor` is also declared by `platform/ADR-0004-forge`\n' +
     '- `docs/adr/platform/ADR-0004-forge.md` (Forge and CI); `forge.vendor` is also declared by `engineering/ADR-0011-forge`\n' +
     '- `docs/adr/platform/ADR-0005-observability.md` (Observability)\n\n' +
-    'An ADR whose line names a trait key shares it with an ADR of another track: once both are accepted, two rulings decide that key and ontrack fails with E203. Keep them next to each other in the order, and rule them so that only one of them decides each key.\n\n' +
+    'An ADR whose line names a trait key shares it with an ADR of another track: once both are accepted, two rulings decide that key and ontrack fails with E203. Keep them next to each other in the order, and rule them so that only one of them decides each key. Adopt none of them from a list of recommendations.\n\n' +
     'Each is a convention',
   ), r.stdout);
 });

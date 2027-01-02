@@ -7,14 +7,21 @@ Each is a convention this repository has not ruled on yet, shipped with the valu
 
 None of them has to be ruled now: the repository works with them open, and `npx ontrack check` runs only the decided ADRs. The user rules as many as they choose.
 
-When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote, say so in one line. There, nothing can be cited yet, and the recommendations rest on each other: when the list holds more than one ADR, order them by dependency instead of surveying them, writing nothing.
-- Read every ADR in the list. An ADR depends on another when its recommendation, or a condition it states, rests on a value the other decides. Read the dependencies in the ADRs themselves, not in what you know of such conventions, and leave out those on an ADR already ruled.
-- Put every ADR after those it depends on, the foundations first: a foundation is an ADR that others in the list depend on and that depends on none of them. When ADRs depend on each other, say so and put first the one that more of the others depend on. After the foundations, where no dependency decides, keep the order of the list.
+When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote, say so in one line. There, nothing can be cited yet, and the recommendations rest on each other. When the list holds a single ADR, go straight to its ruling. Otherwise, do not survey them: read every ADR in the list, then have the user adopt in one go the recommendations that need no discussion, and order the rest by dependency. An ADR depends on another when its recommendation, or a condition it states, rests on a value the other decides. Read the dependencies in the ADRs themselves, not in what you know of such conventions, and leave out those on an ADR already ruled.
+
+Adopt first, from one list, the recommendations that need no discussion:
+- Put an ADR in the list of recommendations only when the ADR recommends exactly one value for every key under `traits:`, with no condition ("if this repository…"), and depends on no ADR outside that list. Leave out an ADR with a key without a recommended value or with several to choose from, one that asks for no value, and one whose recommendation you doubt is unconditional.
+- Present the list of recommendations: one row per value, with the ADR, the key and the value. Below it, name the ADRs whose `check:` command is expected to fail once they are written, and why. When no ADR qualifies, say so and go on to the order.
+- Then stop and ask the user to agree to the list, with a question tool such as `AskUserQuestion` when you have one. The user can take any ADR out of it, to discuss it or to change a value: it is then ruled one at a time, like the rest. In that case, take out with it every ADR of the list of recommendations that depends on it, and say which. Write nothing until the user agrees to the list.
+- Once the user agrees, write every ADR left in the list of recommendations: fill its `traits:` keys with the values listed, set its status to `accepted`, and write in it that its values were adopted from the track's recommendation, with no practice to observe. Then run `npx ontrack apply` once to update AGENTS.md.
+
+Then rule the rest one at a time:
+- Order by dependency the ADRs left to rule, when there is more than one, writing nothing: put every ADR after those it depends on, the foundations first. A foundation is an ADR that others left to rule depend on and that depends on none of them. When ADRs depend on each other, say so and put first the one that more of the others depend on. After the foundations, where no dependency decides, keep the order of the list above.
 - Present the order as a numbered list: for each foundation, and for an ADR put first among those that depend on each other, why it comes first, naming the ADRs whose recommendation it settles; for each other ADR, those it depends on, or that it depends on none.
 - Then ask the user to agree to that order or give another, with a question tool such as `AskUserQuestion` when you have one.
-- Then rule the ADRs in the agreed order, as described after the survey.
+- Then rule these ADRs in the agreed order, as described after the survey.
 
-In any other repository, survey them as follows.
+In any other repository, adopt nothing from a list: rule every ADR one at a time, after surveying them as follows.
 
 First, when the list holds more than one ADR, survey them, writing nothing. The survey decides which conventions the user meets first: those this repository already answers, which the user can check against what they know, come before those that need a discussion.
 

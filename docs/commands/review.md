@@ -16,7 +16,7 @@ claude "$(npx -p @trivoallan/ontrack ontrack review ADR-0001)"  # an accepted on
 | Argument | Prompt |
 | --- | --- |
 | None, and the track ships ADRs not imported yet | Run `apply` to import them, then `review` again |
-| None | Sort the `proposed` ADRs, then rule them one at a time, in the order you agree; skip one or stop at any time |
+| None | Sort the `proposed` ADRs, then rule them one at a time, in the order you agree; skip one or stop at any time. In a new repository, adopt the unconditional recommendations from one list first |
 | A `proposed` ADR | Rule that ADR alone |
 | None, once no ADR is new or `proposed`, and ADRs the track revised | Rule them again, one at a time |
 | A revised ADR, `carried` ones included | Rule that ADR again |
