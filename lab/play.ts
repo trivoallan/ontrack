@@ -141,7 +141,7 @@ class Play {
       this.said.push(answer);
       this.lines.push(`**Agent**: ${answer}`);
       if (sam.done) return;
-      const { result } = this.turn('maintainer', answer, ['--setting-sources', '', '--tools', '', '--system-prompt', `${maintainerPrompt(this.scene)}\n\nYou have just written to the agent: "${this.scene.hello}"`, '--json-schema', schema(reply)]);
+      const { result } = this.turn('maintainer', answer, ['--setting-sources', '', '--tools', '', '--system-prompt', `${maintainerPrompt(this.scene)}\n\nYou opened the conversation with: "${this.scene.hello}"`, '--json-schema', schema(reply)]);
       sam = structured(reply, result, 'the maintainer');
     }
   }
