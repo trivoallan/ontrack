@@ -82,6 +82,10 @@ It creates only the issues you agree to, each with the label `ontrack`, so
 the next review proposes nothing for a ruling already tracked. With no
 tracker ruled, you get the list in its reply.
 
+In a new repository, it proposes the issues of the foundations first. It then
+says how many rulings are left: ask for their issues now, or keep the list it
+gives in its reply.
+
 ## 5. Check, then commit
 
 ```bash
