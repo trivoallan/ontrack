@@ -6,8 +6,8 @@ description: Imports the ADRs of the tracks and updates AGENTS.md, with its opti
 import { Code } from '@astrojs/starlight/components';
 import output from '../../test/fixtures/apply/output.txt?raw';
 
-Brings the repository in line with what `plan` reports. It is the only
-command that writes to a repository: [`init`](init.md) writes to a new track.
+Brings the repository in line with what `plan` reports. To import a
+single ADR, use [`add`](add.md).
 It never commits. In an ADR you already ruled on, it only touches the `check:`
 and `instructions:` lines, which belong to the track. It also moves `revision:`
 when it carries a ruling over, or with `--confirm`.
@@ -36,7 +36,8 @@ What it does, per track:
 | `synced` | A `check` or `instructions` ADR | Gets the track's `check:` and `instructions:` lines |
 
 An `available` ADR is never imported: the repository has not selected it, in a
-track it [imports on demand](../file-formats/on-demand-import.md).
+track it [imports on demand](../file-formats/on-demand-import.md). [`add`](add.md)
+selects it.
 
 In a git repository, moves use `git mv`. A `revised` or `unreadable` ADR is
 never written to: a person rules again, with [`ontrack review`](review.md).

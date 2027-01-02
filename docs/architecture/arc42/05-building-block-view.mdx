@@ -25,7 +25,7 @@ standard error and exit code `1`. It defines `Io`, the three things a
 command needs from the outside (current directory, standard output,
 standard error), so that tests call `main` without a process.
 
-**`src/commands/`** holds one module per subcommand: `plan`, `apply`,
+**`src/commands/`** holds one module per subcommand: `plan`, `apply`, `add`,
 `instructions`, `review`, `suggest`, `decide` and `check`. Each exports its name, its
 description, its options and a handler. A handler calls domain modules,
 writes their formatted result to `Io` and returns the exit code. Only
@@ -45,28 +45,31 @@ and no domain module imports a command. The `commands` import `cli` for the
 
 | Module | Imports |
 | --- | --- |
-| `cli` | the seven `commands`, `yargs`, and `package.json` for the version |
+| `cli` | the `commands`, `yargs`, and `package.json` for the version |
 | `commands/plan` | `plan`, `agents`, `instructions`, `review` |
 | `commands/apply` | `plan`, `apply`, `links`, `agents` |
+| `commands/add` | `add`, `plan`, `apply`, `agents`, `instructions` |
 | `commands/instructions` | `instructions` |
 | `commands/review` | `review` |
 | `commands/suggest` | `suggest` |
 | `commands/decide` | `decide`, `suggest` |
 | `commands/check` | `check` |
 | `apply` | `plan`, `adr-document`, and the `Link` type of `links` |
+| `add` | `plan`, `adr-document`, `instructions`, `names` |
 | `plan` | `tracks`, `adr-document` |
 | `agents` | `instructions` |
-| `review` | `instructions`, `plan`, `revision` |
+| `review` | `instructions`, `plan`, `revision`, `names` |
 | `suggest` | `instructions`, `review` |
 | `decide` | `suggest`, `review` |
 | `check` | `instructions`, `adr-document` |
 | `instructions` | `plan` (its listing of Markdown files), `adr-document` |
 | `tracks` | `schemas`, which imports `zod` |
 | `adr-document` | `schemas`, `yaml` |
+| `names` | the `Adr` type of `instructions` |
 | `links`, `revision`, `schemas` | no other module of `src/` |
 
 Two groups follow from the table. The modules that deal with *tracks*
-(`tracks`, `plan`, `apply`) are the only ones that read `node_modules`.
+(`tracks`, `plan`, `apply`, `add`) are the only ones that read `node_modules`.
 The modules that deal with the repository's *own rulings* (`instructions`,
 `agents`, `check`) read the repository's files only; `review`, `suggest` and
 `decide` also read the tracks, through `plan`, to name the ADRs to import or revised. Both groups rest

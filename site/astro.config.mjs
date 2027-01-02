@@ -267,6 +267,7 @@ export default defineConfig({
                 { slug: 'commands/json-output', label: 'JSON output' },
                 { slug: 'commands/plan', label: 'plan' },
                 { slug: 'commands/apply', label: 'apply' },
+                { slug: 'commands/add', label: 'add' },
                 { slug: 'commands/instructions', label: 'instructions' },
                 { slug: 'commands/review', label: 'review' },
                 { slug: 'commands/decide', label: 'decide' },

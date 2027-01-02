@@ -11,10 +11,10 @@ import type { Adr, SharedKey } from './instructions.ts';
 import { buildPlan, row } from './plan.ts';
 import type { InvalidYaml, Plan } from './plan.ts';
 import { OntrackError } from './errors.ts';
+import { closest, matching } from './names.ts';
 import { CHECK_SCOPE, NUMBERING, TRAIT_KEYS, writeAdr } from './new-adr.ts';
 import { revisionNotes } from './revision.ts';
 
-const stem = (adr: Adr) => adr.ref.slice(adr.ns.length + 1);
 const sorted = (root: string) => readAdrs(root).sort((a, b) => a.ref.localeCompare(b.ref));
 const named = (adr: Adr) => `\`${adr.path}\`${adr.title ? ` (${adr.title})` : ''}`;
 
@@ -198,29 +198,9 @@ export function pendingAdrs(root: string): Adr[] {
   return sorted(root).filter((a) => a.status === 'proposed');
 }
 
-// The number an ADR name carries (ADR-0006 → 6), or null.
-const numberOf = (name: string) => {
-  const digits = /\d+/.exec(name)?.[0];
-  return digits === undefined ? null : Number(digits);
-};
-
-// Up to three ADRs a name that matches none was likely meant for: same
-// number first (`ADR-6` for ADR-0006), else the slug as a substring
-// (`commits` for engineering/ADR-0006-commits).
-function closest(adrs: Adr[], name: string): Adr[] {
-  const wanted = name.slice(name.lastIndexOf('/') + 1).replace(/\.md$/, '').toLowerCase();
-  const n = numberOf(wanted);
-  const slug = wanted.replace(/^adr-?\d*-?/, '');
-  const byNumber = n === null ? [] : adrs.filter((a) => numberOf(a.id) === n);
-  const bySlug = slug === '' ? [] : adrs.filter((a) => stem(a).toLowerCase().includes(slug));
-  return (byNumber.length > 0 ? byNumber : bySlug).slice(0, 3);
-}
-
 // The one ADR `name` designates. Throws when it matches none, or several.
 function findAdr(root: string, adrs: Adr[], name: string): Adr {
-  const matches = name.includes('/')
-    ? adrs.filter((a) => a.ref === name)
-    : adrs.filter((a) => a.id === name || stem(a) === name);
+  const matches = matching(adrs, name);
   if (matches.length === 0) {
     const near = closest(adrs, name);
     const next = near.length > 0

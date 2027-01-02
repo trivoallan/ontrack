@@ -1,4 +1,4 @@
-import { agentsPending, agentsReport, agentsStatus, writeAgents } from '../agents.ts';
+import { agentsPending, agentsReport, agentsStatus, updateAgents } from '../agents.ts';
 import { formatApply, planActions, planAfter, runActions } from '../apply.ts';
 import type { Action } from '../apply.ts';
 import type { Io } from '../cli.ts';
@@ -34,12 +34,8 @@ function agentsStep(
   dryRun: boolean,
 ): { lines: string[]; pending: boolean; wrote?: boolean } {
   const status = agentsStatus(root);
+  if (!dryRun) return updateAgents(status);
   const writable = status.state === 'missing' || status.state === 'out of date';
-  if (!dryRun) {
-    if (!writable) return { lines: agentsReport(status), pending: agentsPending(status) };
-    const verb = writeAgents(status);
-    return { lines: [`AGENTS.md: instructions block ${verb}`, ...(status.warning ? [status.warning] : [])], pending: false, wrote: true };
-  }
   const touched = actions.some((a) => CHANGES_BLOCK.includes(a.kind));
   if (status.state === 'skipped' || (!writable && !touched)) {
     return { lines: agentsReport(status), pending: agentsPending(status) };
