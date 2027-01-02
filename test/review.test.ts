@@ -232,6 +232,43 @@ test('prompt: both forms record recommended values in the ADR', () => {
   }
 });
 
+test('prompt: every form that rules names both statuses, and where the reasons go', () => {
+  const revised = revisedAdrs(stale());
+  for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree())), formatRevision(revised[1]), formatRevisions(revised)]) {
+    const present = out.match(/^6\. .*$/m)?.[0] ?? '';
+    assert.ok(present.includes('the status, `accepted` when the convention applies here, with the recommended values or others, or `rejected` when it does not'));
+    const write = out.match(/^7\. .*$/m)?.[0] ?? '';
+    assert.ok(write.includes('at the end of its Decision section, without a new heading, the reason for a rejection or for every departure from the recommendation'));
+  }
+});
+
+test('sequence: an adopted ADR says so in the same place as a ruled one', () => {
+  assert.ok(formatSequence(pendingAdrs(tree())).includes('write in it, at the end of its Decision section, without a new heading, that its values were adopted'));
+});
+
+test('prompt: both forms say that apply keeps the ruling and plan does not report it', () => {
+  for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
+    const write = out.match(/^7\. .*$/m)?.[0] ?? '';
+    assert.ok(write.endsWith("Editing the ADR's file is how a ruling is recorded: `npx ontrack apply` keeps it, and `npx ontrack plan` does not report it as a change, since it compares the revision, not the text."));
+  }
+});
+
+test('command: after a ruling, plan counts the ADR as unchanged and apply leaves its file as ruled', async () => {
+  const shipped = (status: string, tool: string, reason: string) =>
+    ['---', 'adr: ADR-0006', `status: ${status}`, 'revision: 1', 'traits:', '  commits:', `    tool:${tool}`, '---', '', '# Commits', '', '## Decision', '', `Use commitlint.${reason}`, ''].join('\n');
+  const ruled = shipped('accepted', ' none', '\n\nDeparture: one author.');
+  const root = makeRepository({
+    tracks: { trivoallan: { 'ADR-0006-commits.md': shipped('proposed', '', '') } },
+    local: { [COMMITS]: ruled },
+  });
+  let out = '';
+  const io = { cwd: () => root, stdout: { write: (s: string) => { out += s; } }, stderr: { write: () => {} } };
+  await main(['plan'], io);
+  assert.match(out, /1 unchanged/);
+  assert.equal(await main(['apply'], io), 0);
+  assert.equal(readFileSync(path.join(root, COMMITS), 'utf8'), ruled);
+});
+
 test('prompt: an own ADR sits in docs/adr/local/', () => {
   const root = makeTree({ [RELEASE]: adr('Release', 'status: proposed') });
   assert.ok(formatReview(selectAdr(root, 'ADR-0020-release')).includes(`\`${RELEASE}\``));
@@ -331,7 +368,7 @@ test('sequence: one list of unconditional recommendations, agreed before anythin
   assert.match(text, /when there is one, present the list of recommendations again and ask again\./);
   assert.match(text, /The user can take any ADR out of it, to discuss it or to change a value: it is then ruled one at a time, like the rest\./);
   assert.match(text, /Take out with it every ADR of the list of recommendations that depends on it/);
-  assert.match(text, /write in it that its values were adopted from the track's recommendation/);
+  assert.match(text, /write in it, at the end of its Decision section, without a new heading, that its values were adopted from the track's recommendation/);
 });
 
 test('sequence: the order by dependency names no convention of a track', () => {

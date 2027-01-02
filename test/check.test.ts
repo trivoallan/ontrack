@@ -14,7 +14,7 @@ after(cleanup);
 const adr = (title: string, ...frontmatter: string[]) => ['---', ...frontmatter, '---', '', `# ${title}`, '', 'Body.', ''].join('\n');
 const traits = (key: string) => ['traits:', `  ${key}:`, '    tool: x'];
 
-async function check(root: string) {
+async function check(root: string, ...args: string[]) {
   let stdout = '';
   let stderr = '';
   const io = {
@@ -22,7 +22,7 @@ async function check(root: string) {
     stdout: { write: (s: string) => { stdout += s; } },
     stderr: { write: (s: string) => { stderr += s; } },
   };
-  const code = await main(['check'], io);
+  const code = await main(['check', ...args], io);
   return { code, stdout, stderr };
 }
 
@@ -184,6 +184,22 @@ test('one of each: the commands reference example, byte for byte', async () => {
   const example = readFileSync(new URL('fixtures/check/output.txt', import.meta.url), 'utf8');
   assert.equal(r.stdout, example);
   assert.equal(r.code, 2);
+});
+
+test('a failed check: the last line on stderr says that this 2 is a failure', async () => {
+  const root = makeTree({ 'docs/adr/ADR-0001-a.md': adr('A', 'status: accepted', 'check: exit 1') });
+  const r = await check(root);
+  assert.equal(r.code, 2);
+  assert.equal(r.stderr, 'exit code 2: at least one check listed above failed, this is a failure\n');
+});
+
+test('no failed check, or --json: nothing on stderr', async () => {
+  const passing = makeTree({ 'docs/adr/ADR-0001-a.md': adr('A', 'status: accepted', 'check: true') });
+  assert.equal((await check(passing)).stderr, '');
+  const failing = makeTree({ 'docs/adr/ADR-0001-a.md': adr('A', 'status: accepted', 'check: exit 1') });
+  const r = await check(failing, '--json');
+  assert.equal(r.code, 2);
+  assert.equal(r.stderr, '');
 });
 
 test('without a title, the reference stands alone', async () => {

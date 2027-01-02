@@ -29,8 +29,14 @@ For each convention, the agent:
 4. proposes `rejected` only on evidence that the convention does not apply;
 5. presents the ruling, says whether its check is expected to fail at
    first, and waits for your agreement;
-6. writes it: the trait keys, the status, and the reason for every departure
-   from what the track recommends.
+6. writes it in your copy of the ADR: the trait keys, the status (`accepted` or
+   `rejected`) and, at the end of the Decision section, the reason for a
+   rejection or for every departure from what the track recommends.
+
+Your copy is where a ruling lives. `apply` keeps it, and `plan` still counts
+the ADR as `unchanged`: it
+[compares the revision](../file-formats/status-and-revision.md#how-revision-is-compared),
+not the text.
 
 When something stands in for a rejected convention, the agent also proposes to
 record it as a local decision. `AGENTS.md` holds nothing of a rejected ADR, so

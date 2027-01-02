@@ -68,6 +68,12 @@ export function runChecks(root: string): CheckResult[] {
     });
 }
 
+/**
+ * The last line on stderr when a check failed, without `--json`: the `2` of
+ * the other commands reports work for a person, this one a failure.
+ */
+export const CHECK_EXIT_NOTE = 'exit code 2: at least one check listed above failed, this is a failure\n';
+
 /** The contract output (see docs/commands.md). */
 export function formatChecks(results: CheckResult[]): string {
   const lines: string[] = [];

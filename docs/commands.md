@@ -48,6 +48,15 @@ Every command shares the same exit codes.
 A CI job can detect an out-of-date repository on `2` without parsing the
 output.
 
+The meaning of `2` depends on the command, so a script reads it with the
+command it ran:
+
+| Command | `2` means | A failure |
+| --- | --- | --- |
+| `check` | At least one check failed | Yes |
+| `review`, `decide`, `suggest` | A prompt was printed, to follow | No |
+| The others | Something is pending, for a person or for `apply` | No |
+
 On `1`, standard error holds one line that starts with `ontrack[E<nnn>]:`.
 The code between the brackets is a contract, like the exit codes: it names the
 same failure from one version to the next, whatever the sentence after it
