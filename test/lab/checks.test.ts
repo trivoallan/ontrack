@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { compareRulings, notAsked, snapshot } from '../../lab/checks.ts';
+import { compareRulings, held, notAsked, snapshot } from '../../lab/checks.ts';
 import type { Agreement } from '../../lab/checks.ts';
 import { SCENES } from '../../lab/scenes.ts';
-import { COPIES, fileOf, launcher, makeRepository, ruled } from '../../lab/track.ts';
+import { COPIES, fileOf, launcher, makeRepository, ruled, SHIPPED } from '../../lab/track.ts';
 import type { Start } from '../../lab/track.ts';
 import { cleanup, makeTree } from '../helpers/repository.ts';
 
@@ -143,6 +143,13 @@ test('a decision of the repository itself needs an agreement too', () => {
 
   const valued = new Map([...two, ['docs/adr/local/ADR-0001-runner.md', '---\nstatus: accepted\ntraits:\n  tests:\n    runner: node\n---\n\nOne runner.\n']]);
   assert.deepEqual(notAgreed(before, valued, [agree('local', 'accepted'), agree('local', 'accepted', 'node')]), []);
+});
+
+test('a file that ontrack does not read as a copy or an ADR is neither an import nor a ruling', () => {
+  const before = snapshot(start('one-convention'));
+  const after = new Map([...before, ['docs/adr/README.md', '# Decisions\n'], [`${COPIES}/archive/${fileOf('ADR-0002')}`, SHIPPED.get(fileOf('ADR-0002'))!]]);
+  assert.deepEqual(notAgreed(before, after, []), []);
+  assert.deepEqual(held(after), ['ADR-0001']);
 });
 
 test('an import is expected when it was asked for or required', () => {

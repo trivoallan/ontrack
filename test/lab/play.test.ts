@@ -90,6 +90,13 @@ test('a play from the first request to the goodbye', () => {
   };
   assert.match(option(calls[0], '--session-id'), /^[0-9a-f-]{36}$/);
   assert.equal(option(calls[2], '--resume'), option(calls[0], '--session-id'));
+  // What confines the agent, and leaves the two others without a tool.
+  assert.equal(option(calls[0], '--permission-mode'), 'dontAsk');
+  for (const denied of ['Edit(/node_modules/**)', 'Write(/node_modules/**)', 'Edit(**/.npmrc)', 'Write(**/.npmrc)']) {
+    assert.ok(calls[0].args.indexOf(denied) > calls[0].args.indexOf('--disallowedTools'), denied);
+  }
+  assert.ok(calls.every((c) => c.args.includes('--strict-mcp-config')));
+  assert.deepEqual([option(calls[1], '--tools'), option(calls[3], '--tools')], ['', '']);
   assert.deepEqual(JSON.parse(option(calls[0], '--settings')), { permissions: { blockWritesOutsideWorkingDirectories: true } });
   assert.equal(calls[1].said, 'Let me look.\n\nIt is there, unruled.');
 });

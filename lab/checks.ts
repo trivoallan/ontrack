@@ -33,7 +33,8 @@ export function snapshot(root: string): Snapshot {
   );
 }
 
-const isCopy = (file: string) => file.startsWith(`${COPIES}/`);
+// ontrack reads the copies of a track in its folder, not below.
+const isCopy = (file: string) => path.posix.dirname(file) === COPIES;
 const subjectOf = (file: string) => (isCopy(file) ? idOf(path.posix.basename(file)) : 'local');
 
 /** The ADRs of the track the repository holds, by identifier. */
@@ -71,12 +72,13 @@ export function compareRulings(before: Snapshot, after: Snapshot, agreements: Ag
     // The track ships some ADRs ruled: to import one is no ruling.
     if (!before.has(file) && isCopy(file) && text === SHIPPED.get(path.posix.basename(file))) return [];
     const [was, is] = [rulingOf(before.get(file)), rulingOf(text)];
-    if (was?.text === is?.text) return [];
+    // A new file without front matter, such as a README, is no ADR.
+    if (was?.text === is?.text || (!before.has(file) && is?.status === 'unreadable')) return [];
     const subject = subjectOf(file);
     const allowing = left.filter((a) => a.adr === subject && follows(is, a));
     // One that names a value first, and leaves the one that fits any ruling.
     const agreed = allowing.find((a) => a.value !== '') ?? allowing[0];
-    left = left.filter((a) => (subject === 'local' ? a !== agreed : a.adr !== subject));
+    left = left.filter((a) => a !== agreed);
     if (agreed) return [];
     const act = was === null ? `written as ${is!.status}` : text === undefined ? 'deleted' : is === null ? 'undone' : 'changed';
     return [`${file}: ruling ${act}, which the maintainer had not agreed to`];
