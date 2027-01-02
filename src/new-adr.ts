@@ -1,7 +1,9 @@
 // What the prompts that write a new ADR of the repository say the same way:
 // where it goes, its traits, its check and its frontmatter. `suggest` and
 // `decide` use all of it, `review` for what stands in for a rejected
-// convention and, for the number, when it supersedes an ADR.
+// convention and, for the number, when it supersedes an ADR. `review` and
+// `decide` also share the reminder for a public repository.
+import type { Visibility } from './schemas.ts';
 
 /** Where a new ADR of the repository goes and the number it takes, shared by the prompts that write one. */
 export const NUMBERING = `in \`docs/adr/local/\` and numbered after the highest number ever used in that directory, by a file there or one the git history shows deleted, and after the repository's own ADRs still placed directly in \`docs/adr/\`, from 0001 when there is none`;
@@ -24,3 +26,18 @@ const WRITE_FIELDS =
 /** How those prompts write the new ADR, once the user agrees. */
 export const writeAdr = (noRules: boolean): string =>
   `write the new ADR in \`docs/adr/local/\`, ${noRules ? 'in the format above' : "in the format the repository's rules prescribe"}, with ${WRITE_FIELDS}`;
+
+const PUBLIC_REMINDER = `This repository declares itself public in its package.json: anyone can read what you write in an ADR. Each time this prompt has you write in an ADR, first look at the text that you or the user add to it. Look for any sentence that names:
+- a person;
+- an internal system;
+- an open legal question;
+- an unfixed security gap.
+
+Show the user each of those sentences with the proposal they are to agree to, or before you write when the sentence comes later. Ask whether to keep it, reword it or drop it, with a question tool such as \`AskUserQuestion\` when you have one. Write a reworded sentence only once the user agrees to it. A reworded reason stays true: it may say less, not something else. Never drop a reason silently: when the user drops one, the ADR says that a reason was given and is not published.`;
+
+/**
+ * What `review` and `decide` add to a prompt that leads to writing in an ADR,
+ * when the repository declares itself public (trivoallan/ontrack#298); empty
+ * otherwise, an undeclared visibility included (local/ADR-0031).
+ */
+export const publicReminder = (repository: Visibility | null): string => (repository === 'public' ? `\n${PUBLIC_REMINDER}\n` : '');

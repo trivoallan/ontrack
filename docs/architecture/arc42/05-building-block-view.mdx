@@ -50,9 +50,9 @@ and no domain module imports a command. The `commands` import `cli` for the
 | `commands/apply` | `plan`, `apply`, `links`, `agents` |
 | `commands/add` | `add`, `plan`, `apply`, `agents`, `instructions`, `tracks` |
 | `commands/instructions` | `instructions` |
-| `commands/review` | `review` |
+| `commands/review` | `review`, `new-adr`, `tracks` |
 | `commands/suggest` | `suggest` |
-| `commands/decide` | `decide`, `suggest` |
+| `commands/decide` | `decide`, `suggest`, `new-adr`, `tracks` |
 | `commands/check` | `check` |
 | `apply` | `plan`, `adr-document`, and the `Link` type of `links` |
 | `add` | `plan`, `adr-document`, `instructions`, `names` |
@@ -61,6 +61,7 @@ and no domain module imports a command. The `commands` import `cli` for the
 | `review` | `instructions`, `plan`, `revision`, `names` |
 | `suggest` | `instructions`, `review` |
 | `decide` | `suggest`, `review` |
+| `new-adr` | the `Visibility` type of `schemas` |
 | `check` | `instructions`, `adr-document` |
 | `instructions` | `plan` (its listing of Markdown files), `adr-document` |
 | `tracks` | `schemas`, which imports `zod` |

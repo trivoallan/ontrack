@@ -31,6 +31,12 @@ const SHARED = 'once both are accepted, two rulings decide that key and ontrack 
 // gave, never one the agent makes up for a departure the user chose.
 const DEPARTURE_REASON = 'When the user departs from the recommendation without saying why, ask for their reason before writing; if they give none, the ADR says that no reason was given. Never write a reason of your own for a departure the user chose.';
 
+// The values a ruling gives `status:`, and where its reasons go: with the
+// decision they explain, since a track's schema may refuse a heading it does not know.
+const STATUS_CHOICE = '`accepted` when the convention applies here, with the recommended values or others, or `rejected` when it does not';
+const REASONS_PLACE = 'at the end of its Decision section, without a new heading';
+const REASONS = `${REASONS_PLACE}, the reason for a rejection or for every departure from the recommendation`;
+
 // AGENTS.md holds nothing of a rejected ADR, so what stands in for its
 // convention reaches an agent only through an ADR in force. The new one is
 // written as `decide` would write it, after the same agreement as the ruling.
@@ -56,8 +62,8 @@ const STEPS = `1. Read its file in full. Do not edit any other ADR.
 3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it. In a repository with no practice to read, there is nothing to check it against but the rulings already taken: cite the one that settles it, or else ask the user about the condition instead, as a question of what they intend.
 4. For every key under \`traits:\` that the ADR leaves to the repository, propose a value with its evidence, and mark it \`observed\` when the repository does it today, \`absent\` when it does not and the ruling would make it do so, or \`recommended\` when the repository has no practice to read and the value is the one the ADR recommends. In a repository with a practice to read, a value it does not follow stays \`absent\`, even when the ADR recommends it. Where the ADR recommends no value, ask the user for it: nothing can be marked \`recommended\`.
 5. Propose \`rejected\` only on evidence that the convention does not apply here, and say what stands in for it, or that nothing does, as described after these steps. In a repository with no practice to read, propose it only when the user says the convention will not apply.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked observed, absent or recommended, and its evidence, and every departure from the recommendation with its reason. ${CHECK_AHEAD} Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
-7. Once the user agrees: fill the \`traits:\` keys, or remove the block when rejected; set the status; write in the ADR the reason for every departure from the recommendation and, when values are marked \`recommended\`, that they come from the track's recommendation, with no practice to observe; then run \`npx ontrack apply\` to update AGENTS.md.
+6. Present the proposed ruling: the status, ${STATUS_CHOICE}; one line per trait key with its value, marked observed, absent or recommended, and its evidence, and every departure from the recommendation with its reason. ${CHECK_AHEAD} Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
+7. Once the user agrees: fill the \`traits:\` keys, or remove the block when rejected; set the status; write in the ADR, ${REASONS} and, when values are marked \`recommended\`, that they come from the track's recommendation, with no practice to observe; then run \`npx ontrack apply\` to update AGENTS.md. Editing the ADR's file is how a ruling is recorded: \`npx ontrack apply\` keeps its status, its traits and its text, and \`npx ontrack plan\` does not report them as a change. When the ADR comes from a track, leave its \`check:\` and \`instructions:\` lines alone: \`npx ontrack apply\` writes the track's back.
 
 ${STAND_IN}`;
 
@@ -98,8 +104,8 @@ const RULE_AGAIN = `1. Read both files in full: the repository's copy, which hol
 3. For every trait key that did not move, keep the value this repository ruled, and the reason written for it where it departs from the recommendation.
 4. For every trait key that moved, start from the recommendation the track's copy makes. Look in this repository for evidence that it does not apply here, check every condition it states ("if this repository…"), and propose a value drawn from the repository, with its evidence.
 5. Keep the status, unless what moved settles whether the convention applies here. Propose \`rejected\` only on evidence that it does not, and say what stands in for it, or that nothing does, as described after these steps.
-6. Present the proposed ruling: the status, one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. ${CHECK_AHEAD} Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
-7. Once the user agrees: replace the repository's copy with the track's copy, which carries the new \`revision:\`; write the ruling in it: the agreed status, the \`traits:\` keys filled, or the block removed when rejected, and the reason for every departure from the recommendation; then run \`npx ontrack apply\` to update AGENTS.md.
+6. Present the proposed ruling: the status, ${STATUS_CHOICE}; one line per trait key with its value, marked kept or changed, the evidence for every change, and every departure from the recommendation with its reason. ${CHECK_AHEAD} Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
+7. Once the user agrees: replace the repository's copy with the track's copy, which carries the new \`revision:\`; write the ruling in it: the agreed status, the \`traits:\` keys filled, or the block removed when rejected, and, ${REASONS}; then run \`npx ontrack apply\` to update AGENTS.md.
 
 ${STAND_IN}`;
 
@@ -441,7 +447,7 @@ Adopt first, from one list, the recommendations that need no discussion:
 - Leave out an ADR that depends on one still to rule outside the list of recommendations. When it depends on an ADR already ruled, put it in only if that ruling supports the recommendation, and cite the ruling.
 - Present the list of recommendations: one row per value, with the ADR, the key and the value. Below it, name the ADRs whose \`check:\` command is expected to fail once they are written, and why. When no ADR qualifies, say so and go on to the order.
 - Then stop and ask the user to agree to the list of recommendations, with a question tool such as \`AskUserQuestion\` when you have one. The user can take any ADR out of it, to discuss it or to change a value: it is then ruled one at a time, like the rest. Take out with it every ADR of the list of recommendations that depends on it: when there is one, present the list of recommendations again and ask again. Write nothing until the user agrees to the list of recommendations.
-- Once the user agrees, write every ADR left in the list of recommendations: fill its \`traits:\` keys with the values listed, set its status to \`accepted\`, and write in it that its values were adopted from the track's recommendation, with no practice to observe. Then run \`npx ontrack apply\` once to update AGENTS.md.
+- Once the user agrees, write every ADR left in the list of recommendations: fill its \`traits:\` keys with the values listed, set its status to \`accepted\`, and write in it, ${REASONS_PLACE}, that its values were adopted from the track's recommendation, with no practice to observe. Then run \`npx ontrack apply\` once to update AGENTS.md.
 
 Then rule the rest one at a time:
 - When more than one ADR is left to rule, order them by dependency, writing nothing. Put every ADR after those it depends on, the foundations first, and leave out the dependencies on an ADR already ruled. A foundation is an ADR that others left to rule depend on and that depends on none of them. When ADRs depend on each other, say so and put first the one that more of the others depend on. After the foundations, where no dependency decides, keep the order in which this prompt lists them.
