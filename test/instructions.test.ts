@@ -5,7 +5,7 @@ import path from 'node:path';
 import { buildInstructions, formatInstructions, readAdrs, supersededBy, REVIEW_HINT } from '../src/instructions.ts';
 import type { Adr } from '../src/instructions.ts';
 import { main } from '../src/cli.ts';
-import { cleanup, makeProject, makeTree } from './helpers/project.ts';
+import { cleanup, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -44,7 +44,7 @@ test('imported and own ADRs, deeper files ignored', () => {
 });
 
 test('shipped ADRs are not read', () => {
-  const root = makeProject({ tracks: { trivoallan: { 'ADR-0006-commits.md': commits() } } });
+  const root = makeRepository({ tracks: { trivoallan: { 'ADR-0006-commits.md': commits() } } });
   assert.deepEqual(buildInstructions(root), { decided: [], pending: [] });
 });
 
@@ -268,7 +268,7 @@ test('in the ontrack repository itself, the review hint stays short: npx runs it
 
 test('nothing decided, nothing pending: the block is still printed', async () => {
   const r = await instructions(makeTree({ 'README.md': '' }));
-  assert.equal(r.stdout, `<!-- ontrack:begin -->\n## Project instructions (ontrack)\n\n${REVIEW_HINT.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack')}\n\n<!-- ontrack:end -->\n`);
+  assert.equal(r.stdout, `<!-- ontrack:begin -->\n## Repository instructions (ontrack)\n\n${REVIEW_HINT.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack')}\n\n<!-- ontrack:end -->\n`);
   assert.equal(r.code, 0);
 });
 

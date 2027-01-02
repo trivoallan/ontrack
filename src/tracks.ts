@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ZodError } from 'zod';
-import { ontrackKey, projectManifest, projectOntrack, trackManifest } from './schemas.ts';
+import { ontrackKey, repositoryManifest, repositoryOntrack, trackManifest } from './schemas.ts';
 import type { Visibility } from './schemas.ts';
 import { OntrackError } from './errors.ts';
 
@@ -20,7 +20,7 @@ function readJson(file: string): unknown {
 }
 
 /**
- * Why the project's package.json at `manifest` could not be read. A missing
+ * Why the repository's package.json at `manifest` could not be read. A missing
  * file is a wrong directory far more often than a missing manifest: say where
  * to run from. Any other cause is the file's content, and the reader fixes it
  * only when told which.
@@ -35,15 +35,15 @@ export function manifestError(manifest: string, err: unknown): OntrackError {
 }
 
 /**
- * Lists the project's tracks: npm dependencies whose installed
+ * Lists the repository's tracks: npm dependencies whose installed
  * package.json carries an `ontrack` object. Sorted by namespace.
  */
-export function discoverTracks(projectRoot: string): Track[] {
-  const manifest = path.join(projectRoot, 'package.json');
+export function discoverTracks(repositoryRoot: string): Track[] {
+  const manifest = path.join(repositoryRoot, 'package.json');
   let aliases: string[];
   try {
-    const project = projectManifest.parse(readJson(manifest));
-    aliases = Object.keys({ ...project.dependencies, ...project.devDependencies });
+    const repository = repositoryManifest.parse(readJson(manifest));
+    aliases = Object.keys({ ...repository.dependencies, ...repository.devDependencies });
   } catch (err) {
     throw manifestError(manifest, err);
   }
@@ -51,7 +51,7 @@ export function discoverTracks(projectRoot: string): Track[] {
   const tracks: Track[] = [];
 
   for (const alias of aliases) {
-    const pkgDir = path.join(projectRoot, 'node_modules', alias);
+    const pkgDir = path.join(repositoryRoot, 'node_modules', alias);
     let raw: unknown;
     try {
       raw = readJson(path.join(pkgDir, 'package.json'));
@@ -102,13 +102,13 @@ export function discoverTracks(projectRoot: string): Track[] {
 export const namespaceOf = (name: string) => name.replace(/^@[^/]+\//, '');
 
 /**
- * The track that `projectRoot` is itself, when its package.json has a name
+ * The track that `repositoryRoot` is itself, when its package.json has a name
  * and an `ontrack` key with `adr`: its name and namespace. Null otherwise, or
  * when the file cannot be read (discoverTracks reports that).
  */
-export function ownTrack(projectRoot: string): { name: string; namespace: string } | null {
+export function ownTrack(repositoryRoot: string): { name: string; namespace: string } | null {
   try {
-    const pkg = trackManifest.safeParse(readJson(path.join(projectRoot, 'package.json')));
+    const pkg = trackManifest.safeParse(readJson(path.join(repositoryRoot, 'package.json')));
     const key = pkg.success ? ontrackKey.safeParse(pkg.data.ontrack) : null;
     if (!pkg.success || !key?.success) return null;
     return { name: pkg.data.name, namespace: key.data.namespace || namespaceOf(pkg.data.name) };
@@ -122,9 +122,9 @@ export function ownTrack(projectRoot: string): { name: string; namespace: string
  * declares it; null when it declares nothing, or when the file cannot be read
  * (discoverTracks reports that). Never guessed from anything else.
  */
-export function repositoryVisibility(projectRoot: string): Visibility | null {
+export function repositoryVisibility(repositoryRoot: string): Visibility | null {
   try {
-    const parsed = projectOntrack.safeParse(readJson(path.join(projectRoot, 'package.json')));
+    const parsed = repositoryOntrack.safeParse(readJson(path.join(repositoryRoot, 'package.json')));
     return (parsed.success && parsed.data.ontrack?.visibility) || null;
   } catch {
     return null;

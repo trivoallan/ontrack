@@ -34,7 +34,7 @@ warns on stderr:
 | `private` | Nothing | Nothing |
 
 The check does not read the ADRs. A track meant for an organisation's eyes
-stays safer when its ADRs state what a project must do, never what the
+stays safer when its ADRs state what a repository must do, never what the
 organisation lacks: no names of people, internal systems or unsettled
 positions. A track can lint itself for that in its own CI.
 

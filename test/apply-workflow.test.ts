@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { cleanup, makeTree } from './helpers/project.ts';
+import { cleanup, makeTree } from './helpers/repository.ts';
 import { readWorkflow, stepScriptOf } from './helpers/workflow.ts';
 
 after(cleanup);

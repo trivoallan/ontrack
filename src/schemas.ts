@@ -4,8 +4,8 @@ import { z } from 'zod';
 
 const stringMap = z.record(z.string(), z.string());
 
-/** The project's package.json: only the two maps ontrack walks. */
-export const projectManifest = z.looseObject({
+/** The repository's package.json: only the two maps ontrack walks. */
+export const repositoryManifest = z.looseObject({
   dependencies: stringMap.optional(),
   devDependencies: stringMap.optional(),
 });
@@ -18,11 +18,11 @@ export const visibility = z.enum(['public', 'private']).optional().catch(undefin
 export type Visibility = 'public' | 'private';
 
 /**
- * The `ontrack` key of the project's own package.json: only `visibility`,
+ * The `ontrack` key of the repository's own package.json: only `visibility`,
  * which the repository declares about itself. A key that is not an object
  * declares nothing.
  */
-export const projectOntrack = z.looseObject({ ontrack: z.looseObject({ visibility }).optional().catch(undefined) });
+export const repositoryOntrack = z.looseObject({ ontrack: z.looseObject({ visibility }).optional().catch(undefined) });
 
 /**
  * The `ontrack` key of a track's package.json. Unknown keys are kept, and a

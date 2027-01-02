@@ -25,7 +25,7 @@ For each convention, the agent:
 2. looks at what the repository does today (files, configuration, CI,
    history) and says so when it does nothing;
 3. proposes a value for every trait key, marked `observed`, `absent` or
-   `adopted`, each with its evidence;
+   `recommended`, each with its evidence;
 4. proposes `rejected` only on evidence that the convention does not apply;
 5. presents the ruling, says whether its check is expected to fail at
    first, and waits for your agreement;

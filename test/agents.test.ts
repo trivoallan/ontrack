@@ -1,11 +1,11 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { agentsStatus, writeAgents } from '../src/agents.ts';
 import { buildInstructions, formatInstructions, qualify } from '../src/instructions.ts';
 import { main } from '../src/cli.ts';
-import { adr, cleanup, makeProject, makeTree, withAgents } from './helpers/project.ts';
+import { adr, cleanup, makeRepository, makeTree, withAgents } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -105,7 +105,7 @@ test('plan reports a missing block and exits 2, without writing', async () => {
 });
 
 test('plan: only the instructions block is stale gives 2', async () => {
-  const root = makeProject({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1), 'AGENTS.md': '<!-- ontrack:begin -->\nold\n<!-- ontrack:end -->\n' } });
+  const root = makeRepository({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1), 'AGENTS.md': '<!-- ontrack:begin -->\nold\n<!-- ontrack:end -->\n' } });
   const r = await run(root, 'plan');
   assert.equal(r.stdout, 'platform: 1 unchanged\nAGENTS.md: instructions block out of date\n');
   assert.equal(r.code, 2);
@@ -119,6 +119,16 @@ test('block replaced, the rest untouched', async () => {
   assert.equal(read(root), `# Mine\n\n${block(root)}\nMore of mine.\n`);
   assert.equal(r.stdout, 'AGENTS.md: instructions block updated\n');
   assert.equal(r.code, 0);
+});
+
+test('the former heading: one block is left, with the new heading, the rest untouched', async () => {
+  const root = makeTree({ 'package.json': '{}', 'docs/adr/local/0001.md': decided() });
+  const former = block(root).replace('## Repository instructions (ontrack)', '## Project instructions (ontrack)');
+  assert.notEqual(former, block(root));
+  writeFileSync(path.join(root, 'AGENTS.md'), `# Mine\n\n${former}\nMore of mine.\n`);
+  assert.equal(agentsStatus(root).state, 'out of date');
+  await run(root, 'apply');
+  assert.equal(read(root), `# Mine\n\n${block(root)}\nMore of mine.\n`);
 });
 
 test('block appended after an empty line, with or without a final newline', async () => {
@@ -137,7 +147,7 @@ test('an empty AGENTS.md receives the block alone', async () => {
 });
 
 test('file created after an import, listing the pending ADR', async () => {
-  const root = makeProject({ tracks: { platform: { 'ADR-0015.md': adr(1, 'proposed', 'Observability') } } });
+  const root = makeRepository({ tracks: { platform: { 'ADR-0015.md': adr(1, 'proposed', 'Observability') } } });
   const r = await run(root, 'apply');
   assert.match(read(root), /### Not yet decided\n\n- Observability \(platform\/ADR-0015\)/);
   assert.equal(r.code, 0);
@@ -146,7 +156,7 @@ test('file created after an import, listing the pending ADR', async () => {
 
 test('skipped does not stop the ADR actions', async () => {
   const twoPairs = '<!-- ontrack:begin -->\n<!-- ontrack:end -->\n<!-- ontrack:begin -->\n<!-- ontrack:end -->\n';
-  const root = makeProject({ tracks: { platform: { 'NEW.md': adr(1) } }, local: { 'AGENTS.md': twoPairs } });
+  const root = makeRepository({ tracks: { platform: { 'NEW.md': adr(1) } }, local: { 'AGENTS.md': twoPairs } });
   const r = await run(root, 'apply');
   assert.equal(existsSync(path.join(root, 'docs/adr/platform/NEW.md')), true);
   assert.equal(read(root), twoPairs);
@@ -178,7 +188,7 @@ test('a block ending the file without a newline stays that way', () => {
 });
 
 test('apply twice leaves AGENTS.md byte-identical and exits like plan', async () => {
-  const root = makeProject({ tracks: { platform: { 'N.md': adr(1), 'R.md': adr(2) } }, local: { 'docs/adr/platform/R.md': adr(1), 'AGENTS.md': '# Mine\n' } });
+  const root = makeRepository({ tracks: { platform: { 'N.md': adr(1), 'R.md': adr(2) } }, local: { 'docs/adr/platform/R.md': adr(1), 'AGENTS.md': '# Mine\n' } });
   await run(root, 'apply');
   const first = read(root);
   const second = await run(root, 'apply');
@@ -191,7 +201,7 @@ test('apply twice leaves AGENTS.md byte-identical and exits like plan', async ()
 // Dry run
 
 test('dry run with an import announces an update and writes nothing', async () => {
-  const root = withAgents(makeProject({ tracks: { platform: { 'A.md': adr(1), 'N.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1) } }));
+  const root = withAgents(makeRepository({ tracks: { platform: { 'A.md': adr(1), 'N.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1) } }));
   const before = read(root);
   const r = await run(root, 'apply', '--dry-run');
   assert.match(r.stdout, /^AGENTS\.md: instructions block to update$/m);

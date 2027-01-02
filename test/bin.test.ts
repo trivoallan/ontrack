@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { adr, cleanup, makeProject } from './helpers/project.ts';
+import { adr, cleanup, makeRepository } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -29,7 +29,7 @@ function snapshot(root: string) {
 }
 
 test('plan is read-only: the tree is byte-identical afterwards', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'NEW.md': adr(1), 'REV.md': adr(2), 'FLAT.md': adr(1) } },
     local: { 'docs/adr/platform/REV.md': adr(1, 'accepted'), 'docs/adr/FLAT.md': adr(1) },
   });

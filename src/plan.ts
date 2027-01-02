@@ -48,7 +48,7 @@ export const APPLY_EXIT_NOTE = 'exit code 2: what is listed above still needs a 
 export const noTrack = (plan: { namespace: string }[]): boolean => plan.every((t) => t.namespace === OWN);
 
 export type Category = AdrComparison['category'] | 'new' | 'removed';
-/** A copy whose frontmatter is not valid YAML: its path from the project root, and the parser's message. */
+/** A copy whose frontmatter is not valid YAML: its path from the repository root, and the parser's message. */
 export type InvalidYaml = { path: string; error: string };
 /**
  * An ADR of a track, as `compareAdr` says it stands against the repository's

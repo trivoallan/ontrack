@@ -13,7 +13,7 @@ Every `ontrack` subcommand SHALL accept `--json`. With it, the subcommand SHALL 
 - **THEN** standard output parses as one JSON document, standard error is empty, and the exit code is `2`
 
 #### Scenario: No hint on standard error
-- **WHEN** `ontrack plan --json` runs on a project with no track
+- **WHEN** `ontrack plan --json` runs on a repository with no track
 - **THEN** the document holds, after `$schema`, `"tracks": []`, `"agents": []` and `"pending": false`, and standard error is empty
 
 ### Requirement: Stable documents
@@ -35,7 +35,7 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 - **THEN** the track has `"rename": { "from": "docs/adr/old/", "to": "docs/adr/engineering/" }`
 
 #### Scenario: Visibilities
-- **WHEN** track `platform` declares `"visibility": "private"` and the project declares none
+- **WHEN** track `platform` declares `"visibility": "private"` and the repository declares none
 - **THEN** the track's entry has `"visibility": "private"` and the document has `"visibility": null`
 
 ### Requirement: The plan instructions entry
@@ -71,7 +71,7 @@ Every key of a document SHALL be present whatever the case, with `null` or an em
 - **THEN** `actions` holds one entry of kind `imported`, from `node_modules/platform/adr/B.md` to `docs/adr/platform/B.md`, and `next.proposed` is `1`
 
 #### Scenario: Dry run
-- **WHEN** `ontrack apply --dry-run --json` runs on the same project
+- **WHEN** `ontrack apply --dry-run --json` runs on the same repository
 - **THEN** `dryRun` is `true`, `actions` holds the same entry, and no file is written
 
 #### Scenario: Nothing to apply
@@ -135,7 +135,7 @@ With `--json`, a failure SHALL leave standard output empty and write to standard
 - **THEN** the error has `"code": null` and `"docs": null`
 
 ### Requirement: The published schema files
-The project SHALL publish a JSON Schema for each document of `--json`, at `schema/<name>.schema.json` of the repository and of the installed package, where `<name>` is `plan`, `apply`, `check`, `instructions`, `review`, `suggest`, `decide`, `init` or `error`. A schema SHALL require every key of its document, and SHALL accept a key it does not name.
+ontrack SHALL publish a JSON Schema for each document of `--json`, at `schema/<name>.schema.json` of the repository and of the installed package, where `<name>` is `plan`, `apply`, `check`, `instructions`, `review`, `suggest`, `decide`, `init` or `error`. A schema SHALL require every key of its document, and SHALL accept a key it does not name.
 
 #### Scenario: A document of this version
 - **WHEN** the output of `ontrack plan --json` is validated against `schema/plan.schema.json`

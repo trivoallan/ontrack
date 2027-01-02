@@ -8,14 +8,14 @@ export type Files = Record<string, string>;
 
 const roots: string[] = [];
 
-/** Removes every project built so far. Call from `after()`. */
+/** Removes every repository built so far. Call from `after()`. */
 export function cleanup(): void {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 }
 
 /**
  * Writes `files` ({ relative path: content }) under a new temporary root,
- * with the bin npm links when a project installs ontrack, so printed commands
+ * with the bin npm links when a repository installs ontrack, so printed commands
  * say `npx ontrack`. Delete `node_modules/.bin/ontrack` to test without it.
  */
 export function makeTree(files: Files): string {
@@ -30,16 +30,16 @@ export function makeTree(files: Files): string {
 }
 
 /**
- * A project depending on `tracks` ({ alias: { file: content } }) installed
+ * A repository depending on `tracks` ({ alias: { file: content } }) installed
  * with an `ontrack` key and `adr: "adr"`, plus `local` files under the root.
  */
-export function makeProject({
+export function makeRepository({
   tracks = {},
   local = {},
 }: { tracks?: Record<string, Files>; local?: Files } = {}): string {
   const files: Files = {
     'package.json': JSON.stringify({
-      name: 'project',
+      name: 'repository',
       devDependencies: Object.fromEntries(Object.keys(tracks).map((a) => [a, '1'])),
     }),
     ...local,
@@ -69,7 +69,7 @@ export const adr = (revision?: number, status = 'proposed', title?: string) =>
     '',
   ].join('\n');
 
-/** Writes a current instructions block into the project's AGENTS.md; returns the root. */
+/** Writes a current instructions block into the repository's AGENTS.md; returns the root. */
 export function withAgents(root: string, { before = '', after = '' }: { before?: string; after?: string } = {}): string {
   const block = qualify(root, formatInstructions(buildInstructions(root)));
   writeFileSync(path.join(root, 'AGENTS.md'), before + block + after);

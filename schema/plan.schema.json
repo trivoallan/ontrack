@@ -147,7 +147,7 @@
                     "properties": {
                       "path": {
                         "type": "string",
-                        "description": "The copy, from the project root."
+                        "description": "The copy, from the repository root."
                       },
                       "error": {
                         "type": "string",
