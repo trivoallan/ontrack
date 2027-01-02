@@ -125,7 +125,9 @@ None of these needs a new revision.
 
 ## Related
 
-- To have each repository told that the track moved, without anyone
-  remembering step 4, see [Run ontrack in CI](run-ontrack-in-ci.md).
+- To have a weekly job try the track's latest release, without anyone
+  remembering step 4, see [Run ontrack in CI](run-ontrack-in-ci.md#3-notice-when-the-track-has-moved).
+  A ruling carried over does not fail that job, unless the convention's check
+  or instructions changed.
 - [File formats](file-formats/status-and-revision.md#how-revision-is-compared) says how `plan`
   compares two revisions.

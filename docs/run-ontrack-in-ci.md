@@ -24,9 +24,12 @@ Add `plan` to the workflow that runs on pull requests:
 ```
 
 `plan` fails the job when the installed track ships a convention the
-repository has not imported, or has revised one it ruled on. It fails on the
-pull request that updates the track, and keeps failing until the conventions
-are imported and ruled.
+repository has not imported, or has revised one it ruled on. A ruling that is
+[carried over](file-formats/status-and-revision.md#how-revision-is-compared)
+fails it only when the convention's check or instructions changed.
+
+The job fails on the pull request that updates the track, and keeps failing
+until the conventions are imported and ruled.
 
 ## 2. Fail when the work breaks a decision
 
@@ -81,6 +84,8 @@ jobs:
 
 The job fails when the updated track has something new for the repository.
 It changes nothing: the checkout is discarded. The failed run is the notice.
+A carried over ruling gives no notice, with the same exception as in step 1:
+`plan` lists it in the log, and the job passes.
 
 ## 4. Show the drift in the README
 
@@ -93,10 +98,13 @@ saved as `.github/workflows/track-updates.yml`:
 ```
 
 The badge reads `passing` while every convention of the track, as published,
-is ruled, whether accepted or rejected. It says nothing about whether the
-work follows them: that is `check`, which already fails on pull requests. It
-reads `failing` when the track has moved upstream, and also when the job
-itself errors, such as when the registry is down: open the run to tell which.
+is ruled, whether accepted or rejected. A ruling that is carried over counts,
+with the same exception as in step 1. The badge says nothing about whether the
+work follows them: that is `check`, which already fails on pull requests.
+
+It reads `failing` when the track has something for the repository to do. It
+also does when the job itself errors, such as when the registry is down: open
+the run to tell which.
 
 Name each track in the weekly job as `devDependencies` does. Write one
 installed under an alias as `<alias>@npm:<package>@latest`. Do not replace the
@@ -109,7 +117,7 @@ cases the badge stays `passing` whatever the track does.
 | --- | --- | --- |
 | `plan`, on a pull request | The installed track is ahead of the repository | Rule with `review`: its prompt has the agent run `npx -p @trivoallan/ontrack ontrack apply` first when the track ships new conventions |
 | `check` | The work breaks a decision | Fix the work, or supersede the decision |
-| The weekly job | The track has moved upstream | Follow [Revise a convention](revise-a-convention.md#in-each-repository), from step 4 |
+| The weekly job | The track has moved upstream, and there is something to rule on or apply | Follow [Revise a convention](revise-a-convention.md#in-each-repository), from step 4 |
 
 ## Related
 
