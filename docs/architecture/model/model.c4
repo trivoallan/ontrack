@@ -110,9 +110,11 @@ model {
     commands.add -> agents "agentsStatus, updateAgents"
     commands.instructions -> instructions "buildInstructions"
     commands.review -> review "selectAdr, pendingAdrs"
+    commands.review -> newAdr "publicReminder"
     commands.suggest -> suggest "suggestInputs, formatSuggest"
     commands.decide -> suggest "suggestInputs"
     commands.decide -> decide "formatDecide"
+    commands.decide -> newAdr "publicReminder"
     commands.check -> check "runChecks"
 
     // Imports: between domain modules
@@ -141,6 +143,7 @@ model {
     decide -> suggest "adrLists, readRules"
     decide -> review "NewAdr type"
     decide -> newAdr "NUMBERING, writeAdr"
+    newAdr -> tracks "repositoryVisibility"
     check -> instructions "adrsInForce"
     check -> adrDocument "isMapping"
     tracks -> schemas "validates with"
