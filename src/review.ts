@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { qualify, readAdrs, rejectedRequiredByProposed, supersededBy, supersedingInForce } from './instructions.ts';
 import type { Adr, SharedKey } from './instructions.ts';
+import { addable } from './add.ts';
 import { buildPlan, row, stem } from './plan.ts';
 import type { InvalidYaml, Plan } from './plan.ts';
 import { OntrackError } from './errors.ts';
@@ -296,11 +297,22 @@ export function pendingAdrs(root: string): Adr[] {
   return sorted(root).filter((a) => a.status === 'proposed');
 }
 
+// What to do about a name no ADR of the repository has: import it, when a track
+// ships it, or else what `suggestion` says.
+function unheld(root: string, adrs: Adr[], name: string): string {
+  const found = addable(root, tracksPlan(root), name);
+  if (found.length === 0) return suggestion(root, adrs, name);
+  const refs = found.map((a) => a.ref).join(', ');
+  return qualify(root, found.length === 1
+    ? `the track ships ${refs}: run \`npx ontrack add ${found[0].ns} ${stem(found[0].planned.name)}\` to import it`
+    : `the tracks ship ${refs}: run \`npx ontrack add <track> <adr>\` to import one`);
+}
+
 // The one ADR `name` designates. Throws when it matches none, or several.
 function findAdr(root: string, adrs: Adr[], name: string): Adr {
   const matches = matching(adrs, name);
   if (matches.length === 0) {
-    throw new OntrackError('E301', `no ADR named "${name}" under docs/adr/; ${suggestion(root, adrs, name)}`);
+    throw new OntrackError('E301', `no ADR named "${name}" under docs/adr/; ${unheld(root, adrs, name)}`);
   }
   if (matches.length > 1) {
     throw new OntrackError('E302', `"${name}" names several ADRs: ${matches.map((a) => a.ref).join(', ')}; name one by its reference`);

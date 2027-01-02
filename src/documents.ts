@@ -136,7 +136,7 @@ export const addDocument = document('add', {
   required: z
     .array(adr.extend({ requiredBy: z.string().describe('The reference of the ADR that requires it.') }))
     .describe('The ADRs imported with it, since it requires them, directly or not; empty for `held`.'),
-  agents: agents.describe('The lines about AGENTS.md, as the text form prints them; empty for `held`.'),
+  agents: agents.describe('The lines about AGENTS.md, as `plan` prints them; for `held`, only when the block is missing or out of date.'),
   pending,
 });
 

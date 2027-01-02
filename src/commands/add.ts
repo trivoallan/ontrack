@@ -9,7 +9,7 @@ import { importNote } from '../import-note.ts';
 import { qualify } from '../instructions.ts';
 import { adrJson, printJson } from '../json.ts';
 import { APPLY_EXIT_NOTE, buildPlan, visibilityNote } from '../plan.ts';
-import { repositoryVisibility } from '../tracks.ts';
+import { repositoryKeyWarnings, repositoryVisibility } from '../tracks.ts';
 
 export const command = 'add <alias> <adr>';
 export const describe = 'Import one ADR of a track, with those it requires, and update AGENTS.md';
@@ -21,13 +21,23 @@ export const builder = (y: Argv) =>
 
 export function handler({ io, alias, adr: name, json }: { io: Io; alias: string; adr: string; json: boolean }): number {
   const root = io.cwd();
-  const track = selectTrack(root, buildPlan(root), alias);
+  const plan = buildPlan(root);
+  const track = selectTrack(root, plan, alias);
   const adr = selectShipped(root, track, name);
+  // After the last refusal: under --json, a failure is one document on stderr.
+  io.stderr.write(repositoryKeyWarnings(root));
   const document = (rest: Pick<AddDocument, 'result' | 'required' | 'agents' | 'pending'>): AddDocument => ({ $schema: schemaOf('add'), adr: adrJson(adr), ...rest });
 
   if (adr.held) {
-    if (json) printJson(io.stdout, document({ result: 'held', required: [], agents: [], pending: false }));
-    else io.stdout.write(formatHeld(adr));
+    // Nothing is written here, the block included: `apply` updates it.
+    const { state } = agentsStatus(root);
+    const stale = state === 'missing' || state === 'out of date';
+    if (json) {
+      printJson(io.stdout, document({ result: 'held', required: [], agents: stale ? [`AGENTS.md: instructions block ${state}`] : [], pending: false }));
+    } else {
+      io.stdout.write(formatHeld(adr));
+      if (stale) io.stderr.write(qualify(root, importNote(plan, alias) + `next: the instructions block of AGENTS.md is ${state}, \`npx ontrack apply\` updates it\n`));
+    }
     return 0;
   }
 

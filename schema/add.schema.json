@@ -92,7 +92,7 @@
       "items": {
         "type": "string"
       },
-      "description": "The lines about AGENTS.md, as the text form prints them; empty for `held`."
+      "description": "The lines about AGENTS.md, as `plan` prints them; for `held`, only when the block is missing or out of date."
     },
     "pending": {
       "type": "boolean",

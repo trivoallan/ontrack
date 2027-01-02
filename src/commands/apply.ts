@@ -9,7 +9,7 @@ import path from 'node:path';
 import type { Argv } from 'yargs';
 import { findLinks } from '../links.ts';
 import { APPLY_EXIT_NOTE, availableNote, buildPlan, confirmNext, formatPlan, hasPendingChanges, markdownFiles, noTrack, noTrackNext, visibilityNote } from '../plan.ts';
-import { repositoryVisibility } from '../tracks.ts';
+import { repositoryKeyWarnings, repositoryVisibility } from '../tracks.ts';
 import type { Plan } from '../plan.ts';
 import { qualify, supersedesNaming } from '../instructions.ts';
 import { carriedNext, isSuperseded, pendingAdrs, revisedAdrs } from '../review.ts';
@@ -94,6 +94,7 @@ export function handler({
   const plan = buildPlan(root);
   // apply is what copies a track's ADRs: warn before anything else, on
   // stderr, so that stdout and the exit code stay what they are.
+  io.stderr.write(repositoryKeyWarnings(root));
   const repository = repositoryVisibility(root);
   for (const track of plan) {
     const note = visibilityNote(track, repository);

@@ -1175,3 +1175,18 @@ test('required and rejected: not named once an ADR in force supersedes the rejec
     assert.doesNotMatch((await review(refusing('rejected', 'platform', superseding('accepted')), ...args)).stdout, /which this repository rejected/);
   }
 });
+
+test('an ADR a track ships and the repository does not hold: the error names add', async () => {
+  const shipped = { 'ADR-0006-commits.md': adr('Commits', 'adr: ADR-0006', 'status: proposed', 'revision: 1') };
+  const error = async (root: string, name: string) => {
+    const r = await review(root, name);
+    assert.deepEqual([r.code, r.stdout], [1, '']);
+    return r.stderr;
+  };
+  const one = makeRepository({ ontrack: { import: { platform: {} } }, tracks: { platform: shipped } });
+  for (const name of ['ADR-0006', 'ADR-0006-commits', 'platform/ADR-0006-commits']) {
+    assert.equal(await error(one, name), `ontrack[E301]: no ADR named "${name}" under docs/adr/; the track ships platform/ADR-0006-commits: run \`npx -p @trivoallan/ontrack ontrack add platform ADR-0006-commits\` to import it\n`);
+  }
+  const two = makeRepository({ tracks: { one: shipped, two: shipped } });
+  assert.equal(await error(two, 'ADR-0006'), 'ontrack[E301]: no ADR named "ADR-0006" under docs/adr/; the tracks ship one/ADR-0006-commits, two/ADR-0006-commits: run `npx -p @trivoallan/ontrack ontrack add <track> <adr>` to import one\n');
+});

@@ -55,6 +55,10 @@ function shippedAdrs(root: string, track: TrackPlan): Shipped[] {
   });
 }
 
+/** The ADRs `name` designates among those the tracks ship and the repository does not hold: what `add` can import. */
+export const addable = (root: string, plan: Plan, name: string): Shipped[] =>
+  plan.filter((t) => t.namespace !== OWN).flatMap((t) => matching(shippedAdrs(root, t).filter((a) => !a.held), name));
+
 /** The ADR of `track` that `name` designates, in the forms `review` accepts. Throws when it matches none, or several. */
 export function selectShipped(root: string, track: TrackPlan, name: string): Shipped {
   const alias = track.namespace;
