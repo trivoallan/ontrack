@@ -14,11 +14,15 @@
 - **THEN** `apply` writes nothing, prints the same output as `plan`, and exits with `0`
 
 ### Requirement: Importing new ADRs
-For each `new` ADR, `apply` SHALL copy the track file to `docs/adr/<alias>/<file>`, byte for byte, creating the directory when needed.
+For each `new` ADR, `apply` SHALL copy the track file to `docs/adr/<alias>/<file>`, byte for byte, creating the directory when needed. It SHALL NOT import an `available` ADR.
 
 #### Scenario: New ADR imported
 - **WHEN** track `platform` ships `SDR-0015.md` and the repository has no copy
 - **THEN** `docs/adr/platform/SDR-0015.md` exists and is byte-identical to the track file
+
+#### Scenario: Available ADR left out
+- **WHEN** track `platform` is on-demand and ships `SDR-0001.md` as `accepted` and `SDR-0015.md` as `proposed`, and the repository has no copy of either
+- **THEN** `apply` imports `SDR-0001.md` only, and exits with `0`
 
 ### Requirement: Flat-layout migration
 For each file in a track's migration, `apply` SHALL move `docs/adr/<file>` to `docs/adr/<alias>/<file>`. Inside a git work tree it SHALL use `git mv`, falling back to a plain rename when git refuses (for example an untracked file); outside a git work tree it SHALL rename. The file's content SHALL NOT change.

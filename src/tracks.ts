@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ZodError } from 'zod';
-import { ontrackKey, repositoryManifest, repositoryOntrack, trackManifest } from './schemas.ts';
+import { importEntries, ontrackKey, repositoryManifest, repositoryOntrack, trackManifest } from './schemas.ts';
 import type { Visibility } from './schemas.ts';
 import { OntrackError } from './errors.ts';
 
@@ -11,6 +11,8 @@ export type Track = {
   declaredNamespace: string | null;
   /** Who can read the track's ADRs, as its `ontrack` key declares it. */
   visibility: Visibility | null;
+  /** Whether the repository imports the track's ADRs on demand rather than all of them. */
+  onDemand: boolean;
   packageName: string;
   adrDir: string;
 };
@@ -35,19 +37,40 @@ export function manifestError(manifest: string, err: unknown): OntrackError {
 }
 
 /**
+ * The aliases the repository imports on demand: the entries of `import` under
+ * the `ontrack` key of its package.json. Unlike `visibility`, an invalid one
+ * is refused: ignoring it would import every ADR of the track.
+ */
+function onDemandAliases(manifest: string, pkg: unknown): Set<string> {
+  const declared = repositoryOntrack.parse(pkg).ontrack?.import;
+  const entries = importEntries.optional().safeParse(declared);
+  if (entries.success) return new Set(Object.keys(entries.data ?? {}));
+  const [issue] = entries.error.issues;
+  const [alias] = issue.path;
+  const why =
+    alias === undefined ? '" must map aliases of installed tracks to objects, such as "import": { "<alias>": {} }'
+    : issue.code === 'unrecognized_keys' ? `.${String(alias)}" has an unknown key "${issue.keys[0]}"; remove it`
+    : `.${String(alias)}" must be an object, such as "import": { "${String(alias)}": {} }`;
+  throw new OntrackError('E114', `cannot read ${manifest}: "ontrack.import${why}`);
+}
+
+/**
  * Lists the repository's tracks: npm dependencies whose installed
  * package.json carries an `ontrack` object. Sorted by namespace.
  */
 export function discoverTracks(repositoryRoot: string): Track[] {
   const manifest = path.join(repositoryRoot, 'package.json');
   let aliases: string[];
+  let repository: unknown;
   try {
-    const repository = repositoryManifest.parse(readJson(manifest));
-    aliases = Object.keys({ ...repository.dependencies, ...repository.devDependencies });
+    const parsed = repositoryManifest.parse(readJson(manifest));
+    aliases = Object.keys({ ...parsed.dependencies, ...parsed.devDependencies });
+    repository = parsed;
   } catch (err) {
     throw manifestError(manifest, err);
   }
 
+  const onDemand = onDemandAliases(manifest, repository);
   const tracks: Track[] = [];
 
   for (const alias of aliases) {
@@ -90,12 +113,20 @@ export function discoverTracks(repositoryRoot: string): Track[] {
       namespace: alias,
       declaredNamespace: namespace ?? null,
       visibility: visibility ?? null,
+      onDemand: onDemand.has(alias),
       packageName: pkg.data.name,
       adrDir,
     });
   }
 
-  return tracks.sort((a, b) => a.namespace.localeCompare(b.namespace));
+  tracks.sort((a, b) => a.namespace.localeCompare(b.namespace));
+  const installed = tracks.map((t) => t.namespace);
+  for (const alias of onDemand) {
+    if (installed.includes(alias)) continue;
+    const fix = installed.length > 0 ? `use one of ${installed.join(', ')}` : 'none is installed: install it under that alias';
+    throw new OntrackError('E115', `${manifest}: "ontrack.import" names "${alias}", which is not an installed track; ${fix}, or remove the entry`);
+  }
+  return tracks;
 }
 
 /** A track's default namespace: its package name without the scope (ADR-0032). */

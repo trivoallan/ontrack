@@ -32,6 +32,14 @@ Each ADR that is not up to date falls in one category:
 | `check` | Up to date, but the track's `check:` line differs from yours |
 | `instructions` | Up to date, but the track's `instructions:` lines differ from yours |
 
+Two more categories need nothing. The summary line counts them, and only
+`--all` lists them:
+
+| Category | Meaning |
+| --- | --- |
+| `unchanged` | Up to date |
+| `available` | Not selected, in a track the repository [imports on demand](../file-formats/on-demand-import.md) |
+
 Under a `check`, `instructions` or `carried` line, or a `revised` line whose
 instructions change, `plan` shows what `apply` would write, the line that goes
 after `- ` and the one that comes after `+ `:
@@ -65,7 +73,7 @@ declare, the state of the instructions block in `AGENTS.md`, and a private
 track imported into a repository that is public or does not declare its
 [visibility](../file-formats/visibility.md).
 
-**Exit code.** `0` when every ADR is unchanged, or when there is no track at
+**Exit code.** `0` when every ADR is `unchanged` or `available`, or when there is no track at
 all. `2` when anything above needs a change, `1` on an error. A `carried` ADR
 gives `2` only when its `check:` or `instructions:` lines differ from the
 track's, since those reach `AGENTS.md` and `check`.
@@ -77,7 +85,7 @@ to it.
 
 | Option | Effect |
 | --- | --- |
-| `--all` | Lists every ADR, the unchanged ones too, each with your status, then your own ADRs of `docs/adr/local/`. The exit code is the same |
+| `--all` | Lists every ADR, the `unchanged` and `available` ones too, each with your status, then your own ADRs of `docs/adr/local/`. The exit code is the same |
 
 ## JSON output
 

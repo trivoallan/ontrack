@@ -18,11 +18,21 @@ export const visibility = z.enum(['public', 'private']).optional().catch(undefin
 export type Visibility = 'public' | 'private';
 
 /**
- * The `ontrack` key of the repository's own package.json: only `visibility`,
- * which the repository declares about itself. A key that is not an object
- * declares nothing.
+ * The tracks the repository imports on demand, by alias. An entry has no key
+ * of its own yet, and an unknown one is refused: it would otherwise select
+ * nothing without a word.
  */
-export const repositoryOntrack = z.looseObject({ ontrack: z.looseObject({ visibility }).optional().catch(undefined) });
+export const importEntries = z.record(z.string(), z.strictObject({}));
+
+/**
+ * The `ontrack` key of the repository's own package.json: its `visibility`,
+ * and the tracks it imports on demand. A key that is not an object declares
+ * nothing. `import` stays unknown here, and is parsed with `importEntries`
+ * where an invalid one is reported.
+ */
+export const repositoryOntrack = z.looseObject({
+  ontrack: z.looseObject({ visibility, import: z.unknown().optional() }).optional().catch(undefined),
+});
 
 /**
  * The `ontrack` key of a track's package.json. Unknown keys are kept, and a
@@ -83,6 +93,27 @@ export function ontrackJsonSchema(): Record<string, unknown> {
   return {
     $id: 'https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/ontrack.schema.json',
     title: 'The ontrack key of a track package.json',
+    ...z.toJSONSchema(z.looseObject({ ontrack: key.optional() })),
+  };
+}
+
+/**
+ * The JSON Schema published for repositories (schema/repository.schema.json):
+ * the `ontrack` key of a package.json that installs tracks, which needs no
+ * `adr`. Derived from the models `discoverTracks` reads it with.
+ */
+export function repositoryJsonSchema(): Record<string, unknown> {
+  const key = z
+    .looseObject({
+      visibility,
+      import: importEntries
+        .optional()
+        .describe('The tracks imported on demand, by alias: an ADR of such a track that the repository holds no copy of is `available`, and `apply` does not import it, unless the track ships it as `accepted`. A track without an entry imports everything. Each alias must be an installed track, a rule ontrack enforces and JSON Schema cannot state.'),
+    })
+    .describe('What a repository declares about itself and the tracks it installs. `visibility` says who can read the repository.');
+  return {
+    $id: 'https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/repository.schema.json',
+    title: 'The ontrack key of a repository package.json',
     ...z.toJSONSchema(z.looseObject({ ontrack: key.optional() })),
   };
 }

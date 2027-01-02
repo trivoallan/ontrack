@@ -102,14 +102,15 @@ export type SharedKey = { key: string; refs: string[] };
 /**
  * The trait keys that ADRs of two tracks or more declare, as the tracks ship
  * them, sorted by key: the repository would meet them as E203 once it accepts
- * both. A copy the repository rejected is left out, and so is a key every
- * holder of which is accepted, which E203 reports already. Clashes are
- * found as E203 finds them: a leaf of one ADR is a key path of the other.
+ * both. A copy the repository rejected is left out, and so is an ADR it has
+ * not selected, and a key every holder of which is accepted, which E203
+ * reports already. Clashes are found as E203 finds them: a leaf of one ADR is
+ * a key path of the other.
  */
 export function sharedTraitKeys(plan: Plan): SharedKey[] {
   const held = plan.flatMap((track) =>
     track.adrs.flatMap((adr) => {
-      if (adr.category === 'removed' || adr.status === 'rejected') return [];
+      if (adr.category === 'removed' || adr.category === 'available' || adr.status === 'rejected') return [];
       const traits = readDocument(readFileSync(path.join(track.adrDir, adr.name), 'utf8'))?.traits;
       if (!traits) return [];
       return [{ ref: `${track.namespace}/${stem(adr.name)}`, ns: track.namespace, accepted: adr.status === 'accepted', ...traits.keys }];

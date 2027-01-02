@@ -38,7 +38,7 @@ stays safer when its ADRs state what a repository must do, never what the
 organisation lacks: no names of people, internal systems or unsettled
 positions. A track can lint itself for that in its own CI.
 
-ontrack publishes a JSON Schema for this key,
+ontrack publishes a JSON Schema for the key of a track,
 [`schema/ontrack.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/ontrack.schema.json),
 derived from the model it validates with. It applies to a whole
 `package.json` and constrains its `ontrack` property only. In VS Code, add it
@@ -56,3 +56,7 @@ in `.vscode/settings.json`:
 ```
 
 The schema cannot state one rule: `adr` must resolve inside the package.
+
+A repository that is not a track has no `adr`. Use
+[`schema/repository.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/repository.schema.json)
+there instead.

@@ -47,12 +47,13 @@ export const APPLY_EXIT_NOTE = 'exit code 2: what is listed above still needs a 
 /** Whether the plan holds no track, only the repository's own ADRs. */
 export const noTrack = (plan: { namespace: string }[]): boolean => plan.every((t) => t.namespace === OWN);
 
-export type Category = AdrComparison['category'] | 'new' | 'removed';
+export type Category = AdrComparison['category'] | 'new' | 'available' | 'removed';
 /** A copy whose frontmatter is not valid YAML: its path from the repository root, and the parser's message. */
 export type InvalidYaml = { path: string; error: string };
 /**
  * An ADR of a track, as `compareAdr` says it stands against the repository's
- * copy, or `new` or `removed` when only one of the two exists. `invalidYaml`
+ * copy, or `new`, `available` or `removed` when only one of the two exists:
+ * `available` when the repository has not selected it. `invalidYaml`
  * names the copies that are not valid YAML. `status` is the status of the
  * repository's copy: set when there is one, null when it states none.
  */
@@ -74,7 +75,7 @@ export type PlannedAdr = {
 export type TrackPlan = { namespace: string; adrDir: string; adrs: PlannedAdr[]; migration: string[]; rename?: string; visibility?: Visibility | null };
 export type Plan = TrackPlan[];
 
-const ORDER: Category[] = ['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'unchanged'];
+const ORDER: Category[] = ['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'available', 'unchanged'];
 
 // `*.md` files placed directly in `dir` (subdirectories ignored), sorted.
 export function markdownFiles(dir: string): string[] {
@@ -106,7 +107,9 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     if (!existsSync(localPath)) {
       localPath = path.join(adrRoot, file);
       if (!existsSync(localPath)) {
-        adrs.push({ name: file, category: 'new', title });
+        // What the track ships as `accepted` says how the others are ruled: always imported.
+        const selected = !track.onDemand || readAdr(upstream)?.status === 'accepted';
+        adrs.push({ name: file, category: selected ? 'new' : 'available', title });
         continue;
       }
       migration.push(file);
@@ -180,12 +183,12 @@ export function buildPlan(root: string): Plan {
 }
 
 /**
- * Whether an ADR needs a change: any category but `unchanged`, and `carried`
- * only when its check or instructions differ, since those reach AGENTS.md
+ * Whether an ADR needs a change: any category but `unchanged` and
+ * `available`, which an on-demand track may keep for good, and `carried` only when its check or instructions differ, since those reach AGENTS.md
  * and `check`; a carried revision alone leaves the ruling as it is.
  */
 const pendingAdr = (a: { category: Category; check?: unknown; instructions?: unknown }) =>
-  a.category !== 'unchanged' && (a.category !== 'carried' || a.check !== undefined || a.instructions !== undefined);
+  a.category !== 'unchanged' && a.category !== 'available' && (a.category !== 'carried' || a.check !== undefined || a.instructions !== undefined);
 
 /** True when anything in the plan needs a human. */
 export function hasPendingChanges(plan: { adrs: { category: Category; check?: unknown; instructions?: unknown }[]; migration: unknown[]; rename?: string }[]): boolean {
@@ -261,8 +264,8 @@ export function confirmNext(plan: Plan): string {
 }
 
 /**
- * The contract output (see docs/commands.md). With `all`, the unchanged ADRs
- * get a line too and every ADR line carries the repository's status. With
+ * The contract output (see docs/commands.md). With `all`, the unchanged and
+ * available ADRs get a line too and every ADR line carries the repository's status. With
  * `visibility`, the repository's, a track's lines end with its visibility line
  * when it has one; `apply` leaves it out of its standard output.
  */
@@ -276,7 +279,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
     if (track.namespace !== OWN) lines.push(`${track.namespace}: ${counts.map(([c, n]) => `${n} ${c}`).join(', ')}`);
 
     for (const adr of track.adrs) {
-      if (adr.category === 'unchanged' && !all) continue;
+      if ((adr.category === 'unchanged' || adr.category === 'available') && !all) continue;
       const revision = adr.category === 'revised' || adr.category === 'carried' ? ` (revision ${adr.from} → ${adr.to})` : '';
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
       lines.push(row(adr.category, status + label(adr) + revision), ...changeLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));

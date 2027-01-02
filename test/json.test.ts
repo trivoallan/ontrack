@@ -260,7 +260,7 @@ test('schemas: each published file is the one derived from its model, and schema
     assert.deepEqual(published, documentJsonSchema(name), `schema/${name}.schema.json is out of date: run \`npm run schema\``);
     assert.equal(published.$id, `https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/${name}.schema.json`);
   }
-  assert.deepEqual(readdirSync(dir).sort(), [...Object.keys(documents), 'ontrack'].sort().map((name) => `${name}.schema.json`));
+  assert.deepEqual(readdirSync(dir).sort(), [...Object.keys(documents), 'ontrack', 'repository'].sort().map((name) => `${name}.schema.json`));
 });
 
 test('schemas: every key is required, and a key a later version adds is let through', async () => {

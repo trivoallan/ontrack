@@ -32,15 +32,18 @@ export function makeTree(files: Files): string {
 /**
  * A repository depending on `tracks` ({ alias: { file: content } }) installed
  * with an `ontrack` key and `adr: "adr"`, plus `local` files under the root.
+ * `ontrack` is the key of the repository's own package.json.
  */
 export function makeRepository({
   tracks = {},
   local = {},
-}: { tracks?: Record<string, Files>; local?: Files } = {}): string {
+  ontrack,
+}: { tracks?: Record<string, Files>; local?: Files; ontrack?: unknown } = {}): string {
   const files: Files = {
     'package.json': JSON.stringify({
       name: 'repository',
       devDependencies: Object.fromEntries(Object.keys(tracks).map((a) => [a, '1'])),
+      ontrack,
     }),
     ...local,
   };

@@ -26,9 +26,9 @@ For each track, the track's ADRs SHALL be the `*.md` files placed directly in it
 
 ### Requirement: Track ADR categories
 Each track ADR SHALL be classified as:
-- `new` when it has no local copy;
-- `revised` when its local copy is `stale` against it (see `adr-revision`), unless it is `carried`;
-- `carried` when its local copy is `stale` against it, has `status: accepted`, and holds the same trait keys as the track's copy (see `adr-revision`, "Same trait keys");
+- `new` when it has no local copy, unless `available`;
+- `revised` when its local copy is `stale` against it (see `adr-revision`), unless `carried`;
+- `carried` when its local copy is `stale` against it, has `status: accepted`, and holds the same trait keys (see `adr-revision`, "Same trait keys");
 - `undetermined` or `unreadable` when the comparison says so;
 - one of the categories of an up-to-date copy when the local copy is `up-to-date`.
 
@@ -146,19 +146,23 @@ The output SHALL hold, per track, tracks sorted by alias, these steps in this or
 - **THEN** the output is `test/fixtures/plan/output.txt`, byte for byte
 
 ### Requirement: Summary line
-Step 1 SHALL be `<alias>: <counts>`, with counts in the order revised, carried, new, removed, undetermined, unreadable, check, instructions, unchanged, zero counts omitted except `unchanged`.
+Step 1 SHALL be `<alias>: <counts>`, with counts in the order revised, carried, new, removed, undetermined, unreadable, check, instructions, available, unchanged, zero counts omitted except `unchanged`.
 
 #### Scenario: Nothing to do
 - **WHEN** every ADR of track `platform` is up to date, nothing needs to move, and the `AGENTS.md` instructions block is current
 - **THEN** the output is exactly `platform: 14 unchanged`
 - **AND** the exit code is `0`
 
+#### Scenario: Available ADRs
+- **WHEN** on-demand track `platform` has 12 available ADRs and 2 unchanged
+- **THEN** the first line is `platform: 12 available, 2 unchanged`, and no ADR line follows
+
 #### Scenario: Mixed track
 - **WHEN** track `platform` has 2 revised ADRs, 1 new one and 11 unchanged
 - **THEN** the first line is `platform: 2 revised, 1 new, 11 unchanged`, followed by the three indented ADR lines
 
 ### Requirement: ADR lines
-Step 2 SHALL be one line per ADR that is not `unchanged`, sorted by name: two spaces, the category left-aligned in a 12-character column, two spaces, the file name without `.md`, then two spaces and the ADR's title when it has one and the file name carries no slug after its number, as `ADR-0006-commits` does (see `adr-revision`); for `revised` and `carried`, followed by ` (revision <local> → <upstream>)`.
+Step 2 SHALL be one line per ADR that is neither `unchanged` nor `available`, sorted by name: two spaces, the category left-aligned in a 12-character column, two spaces, the file name without `.md`, then two spaces and the ADR's title when it has one and the file name carries no slug after its number, as `ADR-0006-commits` does (see `adr-revision`); for `revised` and `carried`, followed by ` (revision <local> → <upstream>)`.
 
 #### Scenario: New ADR with its title
 - **WHEN** track `trivoallan` ships `ADR-0001.md` whose first heading is `# ADR-0001: Record significant decisions as ADRs`, and the repository has no copy
@@ -262,6 +266,10 @@ After the track lines, `plan` SHALL print the `AGENTS.md` lines described in `ag
 - **WHEN** the only finding is an imported ADR with `revision: 0`
 - **THEN** the exit code is `2`
 
+#### Scenario: Available only
+- **WHEN** an on-demand track has only `available` and `unchanged` ADRs, and nothing else is pending
+- **THEN** the exit code is `0`
+
 #### Scenario: Missing track ADR directory
 - **WHEN** a track declares `"adr": "docs/adr"` but that directory does not exist in the installed package
 - **THEN** standard error names the track and the directory
@@ -299,11 +307,15 @@ After the track lines, `plan` SHALL print the `AGENTS.md` lines described in `ag
 - **THEN** the output has no line for an unchanged ADR and no status column
 
 ### Requirement: Unchanged ADRs in the full listing
-With `--all`, each `unchanged` ADR SHALL get a line too, so that every ADR of a track has one, sorted by name whatever its category.
+With `--all`, each `unchanged` or `available` ADR SHALL get a line too, so that every ADR of a track has one, sorted by name whatever its category.
 
 #### Scenario: Unchanged ADRs are listed
 - **WHEN** track `platform` ships `SDR-0001.md` and `SDR-0002.md`, both unchanged and `accepted` in the repository, and `ontrack plan --all` runs
 - **THEN** the output is `platform: 2 unchanged`, then `  unchanged     accepted    SDR-0001` and `  unchanged     accepted    SDR-0002`, each followed by the ADR's title when it has one
+
+#### Scenario: Available ADRs are listed
+- **WHEN** on-demand track `platform` ships `SDR-0003.md`, of which the repository has no copy, and `ontrack plan --all` runs
+- **THEN** the output holds `  available     -           SDR-0003`
 
 #### Scenario: Categories are interleaved by name
 - **WHEN** `SDR-0001` is unchanged, `SDR-0002` is revised from 1 to 2 and `SDR-0003` is unchanged, all three `accepted`, and `ontrack plan --all` runs
@@ -517,10 +529,14 @@ After the last track, `plan` SHALL report each trait key that ADRs of more than 
 - **THEN** the line names `forge`
 
 ### Requirement: Which shared keys are reported
-An ADR whose copy the repository `rejected` SHALL be left out. A key SHALL be left out when every ADR that declares it is `accepted` in the repository. A `new` ADR counts.
+An ADR whose copy the repository `rejected` SHALL be left out, and so SHALL an `available` ADR. A key SHALL be left out when every ADR that declares it is `accepted` in the repository. A `new` ADR counts.
 
 #### Scenario: One copy rejected
 - **WHEN** both declare `forge.vendor`, and the repository rejected one of them
+- **THEN** no line names `forge.vendor`
+
+#### Scenario: One ADR available
+- **WHEN** both declare `forge.vendor`, and one of them is `available`
 - **THEN** no line names `forge.vendor`
 
 #### Scenario: Both accepted
@@ -607,3 +623,18 @@ After the last track, `plan` SHALL report each decision in force that supersedes
 #### Scenario: No decision supersedes it
 - **WHEN** no `accepted` ADR supersedes a revised ADR
 - **THEN** `plan` prints no `reread` line
+
+### Requirement: ADRs not selected
+An ADR of an on-demand track (see `tracks`) SHALL be `available` when it has no local copy and the track's copy does not have `status: accepted`.
+
+#### Scenario: Not selected in an on-demand track
+- **WHEN** track `platform` is on-demand and ships `SDR-0006.md` as `proposed`, and the repository has no copy
+- **THEN** the ADR is `available`
+
+#### Scenario: Shipped accepted by an on-demand track
+- **WHEN** track `platform` is on-demand and ships `SDR-0001.md` as `accepted`, and the repository has no copy
+- **THEN** the ADR is `new`
+
+#### Scenario: Held in an on-demand track
+- **WHEN** track `platform` is on-demand and ships `revision: 2` of an ADR whose local copy, accepted or not, has `revision: 1` and other trait keys
+- **THEN** the ADR is `revised`

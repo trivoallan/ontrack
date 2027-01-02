@@ -58,7 +58,7 @@ npx -p @trivoallan/ontrack ontrack --json plan
 | --- | --- |
 | `name` | The file name without `.md` |
 | `title` | The title, or `null` |
-| `category` | `revised`, `carried`, `new`, `removed`, `undetermined`, `unreadable`, `check`, `instructions` or `unchanged` |
+| `category` | `revised`, `carried`, `new`, `removed`, `undetermined`, `unreadable`, `check`, `instructions`, `available` or `unchanged` |
 | `status` | The status of your copy, as `plan --all` prints it; `null` where it prints `-` |
 | `revision` | `{ "from", "to" }` for a `revised`, `carried` or `undetermined` ADR, each a number or `null`; else `null` |
 | `check` | `{ "from", "to" }` for a `check` ADR, or a `carried` one whose line differs: the line of your copy and the line of the track, each `null` when absent; else `null` |
