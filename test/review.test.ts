@@ -16,7 +16,9 @@ import {
   rereads,
   revisedAdrs,
   selectAdr,
+  tracksPlan,
 } from '../src/review.ts';
+import { importReminder } from '../src/import-note.ts';
 import { main } from '../src/cli.ts';
 import { buildPlan } from '../src/plan.ts';
 import { reviewDocument } from '../src/documents.ts';
@@ -936,13 +938,13 @@ test('command: without tracks, a proposed ADR still gets the sequence prompt', a
   assert.equal((await review(root)).stdout, canonical(withExitNote(formatSequence(pendingAdrs(root)))));
 });
 
-test('command: a named ADR that is not imported is unknown, and a named one ignores new ADRs', async () => {
+test('command: a named ADR that is not imported is unknown, and a named one only warns that apply would import the new ADRs', async () => {
   const root = behind({ [LOCALIZATION]: asked('Localization', 1) });
   const unknown = await review(root, 'ADR-0015');
   assert.equal(unknown.code, 1);
   assert.equal(unknown.stdout, '');
   assert.match(unknown.stderr, /ADR-0015/);
-  assert.equal((await review(root, 'ADR-0002-localization')).stdout, canonical(withExitNote(formatReview(selectAdr(root, 'ADR-0002-localization')))));
+  assert.equal((await review(root, 'ADR-0002-localization')).stdout, canonical(withExitNote(formatReview(selectAdr(root, 'ADR-0002-localization')) + importReminder(tracksPlan(root)))));
 });
 
 test('supersession: the reference it gives does supersede the ADR', () => {

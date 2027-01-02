@@ -66,6 +66,8 @@ export type InvalidYaml = { path: string; error: string };
  * none of its revisions after the first.
  * `changes` is what the track says of each revision a `carried` one goes
  * through: no prompt asks to rule it again, so nothing else would say it.
+ * `byDefault` is set on a `new` one that comes only because the repository does
+ * not import the track on demand.
  */
 export type PlannedAdr = {
   name: string;
@@ -75,6 +77,7 @@ export type PlannedAdr = {
   requires?: string[];
   unknownRequires?: string[];
   requiredBy?: string;
+  byDefault?: boolean;
   from?: number | null;
   to?: number | null;
   check?: Change<string>;
@@ -175,8 +178,8 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
       localPath = path.join(adrRoot, file);
       if (!existsSync(localPath)) {
         // What the track ships as `accepted` says how the others are ruled: always imported.
-        const selected = !track.onDemand || document?.status === 'accepted' || (domain !== undefined && track.domains.includes(domain));
-        adrs.push({ ...described, category: selected ? 'new' : 'available' });
+        const selected = document?.status === 'accepted' || (domain !== undefined && track.domains.includes(domain));
+        adrs.push({ ...described, category: selected || !track.onDemand ? 'new' : 'available', ...(selected || track.onDemand ? {} : { byDefault: true }) });
         continue;
       }
       migration.push(file);
@@ -193,8 +196,9 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
 
   resolveRequires(adrs, ids, requires);
   // What the repository holds is selected, as what it is about to import is.
-  for (const [adr, by] of requirements(adrs, adrs.filter((a) => a.category !== 'available'))) {
+  for (const [adr, by] of requirements(adrs, adrs.filter((a) => a.category !== 'available' && !a.byDefault))) {
     if (adr.category === 'available') Object.assign(adr, { category: 'new', requiredBy: stem(by.name) });
+    delete adr.byDefault;
   }
 
   for (const file of existsSync(localDir) ? markdownFiles(localDir) : []) {

@@ -22,7 +22,8 @@ or the alias when the track is installed under one:
 }
 ```
 
-A track without an entry imports everything.
+A track without an entry imports everything, on the next `apply`, even after
+you picked one ADR with `add`.
 
 ## Which ADRs are imported
 
