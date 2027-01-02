@@ -5,6 +5,8 @@ title: The engineering track skips the cooldown under its scoped name
 status: proposed
 date: 2027-01-02
 authors: [Tristan Rivoallan]
+summary: >-
+  The engineering track still skips the three-day cooldown, and the Dependabot configuration names it by its scoped name. The repository no longer installs it under an alias.
 supersedes: [ADR-0033, ontrack-engineering/ADR-0018, ontrack-engineering/ADR-0020]
 check: npx --no-install ontrack-engineering-check ADR-0018
 traits:

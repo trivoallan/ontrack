@@ -5,6 +5,8 @@ title: A track installs under its package name
 status: proposed
 date: 2027-01-02
 authors: [Tristan Rivoallan]
+summary: >-
+  A track installs under its package name, scope included, so that Dependabot can update it. Its namespace is that name without the scope, and an npm alias is only for a name clash.
 supersedes: [ADR-0032]
 instructions:
   - When documentation or an example installs a track, install it under its package name, scope included, such as `npm i -D @trivoallan/ontrack-engineering`.
