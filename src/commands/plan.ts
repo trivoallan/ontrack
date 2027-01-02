@@ -42,7 +42,7 @@ export function handler({ io, all, json }: { io: Io; all: boolean; json: boolean
     ...formatRejectedRequired(refused),
     ...agentsReport(agents),
   ];
-  const body = formatPlan(plan, { all, visibility: { repository }, available: qualify(root, availableNote(plan)) }) + lines.map((l) => `${l}\n`).join('');
+  const body = formatPlan(plan, { all, visibility: { repository }, onAvailable: qualify(root, availableNote(plan)) }) + lines.map((l) => `${l}\n`).join('');
   io.stdout.write(body === 'no track found\n' ? body + formatSettled(own.length, agents.state === 'current') : body);
   // On stderr, so that stdout keeps its documented format (as apply's `next:`).
   if (noTrack(plan)) io.stderr.write(qualify(root, noTrackNext(root)));

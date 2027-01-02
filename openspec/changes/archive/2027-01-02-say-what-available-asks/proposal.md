@@ -31,4 +31,4 @@ None.
 ## Impact
 
 - `src/plan.ts`, the `plan` and `apply` commands, and their tests.
-- The page of `plan`, and the one on on-demand import. The page of `apply` already says that it leaves these ADRs out.
+- The pages of `plan` and `apply`, and the one on on-demand import.

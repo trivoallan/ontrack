@@ -143,7 +143,7 @@ export function handler({
     return pending ? 2 : 0;
   }
   if (actions.length === 0 && !agents.wrote) {
-    io.stdout.write(formatPlan(plan, { available: qualify(root, availableNote(plan)) }) + agents.lines.map((l) => `${l}\n`).join(''));
+    io.stdout.write(formatPlan(plan, { onAvailable: qualify(root, availableNote(plan)) }) + agents.lines.map((l) => `${l}\n`).join(''));
     nextStep(io, root, plan);
     return exit(io, hasPendingChanges(plan) || agents.pending);
   }

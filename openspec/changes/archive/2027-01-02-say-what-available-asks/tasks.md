@@ -6,7 +6,7 @@
 
 ## 2. Documentation
 
-- [x] 2.1 Update the page of `plan`, and the one on on-demand import
+- [x] 2.1 Update the pages of `plan` and `apply`, and the one on on-demand import
 
 ## 3. Checks
 

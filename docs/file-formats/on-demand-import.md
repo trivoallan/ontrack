@@ -38,8 +38,9 @@ An ADR shipped as `accepted` says how the others are ruled, so it always
 comes.
 
 An `available` ADR does not make `plan` exit with `2`, and `review` does not
-offer it. To postpone one, you have nothing to write. It differs from a `rejected` one, which is a ruling: the convention
-does not apply here, for the reasons the copy gives.
+offer it. It differs from a `rejected` one, which is a ruling: the convention
+does not apply here, for the reasons the copy gives. To postpone a convention,
+leave its ADR `available`: you have nothing to write.
 
 ## Select an ADR
 
