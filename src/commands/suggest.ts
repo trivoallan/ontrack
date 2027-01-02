@@ -1,3 +1,5 @@
+import { importReminder } from '../import-note.ts';
+import { tracksPlan } from '../review.ts';
 import { formatSuggest, suggestInputs } from '../suggest.ts';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
@@ -11,7 +13,7 @@ export const describe = 'Print the prompt a coding agent follows to find the dec
 export function handler({ io, json }: { io: Io; json: boolean }): number {
   const root = io.cwd();
   const { held, fresh, undeclared } = suggestInputs(root);
-  const prompt = qualify(root, withExitNote(formatSuggest(held, fresh, undeclared)));
+  const prompt = qualify(root, withExitNote(formatSuggest(held, fresh, undeclared) + importReminder(tracksPlan(root))));
   if (json) {
     const document: SuggestDocument = { $schema: schemaOf('suggest'), adrs: held.map(adrJson), new: fresh, prompt };
     printJson(io.stdout, document);

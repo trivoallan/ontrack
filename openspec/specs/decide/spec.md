@@ -219,3 +219,14 @@ When the repository's package.json declares `"visibility": "public"` under its `
 #### Scenario: Private, undeclared or unknown
 - **WHEN** the repository declares `private`, nothing, or `internal`
 - **THEN** the prompt is the same in the three cases, and holds no reminder
+
+### Requirement: Reminder of what apply would import
+The `decide` prompt SHALL hold, after its steps, a reminder when `apply` would import ADRs that an entry under `ontrack.import` would leave out. The reminder SHALL give their number for each track and that entry, and have the agent tell the user and ask before it runs `apply`. Otherwise the prompt SHALL hold no such reminder.
+
+#### Scenario: A track that imports everything
+- **WHEN** track `platform` has no entry under `ontrack.import`, the repository holds `ADR-0006` only, two others are `proposed` in the track, and `ontrack decide` runs
+- **THEN** the prompt says that `apply` would also import 2 ADRs of `platform`, and gives `"ontrack": { "import": { "platform": {} } }`
+
+#### Scenario: A track imported on demand
+- **WHEN** `platform` has an entry under `ontrack.import`
+- **THEN** the prompt holds no such reminder

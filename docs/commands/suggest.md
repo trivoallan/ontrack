@@ -44,7 +44,9 @@ to:
 When the repository holds no ADR, the prompt gives the file format ontrack
 reads, until a rule of the repository replaces it. When a private track meets
 a repository that declares no visibility, it asks the agent to find out and
-propose the key (local/ADR-0031). The prompt names no convention, tool or
+propose the key (local/ADR-0031). When `apply` would import ADRs that
+[on-demand import](../file-formats/on-demand-import.md) would leave out, it has the
+agent tell you before it runs `apply`. The prompt names no convention, tool or
 value of its own. Its full text, with one ADR here and one to import, is
 [a test fixture](https://github.com/trivoallan/ontrack/blob/main/test/fixtures/suggest/prompt.txt), and it may change in a minor
 version.
