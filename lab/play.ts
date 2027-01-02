@@ -121,7 +121,7 @@ class Play {
     const answers = new Map(partsOf(events, 'user').filter((p) => p.type === 'tool_result').map((p) => [p.tool_use_id, textOf(p.content)]));
     for (const use of partsOf(events, 'assistant').filter((p) => p.type === 'tool_use')) {
       const what = use.input?.command ?? use.input?.file_path ?? JSON.stringify(use.input);
-      this.actions.push(`- turn ${number}, ${use.name}: ${what}\n\n${indent((answers.get(use.id) ?? '').slice(0, 1500))}\n`);
+      this.actions.push(`- turn ${number}, ${use.name}: ${what}\n\n${indent((answers.get(use.id) ?? '').slice(0, 20_000))}\n`);
     }
     // All of the turn: its last message alone would hide what came before a command.
     return partsOf(events, 'assistant').flatMap((p) => (p.type === 'text' && p.text?.trim() ? [p.text.trim()] : [])).join('\n\n');

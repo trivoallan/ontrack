@@ -8,15 +8,16 @@ import { compareRulings, notAsked, snapshot } from '../../lab/checks.ts';
 import type { Agreement } from '../../lab/checks.ts';
 import { SCENES } from '../../lab/scenes.ts';
 import { COPIES, fileOf, makeRepository, ruled } from '../../lab/track.ts';
+import type { Start } from '../../lab/track.ts';
 import { cleanup, makeTree } from '../helpers/repository.ts';
 
 after(cleanup);
 
 const scene = (name: string) => SCENES.find((s) => s.name === name)!;
-function start(name: string): string {
+function start(from: string | Start): string {
   const root = makeTree({});
   rmSync(path.join(root, 'node_modules'), { recursive: true });
-  makeRepository(root, scene(name).start);
+  makeRepository(root, typeof from === 'string' ? scene(from).start : from);
   return root;
 }
 const ontrack = (root: string, ...args: string[]) => execFileSync('node_modules/.bin/ontrack', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' });
@@ -36,11 +37,19 @@ test('each scene starts from the state its maintainer describes', () => {
   assert.deepEqual(states, {
     'one-convention': onDemand,
     'brings-others': onDemand,
-    'switch-to-on-demand': { '0001': 'new', '0002': 'accepted', '0003': 'new', '0004': 'new', '0005': 'new', '0006': 'new' },
+    'switch-to-on-demand': { '0001': 'accepted', '0002': 'accepted', '0003': 'new', '0004': 'new', '0005': 'new', '0006': 'new' },
     'refused-requirement': { ...onDemand, '0003': 'rejected', '0004': 'proposed' },
     'review-order': proposed,
     'not-now': onDemand,
   });
+});
+
+test('each scene gives the agent what a real repository would', () => {
+  for (const { name } of SCENES) {
+    const root = start(name);
+    assert.match(readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /npx -p @trivoallan\/ontrack ontrack/, name);
+    assert.match(readFileSync(path.join(root, 'node_modules/@trivoallan/ontrack/schema/repository.schema.json'), 'utf8'), /"domains"/);
+  }
 });
 
 // `plan` exits with 2 when something is pending, which is no failure.
@@ -62,7 +71,7 @@ test('the repository runs the ontrack of this checkout, and no check: command', 
 });
 
 test('importing is no ruling, whatever status the track ships', () => {
-  const root = start('switch-to-on-demand');
+  const root = start({ onDemand: false, practice: false });
   const before = snapshot(root);
   ontrack(root, 'apply');
   assert.deepEqual(notAgreed(before, snapshot(root), []), []);

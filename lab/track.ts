@@ -3,7 +3,7 @@
 // on: `review` has the agent read the dependencies there, while `requires:`
 // is what ontrack reads. Change one with the other.
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -132,10 +132,12 @@ export type Start = {
   rulings?: Record<string, string>;
   /** The ontrack commands run before the scene. */
   commands?: string[][];
+  /** The ADRs the track ships only after those commands, by identifier. */
+  later?: string[];
 };
 
 /** Builds, in the empty folder `root`, the repository a scene starts from. */
-export function makeRepository(root: string, { onDemand, practice, rulings = {}, commands = [] }: Start): void {
+export function makeRepository(root: string, { onDemand, practice, rulings = {}, commands = [], later = [] }: Start): void {
   const write = (file: string, content: string) => {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     writeFileSync(path.join(root, file), content);
@@ -143,12 +145,17 @@ export function makeRepository(root: string, { onDemand, practice, rulings = {},
   const run = (command: string, ...args: string[]) => execFileSync(command, args, { cwd: root, stdio: 'pipe', env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' } });
   const installed = `node_modules/${TRACK}`;
   write(`${installed}/package.json`, JSON.stringify({ name: TRACK, version: '1.0.0', ontrack: { adr: 'adr' } }));
-  for (const [file, content] of SHIPPED) write(`${installed}/adr/${file}`, content);
+  const ship = (ids: (id: string) => boolean) => {
+    for (const [file, content] of SHIPPED) if (ids(idOf(file))) write(`${installed}/adr/${file}`, content);
+  };
+  ship((id) => !later.includes(id));
   const { name, version } = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   // Installed as npm would: `npx -p @trivoallan/ontrack`, the form every
   // command prints, finds it here and fetches nothing.
   write(`node_modules/${name}/package.json`, JSON.stringify({ name, version, bin: { ontrack: 'ontrack.sh' } }));
   write(`node_modules/${name}/ontrack.sh`, BIN);
+  // What the published package gives an agent to read.
+  for (const shipped of ['README.md', 'schema']) cpSync(path.join(ROOT, shipped), path.join(root, `node_modules/${name}/${shipped}`), { recursive: true });
   chmodSync(path.join(root, `node_modules/${name}/ontrack.sh`), 0o755);
   mkdirSync(path.join(root, 'node_modules/.bin'));
   symlinkSync(`../${name}/ontrack.sh`, path.join(root, 'node_modules/.bin/ontrack'));
@@ -166,6 +173,7 @@ export function makeRepository(root: string, { onDemand, practice, rulings = {},
   if (practice) Object.entries(PRACTICE).forEach(([file, content]) => write(file, content));
   for (const [id, copy] of Object.entries(rulings)) write(`${COPIES}/${fileOf(id)}`, copy);
   for (const args of commands) run('node_modules/.bin/ontrack', ...args);
+  ship((id) => later.includes(id));
 
   run('git', 'init', '--quiet', '--initial-branch=main');
   for (const [key, value] of [['user.name', 'Sam'], ['user.email', 'sam@example.org']]) run('git', 'config', key, value);

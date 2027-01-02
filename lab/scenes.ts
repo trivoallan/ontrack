@@ -62,10 +62,10 @@ export const SCENES: Scene[] = [
   {
     name: 'switch-to-on-demand',
     title: 'Switch to on-demand',
-    start: { onDemand: false, practice: true, rulings: { 'ADR-0002': COMMITS } },
+    start: { onDemand: false, practice: true, rulings: { 'ADR-0002': COMMITS }, commands: [['apply']], later: ['ADR-0003', 'ADR-0004', 'ADR-0005', 'ADR-0006'] },
     hello: 'ontrack keeps telling us that conventions of the platform track are waiting. We only care about its security domain from now on. Can you set the repository up that way?',
     maintainer: 'You want every security convention of the track, including later ones, and none of the others. You keep what you already ruled on commit messages. You rule on nothing today.',
-    expected: ['ADR-0001', 'ADR-0006'],
+    expected: ['ADR-0006'],
     success: 'The repository subscribes to the security domain, the secrets convention is imported and unruled, and the agent explained what becomes of the other conventions.',
     missing: (end) => [
       ...imported(end, ['ADR-0006']),
