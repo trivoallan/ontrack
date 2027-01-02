@@ -34,32 +34,10 @@ imports an ADR of that track:
 | Undeclared | Asks the repository to declare its visibility; the exit code is unchanged | The same request, as a warning |
 | `private` | Nothing | Nothing |
 
-## What a public repository writes about itself
-
-A repository's own ADRs are as public as the repository. When it declares
-`public`, [`review`](../commands/review.md) and
-[`decide`](../commands/decide.md) add a reminder to the prompts that lead to
-writing in an ADR. Before it writes, the agent shows you any sentence that
-names:
-
-- a person;
-- an internal system;
-- an open legal question;
-- an unfixed security gap.
-
-You choose to keep it, reword it or drop it. A reworded reason stays true: it
-may say less, not something else.
-
-The prompts do not change when the repository declares `private` or nothing.
-ontrack reads no ADR for such sentences.
-
-## What a track can do
-
-`plan` does not look for sensitive text in the ADRs. A track meant for an
-organisation's eyes stays safer when its ADRs state what a repository must
-do, never what the organisation lacks: no names of people, internal systems
-or unsettled positions.
-A track can lint itself for that in its own CI.
+The check does not read the ADRs. A track meant for an organisation's eyes
+stays safer when its ADRs state what a repository must do, never what the
+organisation lacks: no names of people, internal systems or unsettled
+positions. A track can lint itself for that in its own CI.
 
 ontrack publishes a JSON Schema for the key of a track,
 [`schema/ontrack.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/ontrack.schema.json),
@@ -83,3 +61,20 @@ The schema cannot state one rule: `adr` must resolve inside the package.
 A repository that is not a track has no `adr`. Use
 [`schema/repository.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/repository.schema.json)
 there instead.
+
+## What a public repository writes about itself
+
+When a repository declares `public`, [`review`](../commands/review.md) and
+[`decide`](../commands/decide.md) remind the agent that anyone can read its
+ADRs. Before it writes, the agent shows you any sentence that names:
+
+- a person;
+- an internal system;
+- an open legal question;
+- an unfixed security gap.
+
+You keep it, reword it or drop it. A reworded reason stays true: it may say
+less, not something else. When you drop a reason, the ADR says that one was
+given and is not published.
+
+The prompts do not change when the repository declares `private` or nothing.

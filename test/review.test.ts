@@ -1014,7 +1014,7 @@ test('public repository: every prompt that leads to writing in an ADR holds the 
     assert.equal(code, 2, form);
     assert.equal(stdout.match(REMINDER)?.length, 1, form);
     assert.ok(stdout.indexOf('declares itself public') < stdout.indexOf('ontrack exits with `2`'), form);
-    for (const said of ['a person, an internal system, an open legal question or an unfixed security gap', 'keep, reword or drop', 'it may say less, not something else']) {
+    for (const said of ['- a person;\n- an internal system;\n- an open legal question;\n- an unfixed security gap.\n', 'keep it, reword it or drop it', 'only once the user agrees to it', 'it may say less, not something else', 'a reason was given and is not published']) {
       assert.ok(stdout.includes(said), `${form}: ${said}`);
     }
   }

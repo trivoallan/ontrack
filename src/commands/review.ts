@@ -17,6 +17,7 @@ import {
 } from '../review.ts';
 import { publicReminder } from '../new-adr.ts';
 import { buildPlan } from '../plan.ts';
+import { repositoryVisibility } from '../tracks.ts';
 import type { Io } from '../cli.ts';
 import { schemaOf } from '../documents.ts';
 import type { ReviewDocument } from '../documents.ts';
@@ -72,7 +73,7 @@ function find(root: string, adr: string | undefined): Found | null {
 }
 
 // `import` runs `apply`, and `reread` sets a revision: neither writes a reason in an ADR.
-const reminder = (root: string, { kind }: Found) => (kind === 'import' || kind === 'reread' ? '' : publicReminder(root));
+const reminder = (root: string, { kind }: Found) => (kind === 'import' || kind === 'reread' ? '' : publicReminder(repositoryVisibility(root)));
 
 export function handler({ io, adr, json }: { io: Io; adr?: string; json: boolean }): number {
   const root = io.cwd();

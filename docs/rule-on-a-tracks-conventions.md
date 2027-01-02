@@ -62,9 +62,8 @@ repository become public if you open it later: read its ADRs again before you
 do.
 
 When the repository [declares itself public](file-formats/visibility.md), the
-agent shows you any sentence that names a person, an internal system, an open
-legal question or an unfixed security gap, before it writes it. You keep it,
-reword it or drop it.
+agent shows you the sensitive sentences before it writes them. You keep each
+one, reword it or drop it.
 
 You do not have to rule every convention. The repository works with some
 open: `plan` and `check` pass, and `npx -p @trivoallan/ontrack ontrack review` picks them up again

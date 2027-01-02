@@ -145,11 +145,12 @@ test('decide: a public repository gets the reminder of review, word for word, an
     assert.equal((await decide(declare(root, ontrack))).stdout, stdout, JSON.stringify(ontrack));
   }
   declare(root, { visibility: 'public' });
-  const added = (await decide(root)).stdout.split('\n').filter((line) => !stdout.split('\n').includes(line));
-  assert.equal(added.length, 1);
-  assert.match(added[0], /declares itself public/);
+  const open = (await decide(root)).stdout;
+  const reminder = open.slice(open.indexOf('\nThis repository declares itself public'), open.indexOf('\nontrack exits with'));
+  assert.match(reminder, /^\nThis repository declares itself public/);
+  assert.equal(open.replace(reminder, ''), stdout);
 
   let reviewed = '';
   await main(['review', 'local/ADR-0001-release'], { cwd: () => root, stdout: { write: (s: string) => { reviewed += s; } }, stderr: { write: () => {} } });
-  assert.ok(reviewed.includes(added[0]), reviewed);
+  assert.ok(reviewed.includes(reminder), reviewed);
 });

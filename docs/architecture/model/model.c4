@@ -111,10 +111,12 @@ model {
     commands.instructions -> instructions "buildInstructions"
     commands.review -> review "selectAdr, pendingAdrs"
     commands.review -> newAdr "publicReminder"
+    commands.review -> tracks "repositoryVisibility"
     commands.suggest -> suggest "suggestInputs, formatSuggest"
     commands.decide -> suggest "suggestInputs"
     commands.decide -> decide "formatDecide"
     commands.decide -> newAdr "publicReminder"
+    commands.decide -> tracks "repositoryVisibility"
     commands.check -> check "runChecks"
 
     // Imports: between domain modules
@@ -143,7 +145,7 @@ model {
     decide -> suggest "adrLists, readRules"
     decide -> review "NewAdr type"
     decide -> newAdr "NUMBERING, writeAdr"
-    newAdr -> tracks "repositoryVisibility"
+    newAdr -> schemas "Visibility type"
     check -> instructions "adrsInForce"
     check -> adrDocument "isMapping"
     tracks -> schemas "validates with"
