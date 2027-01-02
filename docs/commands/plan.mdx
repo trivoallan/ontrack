@@ -6,6 +6,7 @@ description: Shows what importing the tracks would change, with its options and 
 import { Code } from '@astrojs/starlight/components';
 import output from '../../test/fixtures/plan/output.txt?raw';
 import syncLines from '../../test/fixtures/plan/sync-lines.txt?raw';
+import carried from '../../test/fixtures/plan/carried.txt?raw';
 
 Shows what importing the tracks would change in the repository. It never
 modifies a file and makes no network call.
@@ -45,6 +46,13 @@ instructions change, `plan` shows what `apply` would write, the line that goes
 after `- ` and the one that comes after `+ `:
 
 <Code code={syncLines} lang="text" />
+
+Under a `carried` line, `plan` then says what the track changed at each
+revision your copy goes through, so that you can decide to rule again. It
+reads the [`Revision <N>:` items](../file-formats/status-and-revision.md#what-changed-at-each-revision)
+of the track's copy:
+
+<Code code={carried} lang="text" />
 
 Under a `revised` line whose ruling is `accepted`, a `! ` line names each copy
 whose frontmatter is not valid YAML, with the parser's message: ontrack could

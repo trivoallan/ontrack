@@ -70,6 +70,7 @@ npx -p @trivoallan/ontrack ontrack --json plan
 | `check` | `{ "from", "to" }` for a `check` ADR, or a `carried` one whose line differs: the line of your copy and the line of the track, each `null` when absent; else `null` |
 | `instructions` | `{ "from", "to" }` for a `check`, `instructions`, `revised` or `carried` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
 | `invalidYaml` | For an `accepted` `revised` ADR, the copies whose frontmatter is not valid YAML, each `{ "path", "error" }`: the copy from the repository root and the parser's message. Empty otherwise |
+| `changes` | For a `carried` ADR, what the track says changed at each revision from yours to its own, each `{ "revision", "note" }`; `note` is `null` when the track does not describe the revision. Empty otherwise |
 
 A track also holds `domains`, the domains its ADRs declare, and
 `unknownDomains`, those the repository subscribes to that no ADR declares. The

@@ -1,0 +1,5 @@
+trivoallan: 1 carried, 0 unchanged
+  carried       ADR-0006-commits (revision 1 → 4)
+    revision 2: `lefthook` is recommended instead of `husky`.
+    revision 3: the track does not describe it
+    revision 4: a clearer text.

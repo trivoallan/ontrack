@@ -671,14 +671,19 @@ test('visibility: no warning for a private repository or a public track', async 
 
 // "Carrying over a ruling"
 
+// In these repositories ontrack is not installed, so that a command names its package.
+const canonical = (text: string) => text.replaceAll('npx ontrack', 'npx -p @trivoallan/ontrack ontrack');
+const RULE_AGAIN = 'optional: 1 ruling carried over, to rule again only if what changed calls for it\n  npx ontrack review trivoallan/ADR-0006-commits\n';
+
 test('carried: the revision moves, the ruling stays; then unchanged and nothing left to rule', async () => {
   const root = withAgents(synced(ruled(), shipped(2)));
   const dry = await run(root, 'apply', '--dry-run');
-  assert.equal(dry.stdout, 'dry run: nothing written\ntrivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n');
+  assert.equal(dry.stdout, 'dry run: nothing written\ntrivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n    revision 2: the track does not describe it\n');
   assert.equal(read(root, FILE), ruled());
   const r = await run(root, 'apply');
-  assert.equal(r.stdout, 'trivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n');
-  assert.equal(r.stderr, '');
+  assert.equal(r.stdout, 'trivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n    revision 2: the track does not describe it\n');
+  assert.equal(dry.stderr, canonical(RULE_AGAIN));
+  assert.equal(r.stderr, canonical(RULE_AGAIN));
   assert.equal(r.code, 0);
   assert.equal(read(root, FILE), ruled().replace('revision: 1', 'revision: 2'));
   assert.equal(buildPlan(root)[0].adrs[0].category, 'unchanged');
@@ -687,7 +692,7 @@ test('carried: the revision moves, the ruling stays; then unchanged and nothing 
 test('carried: the check line and instructions follow the track, with their - and + lines', async () => {
   const root = withAgents(synced(ruled('check: exit 0'), shipped(2, 'check: exit 1', 'instructions:', '  - A.')));
   const r = await run(root, 'apply');
-  assert.equal(r.stdout, 'trivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n    - check: exit 0\n    + check: exit 1\n    + A.\nAGENTS.md: instructions block updated\n');
+  assert.equal(r.stdout, 'trivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n    - check: exit 0\n    + check: exit 1\n    + A.\n    revision 2: the track does not describe it\nAGENTS.md: instructions block updated\n');
   assert.equal(read(root, FILE), ruled('check: exit 1', 'instructions:', '  - A.').replace('revision: 1', 'revision: 2'));
   assert.equal(r.code, 0);
 });
@@ -697,6 +702,47 @@ test('apply --json: a carried action', async () => {
   const document = JSON.parse((await run(root, '--json', 'apply')).stdout);
   assert.deepEqual(document.actions.map((a: { kind: string; from: string | null; to: string }) => [a.kind, a.from, a.to]), [['carried', null, FILE]]);
   assert.deepEqual(document.next, { proposed: 0, revised: 0, reread: 0 });
+  assert.deepEqual(document.actions[0].adr.changes, [{ revision: 2, note: null }]);
+  assert.deepEqual(document.remaining[0].adrs[0].changes, []);
+});
+
+test('carried: apply prints what the track says changed, and the command it names rules the ADR again', async () => {
+  const root = withAgents(synced(ruled(), `${shipped(2)}- Revision 2: a new recommendation.\n`));
+  const r = await run(root, 'apply');
+  assert.equal(r.stdout, 'trivoallan: 1 carried\n  carried       ADR-0006-commits (revision 1 → 2)\n    revision 2: a new recommendation.\n');
+  const named = await run(root, 'review', 'trivoallan/ADR-0006-commits');
+  assert.equal(named.code, 2);
+  assert.match(named.stdout, /^Supersede one architecture decision record/);
+  // The next run has nothing to carry over, hence nothing to say.
+  assert.equal((await run(root, 'apply')).stderr, '');
+});
+
+test('carried: for a superseded ADR, apply names the decision in force', async () => {
+  const root = synced(ruled(), shipped(2));
+  mkdirSync(path.join(root, 'docs/adr/local'), { recursive: true });
+  writeFileSync(path.join(root, 'docs/adr/local/ADR-0001-commits.md'), ruled().replace('revision: 1', 'supersedes: [trivoallan/ADR-0006-commits]'));
+  const r = await run(withAgents(root), 'apply');
+  assert.equal(r.stderr, canonical(RULE_AGAIN.replace('trivoallan/ADR-0006-commits', 'local/ADR-0001-commits')));
+  assert.equal((await run(root, 'review', 'local/ADR-0001-commits')).code, 2);
+});
+
+test('carried: a move or a rename in the same run; the command works where it is printed', async () => {
+  const at = (supersedes: string) => ({ 'docs/adr/local/ADR-0001-commits.md': ruled().replace('revision: 1', `supersedes: [${supersedes}]`) });
+  const tracks = { trivoallan: { 'ADR-0006-commits.md': shipped(2) } };
+  const named = (stderr: string) => stderr.match(/ontrack review (.*)\n/)?.[1] ?? '';
+  for (const [local, dry, real] of [
+    [{ 'docs/adr/ADR-0006-commits.md': ruled() }, 'local/ADR-0006-commits', 'trivoallan/ADR-0006-commits'],
+    [{ 'docs/adr/ADR-0006-commits.md': ruled(), ...at('trivoallan/ADR-0006-commits') }, 'local/ADR-0001-commits', 'local/ADR-0001-commits'],
+    [{ 'docs/adr/old/ADR-0006-commits.md': ruled() }, 'old/ADR-0006-commits', 'trivoallan/ADR-0006-commits'],
+    [{ 'docs/adr/old/ADR-0006-commits.md': ruled(), ...at('old/ADR-0006-commits') }, 'local/ADR-0001-commits', 'local/ADR-0001-commits'],
+  ] as const) {
+    const root = makeRepository({ tracks, local });
+    for (const [options, expected] of [[['--dry-run'], dry], [[], real]] as const) {
+      const ref = named((await run(root, 'apply', ...options)).stderr);
+      assert.equal(ref, expected);
+      assert.equal((await run(root, 'review', ref)).code, 2, `review ${ref}`);
+    }
+  }
 });
 
 test('on-demand: apply imports the ADRs the track ships accepted, never an available one', async () => {
