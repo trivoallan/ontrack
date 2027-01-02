@@ -67,6 +67,18 @@ ${STAND_IN}`;
 const TRACKING = `Once the review ends, whether every ADR is ruled or the user stops, list the rulings this repository does not follow yet: a value its code, configuration or tooling does not match, or a tool the ruling names that is not set up. A ruling is identified by its ADR's reference without the slug, in brackets, and its trait key, as in \`[trivoallan/ADR-0015] secrets.guard\`. The tracker is the one named by the decided \`tracking\` trait in AGENTS.md. Before proposing, list the items in that tracker that carry the label \`ontrack\`, open and closed: propose nothing for a ruling whose identifier starts the title of one of those items, and say in one line which closed items name a ruling this repository still does not follow. When you cannot list the tracker's items, propose every ruling and say that duplicates were not checked. For each ruling left, propose a tracking item: its title starts with the ruling's identifier, as in \`[trivoallan/ADR-0015] secrets.guard: install gitleaks\`, and it names the ADR it serves. When that ADR's \`check:\` command fails until this repository follows the ruling, the item names that command too, so that whoever meets the failure finds the item. Create in the tracker (\`tracking.tool\`, in \`tracking.project\`) only the items the user agrees to, asked with a question tool such as \`AskUserQuestion\` when you have one, each with the label \`ontrack\`, creating the label first when the tracker requires it. When no \`tracking\` trait is decided, or \`tracking.tool\` is \`none\`, give the list in your reply and create nothing.
 `;
 
+// In a repository with no practice to read, nearly every ruling is ahead of it,
+// and one item for each would flood the tracker. Only the sequence has an order
+// that names foundations, so this stays outside TRACKING, which all forms share.
+const FOUNDATIONS_FIRST = `When you found no practice of its own to read in this repository, take the tracking step below in two rounds, since nearly every ruling is ahead of the repository there:
+- List the rulings and look for existing items once, for both rounds, as that step says. When it has you create nothing, give the whole list in your reply and leave out the rounds. When you cannot list the existing items, keep the two rounds.
+- First propose the items of the foundations only: the ruled ADRs that other ADRs of this repository depend on and that depend on none of them, whether ruled in the order by dependency, adopted from the list of recommendations or ruled in an earlier review. When no foundation has an item to propose, say so and go on to the next round.
+- Then say how many other rulings are left without an item and, when there are any, ask the user whether to propose items for those too, with a question tool such as \`AskUserQuestion\` when you have one. Propose those items only if the user asks for them.
+- End with a list, in your reply, of every ruling left without an item, by its identifier, including those whose item the user declined, so that none is lost.
+
+In any other repository, take the tracking step as it stands.
+`;
+
 // How a superseded ADR is marked, and the sections of the new one, are the
 // repository's rules (its track's ADR on recording decisions), not ontrack's:
 // the prompt names neither.
@@ -426,5 +438,6 @@ Then take the next ADR in the list. Do not start an ADR before the previous one 
 
 When the list is done or the user stops, give a summary: the ADRs ruled in this review, the ADRs still \`proposed\`, with the group each belongs to if you surveyed them, and a sentence saying the repository works with them open.
 
+${FOUNDATIONS_FIRST}
 ${TRACKING}`;
 }
