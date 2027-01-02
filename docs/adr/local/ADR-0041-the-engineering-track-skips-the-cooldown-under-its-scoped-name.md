@@ -2,7 +2,7 @@
 adr: ADR-0041
 slug: the-engineering-track-skips-the-cooldown-under-its-scoped-name
 title: The engineering track skips the cooldown under its scoped name
-status: proposed
+status: accepted
 date: 2027-01-02
 authors: [Tristan Rivoallan]
 summary: >-
@@ -22,7 +22,7 @@ traits:
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 

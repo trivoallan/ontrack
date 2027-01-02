@@ -33,7 +33,7 @@ updates:
     cooldown:
       default-days: 3
       # The engineering track is left out of the cooldown, as in .npmrc
-      # (local/ADR-0033).
+      # (local/ADR-0041).
       exclude: ["@trivoallan/ontrack-engineering"]
     ignore:
       - dependency-name: "yargs"

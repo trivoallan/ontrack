@@ -2,7 +2,7 @@
 adr: ADR-0040
 slug: a-track-installs-under-its-package-name
 title: A track installs under its package name
-status: proposed
+status: accepted
 date: 2027-01-02
 authors: [Tristan Rivoallan]
 summary: >-
@@ -17,7 +17,7 @@ instructions:
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 

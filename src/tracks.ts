@@ -160,7 +160,7 @@ export function discoverTracks(repositoryRoot: string): Track[] {
   return tracks;
 }
 
-/** A track's default namespace: its package name without the scope (ADR-0032). */
+/** A track's default namespace: its package name without the scope (ADR-0040). */
 export const namespaceOf = (name: string) => name.replace(/^@[^/]+\//, '');
 
 /**

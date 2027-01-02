@@ -1,6 +1,6 @@
 // `ontrack init --track`: turns a directory into the skeleton of a track,
 // and nothing more. What ontrack requires of a track is an `ontrack` key and
-// a directory of ADRs; ADR-0022, ADR-0027 and ADR-0032 add the
+// a directory of ADRs; ADR-0022, ADR-0027 and ADR-0040 add the
 // `ontrack-tracks` keyword and the default namespace. Everything else a track
 // may want (CI, releases, a check binary) is a decision of its own, which it
 // rules by importing a track: nothing here writes it.

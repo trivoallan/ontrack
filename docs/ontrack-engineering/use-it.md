@@ -67,7 +67,7 @@ To be told when the track moves, rather than remember to update it, see
 > If you accept the track's
 > [ADR-0018](https://github.com/trivoallan/ontrack-engineering/blob/main/adr/ADR-0018-dependencies.md), its cooldown also delays the track's
 > own releases. ontrack exempts the track from it in
-> [local/ADR-0033](../adr/local/ADR-0033-the-engineering-track-skips-the-cooldown-under-its-package-name.md).
+> [local/ADR-0041](../adr/local/ADR-0041-the-engineering-track-skips-the-cooldown-under-its-scoped-name.md).
 
 ## Go from an alias to the package name
 
