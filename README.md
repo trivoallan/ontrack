@@ -65,7 +65,7 @@ from a git repository, set `allow-git=root` in the repository's `.npmrc`.
 npx -p @trivoallan/ontrack ontrack --help         # list commands
 npx -p @trivoallan/ontrack ontrack --version
 npx -p @trivoallan/ontrack ontrack plan          # what importing the tracks would change
-npx -p @trivoallan/ontrack ontrack apply         # do it
+npx -p @trivoallan/ontrack ontrack apply         # do it; on demand, only for the ADRs you selected
 npx -p @trivoallan/ontrack ontrack add <alias> <adr>  # import one ADR of a track, with those it requires
 npx -p @trivoallan/ontrack ontrack instructions  # the decided traits, as a block for AGENTS.md
 npx -p @trivoallan/ontrack ontrack review        # the prompt a coding agent follows to rule the ADRs that await a ruling, or the one you name
@@ -74,6 +74,18 @@ npx -p @trivoallan/ontrack ontrack decide        # the prompt a coding agent fol
 npx -p @trivoallan/ontrack ontrack check         # run the check command of each decided ADR
 npx -p @trivoallan/ontrack ontrack --json plan   # any command: the same facts as one JSON document
 ```
+
+By default a repository imports every ADR of a track. With an entry under
+`ontrack.import` in its `package.json`, it imports the track
+[on demand](https://trivoallan.github.io/ontrack/file-formats/on-demand-import/)
+instead. `apply` then imports only:
+
+- the ADRs the repository selects;
+- those they require;
+- those the track ships as `accepted`.
+
+The others are `available`, not missing: there is nothing to do or to record.
+They do not change the exit code of `plan`.
 
 ### Exit codes
 
