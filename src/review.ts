@@ -47,9 +47,13 @@ const STAND_IN = `When you propose \`rejected\`, or the user chooses it, AGENTS.
 // first run. The user agrees knowing it, and the tracking item names the check.
 const CHECK_AHEAD = 'When the ADR would be `accepted` with a `check:` command and this repository does not follow the ruling yet, also say whether that check is expected to fail once the ruling is written, and why.';
 
+// When a repository has no practice to read: the ruling steps and the order of
+// the sequence prompt give one definition.
+const NO_PRACTICE = 'because its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote';
+
 const STEPS = `1. Read its file in full. Do not edit any other ADR.
-2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other \`proposed\` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference. When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote, say so in one line: there, an absence is not evidence, since nobody has decided yet, and the recommendation is the value to propose.
-3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it. In a repository with no practice to read, there is nothing to check it against: ask the user about the condition instead, as a question of what they intend.
+2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other \`proposed\` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference. When this repository has no practice of its own to read, ${NO_PRACTICE}, say so in one line: there, an absence is not evidence, since nobody has decided yet, and the recommendation is the value to propose.
+3. When a recommendation is conditional ("if this repository…"), check the condition and cite the file or command output that settles it. In a repository with no practice to read, there is nothing to check it against but the rulings already taken: cite the one that settles it, or else ask the user about the condition instead, as a question of what they intend.
 4. For every key under \`traits:\` that the ADR leaves to the repository, propose a value with its evidence, and mark it \`observed\` when the repository does it today, \`absent\` when it does not and the ruling would make it do so, or \`recommended\` when the repository has no practice to read and the value is the one the ADR recommends. In a repository with a practice to read, a value it does not follow stays \`absent\`, even when the ADR recommends it. Where the ADR recommends no value, ask the user for it: nothing can be marked \`recommended\`.
 5. Propose \`rejected\` only on evidence that the convention does not apply here, and say what stands in for it, or that nothing does, as described after these steps. In a repository with no practice to read, propose it only when the user says the convention will not apply.
 6. Present the proposed ruling: the status, one line per trait key with its value, marked observed, absent or recommended, and its evidence, and every departure from the recommendation with its reason. ${CHECK_AHEAD} Then stop and ask for the user's agreement, with a question tool such as \`AskUserQuestion\` when you have one. Write nothing until the user agrees. ${DEPARTURE_REASON}
@@ -384,8 +388,8 @@ ${TRACKING}`;
 /** The contract prompt for every pending ADR, ruled one at a time (see docs/commands.md). */
 // The order is the agent's reading of the repository, agreed by the user:
 // the CLI lists in reference order and judges nothing, so the prompt holds both
-// orders, by dependency and by evidence, and the agent picks one. They, skip,
-// stop and summary stay outside STEPS, which both forms share.
+// orders, by dependency and by evidence, and the agent picks one. The orders,
+// skip, stop and summary stay outside STEPS, which both forms share.
 export function formatSequence(adrs: Adr[], shared: SharedKey[] = []): string {
   const lines = adrs.map((adr) => [`- ${named(adr)}`, ...sharing(adr, shared)].join('; '));
   const note = lines.some((l, i) => l !== `- ${named(adrs[i])}`)
@@ -399,12 +403,12 @@ Each is a convention this repository has not ruled on yet, shipped with the valu
 
 None of them has to be ruled now: the repository works with them open, and \`npx ontrack check\` runs only the decided ADRs. The user rules as many as they choose.
 
-When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote, say so in one line. There, nothing can be cited yet, and the recommendations rest on each other: when the list holds more than one ADR, order them by dependency instead of surveying them, writing nothing.
+When this repository has no practice of its own to read, ${NO_PRACTICE}, say so in one line. There, nothing can be cited yet, and the recommendations rest on each other: when the list holds more than one ADR, order them by dependency instead of surveying them, writing nothing.
 - Read every ADR in the list. An ADR depends on another when its recommendation, or a condition it states, rests on a value the other decides. Read the dependencies in the ADRs themselves, not in what you know of such conventions, and leave out those on an ADR already ruled.
-- Put every ADR after those it depends on, the foundations first: a foundation is an ADR that others in the list depend on and that depends on none of them. When ADRs depend on each other, say so and put first the one that more of the others depend on. Where no dependency decides, keep the order of the list.
-- Present the order as a numbered list: for each foundation, why it comes first, naming the ADRs whose recommendation it settles; for each other ADR, those it depends on, or that it depends on none.
+- Put every ADR after those it depends on, the foundations first: a foundation is an ADR that others in the list depend on and that depends on none of them. When ADRs depend on each other, say so and put first the one that more of the others depend on. After the foundations, where no dependency decides, keep the order of the list.
+- Present the order as a numbered list: for each foundation, and for an ADR put first among those that depend on each other, why it comes first, naming the ADRs whose recommendation it settles; for each other ADR, those it depends on, or that it depends on none.
 - Then ask the user to agree to that order or give another, with a question tool such as \`AskUserQuestion\` when you have one.
-- Then rule the ADRs in the agreed order, as described after the survey. When a condition rests on a value an ADR has already ruled, that ruling settles it: cite it instead of asking the user again.
+- Then rule the ADRs in the agreed order, as described after the survey.
 
 In any other repository, survey them as follows.
 
@@ -434,7 +438,7 @@ When you present a ruling, the user can also skip the ADR: leave its file untouc
 
 Then take the next ADR in the list. Do not start an ADR before the previous one is ruled or skipped.
 
-When the list is done or the user stops, give a summary: the ADRs ruled in this review, the ADRs still \`proposed\` with the group each belongs to when you surveyed them, and a sentence saying the repository works with them open.
+When the list is done or the user stops, give a summary: the ADRs ruled in this review, the ADRs still \`proposed\`, with the group each belongs to if you surveyed them, and a sentence saying the repository works with them open.
 
 ${TRACKING}`;
 }

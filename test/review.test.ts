@@ -219,7 +219,7 @@ test('prompt: both forms leave conditions and rejection to the user in a reposit
   for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
     const condition = out.match(/^3\. .*$/m)?.[0] ?? '';
     assert.ok(condition.includes('In a repository with no practice to read'));
-    assert.ok(condition.includes('ask the user about the condition instead'));
+    assert.ok(condition.includes('the rulings already taken: cite the one that settles it, or else ask the user about the condition instead'));
     const reject = out.match(/^5\. .*$/m)?.[0] ?? '';
     assert.ok(reject.includes('In a repository with no practice to read, propose it only when the user says the convention will not apply'));
   }
@@ -309,7 +309,7 @@ test('sequence: an order by dependency, in place of the survey, in a repository 
   assert.match(text, /An ADR depends on another when its recommendation, or a condition it states, rests on a value the other decides\./);
   assert.match(text, /Read the dependencies in the ADRs themselves/);
   assert.match(text, /Put every ADR after those it depends on, the foundations first/);
-  assert.match(text, /for each foundation, why it comes first/);
+  assert.match(text, /for each foundation, and for an ADR put first among those that depend on each other, why it comes first/);
   assert.match(text, /ask the user to agree to that order or give another, with a question tool such as `AskUserQuestion`/);
   assert.match(text, /In any other repository, survey them as follows\.\n\n$/);
 });
@@ -320,11 +320,6 @@ test('sequence: the order by dependency names no convention of a track', () => {
   assert.doesNotMatch(text, /ADR-\d|language|forge|tracker|release|commit/i);
 });
 
-test('sequence: a ruling taken earlier settles the conditions that rest on it', () => {
-  const out = formatSequence(pendingAdrs(tree()));
-  assert.match(out, /When a condition rests on a value an ADR has already ruled, that ruling settles it: cite it instead of asking the user again\./);
-});
-
 test('sequence: skip and stop, then a summary, before the tracking items', () => {
   const out = formatSequence(pendingAdrs(tree()));
   const skip = out.indexOf('the user can also skip the ADR: leave its file untouched');
@@ -333,7 +328,7 @@ test('sequence: skip and stop, then a summary, before the tracking items', () =>
   assert.match(out, /Do not start an ADR before the previous one is ruled or skipped\./);
   const summary = out.indexOf('When the list is done or the user stops, give a summary');
   assert.ok(skip < summary && summary < out.indexOf('Once the review ends'));
-  assert.match(out, /the ADRs still `proposed` with the group each belongs to when you surveyed them, and a sentence saying the repository works with them open\./);
+  assert.match(out, /the ADRs still `proposed`, with the group each belongs to if you surveyed them, and a sentence saying the repository works with them open\./);
 });
 
 test('named ADR: no survey, no skip, no summary', () => {

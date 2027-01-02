@@ -3,7 +3,7 @@ summary: >-
   In a repository with no practice to read, `ontrack review` has the agent order the ADRs by dependency, foundations first. A repository with a practice keeps today's survey.
 ---
 
-Issue served: trivoallan/ontrack#429
+Issue served: trivoallan/ontrack#429 (review a new repository's ADRs in dependency order)
 
 ## Why
 
@@ -14,7 +14,7 @@ The review orders the ADRs by the evidence the repository holds. A new repositor
 - On a repository with no practice to read, the sequence prompt asks for an order by dependency in place of the survey.
 - The agent reads the dependencies in the ADRs. The prompt names no convention of a track.
 - The agent says why each foundation comes first, and the user agrees to the order or gives another.
-- An earlier ruling settles the conditions that rest on it, so the agent does not ask twice.
+- On such a repository, an earlier ruling settles the conditions that rest on it. This changes step 3, so the prompt for one ADR too.
 
 The survey keeps its text and its two groups for every other repository. No JSON key, error code or exit code changes.
 

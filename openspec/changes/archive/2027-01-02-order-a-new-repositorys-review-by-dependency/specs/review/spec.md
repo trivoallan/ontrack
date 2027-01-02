@@ -22,21 +22,14 @@ The sequence prompt SHALL say that an ADR depends on another when its recommenda
 #### Scenario: ADRs that depend on each other
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
 - **THEN** it tells the agent, when ADRs depend on each other, to say so and put first the one that more of the others depend on
-- **AND** it tells the agent to keep the order of the list where no dependency decides
+- **AND** it tells the agent to keep the order of the list, after the foundations, where no dependency decides
 
 ### Requirement: Order by dependency presented
-The sequence prompt SHALL tell the agent to present the order by dependency as a numbered list that says, for each foundation, why it comes first and which ADRs' recommendation it settles and, for each other ADR, those it depends on, or that it depends on none.
+The sequence prompt SHALL tell the agent to present the order by dependency as a numbered list that says, for each foundation and for an ADR put first among those that depend on each other, why it comes first and which ADRs' recommendation it settles and, for each other ADR, those it depends on, or that it depends on none.
 
 #### Scenario: Why each foundation comes first
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
 - **THEN** it tells the agent to say, for each foundation, why it comes first
-
-### Requirement: Conditions settled by an earlier ruling
-The sequence prompt SHALL tell the agent, on a repository with no practice to read, that a ruling already taken settles a condition resting on its value: the agent cites the ruling instead of asking the user again.
-
-#### Scenario: A condition on a value already ruled
-- **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
-- **THEN** it tells the agent to cite the ruling that settles a condition instead of asking the user about it again
 
 ## MODIFIED Requirements
 
@@ -82,3 +75,14 @@ When the sequence prompt lists more than one ADR, it SHALL, for a repository wit
 #### Scenario: Survey kept for a repository with a practice
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
 - **THEN** the survey instruction comes after the order by dependency, and is for any repository other than one with no practice to read
+
+### Requirement: Conditional recommendations
+Step 3 SHALL tell the agent to check the condition of every conditional recommendation, and cite the evidence that settles it; on a repository with no practice to read, to cite the ruling already taken that settles the condition, or else ask the user about it, as a question of what they intend.
+
+#### Scenario: Condition checked
+- **WHEN** `ontrack review` prints a prompt, in either form
+- **THEN** step 3 tells the agent, for a conditional recommendation, to check the condition and cite the file or command output that settles it
+
+#### Scenario: Condition asked on a repository with no practice
+- **WHEN** `ontrack review` prints a prompt, in either form
+- **THEN** step 3 tells the agent, on a repository with no practice to read, to cite the ruling already taken that settles the condition, or else ask the user about it
