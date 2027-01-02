@@ -43,5 +43,5 @@ Code, comments, commits and documentation are in English
 
 A new dependency is approved by a person before it is added
 ([ADR-0020](docs/adr/ontrack-engineering/ADR-0020-adding-dependencies.md)), and a
-person merges every pull request
-([ADR-0022](docs/adr/ontrack-engineering/ADR-0022-review-and-merge.md)).
+pull request merges only when the maintainer merges it or orders the merge
+([ADR-0039](docs/adr/local/ADR-0039-the-agent-merges-when-the-maintainer-orders-it.md)).
