@@ -357,15 +357,15 @@ test('sequence: in a repository with no practice to read, tracking items for the
   const tracking = out.indexOf('Once the review ends');
   assert.ok(start > out.indexOf('give a summary') && start < tracking);
   const text = out.slice(start, tracking);
-  assert.match(text, /and the list holds more than one ADR, take the tracking step below in two rounds/);
+  assert.match(text, /in this repository, take the tracking step below in two rounds/);
   const first = text.indexOf('First propose the items of the foundations only');
-  const ask = text.indexOf('Then say how many rulings are left without an item, and ask the user whether to propose items for them too');
+  const ask = text.indexOf('Then say how many other rulings are left without an item and, when there are any, ask the user whether to propose items for those too');
   const last = text.indexOf('End with a list, in your reply, of every ruling left without an item');
   assert.ok(first > 0 && first < ask && ask < last);
-  assert.match(text, /those the order by dependency named, and any ADR adopted from the list of recommendations/);
+  assert.match(text, /whether ruled in the order by dependency, adopted from the list of recommendations or ruled in an earlier review\./);
   assert.match(text, /Propose those items only if the user asks for them\./);
   assert.match(text, /When no foundation has an item to propose, say so and go on to the next round\./);
-  assert.match(text, /When it has you create nothing, give the whole list in your reply and leave out the rounds\./);
+  assert.match(text, /When it has you create nothing, give the whole list in your reply and leave out the rounds\. When you cannot list the existing items, keep the two rounds\./);
   assert.match(text, /In any other repository, take the tracking step as it stands\./);
 });
 

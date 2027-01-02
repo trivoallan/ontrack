@@ -30,4 +30,4 @@ None.
 ## Impact
 
 - `src/review.ts`, its tests and the `sequence` fixture.
-- The glossary and the pages on the review.
+- The pages on the review.

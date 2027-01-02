@@ -5,7 +5,7 @@
 ## 2. Tests and documentation
 
 - [x] 2.1 Test the two rounds, their absence from the prompt for one ADR, and the fixture
-- [x] 2.2 Update the glossary and the pages on the review
+- [x] 2.2 Update the pages on the review
 
 ## 3. Checks
 

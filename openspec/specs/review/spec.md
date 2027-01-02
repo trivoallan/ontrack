@@ -946,16 +946,16 @@ Once the user agrees to the list of recommendations, the sequence prompt SHALL t
 - **THEN** it tells the agent to write in each ADR adopted from the list that its values were adopted from the track's recommendation
 
 ### Requirement: Tracking items of the foundations first
-When the sequence prompt lists more than one ADR, it SHALL tell the agent, on a repository with no practice of its own to read, to take the tracking step in two rounds: first the items of the foundations only, then those of the other rulings, only if the user asks for them. In any other repository, the tracking step SHALL stand as it is. The other prompts SHALL hold no such instruction.
+The sequence prompt SHALL tell the agent, on a repository with no practice of its own to read, to take the tracking step in two rounds. The first round proposes the items of the foundations only. The second proposes those of the other rulings, only if the user asks for them. In any other repository, the tracking step SHALL stand as it is. The other prompts SHALL hold no such instruction.
 
 #### Scenario: Foundations before the others
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
 - **THEN** it tells the agent, when the repository has no practice of its own to read, to propose first the items of the foundations only
-- **AND** it then tells the agent to give the number of rulings left without an item, and to propose their items only if the user asks for them
+- **AND** it then tells the agent to give the number of other rulings left without an item, and to propose their items only if the user asks for them
 
-#### Scenario: Foundation adopted from the list
+#### Scenario: Foundation adopted or ruled earlier
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
-- **THEN** it counts as foundations those the order by dependency named, and any ADR adopted from the list of recommendations that others depend on and that depends on none of them
+- **THEN** it counts as a foundation any ruled ADR that others depend on and that depends on none of them, whether ruled in the order by dependency, adopted from the list of recommendations or ruled in an earlier review
 
 #### Scenario: No foundation to track
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
@@ -970,9 +970,9 @@ When the sequence prompt lists more than one ADR, it SHALL tell the agent, on a 
 - **THEN** it contains no instruction to take the tracking step in two rounds
 
 ### Requirement: Rulings left without an item
-After the two rounds, the sequence prompt SHALL tell the agent to list in its reply every ruling left without an item, by its identifier, including those whose item the user declined. When nothing is to be created, for lack of a tracker, the agent gives the whole list in its reply, without rounds.
+After the two rounds, the sequence prompt SHALL tell the agent to list in its reply every ruling left without an item, by its identifier, including those whose item the user declined. When nothing is to be created, for lack of a tracker, the prompt SHALL tell the agent to give the whole list in its reply, without rounds.
 
 #### Scenario: No ruling lost
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
 - **THEN** the instruction to list every ruling left without an item comes after both rounds
-- **AND** it tells the agent to leave out the rounds when the tracking step creates nothing
+- **AND** it tells the agent to leave out the rounds when the tracking step creates nothing, and to keep them when it cannot list the existing items
