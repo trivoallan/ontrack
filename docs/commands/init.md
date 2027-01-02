@@ -36,8 +36,19 @@ adr/: created
 README.md: created
 ```
 
-The next step follows on standard error. It shows the frontmatter of a first
-convention, and what each key asks of a track. Then it says to
+The next step follows on standard error. It shows a first convention to save as
+is, the same as in [Write your own track](../write-your-own-track.md#2-write-a-first-convention),
+and explains it:
+
+- `traits` holds what each repository chooses. A convention with nothing to
+  choose needs none.
+- A recommended value goes under `## Decision`. The key stays empty in the
+  frontmatter.
+- `check` is an optional frontmatter key. The command runs in a shell at the root
+  of each repository that accepted the ADR. It reads what the repository ruled
+  from `ONTRACK_TRAITS`, here `{"commits":{"tool":"commitlint"}}`.
+
+Then it says to
 install the track from a repository next to it and run `plan`. A `file:`
 install needs no commit and no publish. Publish the track before other
 repositories install it from npm.

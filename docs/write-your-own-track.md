@@ -46,10 +46,10 @@ adr: ADR-0001
 title: Commits
 status: proposed
 revision: 1
+check: node -e 'if (!JSON.parse(process.env.ONTRACK_TRAITS).commits?.tool) { console.log("commits.tool is empty"); process.exit(1) }'
 supersedes: []
 traits:
   commits:
-    scopes:
     tool:
 ---
 
@@ -57,17 +57,26 @@ traits:
 
 ## Context
 
-Without a list of scopes, each commit invents one, and the history cannot be
-filtered.
+Without a tool that checks them, commit messages drift, and the history cannot
+be filtered.
 
 ## Decision
 
-We recommend `tool: commitlint`. List the scopes of this repository under
-`scopes`.
+We recommend `tool: commitlint`: it refuses a malformed message before the
+commit exists.
 ```
 
-Name each top trait key after its subject, as `commits` here: `plan` warns a
-repository when two tracks declare the same key.
+- **Traits** hold what each repository chooses, here `tool`. Name each top key
+  after its subject, as `commits` here: `plan` warns a repository when two
+  tracks declare the same key. A convention with nothing to choose, such as "a
+  README exists", needs no traits.
+- **A recommended value** goes under `## Decision`. Leave the key empty in the
+  frontmatter: each repository fills it in when it rules.
+- **The check** is optional. It is a command on one line, which
+  [`ontrack check`](commands/check.mdx) runs in a shell at the root of each
+  repository that accepted the ADR. It reads what the repository ruled from
+  `ONTRACK_TRAITS`, a JSON object of every decided trait, here
+  `{"commits":{"tool":"commitlint"}}`. Never hard-code a value.
 
 To let repositories [subscribe to a domain](file-formats/on-demand-import.md#subscribe-to-a-domain)
 of your track, name it in each ADR under `domain:`, such as `domain: quality`.
@@ -132,13 +141,9 @@ needs no commit and no publish for this.
 
 - Read [how ontrack works](how-it-works.md) for the model behind these
   steps: the pieces, the life of a convention, and the cycle.
-- Have a convention name the command that verifies its ruling, in a `check`
-  key. [`ontrack check`](commands/check.mdx) runs it in each
-  repository that accepted the ADR. The command reads what the repository
-  ruled from `ONTRACK_TRAITS`, one JSON object, and never parses an ADR:
-  `node -e 'const t = JSON.parse(process.env.ONTRACK_TRAITS); process.exit(t.commits?.tool ? 0 : 1)'`.
-  It exits with `78` when the ruling leaves it nothing to verify. Write it in
-  any language, and see [`ontrack check`](commands/check.mdx).
+- Write a `check` in any language. It exits with `78` when the ruling leaves it
+  nothing to verify, and never parses an ADR: see
+  [`ontrack check`](commands/check.mdx).
 - Let your editor check the `ontrack` key as you type, with the
   [published JSON Schema](file-formats/the-ontrack-key-of-a-track.md).
 - See how a person [finds a track](find-a-track.md) to install, yours

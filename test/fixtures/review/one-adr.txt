@@ -1,6 +1,6 @@
 Review one architecture decision record of this repository: `docs/adr/trivoallan/ADR-0006-commits.md` (Commits).
 
-It is `proposed`: a convention this repository has not ruled on yet, shipped with the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.
+It is `proposed`: a convention this repository has not ruled on yet. Its Decision section gives the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.
 
 1. Read its file in full. Do not edit any other ADR.
 2. Start from what this repository does today on this convention: its files, configuration, CI and history. Where it does nothing, say so: an absence is evidence too. Describe the repository as it is, not as the other `proposed` ADRs would make it. Then compare with the recommendation the ADR makes, and name every difference. When this repository has no practice of its own to read, because its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote, say so in one line: there, an absence is not evidence, since nobody has decided yet, and the recommendation is the value to propose.

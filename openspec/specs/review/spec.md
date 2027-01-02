@@ -976,3 +976,10 @@ After the two rounds, the sequence prompt SHALL tell the agent to list in its re
 - **WHEN** `ontrack review` prints the sequence prompt for two pending ADRs
 - **THEN** the instruction to list every ruling left without an item comes after both rounds
 - **AND** it tells the agent to leave out the rounds when the tracking step creates nothing, and to keep them when it cannot list the existing items
+
+### Requirement: Where the recommended values are
+The prompt for a `proposed` ADR and the sequence prompt SHALL say that the Decision section of an ADR gives the values its track recommends, and SHALL NOT suggest that its frontmatter holds them.
+
+#### Scenario: One ADR or several
+- **WHEN** `ontrack review` prints the prompt for one `proposed` ADR, or for several
+- **THEN** it says that the Decision section gives the values the track recommends
