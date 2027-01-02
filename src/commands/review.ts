@@ -10,6 +10,7 @@ import {
   isSuperseded,
   newAdrs,
   pendingAdrs,
+  refusedAdrs,
   revisedAdrs,
   selectAdr,
   selectRevised,
@@ -49,9 +50,9 @@ function find(root: string, adr: string | undefined): Found | null {
     if (revised && isSuperseded(revised)) return reread([revised]);
     if (revised) return { kind: 'revision', adrs: [revisedJson(revised)], prompt: formatRevision(revised) };
     const selected = selectAdr(root, adr);
-    return selected.status === 'accepted'
-      ? { kind: 'supersession', adrs: [adrJson(selected)], prompt: formatSupersession(selected) }
-      : { kind: 'review', adrs: [adrJson(selected)], prompt: formatReview(selected, sharedTraitKeys(tracksPlan(root))) };
+    if (selected.status === 'accepted') return { kind: 'supersession', adrs: [adrJson(selected)], prompt: formatSupersession(selected) };
+    const plan = tracksPlan(root);
+    return { kind: 'review', adrs: [adrJson(selected)], prompt: formatReview(selected, sharedTraitKeys(plan), refusedAdrs(root, plan)) };
   }
   // Imported first: a new ADR has no copy to rule yet, and `apply` may move
   // the copies the other prompts name.
@@ -59,7 +60,7 @@ function find(root: string, adr: string | undefined): Found | null {
   const fresh = newAdrs(root, plan);
   if (fresh.length > 0) return { kind: 'import', adrs: fresh, prompt: formatImport(fresh) };
   const pending = pendingAdrs(root);
-  if (pending.length > 0) return { kind: 'sequence', adrs: pending.map(adrJson), prompt: formatSequence(pending, sharedTraitKeys(plan)) };
+  if (pending.length > 0) return { kind: 'sequence', adrs: pending.map(adrJson), prompt: formatSequence(pending, sharedTraitKeys(plan), refusedAdrs(root, plan)) };
   const all = revisedAdrs(root, plan);
   const revised = all.filter((r) => !isSuperseded(r));
   const carried = revisedAdrs(root, plan, 'carried');

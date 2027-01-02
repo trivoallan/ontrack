@@ -44,6 +44,11 @@ A revised ADR that one of your decisions supersedes is not ruled again, since
 it is no longer in force. The prompt names the decision instead: you keep it,
 or change it.
 
+When a `proposed` ADR [requires](../file-formats/on-demand-import.md#required-adrs)
+one you rejected, the prompt names the rejected one. Before it proposes a
+ruling, the agent asks whether you accept the ADR all the same, rule on the
+rejected one again, or reject both.
+
 In a repository that [declares itself public](../file-formats/visibility.md),
 the prompts that lead to writing in an ADR remind the agent that anyone can
 read it. The prompts to import and to re-read do not hold that reminder.
