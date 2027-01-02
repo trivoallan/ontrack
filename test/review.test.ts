@@ -351,9 +351,27 @@ test('sequence: skip and stop, then a summary, before the tracking items', () =>
   assert.match(out, /the ADRs still `proposed`, with the group each belongs to if you surveyed them, and a sentence saying the repository works with them open\./);
 });
 
+test('sequence: in a repository with no practice to read, tracking items for the foundations first, the others on request', () => {
+  const out = formatSequence(pendingAdrs(tree()));
+  const start = out.indexOf('When you found no practice of its own to read in this repository');
+  const tracking = out.indexOf('Once the review ends');
+  assert.ok(start > out.indexOf('give a summary') && start < tracking);
+  const text = out.slice(start, tracking);
+  assert.match(text, /and the list holds more than one ADR, take the tracking step below in two rounds/);
+  const first = text.indexOf('First propose the items of the foundations only');
+  const ask = text.indexOf('Then say how many rulings are left without an item, and ask the user whether to propose items for them too');
+  const last = text.indexOf('End with a list, in your reply, of every ruling left without an item');
+  assert.ok(first > 0 && first < ask && ask < last);
+  assert.match(text, /those the order by dependency named, and any ADR adopted from the list of recommendations/);
+  assert.match(text, /Propose those items only if the user asks for them\./);
+  assert.match(text, /When no foundation has an item to propose, say so and go on to the next round\./);
+  assert.match(text, /When it has you create nothing, give the whole list in your reply and leave out the rounds\./);
+  assert.match(text, /In any other repository, take the tracking step as it stands\./);
+});
+
 test('named ADR: no survey, no skip, no summary', () => {
   const out = formatReview(selectAdr(tree(), 'ADR-0006'));
-  for (const text of ['survey them', 'by dependency', 'list of recommendations', 'skip the ADR', 'give a summary', 'None of them has to be ruled']) assert.ok(!out.includes(text), text);
+  for (const text of ['survey them', 'by dependency', 'list of recommendations', 'skip the ADR', 'give a summary', 'two rounds', 'None of them has to be ruled']) assert.ok(!out.includes(text), text);
 });
 
 test('prompt: both forms ask for agreement with a question tool when there is one', () => {

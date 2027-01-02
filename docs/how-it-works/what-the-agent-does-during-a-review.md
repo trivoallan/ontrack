@@ -85,6 +85,11 @@ Last, the agent offers a tracking item for each ruling the repository does not
 follow yet, in the tracker your `tracking` trait names. The item names the
 ruling's check when it fails until then.
 
+In a new repository, nearly every ruling is ahead of the code. A review of
+several conventions then offers the items of the foundations first. The agent
+says how many rulings are left, offers their items only if you ask, and lists
+every ruling left without one.
+
 The full text of each prompt is in the repository's
 [test fixtures](https://github.com/trivoallan/ontrack/tree/main/test/fixtures/review).
 It may change in a minor version: see [JSON output](../commands/json-output.md).
