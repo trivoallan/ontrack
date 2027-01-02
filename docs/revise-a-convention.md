@@ -65,7 +65,8 @@ platform: 1 revised, 0 unchanged
 until it is taken again: `AGENTS.md` still carries it.
 
 When the repository accepted the convention and revision 2 keeps its trait
-keys, the line reads `carried` instead. Run
+keys, the line reads `carried` instead, followed by what the track says of the
+revision. Run
 `npx -p @trivoallan/ontrack ontrack apply`: it moves the copy's `revision:`,
 and the `check:` and `instructions:` lines, and keeps the ruling. Skip step
 6, unless you want to take that ruling again: then run `review` with the

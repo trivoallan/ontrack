@@ -2,13 +2,16 @@
 // what each one changed. The frontmatter is src/adr-document.ts's.
 const REVISION_ITEM = /^[-*] Revision (\d+):\s*(.*?)\s*$/;
 
+/** What a track says changed at `revision`; null when its copy does not list it. */
+export type RevisionNote = { revision: number; note: string | null };
+
 /**
  * What a track's copy says changed at each revision after `from`, up to `to`:
  * its `- Revision N: …` items, at column zero, each joined with the indented
  * lines that continue it. A revision the copy does not list is null. The first
  * item for a revision wins.
  */
-export function revisionNotes(text: string, from: number, to: number): { revision: number; note: string | null }[] {
+export function revisionNotes(text: string, from: number, to: number): RevisionNote[] {
   const notes = new Map<number, string>();
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i += 1) {

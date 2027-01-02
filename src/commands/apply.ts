@@ -12,7 +12,7 @@ import { APPLY_EXIT_NOTE, buildPlan, confirmNext, formatPlan, hasPendingChanges,
 import { repositoryVisibility } from '../tracks.ts';
 import type { Plan } from '../plan.ts';
 import { qualify, supersedesNaming } from '../instructions.ts';
-import { isSuperseded, pendingAdrs, revisedAdrs } from '../review.ts';
+import { carriedNext, isSuperseded, pendingAdrs, revisedAdrs } from '../review.ts';
 
 export const command = 'apply';
 export const describe = 'Import new ADRs, move flat-layout files and update AGENTS.md, as plan reports';
@@ -111,6 +111,15 @@ export function handler({
   );
   const links = moves.length > 0 ? findLinks(root, moves) : [];
   const supersedes = plan.flatMap((track) => (track.rename ? supersedesNaming(root, track.rename, track.namespace) : []));
+  // Read on the tree before the run, where a superseded copy and the decision
+  // that names it still agree on its namespace.
+  const rel = (file: string) => path.relative(root, file).split(path.sep).join('/');
+  const again = carriedNext(root, {
+    carried: actions.flatMap((a) => (a.kind === 'carried' ? [rel(a.to)] : [])),
+    moves: new Map(moves.map(({ from, to }) => [rel(from), rel(to)])),
+    renames: new Map(plan.flatMap((track) => (track.rename ? [[track.rename, track.namespace]] : []))),
+    dryRun,
+  });
   if (!dryRun) runActions(root, actions);
   const agents = agentsStep(root, actions, dryRun);
 
@@ -140,6 +149,7 @@ export function handler({
   }
   const remaining = actions.length === 0 ? plan : dryRun ? planAfter(plan, actions) : buildPlan(root);
   io.stdout.write(formatApply({ actions, links, supersedes, agents: agents.lines, remaining, dryRun }));
+  io.stderr.write(qualify(root, again));
   nextStep(io, root, remaining);
   return exit(io, hasPendingChanges(remaining) || agents.pending);
 }
