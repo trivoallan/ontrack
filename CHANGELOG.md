@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.14.0](https://github.com/trivoallan/ontrack/compare/v0.13.0...v0.14.0) (2027-01-02)
+
+
+### Features
+
+* **cli:** import one ADR of a track with ontrack add ([#458](https://github.com/trivoallan/ontrack/issues/458)) ([3d22035](https://github.com/trivoallan/ontrack/commit/3d220351bcd941be89a95ce0bf1b016b45b8959f))
+* **cli:** show a worked first convention in init --track ([#463](https://github.com/trivoallan/ontrack/issues/463)) ([05c7d06](https://github.com/trivoallan/ontrack/commit/05c7d062c2faf730a4e842816d2fe5a85d5158ee))
+* **instructions:** name ontrack suggest in the AGENTS.md block ([#427](https://github.com/trivoallan/ontrack/issues/427)) ([5639d80](https://github.com/trivoallan/ontrack/commit/5639d808b2f76bd49e660c61796f9f7fc8c865b3)), refs [#426](https://github.com/trivoallan/ontrack/issues/426)
+* **instructions:** read an ADR through one module, and refuse invalid traits everywhere ([#416](https://github.com/trivoallan/ontrack/issues/416)) ([f3baa8b](https://github.com/trivoallan/ontrack/commit/f3baa8b5f49b0ab05401da869f4f985c4baffd22))
+* **plan:** import a track on demand, per repository ([#452](https://github.com/trivoallan/ontrack/issues/452)) ([3e59cf0](https://github.com/trivoallan/ontrack/commit/3e59cf06e040d735e67a05049d3d7e847bcb8eca))
+* **plan:** import the ADRs that a selected ADR requires ([#460](https://github.com/trivoallan/ontrack/issues/460)) ([d871a4e](https://github.com/trivoallan/ontrack/commit/d871a4e94b901a02e8f57a8178aacae98d2c52fe))
+* **plan:** let a track ask for a new ruling when no trait key changes ([#469](https://github.com/trivoallan/ontrack/issues/469)) ([059679a](https://github.com/trivoallan/ontrack/commit/059679a4633ca8d7bb3230eb9832539599cbebf8))
+* **plan:** say what a carried-over revision changed ([#465](https://github.com/trivoallan/ontrack/issues/465)) ([63cbf45](https://github.com/trivoallan/ontrack/commit/63cbf45c0d98db0778ac9e469ff8626ba37c93c8)), refs [#444](https://github.com/trivoallan/ontrack/issues/444)
+* **plan:** say what an available ADR asks of the repository ([#472](https://github.com/trivoallan/ontrack/issues/472)) ([3f28316](https://github.com/trivoallan/ontrack/commit/3f28316cd7c8adb8345329d7ade7bd445502f4a2))
+* **plan:** subscribe a repository to domains of a track ([#457](https://github.com/trivoallan/ontrack/issues/457)) ([606b26a](https://github.com/trivoallan/ontrack/commit/606b26a50bbad8dea30822b7b5fa04d089537803))
+* **review:** adopt unconditional recommendations from one list ([#456](https://github.com/trivoallan/ontrack/issues/456)) ([c291f58](https://github.com/trivoallan/ontrack/commit/c291f5864a42983e63ff0acc338bee4819da523d))
+* **review:** mark a value from the track recommended, and say repository ([#448](https://github.com/trivoallan/ontrack/issues/448)) ([fdc4a4e](https://github.com/trivoallan/ontrack/commit/fdc4a4e616df5d658ae327daf4610bfa6d0236c8)), refs [#414](https://github.com/trivoallan/ontrack/issues/414)
+* **review:** name the statuses and the place of a ruling's reasons ([#467](https://github.com/trivoallan/ontrack/issues/467)) ([3351c9b](https://github.com/trivoallan/ontrack/commit/3351c9b928e6c1c29dc2c5da1e1fb9f47005efc9))
+* **review:** order a new repository's ADRs by dependency ([#451](https://github.com/trivoallan/ontrack/issues/451)) ([e1deb75](https://github.com/trivoallan/ontrack/commit/e1deb75dc1da98fb32c56df8012a100dc43ec169))
+* **review:** propose tracking items for the foundations first ([#459](https://github.com/trivoallan/ontrack/issues/459)) ([dc70819](https://github.com/trivoallan/ontrack/commit/dc708198a02ec03d4a62c2f179d1c045e7d6c8fe))
+* **review:** re-read the decision that supersedes a revised ADR ([#443](https://github.com/trivoallan/ontrack/issues/443)) ([49e99ec](https://github.com/trivoallan/ontrack/commit/49e99ec87a53bf1af759e53e9284eb99509ee467))
+* **review:** record what stands in for a rejected convention ([#441](https://github.com/trivoallan/ontrack/issues/441)) ([87724b0](https://github.com/trivoallan/ontrack/commit/87724b080565f292a3e5980d693825918b66a7b3))
+* **review:** remind the agent that a public repository's ADRs are public ([#468](https://github.com/trivoallan/ontrack/issues/468)) ([0e27f98](https://github.com/trivoallan/ontrack/commit/0e27f9827818ab70215d3e1f83d5b8be27f1f3e2))
+* **review:** say that the ADR to rule requires a rejected one ([#473](https://github.com/trivoallan/ontrack/issues/473)) ([cb41f2c](https://github.com/trivoallan/ontrack/commit/cb41f2c4f10f0f6f17cff17ceb4e68a5ac396990))
+* **review:** tie a failing check to the tracking item that explains it ([#440](https://github.com/trivoallan/ontrack/issues/440)) ([cb98011](https://github.com/trivoallan/ontrack/commit/cb98011004371f38731eb8b77a39eb03040ab78a)), refs [#438](https://github.com/trivoallan/ontrack/issues/438)
+* **tracks:** accept a track installed under its scoped name ([#461](https://github.com/trivoallan/ontrack/issues/461)) ([9f7b1d9](https://github.com/trivoallan/ontrack/commit/9f7b1d9717785315ff1849df8ddd777a8bede4e7)), refs [#447](https://github.com/trivoallan/ontrack/issues/447)
+
+
+### Bug Fixes
+
+* **apply:** confirm only an ADR whose upstream revision is above 0 ([#450](https://github.com/trivoallan/ontrack/issues/450)) ([48615d7](https://github.com/trivoallan/ontrack/commit/48615d7be77c245224f048bf0de7f9d4de1445fa)), refs [#418](https://github.com/trivoallan/ontrack/issues/418)
+* **plan:** drop the warning on a rejected ADR once another supersedes it ([#475](https://github.com/trivoallan/ontrack/issues/475)) ([7ea1597](https://github.com/trivoallan/ontrack/commit/7ea1597b4a0b14aebcf83ae5caf9d89522461e87)), refs [#474](https://github.com/trivoallan/ontrack/issues/474)
+* **review:** say when apply would import the rest of a track ([#478](https://github.com/trivoallan/ontrack/issues/478)) ([185e5af](https://github.com/trivoallan/ontrack/commit/185e5afa6f52e44986c9e04609990a5ecf66d0f8)), refs [#477](https://github.com/trivoallan/ontrack/issues/477)
+
 ## [0.13.0](https://github.com/trivoallan/ontrack/compare/v0.12.0...v0.13.0) (2026-12-18)
 
 
