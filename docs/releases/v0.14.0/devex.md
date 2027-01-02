@@ -85,4 +85,15 @@ Where it hesitated or went astray:
 
 ## Findings
 
-To be filled in by the maintainer.
+1. Fixed in #478 (say what `apply` would import), before the tag.
+2. Fixed in #478: `add` and the prompts give the `import` entry.
+3. Moved to #479 (on-demand import), with 5 and 6.
+4. Fixed in #478: the note says what the entry does.
+5. Moved to #479: `plan` does not say why an ADR is `new`.
+6. Moved to #479: a second `add` leaves `AGENTS.md` out of date.
+7. Moved to ontrack-engineering#367 (ADRs imported one at a time), with 11.
+8. None: the scopes are the repository's own choice.
+9. None: `E504` gave the right name.
+10. None: the last line of the output tells them apart.
+11. Moved to ontrack-engineering#367: the README installs under an alias.
+12. None: the agent was not asked for a workflow.
