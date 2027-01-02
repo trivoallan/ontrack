@@ -233,9 +233,9 @@ test('confirm one ADR: only the revision line changes', async () => {
 });
 
 test('a flat undetermined ADR is confirmed at its new place', async () => {
-  const root = makeRepository({ tracks: { platform: { 'U.md': adr(3) } }, local: { 'docs/adr/U.md': adr(0) } });
+  const root = makeRepository({ tracks: { platform: { 'U.md': adr(1) } }, local: { 'docs/adr/U.md': adr(0) } });
   await run(root, 'apply', '--confirm', 'U.md');
-  assert.equal(read(root, 'docs/adr/platform/U.md'), adr(3));
+  assert.equal(read(root, 'docs/adr/platform/U.md'), adr(1));
 });
 
 test('confirm a name that is not undetermined: code 1, nothing written', async () => {
