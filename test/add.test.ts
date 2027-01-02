@@ -146,6 +146,7 @@ test('a held copy still in the flat layout is not moved', async () => {
     $schema: schemaOf('add'),
     adr: { ref: 'platform/ADR-0006-commits', title: 'Our commits', status: 'rejected', path: 'docs/adr/ADR-0006-commits.md' },
     result: 'held',
+    required: [],
     agents: [],
     pending: false,
   });
@@ -185,6 +186,7 @@ test('add --json: the ADR, the result, the lines on AGENTS.md, and no next step'
     $schema: schemaOf('add'),
     adr: { ref: 'platform/ADR-0006-commits', title: 'Commits', status: 'proposed', path: 'docs/adr/platform/ADR-0006-commits.md' },
     result: 'imported',
+    required: [],
     agents: ['AGENTS.md: instructions block updated'],
     pending: false,
   });
@@ -194,4 +196,58 @@ test('add without an ADR is a usage error', async () => {
   const r = await run(onDemand(), 'add', 'platform');
   assert.equal(r.code, 1);
   assert.match(r.stderr, /^ontrack\[E001\]: /);
+});
+
+const required = (...names: string[]) => `---\nstatus: proposed\nrevision: 1\nrequires: [${names.join(', ')}]\n---\n`;
+const CHAIN = { 'ADR-0001-a.md': required('ADR-0002-b'), 'ADR-0002-b.md': required('ADR-0003-c', 'ADR-0001-a'), 'ADR-0003-c.md': adr(1, 'proposed', 'C'), 'ADR-0004-d.md': adr(1) };
+
+test('add imports what the ADR requires, transitively and once, and names what requires each', async () => {
+  for (const ontrack of [{ import: { platform: {} } }, undefined]) {
+    const root = makeRepository({ ontrack, tracks: { platform: CHAIN } });
+    const r = await run(root, 'add', 'platform', 'ADR-0001-a');
+    assert.equal(r.code, 0);
+    assert.equal(
+      r.stdout,
+      'platform: 3 imported\n  imported      ADR-0001-a\n  imported      ADR-0002-b (required by ADR-0001-a)\n  imported      ADR-0003-c (required by ADR-0002-b)\nAGENTS.md: instructions block created\n',
+    );
+    assert.deepEqual(readdirSync(path.join(root, 'docs/adr/platform')), ['ADR-0001-a.md', 'ADR-0002-b.md', 'ADR-0003-c.md']);
+    assert.equal(readFileSync(path.join(root, 'docs/adr/platform/ADR-0002-b.md'), 'utf8'), CHAIN['ADR-0002-b.md']);
+  }
+});
+
+test('add leaves a required ADR the repository holds as it is, and goes no further through a rejected one', async () => {
+  const at = async (status: string) => {
+    const held = adr(1, status);
+    const root = makeRepository({ ontrack: { import: { platform: {} } }, tracks: { platform: CHAIN }, local: { 'docs/adr/platform/ADR-0002-b.md': held } });
+    const r = await run(root, 'add', 'platform', 'ADR-0001-a');
+    assert.equal(readFileSync(path.join(root, 'docs/adr/platform/ADR-0002-b.md'), 'utf8'), held);
+    return [r.stdout.split('\n')[0], existsSync(path.join(root, 'docs/adr/platform/ADR-0003-c.md'))];
+  };
+  assert.deepEqual(await at('accepted'), ['platform: 2 imported', true]);
+  assert.deepEqual(await at('rejected'), ['platform: 1 imported', false]);
+});
+
+test('an ADR named to add is not said to be required by another', async () => {
+  const root = makeRepository({ ontrack: { import: { platform: {} } }, tracks: { platform: CHAIN }, local: { 'docs/adr/platform/ADR-0001-a.md': adr(1) } });
+  assert.match((await run(root, 'plan')).stdout, /ADR-0002-b \(required by ADR-0001-a\)/);
+  assert.match((await run(root, 'add', 'platform', 'ADR-0002-b')).stdout, /\n  imported      ADR-0002-b\n/);
+});
+
+test('add warns of a required ADR the track does not ship, under --json too', async () => {
+  const at = () => makeRepository({ tracks: { platform: { 'A.md': required('B'), 'B.md': required('ADR-99') } } });
+  const warning = 'warning: platform: B requires "ADR-99", which designates no single ADR of the track: tell its author\n';
+  const r = await run(at(), 'add', 'platform', 'A');
+  assert.equal(r.code, 0);
+  assert.ok(r.stderr.startsWith(warning));
+  assert.equal((await run(at(), '--json', 'add', 'platform', 'A')).stderr, warning);
+});
+
+test('add --json lists the required ADRs it imported, each with the one that requires it', async () => {
+  const root = withAgents(makeRepository({ tracks: { platform: CHAIN } }));
+  const document = documents.add.model.parse(JSON.parse((await run(root, '--json', 'add', 'platform', 'ADR-0001-a')).stdout));
+  assert.equal(document.adr.ref, 'platform/ADR-0001-a');
+  assert.deepEqual(document.required, [
+    { ref: 'platform/ADR-0002-b', title: null, status: 'proposed', path: 'docs/adr/platform/ADR-0002-b.md', requiredBy: 'platform/ADR-0001-a' },
+    { ref: 'platform/ADR-0003-c', title: 'C', status: 'proposed', path: 'docs/adr/platform/ADR-0003-c.md', requiredBy: 'platform/ADR-0002-b' },
+  ]);
 });

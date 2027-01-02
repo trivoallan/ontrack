@@ -1,5 +1,5 @@
 import type { Argv } from 'yargs';
-import { addNext, formatHeld, selectShipped, selectTrack } from '../add.ts';
+import { addNext, formatHeld, requiredWith, selectShipped, selectTrack } from '../add.ts';
 import { agentsStatus, updateAgents } from '../agents.ts';
 import { formatApply, importAction, runActions } from '../apply.ts';
 import type { Io } from '../cli.ts';
@@ -11,7 +11,7 @@ import { APPLY_EXIT_NOTE, buildPlan, visibilityNote } from '../plan.ts';
 import { repositoryVisibility } from '../tracks.ts';
 
 export const command = 'add <alias> <adr>';
-export const describe = 'Import one ADR of a track and update AGENTS.md';
+export const describe = 'Import one ADR of a track, with those it requires, and update AGENTS.md';
 
 export const builder = (y: Argv) =>
   y
@@ -22,10 +22,10 @@ export function handler({ io, alias, adr: name, json }: { io: Io; alias: string;
   const root = io.cwd();
   const track = selectTrack(root, buildPlan(root), alias);
   const adr = selectShipped(root, track, name);
-  const document = (rest: Pick<AddDocument, 'result' | 'agents' | 'pending'>): AddDocument => ({ $schema: schemaOf('add'), adr: adrJson(adr), ...rest });
+  const document = (rest: Pick<AddDocument, 'result' | 'required' | 'agents' | 'pending'>): AddDocument => ({ $schema: schemaOf('add'), adr: adrJson(adr), ...rest });
 
   if (adr.held) {
-    if (json) printJson(io.stdout, document({ result: 'held', agents: [], pending: false }));
+    if (json) printJson(io.stdout, document({ result: 'held', required: [], agents: [], pending: false }));
     else io.stdout.write(formatHeld(adr));
     return 0;
   }
@@ -33,15 +33,19 @@ export function handler({ io, alias, adr: name, json }: { io: Io; alias: string;
   // As in apply: before the copy, on stderr, under --json too.
   const note = visibilityNote(track, repositoryVisibility(root));
   if (note) io.stderr.write(`warning: ${alias}: ${note}\n`);
-  const action = importAction(root, track, adr.planned);
-  runActions(root, [action]);
+  const { required, unknown } = requiredWith(root, track, adr);
+  for (const line of unknown) io.stderr.write(`warning: ${alias}: ${line}\n`);
+  // The person named this one: what else requires it is not why it comes.
+  const planned = [{ ...adr.planned, requiredBy: undefined }, ...required.map((r) => r.planned)];
+  const actions = planned.map((p) => importAction(root, track, p));
+  runActions(root, actions);
   const agents = updateAgents(agentsStatus(root));
 
   if (json) {
-    printJson(io.stdout, document({ result: 'imported', agents: agents.lines, pending: agents.pending }));
+    printJson(io.stdout, document({ result: 'imported', required: required.map((r) => ({ ...adrJson(r), requiredBy: r.requiredBy })), agents: agents.lines, pending: agents.pending }));
   } else {
     // What `plan` still reports on other ADRs is not this command's subject.
-    io.stdout.write(formatApply({ actions: [action], links: [], agents: agents.lines, remaining: [] }));
+    io.stdout.write(formatApply({ actions, links: [], agents: agents.lines, remaining: [] }));
     io.stderr.write(qualify(root, addNext(adr)));
     if (agents.pending) io.stderr.write(APPLY_EXIT_NOTE);
   }

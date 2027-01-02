@@ -915,7 +915,7 @@ test('carried output: the line, its - and + lines; exit 0 alone, 2 with a check 
 test('plan --json: a carried ADR with its revisions', async () => {
   const r = await plan(withAgents(one(ruled(), shipped(2))), '--json');
   const document = JSON.parse(r.stdout);
-  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, domain: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null, invalidYaml: [] });
+  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, domain: null, requires: [], unknownRequires: [], requiredBy: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null, invalidYaml: [] });
   assert.equal(document.pending, false);
 });
 
@@ -1053,4 +1053,80 @@ test('domains: a subscribed domain no ADR declares is reported with those that e
 
   const none = await plan(at({ 'A.md': adr(1) }));
   assert.match(none.stdout, /\n  domain: no ADR of the track declares "qualty"; it declares no domain, remove it\n  domain: no ADR of the track declares "security"; /);
+});
+
+/** An ADR that requires `names`, in domain `domain` when given. */
+const requiring = (names: string[], { status = 'proposed', domain }: { status?: string; domain?: string } = {}) =>
+  `---\nstatus: ${status}\nrevision: 1\n${domain ? `domain: ${domain}\n` : ''}requires: [${names.join(', ')}]\n---\n`;
+
+test('requires: a subscribed domain brings what its ADRs require, transitively and across domains', () => {
+  const shipped = { 'A.md': requiring(['B'], { domain: 'quality' }), 'B.md': requiring(['ADR-9'], { domain: 'security' }), 'C.md': `---\nadr: ADR-9\nstatus: proposed\nrevision: 1\n---\n`, 'D.md': adr(1) };
+  const plan = buildPlan(makeRepository({ ontrack: subscribed('quality'), tracks: { platform: shipped } }));
+  assert.deepEqual(categories(plan), { 'A.md': 'new', 'B.md': 'new', 'C.md': 'new', 'D.md': 'available' });
+});
+
+test('requires: ADRs that require each other do not loop', () => {
+  const at = (ontrack: object) =>
+    categories(buildPlan(makeRepository({ ontrack, tracks: { platform: { 'A.md': requiring(['B', 'A'], { domain: 'quality' }), 'B.md': requiring(['A']) } } })));
+  assert.deepEqual(at(subscribed('quality')), { 'A.md': 'new', 'B.md': 'new' });
+  assert.deepEqual(at(subscribed()), { 'A.md': 'available', 'B.md': 'available' });
+});
+
+test('requires: an ADR the repository holds brings what the track says it requires, a rejected one nothing', () => {
+  const at = (status: string) =>
+    categories(buildPlan(makeRepository({
+      ontrack: subscribed(),
+      tracks: { platform: { 'A.md': requiring(['B']), 'B.md': adr(1) } },
+      local: { 'docs/adr/platform/A.md': adr(1, status) },
+    })));
+  assert.equal(at('accepted')['B.md'], 'new');
+  assert.equal(at('proposed')['B.md'], 'new');
+  assert.equal(at('rejected')['B.md'], 'available');
+});
+
+test('requires: the line of an ADR that only a requirement selects names the ADR that requires it', async () => {
+  const root = makeRepository({
+    ontrack: subscribed('quality'),
+    tracks: { platform: { 'ADR-0001-a.md': requiring(['ADR-0002-b', 'ADR-0003-c'], { domain: 'quality' }), 'ADR-0002-b.md': adr(1), 'ADR-0003-c.md': inDomain('quality') } },
+  });
+  const r = await plan(root);
+  assert.match(r.stdout, /^platform: 3 new, 0 unchanged\n  new           ADR-0001-a\n  new           ADR-0002-b \(required by ADR-0001-a\)\n  new           ADR-0003-c\n/);
+  const [track] = planDocument.parse(JSON.parse((await plan(root, '--json')).stdout)).tracks;
+  assert.deepEqual(track.adrs.map((a) => [a.requires, a.requiredBy]), [[['ADR-0002-b', 'ADR-0003-c'], null], [[], 'ADR-0001-a'], [[], null]]);
+});
+
+test('requires: an entry that designates no single ADR of the track is its fault, and changes no exit code', async () => {
+  const twin = '---\nadr: TWIN\nstatus: proposed\nrevision: 1\n---\n';
+  const root = withAgents(makeRepository({
+    ontrack: subscribed(),
+    tracks: { platform: { 'A.md': requiring(['ADR-99', 'TWIN', 'platform/B', 'B']), 'B.md': twin, 'C.md': twin } },
+  }));
+  const r = await plan(root);
+  const line = (name: string) => `  requires: A requires "${name}", which designates no single ADR of the track: tell its author\n`;
+  assert.deepEqual([r.code, r.stdout], [0, `platform: 3 available, 0 unchanged\n${['ADR-99', 'TWIN', 'platform/B'].map(line).join('')}`]);
+  const [a] = planDocument.parse(JSON.parse((await plan(root, '--json')).stdout)).tracks[0].adrs;
+  assert.deepEqual([a.requires, a.unknownRequires], [['B'], ['ADR-99', 'TWIN', 'platform/B']]);
+});
+
+test('requires: a rejected ADR that a decision requires is reported, not imported again', async () => {
+  const repository = (ruled: string, local: Files = {}) =>
+    makeRepository({
+      tracks: { platform: { 'A.md': requiring(['B']), 'B.md': adr(1) } },
+      local: { 'docs/adr/platform/A.md': adr(1, ruled), 'docs/adr/platform/B.md': adr(1, 'rejected'), ...local },
+    });
+  const at = (...args: Parameters<typeof repository>) => withAgents(repository(...args));
+  const root = at('accepted');
+  assert.deepEqual(await plan(root), {
+    code: 0,
+    stdout: 'platform: 2 unchanged\nrequires: 1 rejected ADR that an accepted one requires, rule on one of them again\n  rejected      platform/B required by platform/A\n',
+    stderr: '',
+  });
+  const document = planDocument.parse(JSON.parse((await plan(root, '--json')).stdout));
+  assert.deepEqual([document.rejectedRequired, document.pending], [[{ ref: 'platform/B', requiredBy: 'platform/A' }], false]);
+
+  assert.equal((await plan(at('proposed'))).stdout, 'platform: 2 unchanged\n');
+  const superseding = { 'docs/adr/local/mine.md': '---\nstatus: accepted\nsupersedes: [platform/A]\n---\n' };
+  assert.equal((await plan(at('accepted', superseding))).stdout, 'platform: 2 unchanged\n', 'a superseded ADR is no longer a decision');
+  const unreadable = { 'docs/adr/local/mine.md': '---\nstatus: accepted\ntraits: no\n---\n' };
+  assert.doesNotMatch((await plan(repository('accepted', unreadable))).stdout, /^requires:/m);
 });

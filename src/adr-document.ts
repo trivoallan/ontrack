@@ -36,6 +36,8 @@ export type AdrDocument = {
   domain: string | null;
   check: { line: string; command: string | null } | null;
   supersedes: { name: string; line: number }[];
+  /** The entries as written: what they designate is for the track to say. */
+  requires: string[];
   /** Null when there is none, and when a problem says why it cannot be read. */
   traits: Traits | null;
   instructions: InstructionList | null;
@@ -119,15 +121,16 @@ function entry(fm: string[], key: string, belongs: (line: string) => boolean) {
 const keyLine = (fm: string[], key: string) => entry(fm, key, () => false);
 const isItem = (l: string) => ITEM.test(l);
 
-function readSupersedes(fm: string[]): AdrDocument['supersedes'] {
-  const found = entry(fm, 'supersedes', (l) => /^\s*-\s/.test(l));
+// A list of ADR names, each with its line in the file.
+function readNames(fm: string[], key: 'supersedes' | 'requires'): { name: string; line: number }[] {
+  const found = entry(fm, key, (l) => /^\s*-\s/.test(l));
   if (found === null) return [];
   const inline = accept(scalar, found.inline) ?? '';
   const items = inline.startsWith('[')
     ? inline.replace(/^\[|\]$/g, '').split(',').map((name) => ({ name, line: found.at + 2 }))
     : found.below.map((l, i) => ({ name: l.replace(/^\s*-/, ''), line: found.at + 3 + i }));
   return items.flatMap(({ name: raw, line }) => {
-    const name = accept(shape.supersedes.element, raw);
+    const name = accept(shape[key].element, raw);
     return name === null ? [] : [{ name, line }];
   });
 }
@@ -209,7 +212,8 @@ export function readAdr(text: string): AdrDocument | null {
     revision: values(fm, 'revision').find((v) => v !== null) ?? null,
     domain: values(fm, 'domain')[0] ?? null,
     check: check && { line: fm[check.at].trimEnd(), command: values(fm, 'check')[0] ?? null },
-    supersedes: readSupersedes(fm),
+    supersedes: readNames(fm, 'supersedes'),
+    requires: readNames(fm, 'requires').map(({ name }) => name),
     traits: broken ? null : traits,
     instructions: instructions.list,
     problems: [...(broken ? [traits] : []), ...(instructions.problem ? [instructions.problem] : [])],

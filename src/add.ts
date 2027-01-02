@@ -1,5 +1,6 @@
-// Finds the one ADR `add` imports, among those a track ships. The copy itself
-// is made by `apply`'s own import, so that the two write the same bytes.
+// Finds the ADR `add` imports, among those a track ships, and those it
+// requires. The copies themselves are made by `apply`'s own import, so that
+// the two write the same bytes.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { readAdr, readTitle } from './adr-document.ts';
@@ -8,7 +9,7 @@ import { qualify } from './instructions.ts';
 import type { Adr } from './instructions.ts';
 import { matching, suggestion } from './names.ts';
 import type { Named } from './names.ts';
-import { OWN, stem } from './plan.ts';
+import { OWN, requirements, stem, unknownRequire } from './plan.ts';
 import type { Plan, PlannedAdr, TrackPlan } from './plan.ts';
 
 /** An ADR of a track. `held` says whether the repository has a copy, and `status` is then that copy's. */
@@ -70,6 +71,26 @@ export function selectShipped(root: string, track: TrackPlan, name: string): Shi
     throw new OntrackError('E505', `"${name}" names several ADRs of track "${alias}": ${matches.map((a) => a.ref).join(', ')}; name one by its reference`);
   }
   return matches[0];
+}
+
+/** An ADR `add` imports because another one, `requiredBy`, requires it. */
+export type Required = Shipped & { requiredBy: string };
+
+/**
+ * What importing `adr` brings: the ADRs it requires, directly or not, that the
+ * repository does not hold, and a line for each `requires:` entry met on the
+ * way that designates no single ADR of the track.
+ */
+export function requiredWith(root: string, track: TrackPlan, adr: Shipped): { required: Required[]; unknown: string[] } {
+  const found = requirements(track.adrs, [adr.planned]);
+  const shipped = new Map(shippedAdrs(root, track).map((s) => [s.planned, s]));
+  const required = [...found].flatMap(([planned, by]) => {
+    const one = shipped.get(planned);
+    const name = stem(by.name);
+    return one && !one.held ? [{ ...one, planned: { ...planned, requiredBy: name }, requiredBy: `${track.namespace}/${name}` }] : [];
+  });
+  const unknown = [adr.planned, ...found.keys()].flatMap((planned) => (planned.unknownRequires ?? []).map((entry) => unknownRequire(planned, entry)));
+  return { required, unknown };
 }
 
 /** The line `add` prints for an ADR the repository already holds. */

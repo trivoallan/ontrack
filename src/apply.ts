@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Link } from './links.ts';
-import { changeLines, confirmable, formatPlan, hasPendingChanges, label, row, stem } from './plan.ts';
+import { changeLines, confirmable, formatPlan, hasPendingChanges, label, requiredBySuffix, row, stem } from './plan.ts';
 import type { ConfirmableAdr, Plan, PlannedAdr, TrackPlan } from './plan.ts';
 import { editAdr } from './adr-document.ts';
 import { OntrackError } from './errors.ts';
@@ -138,7 +138,7 @@ function actionLine(a: Action): string {
   if (a.kind === 'moved') return row('moved', a.file);
   if (a.kind === 'confirmed') return row('confirmed', `${label(a.adr)} (revision ${a.adr.to})`);
   if (a.kind === 'carried') return row('carried', `${label(a.adr)} (revision ${a.adr.from} → ${a.adr.to})`);
-  return row(a.kind, label(a.adr));
+  return row(a.kind, label(a.adr) + (a.kind === 'imported' ? requiredBySuffix(a.adr) : ''));
 }
 
 /** The `apply` output (see docs/commands.md). */

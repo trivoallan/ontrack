@@ -15,9 +15,9 @@ reports the copy and asks to rule the ADR again.
 - The file starts with a `---` line, and the frontmatter ends at the next
   one.
 - A key is read at column zero, with its value on the same line. Only
-  `instructions`, `supersedes` and `traits` continue on the lines below.
-- A value can be quoted, except `revision`. For `adr`, `domain`, `status`, `check`
-  and `supersedes`, a `#` that follows a space starts a comment and ends the
+  `instructions`, `requires`, `supersedes` and `traits` continue on the lines below.
+- A value can be quoted, except `revision`. For `adr`, `domain`, `status`, `check`,
+  `requires` and `supersedes`, a `#` that follows a space starts a comment and ends the
   value. This holds inside a `check` command too.
 - `traits` must be an indented block. `traits: {}` and an absent key both
   mean no trait. Any other value on the `traits:` line is an error.
