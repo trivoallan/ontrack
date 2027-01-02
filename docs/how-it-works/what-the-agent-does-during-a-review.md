@@ -77,7 +77,8 @@ again.
 When a track revises a convention, `apply` may
 [carry your ruling over](../file-formats/status-and-revision.md#how-revision-is-compared).
 Otherwise the agent lists what changed, keeps your ruling where nothing moved,
-and proposes one where something did. Once you agree, the track's copy
+and proposes one where something did. When the track asks for a new ruling, the
+agent also checks that the reasons you wrote still hold. Once you agree, the track's copy
 replaces yours, with the ruling in it.
 
 When one of your decisions supersedes that convention, the agent compares the

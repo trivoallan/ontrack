@@ -69,7 +69,9 @@ npx -p @trivoallan/ontrack ontrack --json plan
 | `revision` | `{ "from", "to" }` for a `revised`, `carried` or `undetermined` ADR, each a number or `null`; else `null` |
 | `check` | `{ "from", "to" }` for a `check` ADR, or a `carried` one whose line differs: the line of your copy and the line of the track, each `null` when absent; else `null` |
 | `instructions` | `{ "from", "to" }` for a `check`, `instructions`, `revised` or `carried` ADR whose instructions differ: the instructions of your copy and of the track, each a list, empty when there is none; else `null` |
-| `invalidYaml` | For an `accepted` `revised` ADR, the copies whose frontmatter is not valid YAML, each `{ "path", "error" }`: the copy from the repository root and the parser's message. Empty otherwise |
+| `invalidYaml` | For an `accepted` `revised` ADR whose trait keys decide the category, the copies whose frontmatter is not valid YAML, each `{ "path", "error" }`: the copy from the repository root and the parser's message. Empty otherwise |
+| `ruleAgain` | For an `accepted` `revised` ADR, the revisions after yours for which the track asks for a new ruling. Empty otherwise |
+| `invalidRuleAgain` | The `rule_again:` entries that are no revision of the ADR after the first, as text |
 | `changes` | For a `carried` ADR, what the track says changed at each revision from yours to its own, each `{ "revision", "note" }`; `note` is `null` when the track does not describe the revision. Empty otherwise |
 
 A track also holds `domains`, the domains its ADRs declare, and

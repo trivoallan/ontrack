@@ -4,8 +4,8 @@
 // Text in, data or text out: this module reads and writes no file.
 //
 // Two readings, on purpose. The keys are found line by line, which accepts an
-// unquoted `check:` no YAML parser would; the traits are a YAML document of
-// their own, whose keys only a parser knows for certain. `compareAdr` alone
+// unquoted `check:` no YAML parser would; the traits and `rule_again:` are each
+// a YAML document of their own, whose content only a parser knows for certain. `compareAdr` alone
 // parses the whole frontmatter, and reports one that is not valid YAML.
 import { parse } from 'yaml';
 import type { z } from 'zod';
@@ -38,6 +38,11 @@ export type AdrDocument = {
   supersedes: { name: string; line: number }[];
   /** The entries as written: what they designate is for the track to say. */
   requires: string[];
+  /**
+   * The revisions that ask for a new ruling whatever the trait keys, sorted,
+   * and the entries that are no revision of this ADR after the first, as text.
+   */
+  ruleAgain: { revisions: number[]; invalid: string[] };
   /** Null when there is none, and when a problem says why it cannot be read. */
   traits: Traits | null;
   instructions: InstructionList | null;
@@ -52,7 +57,9 @@ export type Change<T> = { from: T | null; to: T | null };
  * the revisions: both when `revised` or `carried`, `to` alone when
  * `undetermined`. `check` and `instructions` are set when they differ and
  * concern the category. `invalidYaml` says, for an accepted `revised` copy,
- * which frontmatter kept the trait keys from being compared.
+ * which frontmatter kept the trait keys from being compared. `ruleAgain`
+ * holds, for an accepted `revised` copy, the revisions after its own that the
+ * track lists as asking for a new ruling.
  */
 export type AdrComparison = {
   category: 'revised' | 'carried' | 'undetermined' | 'unreadable' | 'check' | 'instructions' | 'unchanged';
@@ -62,6 +69,7 @@ export type AdrComparison = {
   check?: Change<string>;
   instructions?: Change<InstructionList>;
   invalidYaml?: { copy: string | null; shipped: string | null };
+  ruleAgain?: number[];
 };
 
 const FENCE = /^---\s*$/;
@@ -194,6 +202,32 @@ function readTraits(fm: string[]): Traits | Problem | null {
   return { block, values: read, keys: traitKeys(read) };
 }
 
+// The revisions listed under `rule_again:`. Read as YAML, not line by line, so
+// that no way to write the list drops an entry without a word.
+function readRuleAgain(fm: string[], revision: number | null): AdrDocument['ruleAgain'] {
+  const found = entry(fm, 'rule_again', (l) => /^[\s#-]/.test(l));
+  const revisions = new Set<number>();
+  // The key written twice, or in a form that the line scanner does not find.
+  const invalid = new Set(fm.filter((l, i) => i !== found?.at && /^rule_again\s*:/.test(l)).map((l) => l.trim()));
+  const text = found === null ? [] : [found.inline, ...found.below];
+  let read: unknown;
+  try {
+    read = parseYaml(text) ?? [];
+    // An alias to its own parent has no JSON.
+    JSON.stringify(read);
+  } catch {
+    read = text.join(' ');
+  }
+  for (const item of Array.isArray(read) ? read : [read]) {
+    const written = (typeof item === 'string' ? item : JSON.stringify(item)).replace(/\s+/g, ' ').trim();
+    const n = accept(shape.rule_again.element, written);
+    // No repository has ruled before revision 1, and a later one than the ADR's is a typo.
+    if (n !== null && n > 1 && (revision === null || n <= revision)) revisions.add(n);
+    else invalid.add(written);
+  }
+  return { revisions: [...revisions].sort((a, b) => a - b), invalid: [...invalid] };
+}
+
 function readInstructions(fm: string[]): { list: InstructionList | null; problem: Problem | null } {
   const found = entry(fm, 'instructions', isItem);
   if (found === null) return { list: null, problem: null };
@@ -212,14 +246,16 @@ export function readAdr(text: string): AdrDocument | null {
   const traits = readTraits(fm);
   const instructions = readInstructions(fm);
   const broken = traits !== null && 'code' in traits;
+  const revision = values(fm, 'revision').find((v) => v !== null) ?? null;
   return {
     id: values(fm, 'adr')[0] ?? null,
     status: values(fm, 'status')[0] ?? null,
-    revision: values(fm, 'revision').find((v) => v !== null) ?? null,
+    revision,
     domain: values(fm, 'domain')[0] ?? null,
     check: check && { line: fm[check.at].trimEnd(), command: values(fm, 'check')[0] ?? null },
     supersedes: readNames(fm, 'supersedes'),
     requires: readNames(fm, 'requires').map(({ name }) => name),
+    ruleAgain: readRuleAgain(fm, revision),
     traits: broken ? null : traits,
     instructions: instructions.list,
     problems: [...(broken ? [traits] : []), ...(instructions.problem ? [instructions.problem] : [])],
@@ -265,9 +301,9 @@ function sameKeys(track: unknown, ruled: unknown): boolean {
 }
 
 /**
- * What the track's copy, `shipped`, changes in the repository's `copy`. Only
- * the revisions say whether a ruling must be taken again: the status, the
- * values and the body never count.
+ * What the track's copy, `shipped`, changes in the repository's `copy`. The
+ * revisions, those that ask for a new ruling and the trait keys say whether a ruling
+ * must be taken again: the values and the body never count.
  */
 export function compareAdr(copy: string, shipped: string): AdrComparison {
   const local = readAdr(copy);
@@ -293,6 +329,13 @@ export function compareAdr(copy: string, shipped: string): AdrComparison {
   // whoever rules again reads them; `apply` writes them only once ruled.
   const revised: AdrComparison = { category: 'revised', status, from: local.revision, to, ...instructions };
   if (status !== 'accepted') return revised;
+  // What the track asks comes before the keys. An invalid entry may be meant
+  // for any revision, so it carries nothing over (trivoallan/ontrack#445).
+  const { revisions, invalid } = track?.ruleAgain ?? { revisions: [], invalid: [] };
+  const ruledOn = local.revision;
+  const ruleAgain = revisions.filter((n) => n > ruledOn);
+  if (ruleAgain.length > 0) return { ...revised, ruleAgain };
+  if (invalid.length > 0) return revised;
   const [ruledTraits, trackTraits] = [parsedTraits(copy), parsedTraits(shipped)];
   // Keys that cannot be read are not compared: say why, rather than ask for
   // a ruling with no reason (trivoallan/ontrack#381).

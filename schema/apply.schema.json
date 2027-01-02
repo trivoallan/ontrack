@@ -204,7 +204,21 @@
                         "error"
                       ]
                     },
-                    "description": "For an accepted `revised` ADR, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise."
+                    "description": "For an accepted `revised` ADR whose trait keys decide the category, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise."
+                  },
+                  "ruleAgain": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "description": "For an accepted `revised` ADR, the revisions after that of the repository's copy that the track lists under `rule_again:`, as asking for a new ruling whatever the trait keys; empty otherwise."
+                  },
+                  "invalidRuleAgain": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The entries of `rule_again:` that are none of the revisions of the ADR after the first: the track is at fault, and no ruling is carried over while there is one. Alone, they do not change `pending`."
                   },
                   "changes": {
                     "type": "array",
@@ -243,6 +257,8 @@
                   "check",
                   "instructions",
                   "invalidYaml",
+                  "ruleAgain",
+                  "invalidRuleAgain",
                   "changes"
                 ]
               },
@@ -511,7 +527,21 @@
                       "error"
                     ]
                   },
-                  "description": "For an accepted `revised` ADR, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise."
+                  "description": "For an accepted `revised` ADR whose trait keys decide the category, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise."
+                },
+                "ruleAgain": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "description": "For an accepted `revised` ADR, the revisions after that of the repository's copy that the track lists under `rule_again:`, as asking for a new ruling whatever the trait keys; empty otherwise."
+                },
+                "invalidRuleAgain": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The entries of `rule_again:` that are none of the revisions of the ADR after the first: the track is at fault, and no ruling is carried over while there is one. Alone, they do not change `pending`."
                 },
                 "changes": {
                   "type": "array",
@@ -550,6 +580,8 @@
                 "check",
                 "instructions",
                 "invalidYaml",
+                "ruleAgain",
+                "invalidRuleAgain",
                 "changes"
               ]
             },

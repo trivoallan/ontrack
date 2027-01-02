@@ -135,7 +135,7 @@ needs no commit and no publish for this.
 
 - [Publish your track](write-your-own-track/publish-it.md): step 4, and what the README says.
 - [Tell agents how to apply a convention](write-your-own-track/tell-agents-how-to-apply-a-convention.md), with instructions beside its traits.
-- [Revise a convention](revise-a-convention.md) once repositories have ruled on it.
+- [Revise a convention](revise-a-convention.md) once repositories have ruled on it, and say when they must rule again.
 
 ## Go further
 

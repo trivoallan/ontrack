@@ -35,7 +35,10 @@ The prompt to rule the revised ADRs again lists apart the `carried` ones,
 whose ruling `apply` carries over: the agent rules them again only when you
 ask. When a revised ADR could not be carried over because a copy's frontmatter
 is not valid YAML, the prompt names that copy and the parser's message, and
-asks to fix your copy and run `review` again before ruling.
+asks to fix your copy and run `review` again before ruling. When the track
+[asks for a new ruling](../file-formats/status-and-revision.md#when-the-track-asks-for-a-new-ruling),
+the prompt has the agent check every value and its reason, even where no trait key
+changed.
 
 A revised ADR that one of your decisions supersedes is not ruled again, since
 it is no longer in force. The prompt names the decision instead: you keep it,

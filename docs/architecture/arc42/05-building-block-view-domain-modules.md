@@ -21,7 +21,7 @@ repository imports the track on demand, and the domains it subscribes to.
 an ADR, and touches no file. `readAdr` reads the frontmatter, `compareAdr`
 says what a track's revision changes in the repository's copy, and `editAdr`
 changes single lines and leaves every other byte as it was. It finds the
-keys line by line, and reads the traits with a YAML parser.
+keys line by line, and reads the traits and `rule_again:` with a YAML parser.
 
 **`src/revision.ts`** reads the list of revisions in the body of a track's
 ADR, for the prompts of `review` and the `carried` lines of `plan`.
