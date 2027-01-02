@@ -33,7 +33,10 @@ by correcting a page.
    `docs/commands/` before it changes in the code.
 5. Run `npm test` and `npm run typecheck`. The tests fail below 95% coverage
    ([ADR-0007](docs/adr/ontrack-engineering/ADR-0007-tests.md)).
-6. Open a pull request. It is merged by squashing, so its title is the commit
+6. After a change to a prompt or to what a command prints, you can watch an
+   agent use it: [play the scenes of the lab](lab/README.md). It is never
+   required.
+7. Open a pull request. It is merged by squashing, so its title is the commit
    message: a [Conventional Commit](https://www.conventionalcommits.org/),
    with one of the scopes of `commitlint.config.mjs` when it has one
    ([ADR-0006](docs/adr/ontrack-engineering/ADR-0006-commits.md)). CI checks it.

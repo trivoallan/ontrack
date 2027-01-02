@@ -39,6 +39,10 @@ run = ["mise install --locked", "npm ci"]
 description = "Type-check, then run the tests with coverage"
 run = ["npm run typecheck", "npm test"]
 
+[tasks.lab]
+description = "Let simulated maintainers talk to a coding agent, on your own Claude subscription: lab/README.md"
+run = "node lab/play.ts"
+
 [tasks.lint]
 description = "Run Vale on the documentation and the changes (ADR-0028, ADR-0029)"
 run = "vale docs openspec"
