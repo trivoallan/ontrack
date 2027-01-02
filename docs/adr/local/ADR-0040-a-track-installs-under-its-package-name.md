@@ -10,7 +10,7 @@ summary: >-
 supersedes: [ADR-0032]
 instructions:
   - When documentation or an example installs a track, install it under its package name, scope included, such as `npm i -D @trivoallan/ontrack-engineering`.
-  - Show an npm alias only for two tracks with the same namespace, and prefix the alias with the author's name, such as `acme-platform`.
+  - Show an npm alias only for a track whose namespace would be `local` or the one of another track. Prefix the alias with the author's name, such as `acme-platform`.
 ---
 
 # A track installs under its package name
@@ -36,8 +36,8 @@ A track installs under its package name, scope included. Its namespace is
 still that name without the scope. `@trivoallan/ontrack-engineering` thus has
 the namespace `ontrack-engineering`.
 
-An npm alias sets another namespace. It is for two tracks with the same
-namespace, which ontrack refuses to read together.
+An npm alias sets another namespace. It is for a name ontrack refuses: the
+namespace of another track, or `local`.
 
 ## Consequences
 

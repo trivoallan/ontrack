@@ -13,7 +13,7 @@
 ## 3. This repository
 
 - [x] 3.1 Install the track by its scoped name in `package.json`, the lockfile, `.github/dependabot.yml` and `track-updates.yml`
-- [x] 3.2 Propose the ADRs that supersede local/ADR-0032 and local/ADR-0033, and run `ontrack apply`
+- [x] 3.2 Propose the ADRs that supersede ADR-0032 (default namespace) and ADR-0033 (the track skips the cooldown), and run `ontrack apply`
 
 ## 4. Checks
 

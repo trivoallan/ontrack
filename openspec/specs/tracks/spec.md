@@ -17,7 +17,7 @@ The system SHALL read the `dependencies` and `devDependencies` of the repository
 - **THEN** an empty list is returned
 
 ### Requirement: The alias local is reserved
-`local` is the namespace of the repository's own ADRs. When a dependency that carries an `ontrack` key has `local` as its local namespace, discovery SHALL fail with an error that names the dependency and asks for another alias.
+`local` is the namespace of the repository's own ADRs. Discovery SHALL fail when a track has it as its local namespace. The error SHALL name the dependency and ask for another alias.
 
 #### Scenario: A track aliased local
 - **WHEN** the repository declares `"local": "npm:adr-catalog@1"` and the installed package carries an `ontrack` key
@@ -187,7 +187,7 @@ Each track's local namespace SHALL be the dependency name as written in the repo
 - **THEN** `plan` reports the rename `docs/adr/acme/ → docs/adr/rules/`
 
 ### Requirement: One namespace per track
-When two dependencies that carry an `ontrack` key have the same local namespace, discovery SHALL fail with an error that names both packages and the namespace. The error SHALL suggest installing one of them under an alias. When both install the same package, it SHALL say which one to uninstall instead: the alias, when there is one.
+When two dependencies that carry an `ontrack` key have the same local namespace, discovery SHALL fail with an error that names both packages and the namespace. The error SHALL say which one to uninstall, an alias when there is one. Unless both are the same package, it SHALL suggest installing that one again under another alias.
 
 #### Scenario: Two scopes, one name
 - **WHEN** the repository installs the tracks `@acme/rules` and `@other/rules`
@@ -195,7 +195,7 @@ When two dependencies that carry an `ontrack` key have the same local namespace,
 
 #### Scenario: An alias and a scoped name
 - **WHEN** the repository installs `@other/catalog` under the alias `rules`, and `@acme/rules` under its own name
-- **THEN** discovery fails with an error that names `@other/catalog` and `@acme/rules`
+- **THEN** discovery fails with an error that names both, and shows `npm i -D <alias>@npm:@other/catalog`
 
 #### Scenario: The same package twice
 - **WHEN** the repository installs `@acme/rules` under the alias `rules` and under its own name

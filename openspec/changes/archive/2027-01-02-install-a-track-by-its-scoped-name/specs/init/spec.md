@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: adr and README
-The command SHALL create `adr/` when absent, and write nothing in it. It SHALL write a `README.md` only when there is none, holding the npm install command, for once the track is published, a "Try it before publishing" section with the `file:` install from a repository next to it, which needs no commit and no publish, and an empty table of domains. Both commands SHALL install the track under its package name, or under its declared namespace as an alias when that namespace is not the package name without the scope. An existing `adr/` or `README.md` SHALL be reported `unchanged`. A file named `adr` SHALL fail with `E406`.
+The command SHALL create `adr/` when absent, and write nothing in it. It SHALL write a `README.md` only when there is none, holding the npm install command, for once the track is published, a "Try it before publishing" section with the `file:` install from a repository next to it, which needs no commit and no publish, and an empty table of domains. Both commands SHALL install the track under its package name. When its declared namespace is not that name without the scope, they SHALL use that namespace as an alias. An existing `adr/` or `README.md` SHALL be reported `unchanged`. A file named `adr` SHALL fail with `E406`.
 
 #### Scenario: An existing README
 - **WHEN** `README.md` exists

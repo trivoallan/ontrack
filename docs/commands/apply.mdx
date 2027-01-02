@@ -27,9 +27,9 @@ What it does, per track:
 
 | Action | When | Effect |
 | --- | --- | --- |
-| `renamed` | A `rename:` line | The old folder moves, first and as a whole, to `docs/adr/<alias>/` |
-| `imported` | A `new` ADR | Copied, byte for byte, into `docs/adr/<alias>/` |
-| `moved` | A flat-layout file | Moved to `docs/adr/<alias>/`, or to `docs/adr/local/` for your own ADRs |
+| `renamed` | A `rename:` line | The old folder moves, first and as a whole, to `docs/adr/<namespace>/` |
+| `imported` | A `new` ADR | Copied, byte for byte, into `docs/adr/<namespace>/` |
+| `moved` | A flat-layout file | Moved to `docs/adr/<namespace>/`, or to `docs/adr/local/` for your own ADRs |
 | `pruned` | A `removed` ADR, with `--prune` | Deleted |
 | `confirmed` | An `undetermined` ADR, with `--confirm` | Gets the upstream `revision:` |
 | `carried` | A `carried` ADR | Gets the upstream `revision:`, `check:` and `instructions:` lines; the ruling stays |

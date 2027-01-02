@@ -20,6 +20,9 @@ Then publish the track to an npm registry, as you would any package:
 npm publish
 ```
 
+On the public registry, the first release of a scoped package needs
+`npm publish --access public`.
+
 A repository then installs it by its name:
 
 ```bash

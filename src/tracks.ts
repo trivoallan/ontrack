@@ -24,15 +24,19 @@ export type Track = {
   adrDir: string;
 };
 
-/** A dependency as `package.json` names it, and the package it installs. */
-type Installed = { alias: string; packageName: string };
+/** A dependency: its key in `package.json`, and the package it installs. */
+type Dependency = { key: string; packageName: string };
 
-function namespaceClash(namespace: string, one: Installed, two: Installed): OntrackError {
-  const name = ({ alias, packageName }: Installed) => (alias === packageName ? `"${alias}"` : `"${alias}" (${packageName})`);
-  const fix =
-    one.packageName === two.packageName ? `they are the same package: npm uninstall ${one.alias === one.packageName ? two.alias : one.alias}`
-    : `uninstall one and install it under an alias: npm i -D <alias>@npm:${two.packageName}`;
-  return new OntrackError('E116', `tracks ${name(one)} and ${name(two)} have the same namespace "${namespace}"; ${fix}`);
+/** The one to move is an alias when there is one: Dependabot updates the other. */
+function namespaceClash(namespace: string, one: Dependency, two: Dependency): OntrackError {
+  const aliased = ({ key, packageName }: Dependency) => key !== packageName;
+  const name = (d: Dependency) => (aliased(d) ? `"${d.key}" (${d.packageName})` : `"${d.key}"`);
+  const moved = aliased(one) ? one : two;
+  const reinstall =
+    one.packageName === two.packageName ? ''
+    : `, then install it under ${aliased(moved) ? 'another' : 'an'} alias, such as npm i -D <alias>@npm:${moved.packageName}`;
+  const same = reinstall ? '' : 'they are the same package: ';
+  return new OntrackError('E116', `tracks ${name(one)} and ${name(two)} have the same namespace "${namespace}"; ${same}run npm uninstall ${moved.key}${reinstall}`);
 }
 
 function readJson(file: string): unknown {
@@ -55,7 +59,7 @@ export function manifestError(manifest: string, err: unknown): OntrackError {
 }
 
 /**
- * The domains subscribed to, by alias of a track imported on demand: the
+ * The domains subscribed to, by namespace of a track imported on demand: the
  * entries of `import` under the `ontrack` key of the repository's
  * package.json. Unlike `visibility`, an invalid one is refused: ignoring it
  * would import every ADR of the track.
@@ -68,7 +72,7 @@ function subscribedDomains(manifest: string, pkg: unknown): Map<string, string[]
   const [alias, key] = issue.path;
   const entry = `"ontrack.import.${String(alias)}"`;
   const why =
-    alias === undefined ? '"ontrack.import" must map aliases of installed tracks to objects, such as "import": { "<alias>": {} }'
+    alias === undefined ? '"ontrack.import" must map namespaces of installed tracks to objects, such as "import": { "<alias>": {} }'
     : issue.code === 'unrecognized_keys' ? `${entry} has an unknown key "${issue.keys[0]}"; "domains" is the only one it takes`
     : key === 'domains' ? `"ontrack.import.${String(alias)}.domains" must be a list of domain names, such as "import": { "${String(alias)}": { "domains": ["<domain>"] } }`
     : `${entry} must be an object, such as "import": { "${String(alias)}": {} }`;
@@ -93,7 +97,7 @@ export function discoverTracks(repositoryRoot: string): Track[] {
 
   const subscriptions = subscribedDomains(manifest, repository);
   const tracks: Track[] = [];
-  const installedAs = new Map<string, Installed>();
+  const installedAs = new Map<string, Dependency>();
 
   for (const alias of aliases) {
     const pkgDir = path.join(repositoryRoot, 'node_modules', alias);
@@ -131,8 +135,8 @@ export function discoverTracks(repositoryRoot: string): Track[] {
 
     const packageName = pkg.data.name;
     const other = installedAs.get(namespace);
-    if (other) throw namespaceClash(namespace, other, { alias, packageName });
-    installedAs.set(namespace, { alias, packageName });
+    if (other) throw namespaceClash(namespace, other, { key: alias, packageName });
+    installedAs.set(namespace, { key: alias, packageName });
 
     tracks.push({
       namespace,
@@ -150,7 +154,7 @@ export function discoverTracks(repositoryRoot: string): Track[] {
   const installed = tracks.map((t) => t.namespace);
   for (const alias of subscriptions.keys()) {
     if (installed.includes(alias)) continue;
-    const fix = installed.length > 0 ? `use one of ${installed.join(', ')}` : 'none is installed: install it under that alias';
+    const fix = installed.length > 0 ? `use one of ${installed.join(', ')}` : 'none is installed: install it';
     throw new OntrackError('E115', `${manifest}: "ontrack.import" names "${alias}", which is not an installed track; ${fix}, or remove the entry`);
   }
   return tracks;

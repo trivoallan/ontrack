@@ -119,12 +119,13 @@ test('two tracks with the same namespace are an error that names both and sugges
     repository({ deps: Object.fromEntries(names.map(([key]) => [key, '1'])), installed: Object.fromEntries(names.map(([key, name]) => [key, track(name)])) });
   assert.throws(() => discoverTracks(clash(['@acme/rules', '@acme/rules'], ['@other/rules', '@other/rules'])), {
     code: 'E116',
-    message: 'tracks "@acme/rules" and "@other/rules" have the same namespace "rules"; uninstall one and install it under an alias: npm i -D <alias>@npm:@other/rules',
+    message: 'tracks "@acme/rules" and "@other/rules" have the same namespace "rules"; run npm uninstall @other/rules, then install it under an alias, such as npm i -D <alias>@npm:@other/rules',
   });
-  // An alias does not say which package it holds.
+  // An alias does not say which package it holds; it is the one to change, as
+  // the scoped name is the one Dependabot updates.
   assert.throws(() => discoverTracks(clash(['rules', '@other/catalog'], ['@acme/rules', '@acme/rules'])), {
     code: 'E116',
-    message: 'tracks "rules" (@other/catalog) and "@acme/rules" have the same namespace "rules"; uninstall one and install it under an alias: npm i -D <alias>@npm:@acme/rules',
+    message: 'tracks "rules" (@other/catalog) and "@acme/rules" have the same namespace "rules"; run npm uninstall rules, then install it under another alias, such as npm i -D <alias>@npm:@other/catalog',
   });
 });
 
@@ -132,7 +133,7 @@ test('one track installed under its alias and its scoped name is an error that s
   const root = repository({ deps: { rules: '1', '@acme/rules': '1' }, installed: { rules: track('@acme/rules'), '@acme/rules': track('@acme/rules') } });
   assert.throws(() => discoverTracks(root), {
     code: 'E116',
-    message: 'tracks "rules" (@acme/rules) and "@acme/rules" have the same namespace "rules"; they are the same package: npm uninstall rules',
+    message: 'tracks "rules" (@acme/rules) and "@acme/rules" have the same namespace "rules"; they are the same package: run npm uninstall rules',
   });
 });
 
@@ -223,7 +224,7 @@ test('import: an entry for the alias makes the track on-demand, the others impor
 test('import: an entry of the wrong shape is an error that shows the right one', () => {
   const fails = (entries: unknown, message: RegExp) =>
     assert.throws(() => discoverTracks(repository({ deps: { a: '1' }, installed: { a: track('a') }, ontrack: { import: entries } })), { code: 'E114', message });
-  for (const entries of [['a'], 'a', null, true]) fails(entries, /"ontrack\.import" must map aliases of installed tracks to objects, such as "import": \{ "<alias>": \{\} \}$/);
+  for (const entries of [['a'], 'a', null, true]) fails(entries, /"ontrack\.import" must map namespaces of installed tracks to objects, such as "import": \{ "<alias>": \{\} \}$/);
   for (const entry of [true, null, [], 'all']) fails({ a: entry }, /"ontrack\.import\.a" must be an object, such as "import": \{ "a": \{\} \}$/);
   fails({ a: { domain: [] } }, /"ontrack\.import\.a" has an unknown key "domain"; "domains" is the only one it takes$/);
   for (const domains of ['quality', null, [1], ['']]) fails({ a: { domains } }, /"ontrack\.import\.a\.domains" must be a list of domain names, such as "import": \{ "a": \{ "domains": \["<domain>"\] \} \}$/);
@@ -236,5 +237,5 @@ test('import: an alias that is no installed track is an error that names the tra
     code: 'E115',
     message: /"ontrack\.import" names "plattform", which is not an installed track; use one of acme, platform, or remove the entry$/,
   });
-  assert.throws(() => discoverTracks(at({})), { code: 'E115', message: /not an installed track; none is installed: install it under that alias, or remove the entry$/ });
+  assert.throws(() => discoverTracks(at({})), { code: 'E115', message: /not an installed track; none is installed: install it, or remove the entry$/ });
 });

@@ -19,7 +19,7 @@ export const visibility = z.enum(['public', 'private']).optional().catch(undefin
 export type Visibility = 'public' | 'private';
 
 /**
- * The tracks the repository imports on demand, by alias, each with the domains
+ * The tracks the repository imports on demand, by namespace, each with the domains
  * it subscribes to. An unknown key is refused: it would otherwise select
  * nothing without a word.
  */
@@ -93,7 +93,7 @@ export const adrFrontmatter = z.object({
  */
 export function ontrackJsonSchema(): Record<string, unknown> {
   const key = ontrackKey.describe(
-    'Declares this package as a track. `adr` is the directory holding the ADRs, as a path relative to the package: it must stay inside the package, a rule ontrack enforces and JSON Schema cannot state. `namespace` is the alias the track proposes. `visibility` says who can read the package: `private` makes `plan` report a repository that is public, or that does not declare its own visibility, in the `ontrack` key of its package.json.',
+    'Declares this package as a track. `adr` is the directory holding the ADRs, as a path relative to the package: it must stay inside the package, a rule ontrack enforces and JSON Schema cannot state. `namespace` is the one the track proposes, for information only. `visibility` says who can read the package: `private` makes `plan` report a repository that is public, or that does not declare its own visibility, in the `ontrack` key of its package.json.',
   );
   return {
     $id: 'https://raw.githubusercontent.com/trivoallan/ontrack/main/schema/ontrack.schema.json',

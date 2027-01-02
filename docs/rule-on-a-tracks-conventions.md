@@ -19,7 +19,7 @@ npx -p @trivoallan/ontrack ontrack apply
 ```
 
 `plan` lists the conventions the track would add, and changes no file.
-`apply` copies them under `docs/adr/<alias>/`, each `proposed`, and lists
+`apply` copies them under `docs/adr/<namespace>/`, each `proposed`, and lists
 them in `AGENTS.md` under "Not yet decided". You can skip this step: when
 conventions are left to import, the review has the agent run `apply` first.
 

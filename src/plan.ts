@@ -153,8 +153,8 @@ const rel = (dir: string) => `docs/adr/${dir}/`;
 
 /**
  * For each track with no folder of its own, the orphan folder of docs/adr/
- * (neither local nor an installed alias) that holds at least one file it
- * ships: the folder of the alias it was installed under before. Throws when
+ * (neither local nor the namespace of an installed track) that holds at least one file it
+ * ships: the folder of its former namespace. Throws when
  * a track has two candidates, or a folder two tracks.
  */
 function findRenames(adrRoot: string, tracks: Track[], shipped: Map<Track, string[]>): Map<Track, string> {

@@ -36,9 +36,9 @@ domain linking to that domain's conventions.
 - **THEN** the card "Agents" of its track page links to them
 
 ### Requirement: The page Use it
-A page "Use it" SHALL say, as steps, how to install the track under its
-alias and check its signatures, how to take a new release, and how to reject
-a convention.
+A page "Use it" SHALL say, as steps, how to install the track and
+check its signatures, how to take a new release, and how to reject a
+convention.
 
 #### Scenario: Install steps
 - **WHEN** the site is built
