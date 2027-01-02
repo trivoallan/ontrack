@@ -31,6 +31,7 @@ A track without an entry imports everything.
 | The repository holds a copy, whatever its status | As for any other track | As for any other track |
 | No copy, and the track ships it as `accepted` | `new` | Imports it |
 | No copy, in a [domain you subscribe to](#subscribe-to-a-domain) | `new` | Imports it |
+| No copy, and an ADR you selected [requires it](#required-adrs) | `new` | Imports it |
 | Any other | `available` | Leaves it out |
 
 An ADR shipped as `accepted` says how the others are ruled, so it always
@@ -85,6 +86,25 @@ the list holds one that no ADR declares:
 
 Removing a domain from the list removes no copy. To keep one ADR of a domain
 out, reject it: if you delete its copy, it is `new` again.
+
+## Required ADRs
+
+An ADR can presume others of its track, which it lists under
+[`requires`](the-frontmatter-of-an-adr.md#the-keys-ontrack-reads). Selecting
+it, with `add` or through its domain, brings those too, even from another
+domain. Each line names the ADR that requires it:
+
+```text
+platform: 2 new, 4 available, 0 unchanged
+  new           ADR-0001-tests
+  new           ADR-0005-pipeline (required by ADR-0001-tests)
+```
+
+An ADR you hold counts as selected, unless you rejected it. When a release of
+the track adds a requirement to it, the required ADR is `new`.
+
+A required ADR you rejected is never imported again. Once you accept the ADR
+that requires it, [`plan`](../commands/plan.mdx) reports the two rulings.
 
 ## Switch an existing repository
 

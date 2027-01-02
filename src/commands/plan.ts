@@ -1,7 +1,7 @@
 import type { Argv } from 'yargs';
 import { agentsPending, agentsReport, agentsStatus } from '../agents.ts';
-import { ownAdrs, qualify, sharedTraitKeys, unknownStatuses, unresolvedSupersedes } from '../instructions.ts';
-import { buildPlan, confirmNext, exposed, formatOwn, formatPlan, formatShared, formatUnknownStatus, formatSettled, formatUnresolved, hasPendingChanges, noTrack, noTrackNext, PLAN_EXIT_NOTE } from '../plan.ts';
+import { ownAdrs, qualify, rejectedRequired, sharedTraitKeys, unknownStatuses, unresolvedSupersedes } from '../instructions.ts';
+import { buildPlan, confirmNext, exposed, formatOwn, formatPlan, formatRejectedRequired, formatShared, formatUnknownStatus, formatSettled, formatUnresolved, hasPendingChanges, noTrack, noTrackNext, PLAN_EXIT_NOTE } from '../plan.ts';
 import { formatRereads, rereads } from '../review.ts';
 import { repositoryVisibility } from '../tracks.ts';
 import type { Io } from '../cli.ts';
@@ -23,12 +23,13 @@ export function handler({ io, all, json }: { io: Io; all: boolean; json: boolean
   const own = ownAdrs(root);
   const shared = sharedTraitKeys(plan);
   const reread = rereads(root, plan);
+  const refused = rejectedRequired(root, plan);
   const agents = agentsStatus(root);
   const repository = repositoryVisibility(root);
   const pending =
     hasPendingChanges(plan) || exposed(plan, repository) || unresolved.length > 0 || unknownStatus.length > 0 || agentsPending(agents);
   if (json) {
-    const document: PlanDocument = { $schema: schemaOf('plan'), tracks: planJson(plan), own: own.map(adrJson), unresolved, unknownStatus, shared, reread, agents: agentsReport(agents), visibility: repository, pending };
+    const document: PlanDocument = { $schema: schemaOf('plan'), tracks: planJson(plan), own: own.map(adrJson), unresolved, unknownStatus, shared, reread, rejectedRequired: refused, agents: agentsReport(agents), visibility: repository, pending };
     printJson(io.stdout, document);
     return pending ? 2 : 0;
   }
@@ -38,6 +39,7 @@ export function handler({ io, all, json }: { io: Io; all: boolean; json: boolean
     ...formatUnknownStatus(unknownStatus),
     ...formatShared(shared),
     ...formatRereads(reread),
+    ...formatRejectedRequired(refused),
     ...agentsReport(agents),
   ];
   const body = formatPlan(plan, { all, visibility: { repository } }) + lines.map((l) => `${l}\n`).join('');

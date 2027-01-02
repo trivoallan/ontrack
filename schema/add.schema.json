@@ -48,6 +48,45 @@
       ],
       "description": "`held` when the repository already had a copy, which is left as it is: no file is written."
     },
+    "required": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "`<namespace>/<file name without .md>`."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "requiredBy": {
+            "type": "string",
+            "description": "The reference of the ADR that requires it."
+          }
+        },
+        "required": [
+          "ref",
+          "title",
+          "status",
+          "path",
+          "requiredBy"
+        ]
+      },
+      "description": "The ADRs imported with it, since it requires them, directly or not; empty for `held`."
+    },
     "agents": {
       "type": "array",
       "items": {
@@ -64,6 +103,7 @@
     "$schema",
     "adr",
     "result",
+    "required",
     "agents",
     "pending"
   ]

@@ -69,6 +69,20 @@ reread: 1 decision superseding a revised ADR, to re-read against the revision
 A `domain:` line names a [subscribed domain](../file-formats/on-demand-import.md#subscribe-to-a-domain)
 that no ADR of the track declares, and those that exist.
 
+A `requires:` line under a track names an entry of an ADR's
+[`requires`](../file-formats/on-demand-import.md#required-adrs) that
+designates no ADR of the track, or several. The track is at fault: tell its
+author. The exit code does not change.
+
+After the tracks, `plan` names each ADR you rejected while one you accepted
+requires it. Rule on one of them again, or leave both when your reasons hold:
+the exit code does not change.
+
+```text
+requires: 1 rejected ADR that an accepted one requires, rule on one of them again
+  rejected      platform/ADR-0005-pipeline required by platform/ADR-0001-tests
+```
+
 After the tracks, `plan` also reports your own ADRs to move to
 `docs/adr/local/`, the `supersedes:` entries that designate no ADR, the ADRs
 whose status it does not recognize, the trait keys that ADRs of two tracks

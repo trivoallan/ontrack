@@ -39,6 +39,27 @@
                     "null"
                   ]
                 },
+                "requires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The ADRs of the track that the `requires:` key of the track's copy names, each by its file name without `.md`."
+                },
+                "unknownRequires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The entries of that key that designate no ADR of the track, or several, as written: the track is at fault, and `pending` does not change."
+                },
+                "requiredBy": {
+                  "description": "For a `new` ADR that nothing else selects, the ADR that requires it, by its file name without `.md`; null otherwise.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "category": {
                   "type": "string",
                   "enum": [
@@ -175,6 +196,9 @@
                 "name",
                 "title",
                 "domain",
+                "requires",
+                "unknownRequires",
+                "requiredBy",
                 "category",
                 "status",
                 "revision",
@@ -379,6 +403,27 @@
       },
       "description": "The decisions in force that supersede a `revised` ADR, to re-read against the revision; that ADR is not ruled again."
     },
+    "rejectedRequired": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "The `rejected` ADR."
+          },
+          "requiredBy": {
+            "type": "string",
+            "description": "The decision in force that requires it."
+          }
+        },
+        "required": [
+          "ref",
+          "requiredBy"
+        ]
+      },
+      "description": "The ADRs the repository rejected while a decision in force requires them; a warning that does not change the exit code."
+    },
     "agents": {
       "type": "array",
       "items": {
@@ -414,6 +459,7 @@
     "unknownStatus",
     "shared",
     "reread",
+    "rejectedRequired",
     "agents",
     "visibility",
     "pending"

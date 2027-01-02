@@ -11,7 +11,8 @@ code. An error thrown anywhere below is caught in `main`, printed on
 standard error, and becomes exit code `1`.
 
 The two scenarios below are the ones that involve several modules. `add` is
-a shorter `apply`: it selects one ADR, imports it and updates the block. The
+a shorter `apply`: it selects one ADR, imports it with those it requires, and
+updates the block. The
 other commands are one call each: `instructions` calls `buildInstructions`,
 `review` calls `selectAdr` or `pendingAdrs`, `suggest` and `decide` call
 `suggestInputs`, and `check` calls `runChecks`.

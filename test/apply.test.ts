@@ -750,3 +750,17 @@ test('domains: apply imports the rest, and reports a subscribed domain no ADR de
   assert.equal(r.code, 2);
   assert.match(r.stdout, /^platform: 1 imported\n[^]*\nremaining:\nplatform: 1 unchanged\n  domain: no ADR of the track declares "securty"; use one of quality, or remove it\n$/);
 });
+
+test('requires: apply imports the required ADRs and names what requires each, and never one the repository rejected', async () => {
+  const requiring = (domainLine: string, name: string) => `---\nstatus: proposed\nrevision: 1\n${domainLine}requires: [${name}]\n---\n`;
+  const root = makeRepository({
+    ontrack: { import: { platform: { domains: ['quality'] } } },
+    tracks: { platform: { 'A.md': requiring('domain: quality\n', 'B'), 'B.md': requiring('', 'C'), 'C.md': adr(1), 'D.md': adr(1) } },
+    local: { 'docs/adr/platform/C.md': adr(1, 'rejected') },
+  });
+  const lines = /^(dry run: nothing written\n)?platform: 2 imported\n  imported      A\n  imported      B \(required by A\)\n/;
+  assert.match((await run(root, 'apply', '--dry-run')).stdout, lines);
+  assert.match((await run(root, 'apply')).stdout, lines);
+  assert.deepEqual(readdirSync(path.join(root, 'docs/adr/platform')), ['A.md', 'B.md', 'C.md']);
+  assert.equal(readFileSync(path.join(root, 'docs/adr/platform/C.md'), 'utf8'), adr(1, 'rejected'));
+});

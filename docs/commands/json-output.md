@@ -19,8 +19,8 @@ minor version may change them: parse the document, not the text.
   is `null`, or an empty list.
 - A path is relative to the repository, with forward slashes.
 - The exit codes do not change.
-- Nothing else is printed, except the visibility warning of `apply` and `add`
-  on standard error. The lines the text form writes on standard error
+- Nothing else is printed, except the visibility warning of `apply` and `add`,
+  and the requirement warning of `add`, on standard error. The lines the text form writes on standard error
   (the next step of `apply` and of `plan`, the `nothing to review` line of
   `review`) are keys of the document.
 - A key may be added in a later version. A key is not removed or given
@@ -61,6 +61,9 @@ npx -p @trivoallan/ontrack ontrack --json plan
 | `name` | The file name without `.md` |
 | `title` | The title, or `null` |
 | `domain` | The domain the track's copy declares, or `null` |
+| `requires` | The ADRs of the track that its copy requires, each by its file name without `.md` |
+| `unknownRequires` | The `requires:` entries that designate no ADR of the track, or several, as written |
+| `requiredBy` | For a `new` ADR that only a requirement selects, the ADR that requires it; else `null` |
 | `category` | `revised`, `carried`, `new`, `removed`, `undetermined`, `unreadable`, `check`, `instructions`, `available` or `unchanged` |
 | `status` | The status of your copy, as `plan --all` prints it; `null` where it prints `-` |
 | `revision` | `{ "from", "to" }` for a `revised`, `carried` or `undetermined` ADR, each a number or `null`; else `null` |
@@ -69,7 +72,9 @@ npx -p @trivoallan/ontrack ontrack --json plan
 | `invalidYaml` | For an `accepted` `revised` ADR, the copies whose frontmatter is not valid YAML, each `{ "path", "error" }`: the copy from the repository root and the parser's message. Empty otherwise |
 
 A track also holds `domains`, the domains its ADRs declare, and
-`unknownDomains`, those the repository subscribes to that no ADR declares.
+`unknownDomains`, those the repository subscribes to that no ADR declares. The
+`rejectedRequired` of `plan` lists the ADRs you rejected while an accepted one
+requires them, each `{ "ref", "requiredBy" }`.
 
 ## An ADR of the repository
 

@@ -65,7 +65,7 @@ npx -p @trivoallan/ontrack ontrack --help         # list commands
 npx -p @trivoallan/ontrack ontrack --version
 npx -p @trivoallan/ontrack ontrack plan          # what importing the tracks would change
 npx -p @trivoallan/ontrack ontrack apply         # do it
-npx -p @trivoallan/ontrack ontrack add <alias> <adr>  # import one ADR of a track
+npx -p @trivoallan/ontrack ontrack add <alias> <adr>  # import one ADR of a track, with those it requires
 npx -p @trivoallan/ontrack ontrack instructions  # the decided traits, as a block for AGENTS.md
 npx -p @trivoallan/ontrack ontrack review        # the prompt a coding agent follows to rule the ADRs that await a ruling, or the one you name
 npx -p @trivoallan/ontrack ontrack suggest       # the prompt a coding agent follows to find the decisions the repository never recorded

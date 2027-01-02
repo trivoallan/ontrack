@@ -73,6 +73,10 @@ To let repositories [subscribe to a domain](file-formats/on-demand-import.md#sub
 of your track, name it in each ADR under `domain:`, such as `domain: quality`.
 Use the same names in the table of your README.
 
+When an ADR presumes others of your track, list them under `requires:`, such as
+`requires: [ADR-0002]`. A repository that selects it
+[imports those too](file-formats/on-demand-import.md#required-adrs).
+
 Save it as `adr/ADR-0001-commits.md`. The file name, without `.md`, is how
 `plan` and `apply` name the ADR.
 

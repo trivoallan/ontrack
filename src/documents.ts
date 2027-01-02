@@ -20,6 +20,9 @@ const plannedAdr = z.strictObject({
   name: z.string().describe('The file name without `.md`.'),
   title: text,
   domain: text.describe("The domain the track's copy declares; null when it declares none, or for a `removed` ADR."),
+  requires: z.array(z.string()).describe("The ADRs of the track that the `requires:` key of the track's copy names, each by its file name without `.md`."),
+  unknownRequires: z.array(z.string()).describe('The entries of that key that designate no ADR of the track, or several, as written: the track is at fault, and `pending` does not change.'),
+  requiredBy: text.describe('For a `new` ADR that nothing else selects, the ADR that requires it, by its file name without `.md`; null otherwise.'),
   category: z
     .enum(['revised', 'carried', 'new', 'removed', 'undetermined', 'unreadable', 'check', 'instructions', 'available', 'unchanged'])
     .describe('`available` is an ADR of a track imported on demand that the repository has not selected: it is not pending, and `apply` does not import it.'),
@@ -78,6 +81,10 @@ const reread = z
   .array(z.strictObject({ ref: z.string().describe('The decision in force.'), supersedes: z.string().describe('The `revised` ADR it supersedes.') }))
   .describe('The decisions in force that supersede a `revised` ADR, to re-read against the revision; that ADR is not ruled again.');
 
+const rejectedRequired = z
+  .array(z.strictObject({ ref: z.string().describe('The `rejected` ADR.'), requiredBy: z.string().describe('The decision in force that requires it.') }))
+  .describe('The ADRs the repository rejected while a decision in force requires them; a warning that does not change the exit code.');
+
 const own = z.array(adr).describe("The repository's own ADRs, those of docs/adr/local/, which no track ships.");
 
 export const planDocument = document('plan', {
@@ -87,6 +94,7 @@ export const planDocument = document('plan', {
   unknownStatus,
   shared,
   reread,
+  rejectedRequired,
   agents,
   visibility: visibility.describe("Who can read the repository, as the `ontrack` key of its package.json declares it; null when undeclared."),
   pending,
@@ -116,6 +124,9 @@ export const applyDocument = document('apply', {
 export const addDocument = document('add', {
   adr: adr.describe('The ADR, as the repository holds it once the command is done.'),
   result: z.enum(['imported', 'held']).describe('`held` when the repository already had a copy, which is left as it is: no file is written.'),
+  required: z
+    .array(adr.extend({ requiredBy: z.string().describe('The reference of the ADR that requires it.') }))
+    .describe('The ADRs imported with it, since it requires them, directly or not; empty for `held`.'),
   agents: agents.describe('The lines about AGENTS.md, as the text form prints them; empty for `held`.'),
   pending,
 });

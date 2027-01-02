@@ -56,13 +56,19 @@ export type InvalidYaml = { path: string; error: string };
  * `available` when the repository has not selected it. `invalidYaml`
  * names the copies that are not valid YAML. `status` is the status of the
  * repository's copy: set when there is one, null when it states none.
- * `domain` is the one the track's copy declares, when it does.
+ * `domain` is the one the track's copy declares, when it does. `requires` are
+ * the ADRs of the track that copy requires, by file name without .md, and
+ * `unknownRequires` its entries that designate none, or several. `requiredBy`
+ * names the ADR that requires a `new` one, when nothing else selects it.
  */
 export type PlannedAdr = {
   name: string;
   category: Category;
   title: string | null;
   domain?: string;
+  requires?: string[];
+  unknownRequires?: string[];
+  requiredBy?: string;
   from?: number | null;
   to?: number | null;
   check?: Change<string>;
@@ -97,6 +103,44 @@ function trackFiles(track: Track): string[] {
   }
 }
 
+// Gives each ADR its `requires` and `unknownRequires`, from the `entries` of
+// the track's copies. An entry designates an ADR by its identifier or its file
+// name, never by a reference: the track does not choose its alias.
+function resolveRequires(adrs: PlannedAdr[], ids: Map<string, string>, entries: Map<string, string[]>): void {
+  const designated = (entry: string) => [...ids].filter(([file, id]) => id === entry || stem(file) === entry).map(([file]) => stem(file));
+  for (const adr of adrs) {
+    const known = new Set<string>();
+    const unknown = new Set<string>();
+    for (const entry of entries.get(adr.name) ?? []) {
+      const names = designated(entry);
+      if (names.length === 1) known.add(names[0]);
+      else unknown.add(entry);
+    }
+    if (known.size > 0) adr.requires = [...known];
+    if (unknown.size > 0) adr.unknownRequires = [...unknown];
+  }
+}
+
+/**
+ * The ADRs that those of `from` require, directly or not, each with the ADR
+ * that requires it. A rejected ADR requires nothing, and is left out.
+ */
+export function requirements(adrs: PlannedAdr[], from: PlannedAdr[]): Map<PlannedAdr, PlannedAdr> {
+  const byName = new Map(adrs.map((adr) => [stem(adr.name), adr]));
+  const applies = (adr: PlannedAdr) => adr.status !== 'rejected';
+  const found = new Map<PlannedAdr, PlannedAdr>();
+  // A Set yields the entries added while it is read, each once: a cycle ends.
+  const reached = new Set(from.filter(applies));
+  for (const adr of reached) {
+    for (const required of (adr.requires ?? []).flatMap((name) => byName.get(name) ?? [])) {
+      if (reached.has(required) || !applies(required)) continue;
+      reached.add(required);
+      found.set(required, adr);
+    }
+  }
+  return found;
+}
+
 function planTrack(root: string, track: Track, shipped: string[], rename?: string): TrackPlan {
   const adrRoot = path.join(root, 'docs', 'adr');
   // A pending rename is classified as if it were done: against the old folder.
@@ -104,6 +148,8 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
   const adrs: PlannedAdr[] = [];
   const migration: string[] = [];
   const domains = new Set<string>();
+  const ids = new Map<string, string>();
+  const requires = new Map<string, string[]>();
 
   for (const file of shipped) {
     const upstream = readFileSync(path.join(track.adrDir, file), 'utf8');
@@ -111,6 +157,8 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
     const document = readAdr(upstream);
     const domain = document?.domain ?? undefined;
     if (domain !== undefined) domains.add(domain);
+    ids.set(file, document?.id ?? stem(file));
+    requires.set(file, document?.requires ?? []);
     const described = { name: file, title, ...(domain === undefined ? {} : { domain }) };
     let localPath = path.join(localDir, file);
     if (!existsSync(localPath)) {
@@ -129,6 +177,12 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
       { file: path.join(track.adrDir, file), error: invalidYaml?.shipped },
     ].flatMap(({ file: at, error }) => (error ? [{ path: path.relative(root, at).split(path.sep).join('/'), error }] : []));
     adrs.push({ ...described, ...comparison, ...(invalid.length > 0 ? { invalidYaml: invalid } : {}) });
+  }
+
+  resolveRequires(adrs, ids, requires);
+  // What the repository holds is selected, as what it is about to import is.
+  for (const [adr, by] of requirements(adrs, adrs.filter((a) => a.category !== 'available'))) {
+    if (adr.category === 'available') Object.assign(adr, { category: 'new', requiredBy: stem(by.name) });
   }
 
   for (const file of existsSync(localDir) ? markdownFiles(localDir) : []) {
@@ -262,6 +316,17 @@ const unknownDomainLines = ({ domains = [], unknownDomains = [] }: TrackPlan): s
   return unknownDomains.map((domain) => `  domain: no ADR of the track declares "${domain}"; ${fix}`);
 };
 
+/** The lines on the `requires:` entries that designate no single ADR, one each: the repository has nothing to change. */
+const unknownRequiresLines = ({ adrs }: TrackPlan): string[] =>
+  adrs.flatMap((adr) => (adr.unknownRequires ?? []).map((entry) => `  requires: ${unknownRequire(adr, entry)}`));
+
+/** What `plan` and `add` say of `entry`, in the `requires:` of `adr`, when it designates no single ADR. */
+export const unknownRequire = (adr: PlannedAdr, entry: string) =>
+  `${stem(adr.name)} requires "${entry}", which designates no single ADR of the track: tell its author`;
+
+/** What ends the line of an ADR to import that another one requires, when nothing else selects it. */
+export const requiredBySuffix = ({ requiredBy }: PlannedAdr) => (requiredBy === undefined ? '' : ` (required by ${requiredBy})`);
+
 /** The `! ` lines under a `revised` ADR whose trait keys could not be compared, one per copy that is not valid YAML. */
 export const invalidYamlLines = (adr: PlannedAdr): string[] =>
   (adr.invalidYaml ?? []).map(({ path: file, error }) => `    ! ${file}: not valid YAML, trait keys not compared: ${error}`);
@@ -317,7 +382,8 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
       const revision = adr.category === 'revised' || adr.category === 'carried' ? ` (revision ${adr.from} → ${adr.to})` : '';
       const status = all ? `${(adr.status ?? '-').padEnd(10)}  ` : '';
       const domain = adr.category === 'available' && adr.domain ? ` (domain: ${adr.domain})` : '';
-      lines.push(row(adr.category, status + label(adr) + revision + domain), ...changeLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));
+      const by = adr.category === 'new' ? requiredBySuffix(adr) : '';
+      lines.push(row(adr.category, status + label(adr) + revision + domain + by), ...changeLines(adr), ...invalidYamlLines(adr), ...undeterminedLines(adr));
     }
 
     if (track.rename) lines.push(`rename: ${rel(track.rename)} → ${rel(track.namespace)}`);
@@ -326,7 +392,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
       lines.push(`migration: ${n} file${n === 1 ? '' : 's'} docs/adr/ → docs/adr/${track.namespace}/`);
       for (const file of track.migration) lines.push(row('move', file));
     }
-    lines.push(...unknownDomainLines(track));
+    lines.push(...unknownDomainLines(track), ...unknownRequiresLines(track));
     const note = visibility && visibilityNote(track, visibility.repository);
     if (note) lines.push(`  visibility: ${note}`);
   }
@@ -378,6 +444,20 @@ export function formatShared(shared: { key: string; refs: string[] }[]): string[
   return [
     `traits: ${n} key${n === 1 ? '' : 's'} declared by more than one track, rule on them together`,
     ...shared.map(({ key, refs }) => row('shared', `${key} in ${refs.join(', ')}`)),
+  ];
+}
+
+/**
+ * The lines on the rejected ADRs that a decision requires (see
+ * docs/commands/plan.mdx); none when there is none. A warning, as for the
+ * shared keys: both rulings may hold, each with its reasons.
+ */
+export function formatRejectedRequired(found: { ref: string; requiredBy: string }[]): string[] {
+  if (found.length === 0) return [];
+  const n = new Set(found.map(({ ref }) => ref)).size;
+  return [
+    `requires: ${n} rejected ADR${n === 1 ? '' : 's'} that an accepted one requires, rule on one of them again`,
+    ...found.map(({ ref, requiredBy }) => row('rejected', `${ref} required by ${requiredBy}`)),
   ];
 }
 
