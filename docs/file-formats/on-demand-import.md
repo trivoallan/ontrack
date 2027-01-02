@@ -38,7 +38,7 @@ An ADR shipped as `accepted` says how the others are ruled, so it always
 comes.
 
 An `available` ADR does not make `plan` exit with `2`, and `review` does not
-offer it. It differs from a `rejected` one, which is a ruling: the convention
+offer it. To postpone one, you have nothing to write. It differs from a `rejected` one, which is a ruling: the convention
 does not apply here, for the reasons the copy gives.
 
 ## Select an ADR
@@ -72,6 +72,7 @@ release of the track adds.
 
 ```text
 platform: 2 available, 1 unchanged
+  available: not imported, nothing to do or to record; `apply` leaves them out, `npx -p @trivoallan/ontrack ontrack add platform <adr>` imports one
   available     -           ADR-0001-tests (domain: quality)
   available     -           ADR-0002-hosting
   unchanged     accepted    ADR-0003-commits
@@ -96,6 +97,7 @@ domain. Each line names the ADR that requires it:
 
 ```text
 platform: 2 new, 4 available, 0 unchanged
+  available: not imported, nothing to do or to record; `apply` leaves them out, `npx -p @trivoallan/ontrack ontrack add platform <adr>` imports one
   new           ADR-0001-tests
   new           ADR-0005-pipeline (required by ADR-0001-tests)
 ```

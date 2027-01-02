@@ -383,13 +383,33 @@ export function confirmNext(plan: Plan): string {
   return `next: ${names.length} undetermined ADR${s}: confirm each ruling that still holds\n` + names.map((n) => `  npx ontrack apply --confirm ${n}\n`).join('');
 }
 
+const hasAvailable = (track: TrackPlan) => track.adrs.some((a) => a.category === 'available');
+
+/**
+ * What `available` asks of the repository, which is nothing: an agent guessed
+ * otherwise from the word alone (trivoallan/ontrack#471). Empty when no ADR is
+ * available. The command names the track when only one has such ADRs.
+ */
+export function availableNote(plan: Plan): string {
+  const tracks = plan.filter(hasAvailable).map((t) => t.namespace);
+  if (tracks.length === 0) return '';
+  const track = tracks.length === 1 ? tracks[0] : '<track>';
+  return `not imported, nothing to do or to record; \`apply\` leaves them out, \`npx ontrack add ${track} <adr>\` imports one`;
+}
+
 /**
  * The contract output (see docs/commands.md). With `all`, the unchanged and
  * available ADRs get a line too and every ADR line carries the repository's status. With
  * `visibility`, the repository's, a track's lines end with its visibility line
- * when it has one; `apply` leaves it out of its standard output.
+ * when it has one; `apply` leaves it out of its standard output. With
+ * `available`, the text of `availableNote`, the first track that has such ADRs
+ * says it under its summary line; `apply` leaves it out of what remains after a run.
  */
-export function formatPlan(plan: Plan, { all = false, visibility }: { all?: boolean; visibility?: { repository: Visibility | null } } = {}): string {
+export function formatPlan(
+  plan: Plan,
+  { all = false, visibility, available }: { all?: boolean; visibility?: { repository: Visibility | null }; available?: string } = {},
+): string {
+  const explained = plan.find(hasAvailable);
   const lines: string[] = plan.some((s) => s.namespace !== OWN) ? [] : ['no track found'];
   for (const track of plan) {
     const counts = ORDER.map((category): [Category, number] => [
@@ -397,6 +417,7 @@ export function formatPlan(plan: Plan, { all = false, visibility }: { all?: bool
       track.adrs.filter((a) => a.category === category).length,
     ]).filter(([category, n]) => n > 0 || category === 'unchanged');
     if (track.namespace !== OWN) lines.push(`${track.namespace}: ${counts.map(([c, n]) => `${n} ${c}`).join(', ')}`);
+    if (available && track === explained) lines.push(`  available: ${available}`);
 
     for (const adr of track.adrs) {
       if (settled(adr) && !all) continue;
