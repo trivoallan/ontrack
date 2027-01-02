@@ -48,7 +48,7 @@ test('add imports the named ADR only, byte for byte, and writes the instructions
 test('afterwards plan no longer reports the ADR as available, and review offers it', async () => {
   const root = onDemand({ 'docs/adr/platform/ADR-0001-record.md': adr(1, 'accepted') });
   await run(root, 'add', 'platform', 'ADR-0006');
-  assert.equal((await run(root, 'plan')).stdout, 'platform: 1 available, 2 unchanged\n');
+  assert.match((await run(root, 'plan')).stdout, /^platform: 1 available, 2 unchanged\n  available: .*\n$/);
   const review = JSON.parse((await run(root, '--json', 'review')).stdout);
   assert.deepEqual([review.kind, review.adrs.map((a: { ref: string }) => a.ref)], ['sequence', ['platform/ADR-0006-commits']]);
 });

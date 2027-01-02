@@ -1021,17 +1021,40 @@ test('on-demand: an ADR the repository holds no copy of is available; one it hol
   assert.deepEqual(categories([other]), { 'F.md': 'new' });
 });
 
+/** The line under the counts of the first track that has available ADRs. */
+const availableLine = (track: string) =>
+  `  available: not imported, nothing to do or to record; \`apply\` leaves them out, \`npx -p @trivoallan/ontrack ontrack add ${track} <adr>\` imports one\n`;
+
+test('on-demand: plan says once what available asks for, and names the track when only one has some', async () => {
+  const at = (ontrack: object) =>
+    plan(withAgents(makeRepository({
+      ontrack,
+      tracks: { one: { 'A.md': adr(1) }, platform: { 'B.md': adr(1) }, zulu: { 'C.md': adr(1) } },
+      local: { 'docs/adr/one/A.md': adr(1, 'accepted'), 'docs/adr/zulu/C.md': adr(1, 'accepted') },
+    })));
+  const single = await at(onDemand('platform'));
+  assert.equal(single.stdout, `one: 1 unchanged\nplatform: 1 available, 0 unchanged\n${availableLine('platform')}zulu: 1 unchanged\n`);
+  const several = await plan(withAgents(makeRepository({
+    ontrack: onDemand('one', 'platform'),
+    tracks: { one: { 'A.md': adr(1) }, platform: { 'B.md': adr(1) } },
+  })));
+  assert.equal(several.stdout, `one: 1 available, 0 unchanged\n${availableLine('<track>')}platform: 1 available, 0 unchanged\n`);
+  assert.equal(several.code, 0);
+  assert.doesNotMatch((await at({})).stdout, /available/);
+});
+
 test('on-demand: the summary line counts the available ADRs, --all lists them, exit 0', async () => {
   const root = withAgents(makeRepository({
     ontrack: onDemand('platform'),
     tracks: { platform: { 'ADR-0001-a.md': adr(1), 'ADR-0002-b.md': adr(1), 'ADR-0003-c.md': adr(1) } },
     local: { 'docs/adr/platform/ADR-0002-b.md': adr(1, 'accepted') },
   }));
-  assert.deepEqual(await plan(root), { code: 0, stdout: 'platform: 2 available, 1 unchanged\n', stderr: '' });
+  assert.deepEqual(await plan(root), { code: 0, stdout: `platform: 2 available, 1 unchanged\n${availableLine('platform')}`, stderr: '' });
   const all = await plan(root, '--all');
   assert.equal(all.code, 0);
   assert.equal(all.stdout, [
     'platform: 2 available, 1 unchanged',
+    availableLine('platform').trimEnd(),
     '  available     -           ADR-0001-a',
     '  unchanged     accepted    ADR-0002-b',
     '  available     -           ADR-0003-c',
@@ -1043,7 +1066,7 @@ test('on-demand: a pending ADR still gives 2', async () => {
   const root = withAgents(makeRepository({ ontrack: onDemand('platform'), tracks: { platform: { 'A.md': adr(1, 'accepted'), 'B.md': adr(1) } } }));
   const r = await plan(root);
   assert.equal(r.code, 2);
-  assert.match(r.stdout, /^platform: 1 new, 1 available, 0 unchanged\n  new           A\n$/);
+  assert.equal(r.stdout, `platform: 1 new, 1 available, 0 unchanged\n${availableLine('platform')}  new           A\n`);
 });
 
 test('on-demand: plan --json carries the category', async () => {
@@ -1088,6 +1111,7 @@ test('domains: --all and --json give the domain of an available ADR', async () =
     code: 0,
     stdout: [
       'platform: 2 available, 1 unchanged',
+      availableLine('platform').trimEnd(),
       '  available     -           ADR-0001-a (domain: quality)',
       '  available     -           ADR-0002-b',
       '  unchanged     accepted    ADR-0003-c',
@@ -1106,7 +1130,7 @@ test('domains: a subscribed domain no ADR declares is reported with those that e
   const root = at({ 'A.md': inDomain('security'), 'B.md': inDomain('quality'), 'C.md': inDomain('quality') });
   const line = '  domain: no ADR of the track declares "qualty"; use one of quality, security, or remove it';
   const r = await plan(root);
-  assert.deepEqual([r.code, r.stdout.split('\n')[1]], [2, line]);
+  assert.deepEqual([r.code, r.stdout.split('\n')[2]], [2, line]);
   const document = planDocument.parse(JSON.parse((await plan(root, '--json')).stdout));
   assert.deepEqual([document.tracks[0].domains, document.tracks[0].unknownDomains, document.pending], [['quality', 'security'], ['qualty'], true]);
 
@@ -1162,7 +1186,7 @@ test('requires: an entry that designates no single ADR of the track is its fault
   }));
   const r = await plan(root);
   const line = (name: string) => `  requires: A requires "${name}", which designates no single ADR of the track: tell its author\n`;
-  assert.deepEqual([r.code, r.stdout], [0, `platform: 3 available, 0 unchanged\n${['ADR-99', 'TWIN', 'platform/B'].map(line).join('')}`]);
+  assert.deepEqual([r.code, r.stdout], [0, `platform: 3 available, 0 unchanged\n${availableLine('platform')}${['ADR-99', 'TWIN', 'platform/B'].map(line).join('')}`]);
   const [a] = planDocument.parse(JSON.parse((await plan(root, '--json')).stdout)).tracks[0].adrs;
   assert.deepEqual([a.requires, a.unknownRequires], [['B'], ['ADR-99', 'TWIN', 'platform/B']]);
 });

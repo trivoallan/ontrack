@@ -41,6 +41,14 @@ Two more categories need nothing. The summary line counts them, and only
 | `unchanged` | Up to date. The status, traits and text you wrote to rule do not count as a change |
 | `available` | Not selected, in a track the repository [imports on demand](../file-formats/on-demand-import.md). The line ends with the ADR's domain, when it has one |
 
+Under the first summary line that counts `available` ADRs, `plan` says that
+they ask for nothing, and which command imports one:
+
+```text
+platform: 5 available, 1 unchanged
+  available: not imported, nothing to do or to record; `apply` leaves them out, `npx -p @trivoallan/ontrack ontrack add platform <adr>` imports one
+```
+
 Under a `check`, `instructions` or `carried` line, or a `revised` line whose
 instructions change, `plan` shows what `apply` would write, the line that goes
 after `- ` and the one that comes after `+ `:

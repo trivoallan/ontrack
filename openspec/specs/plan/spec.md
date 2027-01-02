@@ -130,7 +130,7 @@ When at least one track ADR's local copy is a flat-layout file, `plan` SHALL rep
 
 ### Requirement: Output steps
 The output SHALL hold, per track, tracks sorted by alias, these steps in this order:
-1. the summary line;
+1. the summary line, then the line of "Meaning of available", if any;
 2. the ADR lines;
 3. the `- ` and `+ ` lines after an ADR's line, when it has some;
 4. the rename line, when there is one;
@@ -778,3 +778,25 @@ For each invalid entry of a `rule_again:` key in the track's copies, step 8 SHAL
 - **WHEN** `ADR-0006-commits` is up to date, and the track's copy holds `rule_again: two`
 - **THEN** the track's lines hold `  rule_again: ADR-0006-commits lists "two", which is none of its revisions after the first: tell its author`
 - **AND** the exit code is `0`
+
+### Requirement: Meaning of available
+When at least one ADR is `available`, the summary line of the first track that has one SHALL be followed by this line, printed once per run:
+
+``  available: not imported, nothing to do or to record; `apply` leaves them out, `npx -p @trivoallan/ontrack ontrack add <alias> <adr>` imports one``
+
+The command SHALL follow "Canonical command form" (see `cli`).
+
+#### Scenario: One track has available ADRs
+- **WHEN** track `one` is up to date and on-demand track `platform` has one available ADR
+- **THEN** the line follows `platform: 1 available, 0 unchanged`, and its command says `add platform <adr>`
+
+#### Scenario: No available ADR
+- **WHEN** no ADR is `available`
+- **THEN** the output does not hold the line
+
+### Requirement: Track named by the line on available ADRs
+In the line of "Meaning of available", `<alias>` SHALL be the track's when it is the only one with available ADRs, and the text `<track>` otherwise.
+
+#### Scenario: Several tracks have available ADRs
+- **WHEN** on-demand tracks `one` and `platform` each have an available ADR
+- **THEN** the line follows the summary line of `one` only, and its command says `add <track> <adr>`
