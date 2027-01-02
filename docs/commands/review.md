@@ -56,6 +56,9 @@ In a repository that [declares itself public](../file-formats/visibility.md),
 the prompts that lead to writing in an ADR remind the agent that anyone can
 read it. The prompts to import and to re-read do not hold that reminder.
 
+When `apply` would import ADRs that [on-demand import](../file-formats/on-demand-import.md)
+would leave out, every prompt but the one to import has the agent tell you before it runs `apply`.
+
 **Exit code.** `2` when it prints a prompt, because a ruling is pending. `0`
 when no ADR is new, `proposed` or revised, `available` ones aside: it then says so on standard error,
 followed by the `carried` ADRs if any, and prints nothing. `1` for an unknown or ambiguous name, a `rejected` ADR, or one

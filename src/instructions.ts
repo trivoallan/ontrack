@@ -216,7 +216,8 @@ function rejectedRequirements(plan: Plan, status: string): (RejectedRequired & {
 
 /**
  * The ADRs the repository rejected while a decision requires them, as the
- * track's copy of that decision says, in the order of the decisions. Empty
+ * track's copy of that decision says, in the order of the decisions. Left out:
+ * a rejected one that a decision supersedes, as `review` leaves it out. Empty
  * when the ADRs cannot be read: `plan` reports that through AGENTS.md.
  */
 export function rejectedRequired(root: string, plan: Plan): RejectedRequired[] {
@@ -227,7 +228,7 @@ export function rejectedRequired(root: string, plan: Plan): RejectedRequired[] {
     return [];
   }
   return rejectedRequirements(plan, 'accepted')
-    .filter(({ held }) => !superseded.has(held.requiredBy))
+    .filter(({ held }) => !superseded.has(held.requiredBy) && !superseded.has(held.ref))
     .map(({ ref, requiredBy }) => ({ ref, requiredBy }));
 }
 

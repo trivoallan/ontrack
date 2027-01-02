@@ -77,7 +77,8 @@ npx -p @trivoallan/ontrack ontrack --json plan
 A track also holds `domains`, the domains its ADRs declare, and
 `unknownDomains`, those the repository subscribes to that no ADR declares. The
 `rejectedRequired` of `plan` lists the ADRs you rejected while an accepted one
-requires them, each `{ "ref", "requiredBy" }`.
+requires them, each `{ "ref", "requiredBy" }`. It leaves out those that an
+accepted ADR supersedes.
 
 ## An ADR of the repository
 

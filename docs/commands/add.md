@@ -32,6 +32,15 @@ The next step follows on standard error: rule the ADR with
 [`review`](review.md). Only a `proposed` ADR has a ruling to take: one the
 track ships as `accepted` gets no next step.
 
+Ruling ends with `apply`, which imports the rest of a track you do not import
+on demand. `add` then says so first, and gives
+[the entry](../file-formats/on-demand-import.md) that leaves the others out:
+
+```text
+note: `npx -p @trivoallan/ontrack ontrack apply` would import 31 other ADRs of ontrack-engineering, and a ruling ends with it
+  to leave out those you do not pick, write in package.json:  "ontrack": { "import": { "ontrack-engineering": {} } }
+```
+
 ## The ADRs it requires
 
 When the ADR [requires](../file-formats/on-demand-import.md#required-adrs)
