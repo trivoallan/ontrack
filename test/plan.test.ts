@@ -1216,11 +1216,17 @@ test('requires: a rejected ADR that a decision requires is reported, not importe
       tracks: { platform: { 'A.md': requiring(['B']), 'B.md': adr(1) } },
       local: { [`docs/adr/${dir}A.md`]: adr(1, 'accepted'), [`docs/adr/${dir}B.md`]: adr(1, 'rejected'), 'docs/adr/local/mine.md': superseding['docs/adr/local/mine.md'].replace('platform/A', name) },
     }));
-  for (const [dir, name] of [['old/', 'old/A'], ['', 'A']]) {
+  for (const [dir, name] of [['old/', 'old/A'], ['', 'A'], ['old/', 'old/B'], ['', 'B']]) {
     const { stdout } = await moving(dir, name);
     assert.match(stdout, dir ? /^rename: /m : /^migration: /m);
-    assert.doesNotMatch(stdout, /^requires:/m, dir);
+    assert.doesNotMatch(stdout, /^requires:/m, name);
   }
+  // The repository ruled again on the rejected one (trivoallan/ontrack#474).
+  const again = (status: string) => ({ 'docs/adr/local/mine.md': `---\nstatus: ${status}\nsupersedes: [platform/B]\n---\n` });
+  const settled = at('accepted', again('accepted'));
+  assert.deepEqual(await plan(settled), { code: 0, stdout: 'platform: 2 unchanged\n', stderr: '' });
+  assert.deepEqual(planDocument.parse(JSON.parse((await plan(settled, '--json')).stdout)).rejectedRequired, []);
+  assert.match((await plan(at('accepted', again('proposed')))).stdout, /^  rejected      platform\/B required by platform\/A$/m);
   const unreadable = { 'docs/adr/local/mine.md': '---\nstatus: accepted\ntraits: no\n---\n' };
   assert.doesNotMatch((await plan(repository('accepted', unreadable))).stdout, /^requires:/m);
 });
