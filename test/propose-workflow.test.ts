@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { cleanup, makeTree } from './helpers/project.ts';
+import { cleanup, makeTree } from './helpers/repository.ts';
 import { readWorkflow, stepScriptOf } from './helpers/workflow.ts';
 
 after(cleanup);
@@ -275,7 +275,7 @@ test('an agent that says it was blocked fails the run instead of reporting nothi
 });
 
 /** An `AGENTS.md` that declares traits, as ontrack writes it. */
-const agents = (yaml: string) => `## Project instructions (ontrack)\n\n### A rule\n\n\`\`\`yaml\n${yaml}\n\`\`\`\n`;
+const agents = (yaml: string) => `## Repository instructions (ontrack)\n\n### A rule\n\n\`\`\`yaml\n${yaml}\n\`\`\`\n`;
 
 /** Runs the `catalog` step of `draft` and returns its status and outputs. */
 function catalog(frameworks: string | undefined, agentsFile?: string) {

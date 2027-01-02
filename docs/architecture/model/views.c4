@@ -5,7 +5,7 @@ deployment {
     node = runtime "Node.js 22.18 or later" {
       cli = instanceOf ontrack
     }
-    tree = instanceOf project {
+    tree = instanceOf repository {
       title "Working tree"
     }
     packages = instanceOf installed
@@ -14,7 +14,7 @@ deployment {
     node = runtime "Node.js 22.18 or later" {
       cli = instanceOf ontrack
     }
-    tree = instanceOf project {
+    tree = instanceOf repository {
       title "Checkout"
     }
     packages = instanceOf installed

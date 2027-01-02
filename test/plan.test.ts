@@ -5,8 +5,8 @@ import { buildPlan, formatPlan, formatSettled, formatShared, hasPendingChanges, 
 import { sharedTraitKeys } from '../src/instructions.ts';
 import type { Plan } from '../src/plan.ts';
 import { main } from '../src/cli.ts';
-import { adr, cleanup, makeProject, makeTree, withAgents } from './helpers/project.ts';
-import type { Files } from './helpers/project.ts';
+import { adr, cleanup, makeRepository, makeTree, withAgents } from './helpers/repository.ts';
+import type { Files } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -29,7 +29,7 @@ async function plan(root: string, ...options: string[]) {
 // Track ADRs and their local copy
 
 test('namespaced copy wins over a flat one', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0006.md': adr(2) } },
     local: { 'docs/adr/platform/ADR-0006.md': adr(2), 'docs/adr/ADR-0006.md': adr(1) },
   });
@@ -39,14 +39,14 @@ test('namespaced copy wins over a flat one', () => {
 });
 
 test('subdirectories of the track ADR directory are ignored', () => {
-  const root = makeProject({ tracks: { platform: { 'templates/example.md': adr(1) } } });
+  const root = makeRepository({ tracks: { platform: { 'templates/example.md': adr(1) } } });
   assert.deepEqual(buildPlan(root)[0].adrs, []);
 });
 
 // From "Track ADR categories" to "Own ADRs in a historical layout"
 
 test('new, revised, unchanged, undetermined and unreadable', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: {
       platform: {
         'A.md': adr(1),
@@ -71,15 +71,15 @@ test('new, revised, unchanged, undetermined and unreadable', () => {
 });
 
 test('an ADR shipped no more is removed', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0006.md': adr(1) } },
     local: { 'docs/adr/platform/ADR-0006.md': adr(1), 'docs/adr/platform/ADR-0012.md': adr(1) },
   });
   assert.equal(categories(buildPlan(root))['ADR-0012.md'], 'removed');
 });
 
-test("the project's own ADR is ignored", () => {
-  const root = makeProject({
+test("the repository's own ADR is ignored", () => {
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0006.md': adr(1) } },
     local: { 'docs/adr/local/0001-use-postgres.md': adr(1), 'docs/adr/platform/ADR-0006.md': adr(1) },
   });
@@ -91,7 +91,7 @@ test("the project's own ADR is ignored", () => {
 // From "Migration of own ADRs" to "Migration of own ADRs in the full listing"
 
 test('own ADRs directly in docs/adr/ are a migration to docs/adr/local/, after the tracks', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0006.md': adr(1) } },
     local: {
       'docs/adr/ADR-0002-queue.md': adr(),
@@ -108,7 +108,7 @@ test('own ADRs directly in docs/adr/ are a migration to docs/adr/local/, after t
 });
 
 test('a flat file a track ships is not an own ADR', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0006.md': adr(1) } },
     local: { 'docs/adr/ADR-0006.md': adr(1), 'docs/adr/platform/ADR-0006.md': adr(1) },
   });
@@ -124,7 +124,7 @@ test('own ADRs to move without any track', async () => {
 // Flat-layout migration
 
 test('historical downstream repository', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0006.md': adr(1), 'ADR-0010.md': adr(1) } },
     local: { 'docs/adr/ADR-0010.md': adr(1), 'docs/adr/ADR-0006.md': adr(1) },
   });
@@ -139,7 +139,7 @@ test('historical downstream repository', () => {
 });
 
 test('a single migrated file is singular', () => {
-  const root = makeProject({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/A.md': adr(1) } });
+  const root = makeRepository({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/A.md': adr(1) } });
   assert.match(formatPlan(buildPlan(root)), /^migration: 1 file docs\/adr\//m);
 });
 
@@ -152,7 +152,7 @@ test('nothing to do', async () => {
     tracks.platform[`ADR-${i}.md`] = adr(1);
     local[`docs/adr/platform/ADR-${i}.md`] = adr(1);
   }
-  const r = await plan(withAgents(makeProject({ tracks, local })));
+  const r = await plan(withAgents(makeRepository({ tracks, local })));
   assert.equal(r.stdout, 'platform: 14 unchanged\n');
   assert.equal(r.code, 0);
 });
@@ -164,7 +164,7 @@ test('mixed track: counts in contract order', () => {
     tracks.platform[`U${i}.md`] = adr(1);
     local[`docs/adr/platform/U${i}.md`] = adr(1);
   }
-  const lines = formatPlan(buildPlan(makeProject({ tracks, local }))).split('\n');
+  const lines = formatPlan(buildPlan(makeRepository({ tracks, local }))).split('\n');
   assert.equal(lines[0], 'platform: 2 revised, 1 new, 11 unchanged');
   assert.deepEqual(lines.slice(1, 4), [
     '  new           N',
@@ -174,7 +174,7 @@ test('mixed track: counts in contract order', () => {
 });
 
 test('tracks are sorted by alias', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { zeta: { 'A.md': adr(1) }, alpha: { 'A.md': adr(1) } },
     local: { 'docs/adr/zeta/A.md': adr(1), 'docs/adr/alpha/A.md': adr(1) },
   });
@@ -226,7 +226,7 @@ test('exit 2: the last line of standard error says it is not a failure', async (
 });
 
 test('exit 0: no line on the exit code', async () => {
-  const root = withAgents(makeProject({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1) } }));
+  const root = withAgents(makeRepository({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/platform/A.md': adr(1) } }));
   const r = await plan(root);
   assert.equal(r.code, 0);
   assert.equal(r.stderr, '');
@@ -253,7 +253,7 @@ test('the fixture the commands reference shows is what formatPlan prints', () =>
 // Titles
 
 test('new ADR with its title, from a heading repeating the name', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: {
       trivoallan: { 'ADR-0001.md': '---\nrevision: 1\n---\n\n# ADR-0001: Record significant decisions as ADRs\n' },
     },
@@ -262,7 +262,7 @@ test('new ADR with its title, from a heading repeating the name', () => {
 });
 
 test('revised ADR with its title, read from the track copy', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0006.md': adr(2, 'proposed', 'Commits') } },
     local: { 'docs/adr/platform/ADR-0006.md': adr(1, 'accepted', 'Old commits title') },
   });
@@ -270,7 +270,7 @@ test('revised ADR with its title, read from the track copy', () => {
 });
 
 test('removed ADR keeps its local title', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0006.md': adr(1) } },
     local: { 'docs/adr/platform/ADR-0006.md': adr(1), 'docs/adr/platform/ADR-0012.md': adr(1, 'accepted', 'Hosting') },
   });
@@ -278,19 +278,19 @@ test('removed ADR keeps its local title', () => {
 });
 
 test('ADR without a title ends with its name, no trailing spaces', () => {
-  const root = makeProject({ tracks: { platform: { 'ADR-0020.md': adr(1) } } });
+  const root = makeRepository({ tracks: { platform: { 'ADR-0020.md': adr(1) } } });
   assert.match(formatPlan(buildPlan(root)), /^ {2}new {11}ADR-0020$/m);
 });
 
 test('ADR whose name carries a slug shows no title', () => {
-  const root = makeProject({ tracks: { platform: { 'ADR-0006-commits.md': adr(1, 'proposed', 'Commits') } } });
+  const root = makeRepository({ tracks: { platform: { 'ADR-0006-commits.md': adr(1, 'proposed', 'Commits') } } });
   assert.match(formatPlan(buildPlan(root)), /^ {2}new {11}ADR-0006-commits$/m);
 });
 
 // Exit code
 
 test('undetermined only gives 2', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'A.md': adr(0) } },
     local: { 'docs/adr/platform/A.md': adr(0) },
   });
@@ -298,14 +298,14 @@ test('undetermined only gives 2', async () => {
 });
 
 test("undetermined: the track's copy has no revision, its author adds one", async () => {
-  const root = makeProject({ tracks: { platform: { 'A.md': adr() } }, local: { 'docs/adr/platform/A.md': adr() } });
+  const root = makeRepository({ tracks: { platform: { 'A.md': adr() } }, local: { 'docs/adr/platform/A.md': adr() } });
   const r = await plan(root);
   assert.match(r.stdout, /^ {2}undetermined {2}A\n {4}! the track's copy has no usable revision: its author adds one, revision: 1 for a first version$/m);
   assert.doesNotMatch(r.stderr, /--confirm/);
 });
 
 test('undetermined: your copy has no revision, plan names the confirm command', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'A.md': adr(1), 'B.md': adr(3) } },
     local: { 'docs/adr/platform/A.md': adr(), 'docs/adr/platform/B.md': adr(0, 'accepted') },
   });
@@ -316,7 +316,7 @@ test('undetermined: your copy has no revision, plan names the confirm command', 
 });
 
 test('undetermined: a track revision of 0 is not one to confirm', async () => {
-  const root = makeProject({ tracks: { platform: { 'A.md': adr(0) } }, local: { 'docs/adr/platform/A.md': adr() } });
+  const root = makeRepository({ tracks: { platform: { 'A.md': adr(0) } }, local: { 'docs/adr/platform/A.md': adr() } });
   const r = await plan(root);
   assert.match(r.stdout, /no usable revision/);
   assert.doesNotMatch(r.stderr, /--confirm/);
@@ -344,7 +344,7 @@ const shipped = (revision: number, ...extra: string[]) => ['---', 'status: propo
 // The track's copy at a revision that adds the trait key `commits.scopes`: the ruling is taken again.
 const moved = (revision: number, ...extra: string[]) => shipped(revision, ...extra).replace('    tool:\n', '    tool:\n    scopes:\n');
 const one = (local: string, upstream: string) =>
-  makeProject({ tracks: { trivoallan: { 'ADR-0006-commits.md': upstream } }, local: { 'docs/adr/trivoallan/ADR-0006-commits.md': local } });
+  makeRepository({ tracks: { trivoallan: { 'ADR-0006-commits.md': upstream } }, local: { 'docs/adr/trivoallan/ADR-0006-commits.md': local } });
 
 test('check added, changed or removed upstream: check', () => {
   for (const [local, upstream] of [
@@ -368,7 +368,7 @@ test('revised wins over check', () => {
 });
 
 test('check output: counts, then the - and + lines; exit 2', async () => {
-  const root = withAgents(makeProject({
+  const root = withAgents(makeRepository({
     tracks: { trivoallan: { 'ADR-0001-a.md': adr(1), 'ADR-0006-commits.md': shipped(1, 'check: npx commitlint --last') } },
     local: { 'docs/adr/trivoallan/ADR-0001-a.md': adr(1), 'docs/adr/trivoallan/ADR-0006-commits.md': ruled('check: exit 0') },
   }));
@@ -387,7 +387,7 @@ test('check output: added shows + only, removed shows - only', () => {
 const fm = (status: string | null, revision = 1, ...extra: string[]) =>
   ['---', ...(status === null ? [] : [`status: ${status}`]), `revision: ${revision}`, ...extra, '---', '', 'Body.', ''].join('\n');
 const listing = (tracks: Files, local: Files) =>
-  formatPlan(buildPlan(makeProject({ tracks: { platform: tracks }, local })), { all: true });
+  formatPlan(buildPlan(makeRepository({ tracks: { platform: tracks }, local })), { all: true });
 const at = (file: string) => `docs/adr/platform/${file}`;
 
 test('--all lists the unchanged ADRs with their status', () => {
@@ -411,7 +411,7 @@ test('--all interleaves the categories by name', () => {
 });
 
 test('without --all: no unchanged line, no status column', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0001.md': fm('proposed'), 'ADR-0002.md': fm('proposed', 2), 'ADR-0003.md': fm('proposed') } },
     local: { [at('ADR-0001.md')]: fm('accepted'), [at('ADR-0002.md')]: fm('accepted') },
   });
@@ -432,7 +432,7 @@ test('--all: a rejected ADR', () => {
 });
 
 test('the status is the local one, not the track\'s', () => {
-  const root = makeProject({ tracks: { platform: { 'A.md': fm('proposed') } }, local: { [at('A.md')]: fm('accepted') } });
+  const root = makeRepository({ tracks: { platform: { 'A.md': fm('proposed') } }, local: { [at('A.md')]: fm('accepted') } });
   assert.equal(buildPlan(root)[0].adrs[0].status, 'accepted');
 });
 
@@ -463,7 +463,7 @@ test('--all: a removed ADR keeps its status and title', () => {
 });
 
 test('--all: the exit code is the one of plan', async () => {
-  const done = withAgents(makeProject({
+  const done = withAgents(makeRepository({
     tracks: { platform: { 'A.md': fm('proposed'), 'B.md': fm('proposed') } },
     local: { [at('A.md')]: fm('accepted'), [at('B.md')]: fm('rejected') },
   }));
@@ -472,7 +472,7 @@ test('--all: the exit code is the one of plan', async () => {
   assert.equal(all.code, 0);
   assert.match(all.stdout, /^ {2}unchanged {5}rejected {4}B$/m);
 
-  const pending = makeProject({ tracks: { platform: { 'A.md': fm('proposed', 2) } }, local: { [at('A.md')]: fm('accepted') } });
+  const pending = makeRepository({ tracks: { platform: { 'A.md': fm('proposed', 2) } }, local: { [at('A.md')]: fm('accepted') } });
   assert.equal((await plan(pending)).code, 2);
   assert.equal((await plan(pending, '--all')).code, 2);
 });
@@ -480,7 +480,7 @@ test('--all: the exit code is the one of plan', async () => {
 // From "Rename of an orphan folder" to "Ambiguous orphan folders"
 
 test('alias changed: the old folder is a rename, classified in place', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { engineering: { 'A.md': adr(1), 'B.md': adr(2) } },
     local: { 'docs/adr/old/A.md': adr(1, 'accepted'), 'docs/adr/old/B.md': adr(2, 'accepted') },
   });
@@ -493,7 +493,7 @@ test('alias changed: the old folder is a rename, classified in place', async () 
 });
 
 test('rename line follows the ADR lines; revised and removed read in the old folder', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { engineering: { 'A.md': adr(2), 'N.md': adr(1) } },
     local: { 'docs/adr/old/A.md': adr(1, 'accepted'), 'docs/adr/old/Z.md': adr(1, 'accepted') },
   });
@@ -515,7 +515,7 @@ test('a pending rename is a pending change', () => {
 });
 
 test('no rename: the folder of an installed track, local, or a folder sharing no file', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { engineering: { 'A.md': adr(1) }, platform: { 'P.md': adr(1) } },
     local: {
       'docs/adr/platform/A.md': adr(1),
@@ -529,7 +529,7 @@ test('no rename: the folder of an installed track, local, or a folder sharing no
 });
 
 test('no rename when the track already has its folder', () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { engineering: { 'A.md': adr(1) } },
     local: { 'docs/adr/engineering/A.md': adr(1), 'docs/adr/old/A.md': adr(1) },
   });
@@ -537,7 +537,7 @@ test('no rename when the track already has its folder', () => {
 });
 
 test('two candidate folders: plan fails and names them', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { engineering: { 'A.md': adr(1) } },
     local: { 'docs/adr/old/A.md': adr(1), 'docs/adr/older/A.md': adr(1) },
   });
@@ -547,7 +547,7 @@ test('two candidate folders: plan fails and names them', async () => {
 });
 
 test('one folder for two tracks: plan fails and names both', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { one: { 'A.md': adr(1) }, two: { 'A.md': adr(1) } },
     local: { 'docs/adr/old/A.md': adr(1) },
   });
@@ -604,7 +604,7 @@ test('no track, one ADR recorded and applied: plan says so instead of a bare lin
 // --all: the repository's own ADRs, which no track ships
 
 test('plan --all lists the repository\'s own ADRs after the tracks, and --json always holds them', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'ADR-0001.md': adr(1) } },
     local: {
       'docs/adr/platform/ADR-0001.md': adr(1, 'accepted'),
@@ -696,7 +696,7 @@ test('same instructions lines: unchanged; check wins; revised wins', () => {
 // "Instructions lines after an ADR line", for a revised ADR
 
 test('revised with new instructions: the - and + lines, no check line; exit 2', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { trivoallan: { 'ADR-0006-commits.md': moved(2, 'check: exit 1', 'instructions:', '  - A.', '  - B.') } },
     local: { 'docs/adr/trivoallan/ADR-0006-commits.md': ruled('check: exit 0', 'instructions:', '  - A.') },
   });
@@ -737,7 +737,7 @@ test('the sync lines fixture of a revised ADR is what formatPlan prints', () => 
   const example = readFileSync(new URL('fixtures/plan/sync-lines.txt', import.meta.url), 'utf8');
   const instruction = example.match(/\+ (.*)\n/)?.[1] ?? '';
   const unchanged = Array.from({ length: Number(example.match(/(\d+) unchanged/)?.[1]) }, (_, i) => `ADR-1${String(i).padStart(3, '0')}.md`);
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { engineering: { 'ADR-0006-commits.md': moved(2, 'instructions:', `  - ${instruction}`), ...Object.fromEntries(unchanged.map((f) => [f, adr(1)])) } },
     local: { 'docs/adr/engineering/ADR-0006-commits.md': ruled(), ...Object.fromEntries(unchanged.map((f) => [`docs/adr/engineering/${f}`, adr(1)])) },
   });
@@ -745,7 +745,7 @@ test('the sync lines fixture of a revised ADR is what formatPlan prints', () => 
 });
 
 test('instructions output: counts after check, - and + sentences; exit 2', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { trivoallan: { 'ADR-0001-a.md': adr(1), 'ADR-0006-commits.md': shipped(1, 'instructions:', '  - Write in French from the first draft.', '  - "Restate the idea."') } },
     local: { 'docs/adr/trivoallan/ADR-0001-a.md': adr(1), 'docs/adr/trivoallan/ADR-0006-commits.md': ruled('instructions:', '  - Write in French.') },
   });
@@ -778,9 +778,9 @@ test('plan --json: the instructions that go and come', async () => {
 
 // "Visibility line" and "Visibility and the exit code"
 
-/** One unchanged ADR of track `platform`, declared `track`; the project declares `repository` (undefined: nothing). */
+/** One unchanged ADR of track `platform`, declared `track`; the repository declares `repository` (undefined: nothing). */
 function visible(track: string | undefined, repository: string | undefined) {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'A.md': adr(1, 'accepted') } },
     local: { 'docs/adr/platform/A.md': adr(1, 'accepted') },
   });
@@ -816,7 +816,7 @@ test('visibility: nothing to say for a private repository, or a public or undecl
 });
 
 test('visibility: the line comes after the migration lines of its track', () => {
-  const root = makeProject({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/A.md': adr(1, 'accepted') } });
+  const root = makeRepository({ tracks: { platform: { 'A.md': adr(1) } }, local: { 'docs/adr/A.md': adr(1, 'accepted') } });
   const [track] = buildPlan(root);
   const out = formatPlan([{ ...track, visibility: 'private' }], { visibility: { repository: 'public' } });
   assert.ok(out.endsWith('  move          A.md\n  visibility: private track, public repository\n'), out);
@@ -836,7 +836,7 @@ const declaring = (status: string, ...keys: string[]) => {
   return [...lines, '---', '', 'Body.', ''].join('\n');
 };
 const twoTracks = (engineering: Record<string, string>, platform: Record<string, string>, local: Record<string, string> = {}) =>
-  makeProject({ tracks: { engineering, platform }, local });
+  makeRepository({ tracks: { engineering, platform }, local });
 
 test('shared: a key two tracks declare is a warning after the tracks; exit code unchanged', async () => {
   const root = twoTracks(

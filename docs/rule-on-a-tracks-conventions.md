@@ -37,7 +37,7 @@ a discussion. It asks you to agree to that order.
 ## 3. Rule, one convention at a time
 
 For each convention, the agent proposes a status and a value for each
-trait, marked `observed`, `absent` or `adopted`, with its evidence. When the
+trait, marked `observed`, `absent` or `recommended`, with its evidence. When the
 repository does not follow the ruling yet, it also says whether the ADR's
 check is expected to fail. You can:
 

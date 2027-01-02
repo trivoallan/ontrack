@@ -64,8 +64,8 @@ from data to a string (`formatPlan`, `formatApply`, `formatInstructions`,
 ## Testing
 
 Tests run with Node's own test runner, on the TypeScript sources, with no
-build step. Each module has a test file, and `test/helpers/project.ts`
-builds a throwaway project on disk for the tests that need one. Commands are
+build step. Each module has a test file, and `test/helpers/repository.ts`
+builds a throwaway repository on disk for the tests that need one. Commands are
 tested through `main` with an `Io` that captures output, so only the test of
 the executable starts ontrack as a process. `npm test` fails below
 95 % of lines, branches or functions

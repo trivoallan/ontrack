@@ -23,7 +23,7 @@ import { reviewDocument } from '../src/documents.ts';
 import { CHECK_SCOPE, NUMBERING, TRAIT_KEYS, writeAdr } from '../src/new-adr.ts';
 import type { Adr } from '../src/instructions.ts';
 import { readAdrs, supersededBy, supersedingInForce, withExitNote } from '../src/instructions.ts';
-import { cleanup, makeProject, makeTree } from './helpers/project.ts';
+import { cleanup, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -192,22 +192,23 @@ test('prompt: both forms start from the practice, and compare with the recommend
   }
 });
 
-test('prompt: both forms mark every value observed, absent or adopted, and present the mark', () => {
+test('prompt: both forms mark every value observed, absent or recommended, and present the mark', () => {
   for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
     const choose = out.match(/^4\. .*$/m)?.[0] ?? '';
     assert.ok(choose.includes('mark it `observed` when the repository does it today'));
     assert.ok(choose.includes('`absent` when it does not and the ruling would make it do so'));
-    assert.ok(choose.includes('`adopted` when the repository has no practice to read and the value is the one the ADR recommends'));
-    assert.ok(choose.includes('Only a recommended value can be `adopted`: where the ADR recommends no value, ask the user for it.'));
+    assert.ok(choose.includes('`recommended` when the repository has no practice to read and the value is the one the ADR recommends'));
+    assert.ok(choose.includes('In a repository with a practice to read, a value it does not follow stays `absent`, even when the ADR recommends it.'));
+    assert.ok(choose.includes('Where the ADR recommends no value, ask the user for it: nothing can be marked `recommended`.'));
     const present = out.match(/^6\. .*$/m)?.[0] ?? '';
-    assert.ok(present.includes('one line per trait key with its value, marked observed, absent or adopted, and its evidence'));
+    assert.ok(present.includes('one line per trait key with its value, marked observed, absent or recommended, and its evidence'));
   }
 });
 
 test('prompt: both forms take the recommendation in a repository with no practice to read', () => {
   for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
     const step = out.match(/^2\. .*$/m)?.[0] ?? '';
-    assert.ok(step.includes('its files and history hold nothing beyond what setting up the project, ontrack and its tracks wrote'));
+    assert.ok(step.includes('its files and history hold nothing beyond what setting up the repository, ontrack and its tracks wrote'));
     assert.ok(step.includes('say so in one line'));
     assert.ok(step.includes('an absence is not evidence, since nobody has decided yet'));
     assert.ok(step.includes('the recommendation is the value to propose'));
@@ -224,10 +225,10 @@ test('prompt: both forms leave conditions and rejection to the user in a reposit
   }
 });
 
-test('prompt: both forms record adopted values in the ADR', () => {
+test('prompt: both forms record recommended values in the ADR', () => {
   for (const out of [formatReview(selectAdr(tree(), 'ADR-0006')), formatSequence(pendingAdrs(tree()))]) {
     const write = out.match(/^7\. .*$/m)?.[0] ?? '';
-    assert.ok(write.includes("when values are marked `adopted`, that they were adopted from the track's recommendation with no practice to observe"));
+    assert.ok(write.includes("when values are marked `recommended`, that they come from the track's recommendation, with no practice to observe"));
   }
 });
 
@@ -395,7 +396,7 @@ test('prompt: every form is its fixture, byte for byte', () => {
   assert.equal(formatRevisions(revised), fixture('revisions'));
   assert.equal(formatReread(revisedAdrs(replaced())), fixture('reread'));
   const fresh = newAdrs(
-    makeProject({
+    makeRepository({
       tracks: {
         platform: {
           'ADR-0015-observability.md': asked('Observability', 1),
@@ -534,7 +535,7 @@ const asked = (title: string, revision: number, status = 'proposed') => adr(titl
 
 /** A track asking two questions again, and one that never was ruled. */
 const stale = (local: Record<string, string> = {}) =>
-  makeProject({
+  makeRepository({
     tracks: {
       trivoallan: {
         'ADR-0001-record-architecture-decisions.md': asked('Record architecture decisions', 3),
@@ -639,7 +640,7 @@ test('carried: listed apart from the revised ADRs, named to rule again, noted in
 });
 
 test('carried: with nothing to review, stderr lists them; exit 0', async () => {
-  const root = makeProject({ tracks: { trivoallan: { 'ADR-0007-tests.md': keyed('proposed', 2) } }, local: { [TESTS]: keyed('accepted', 1, ' 95') } });
+  const root = makeRepository({ tracks: { trivoallan: { 'ADR-0007-tests.md': keyed('proposed', 2) } }, local: { [TESTS]: keyed('accepted', 1, ' 95') } });
   const r = await review(root);
   assert.equal(r.code, 0);
   assert.equal(r.stdout, '');
@@ -655,7 +656,7 @@ const superseding = (title: string, ...names: string[]) => adr(title, 'status: a
 /** The track moved the key of `ADR-0012-delivery`, which a local decision supersedes. */
 const replaced = (local: Record<string, string> = {}) => {
   const ships = (revision: number, key: string, value = '') => ['status: proposed', `revision: ${revision}`, 'check: exit 0', 'traits:', '  delivery:', `    ${key}:${value}`];
-  return makeProject({
+  return makeRepository({
     tracks: { trivoallan: { 'ADR-0012-delivery.md': `${adr('Delivery', ...ships(2, 'release_notes'))}\n- Revision 2: a new key, \`delivery.release_notes\`.\n` } },
     local: {
       [DELIVERY]: adr('Delivery', ...ships(1, 'target', ' package')).replace('proposed', 'accepted'),
@@ -699,7 +700,7 @@ test('reread: comes after the revised ADRs to rule again, which name no supersed
 });
 
 test('reread: a carried ADR is not selected, and named it is re-read', async () => {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { trivoallan: { 'ADR-0007-tests.md': keyed('proposed', 2) } },
     local: { [TESTS]: keyed('accepted', 1, ' 95'), 'docs/adr/local/ADR-0001-t.md': superseding('T', 'trivoallan/ADR-0007-tests') },
   });
@@ -756,7 +757,7 @@ const OBSERVABILITY = 'docs/adr/trivoallan/ADR-0015-observability.md';
 
 /** `stale()`, whose track also ships two questions the repository never imported, one without a title. */
 const behind = (local: Record<string, string> = {}) =>
-  makeProject({
+  makeRepository({
     tracks: {
       trivoallan: {
         'ADR-0001-record-architecture-decisions.md': asked('Record architecture decisions', 3),
@@ -801,7 +802,7 @@ test('command: new ADRs come first, before revised and before proposed ones, and
 });
 
 test('command: new ADRs alone, in a repository without docs/adr, print the import prompt', async () => {
-  const root = makeProject({ tracks: { platform: { 'ADR-0015-observability.md': asked('Observability', 1) } } });
+  const root = makeRepository({ tracks: { platform: { 'ADR-0015-observability.md': asked('Observability', 1) } } });
   const r = await review(root);
   assert.equal(r.code, 2);
   assert.ok(r.stdout.includes('`docs/adr/platform/ADR-0015-observability.md` (Observability)'));
@@ -879,7 +880,7 @@ const sharing = () => {
     'platform/ADR-0004-forge.md': forge('Forge and CI', 'ADR-0004'),
     'platform/ADR-0005-observability.md': adr('Observability', 'adr: ADR-0005', 'status: proposed', 'revision: 1'),
   };
-  return makeProject({
+  return makeRepository({
     tracks: {
       engineering: { 'ADR-0011-forge.md': copies['engineering/ADR-0011-forge.md'] },
       platform: { 'ADR-0004-forge.md': copies['platform/ADR-0004-forge.md'], 'ADR-0005-observability.md': copies['platform/ADR-0005-observability.md'] },

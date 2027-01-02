@@ -24,7 +24,7 @@ Every command accepts `-h`, `--help` and `-v`, `--version`.
 Every command ontrack prints, in its prompts, in the next step of `apply`,
 in its errors and in the instructions block, names the package:
 `npx -p @trivoallan/ontrack ontrack`. A bare `npx ontrack` would download and
-run the unrelated `ontrack` package where the project does not install
+run the unrelated `ontrack` package where the repository does not install
 ontrack, and one form spares an agent wondering whether two forms differ.
 Only the ontrack repository itself prints `npx ontrack`, to run its own bin;
 the prompt examples on these pages show that short form.

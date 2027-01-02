@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { findLinks } from '../src/links.ts';
-import { cleanup, makeTree } from './helpers/project.ts';
+import { cleanup, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 

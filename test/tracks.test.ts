@@ -11,9 +11,9 @@ after(() => {
   assert.ok(roots.every((root) => !existsSync(root)));
 });
 
-// Builds a project: `deps` go in package.json, `installed` maps an alias to
+// Builds a repository: `deps` go in package.json, `installed` maps an alias to
 // its installed package.json. `devDeps` lands in devDependencies.
-function project({
+function repository({
   deps = {},
   devDeps = {},
   installed = {},
@@ -31,7 +31,7 @@ function project({
   if (manifest) {
     writeFileSync(
       path.join(root, 'package.json'),
-      JSON.stringify({ name: 'project', dependencies: deps, devDependencies: devDeps, ...(ontrack === undefined ? {} : { ontrack }) }),
+      JSON.stringify({ name: 'repository', dependencies: deps, devDependencies: devDeps, ...(ontrack === undefined ? {} : { ontrack }) }),
     );
   }
   for (const [alias, pkg] of Object.entries(installed)) {
@@ -45,7 +45,7 @@ function project({
 const track = (name: string, ontrack: { namespace?: string; adr?: string; visibility?: unknown } = { namespace: name, adr: 'docs/adr' }) => ({ name, ontrack });
 
 test('one track among other dependencies', () => {
-  const root = project({
+  const root = repository({
     deps: { 'left-pad': '^1' },
     devDeps: { platform: 'git+https://example.com/p.git' },
     installed: { platform: track('platform'), 'left-pad': { name: 'left-pad' } },
@@ -60,7 +60,7 @@ test('one track among other dependencies', () => {
 });
 
 test('tracks are sorted by namespace', () => {
-  const root = project({
+  const root = repository({
     deps: { zeta: '1', alpha: '1' },
     installed: { zeta: track('zeta'), alpha: track('alpha') },
   });
@@ -68,17 +68,17 @@ test('tracks are sorted by namespace', () => {
 });
 
 test('no track', () => {
-  const root = project({ deps: { 'left-pad': '1' }, installed: { 'left-pad': { name: 'left-pad' } } });
+  const root = repository({ deps: { 'left-pad': '1' }, installed: { 'left-pad': { name: 'left-pad' } } });
   assert.deepEqual(discoverTracks(root), []);
 });
 
 test('a non-object ontrack key is not a track', () => {
-  const root = project({ deps: { odd: '1' }, installed: { odd: { name: 'odd', ontrack: 'yes' } } });
+  const root = repository({ deps: { odd: '1' }, installed: { odd: { name: 'odd', ontrack: 'yes' } } });
   assert.deepEqual(discoverTracks(root), []);
 });
 
 test('alias different from the package name', () => {
-  const root = project({
+  const root = repository({
     deps: { platform: 'git+https://example.com/adr-catalog.git' },
     installed: { platform: track('adr-catalog', { namespace: 'catalog', adr: 'docs/adr' }) },
   });
@@ -89,70 +89,70 @@ test('alias different from the package name', () => {
 });
 
 test('a track without declared namespace', () => {
-  const root = project({ deps: { platform: '1' }, installed: { platform: track('platform', { adr: 'adr' }) } });
+  const root = repository({ deps: { platform: '1' }, installed: { platform: track('platform', { adr: 'adr' }) } });
   assert.equal(discoverTracks(root)[0].declaredNamespace, null);
 });
 
 test('scoped alias is rejected', () => {
-  const root = project({ deps: { '@acme/rules': '1' }, installed: { '@acme/rules': track('@acme/rules') } });
+  const root = repository({ deps: { '@acme/rules': '1' }, installed: { '@acme/rules': track('@acme/rules') } });
   assert.throws(() => discoverTracks(root), /@acme\/rules.*unscoped alias/);
 });
 
 test('the alias local is rejected', () => {
-  const root = project({ deps: { local: '1' }, installed: { local: track('adr-catalog') } });
+  const root = repository({ deps: { local: '1' }, installed: { local: track('adr-catalog') } });
   assert.throws(() => discoverTracks(root), /"local".*another alias/);
 });
 
 test('adr path escaping the package is rejected', () => {
-  const root = project({ deps: { platform: '1' }, installed: { platform: track('platform', { adr: '../../etc' }) } });
+  const root = repository({ deps: { platform: '1' }, installed: { platform: track('platform', { adr: '../../etc' }) } });
   assert.throws(() => discoverTracks(root), /platform.*\.\.\/\.\.\/etc/);
 });
 
 test('missing adr is rejected', () => {
-  const root = project({ deps: { platform: '1' }, installed: { platform: track('platform', { namespace: 'x' }) } });
+  const root = repository({ deps: { platform: '1' }, installed: { platform: track('platform', { namespace: 'x' }) } });
   assert.throws(() => discoverTracks(root), /platform.*"adr"/);
 });
 
 test('dependency not installed', () => {
-  const root = project({ deps: { platform: '1' } });
+  const root = repository({ deps: { platform: '1' } });
   assert.throws(() => discoverTracks(root), /platform.*npm install/);
 });
 
 test('no package.json', () => {
-  const root = project({ manifest: false });
+  const root = repository({ manifest: false });
   assert.throws(() => discoverTracks(root), {
     message: `cannot read ${path.join(root, 'package.json')}; run ontrack from the root of an npm project, or create one there with \`npm init -y\``,
   });
 });
 
 test('dependencies that are not a string map make the manifest unreadable', () => {
-  const root = project({ manifest: false });
+  const root = repository({ manifest: false });
   const manifest = path.join(root, 'package.json');
-  writeFileSync(manifest, JSON.stringify({ name: 'project', dependencies: ['platform'] }));
+  writeFileSync(manifest, JSON.stringify({ name: 'repository', dependencies: ['platform'] }));
   assert.throws(() => discoverTracks(root), { message: `cannot read ${manifest}: "dependencies" must map names to versions` });
 });
 
 test('a manifest that is not JSON says so, with the parser\'s reason', () => {
-  const root = project({ manifest: false });
+  const root = repository({ manifest: false });
   const manifest = path.join(root, 'package.json');
   writeFileSync(manifest, '{bad');
   assert.throws(() => discoverTracks(root), (err: Error) => err.message.startsWith(`cannot read ${manifest}: it is not valid JSON (`));
 });
 
 test('an installed manifest without a name is rejected', () => {
-  const root = project({ deps: { platform: '1' }, installed: { platform: { ontrack: { adr: 'docs/adr' } } } });
+  const root = repository({ deps: { platform: '1' }, installed: { platform: { ontrack: { adr: 'docs/adr' } } } });
   assert.throws(() => discoverTracks(root), /dependency "platform".*"name"/);
 });
 
 test('a namespace that is not a string is undeclared', () => {
-  const root = project({ deps: { platform: '1' }, installed: { platform: { name: 'platform', ontrack: { adr: 'docs/adr', namespace: 3 } } } });
+  const root = repository({ deps: { platform: '1' }, installed: { platform: { name: 'platform', ontrack: { adr: 'docs/adr', namespace: 3 } } } });
   assert.equal(discoverTracks(root)[0].declaredNamespace, null);
 });
 
 // "Visibility of a track" and "Visibility of the repository"
 
 test('visibility: a track declares public or private; any other value is undeclared', () => {
-  const root = project({
+  const root = repository({
     deps: { a: '1', b: '1', c: '1' },
     installed: {
       a: track('a', { adr: 'adr', visibility: 'private' }),
@@ -164,15 +164,15 @@ test('visibility: a track declares public or private; any other value is undecla
 });
 
 test('visibility: the repository declares its own in its package.json, never guessed', () => {
-  assert.equal(repositoryVisibility(project({ ontrack: { visibility: 'public' } })), 'public');
-  assert.equal(repositoryVisibility(project({ ontrack: { visibility: 'private' } })), 'private');
-  assert.equal(repositoryVisibility(project({ ontrack: { visibility: 'secret' } })), null);
-  assert.equal(repositoryVisibility(project({ ontrack: 'public' })), null);
-  assert.equal(repositoryVisibility(project()), null);
-  assert.equal(repositoryVisibility(project({ manifest: false })), null);
+  assert.equal(repositoryVisibility(repository({ ontrack: { visibility: 'public' } })), 'public');
+  assert.equal(repositoryVisibility(repository({ ontrack: { visibility: 'private' } })), 'private');
+  assert.equal(repositoryVisibility(repository({ ontrack: { visibility: 'secret' } })), null);
+  assert.equal(repositoryVisibility(repository({ ontrack: 'public' })), null);
+  assert.equal(repositoryVisibility(repository()), null);
+  assert.equal(repositoryVisibility(repository({ manifest: false })), null);
 });
 
-test('visibility: the project\'s own ontrack key does not make it a track of itself', () => {
-  const root = project({ ontrack: { adr: 'adr', visibility: 'public' } });
+test('visibility: the repository\'s own ontrack key does not make it a track of itself', () => {
+  const root = repository({ ontrack: { adr: 'adr', visibility: 'public' } });
   assert.deepEqual(discoverTracks(root), []);
 });

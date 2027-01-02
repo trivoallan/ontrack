@@ -7,7 +7,7 @@ import { documents, schemaOf } from '../src/documents.ts';
 import { formatDecide } from '../src/decide.ts';
 import { formatSuggest, NO_RULES, suggestInputs, visibilityRequest } from '../src/suggest.ts';
 import { EXIT_NOTE } from '../src/instructions.ts';
-import { adr, cleanup, makeProject, makeTree } from './helpers/project.ts';
+import { adr, cleanup, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -32,7 +32,7 @@ function snapshot(dir: string, base = dir): [string, string][] {
 
 // The example of the prompt fixture: one ADR here, one to import.
 const example = () =>
-  makeProject({
+  makeRepository({
     tracks: { platform: { 'ADR-0006-commits.md': adr(1, 'proposed', 'Commits') } },
     local: { 'docs/adr/local/ADR-0001-release.md': adr(undefined, 'accepted', 'Release') },
   });
@@ -127,9 +127,9 @@ test('suggest --json: the ADRs here, those to import, and the prompt of the text
 
 // "Visibility to declare"
 
-/** Track `platform` declared `track`, one more track `b` declared `other`; the project declares `repository` (undefined: nothing). */
+/** Track `platform` declared `track`, one more track `b` declared `other`; the repository declares `repository` (undefined: nothing). */
 function visible(track: string | undefined, repository: string | undefined, other?: string) {
-  const root = makeProject({
+  const root = makeRepository({
     tracks: { platform: { 'A.md': adr(1, 'accepted') }, ...(other ? { b: { 'B.md': adr(1, 'accepted') } } : {}) },
   });
   const set = (file: string, patch: (json: Record<string, unknown>) => void) => {

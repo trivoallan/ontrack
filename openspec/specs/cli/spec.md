@@ -39,11 +39,11 @@ The `ontrack` command MUST reject a subcommand it does not know. It writes to st
 Every `ontrack` subcommand SHALL exit with one of three codes: `0` when there is nothing to do, `2` when changes are pending or a check failed, `1` on error. No other code is emitted on purpose.
 
 #### Scenario: Pending changes
-- **WHEN** the user runs `ontrack plan` in a project where a track revised an imported ADR
+- **WHEN** the user runs `ontrack plan` in a repository where a track revised an imported ADR
 - **THEN** the exit code is `2`
 
 #### Scenario: Failed check
-- **WHEN** the user runs `ontrack check` in a project where a decided ADR's check command exits with a non-zero code
+- **WHEN** the user runs `ontrack check` in a repository where a decided ADR's check command exits with a non-zero code
 - **THEN** the exit code is `2`
 
 #### Scenario: Error
@@ -65,7 +65,7 @@ Every failure an `ontrack` subcommand reports with exit code `1` SHALL be writte
 - **AND** the second line mentions `ontrack --help`
 
 ### Requirement: A code is stable
-A code SHALL name one failure. It MUST NOT be given to another failure, in the same version or a later one, and the message of a failure MAY change without its code changing. The hundreds group the codes: `E1nn` for the project's `package.json` and its tracks, `E2nn` for the ADRs under `docs/adr/`, `E3nn` for what `review` is asked, `E4nn` for what `init` is asked.
+A code SHALL name one failure. It MUST NOT be given to another failure, in the same version or a later one, and the message of a failure MAY change without its code changing. The hundreds group the codes: `E1nn` for the repository's `package.json` and its tracks, `E2nn` for the ADRs under `docs/adr/`, `E3nn` for what `review` is asked, `E4nn` for what `init` is asked.
 
 #### Scenario: One code, one failure
 - **WHEN** the source gives the code `E105` to two failures
@@ -90,10 +90,10 @@ The documentation's page on error messages SHALL hold, for every code the comman
 - **THEN** the test suite fails
 
 ### Requirement: Canonical command form
-Every command ontrack prints, in its prompts, next steps, errors and instructions block, SHALL say `npx -p @trivoallan/ontrack ontrack`, whether or not the project installs ontrack. In the repository of `@trivoallan/ontrack` itself, it SHALL say `npx ontrack`.
+Every command ontrack prints, in its prompts, next steps, errors and instructions block, SHALL say `npx -p @trivoallan/ontrack ontrack`, whether or not the repository installs ontrack. In the repository of `@trivoallan/ontrack` itself, it SHALL say `npx ontrack`.
 
-#### Scenario: A project that installs ontrack
-- **WHEN** `ontrack decide` runs in a project with `node_modules/.bin/ontrack`
+#### Scenario: A repository that installs ontrack
+- **WHEN** `ontrack decide` runs in a repository with `node_modules/.bin/ontrack`
 - **THEN** every command in its prompt says `npx -p @trivoallan/ontrack ontrack`
 
 #### Scenario: The ontrack repository
