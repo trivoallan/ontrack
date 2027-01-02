@@ -3,6 +3,8 @@ import path from 'node:path';
 import { compareAdr, readAdr, readTitle } from './adr-document.ts';
 import type { AdrComparison, Change, InstructionList } from './adr-document.ts';
 import { tryFromNeighbour } from './init.ts';
+import { revisionNotes } from './revision.ts';
+import type { RevisionNote } from './revision.ts';
 import { discoverTracks, ownTrack } from './tracks.ts';
 import type { Track } from './tracks.ts';
 import type { Visibility } from './schemas.ts';
@@ -60,6 +62,8 @@ export type InvalidYaml = { path: string; error: string };
  * the ADRs of the track that copy requires, by file name without .md, and
  * `unknownRequires` its entries that designate none, or several. `requiredBy`
  * names the ADR that requires a `new` one, when nothing else selects it.
+ * `changes` is what the track says of each revision a `carried` one goes
+ * through: no prompt asks to rule it again, so nothing else would say it.
  */
 export type PlannedAdr = {
   name: string;
@@ -74,6 +78,7 @@ export type PlannedAdr = {
   check?: Change<string>;
   instructions?: Change<InstructionList>;
   invalidYaml?: InvalidYaml[];
+  changes?: RevisionNote[];
   status?: string | null;
 };
 /**
@@ -176,7 +181,9 @@ function planTrack(root: string, track: Track, shipped: string[], rename?: strin
       { file: localPath, error: invalidYaml?.copy },
       { file: path.join(track.adrDir, file), error: invalidYaml?.shipped },
     ].flatMap(({ file: at, error }) => (error ? [{ path: path.relative(root, at).split(path.sep).join('/'), error }] : []));
-    adrs.push({ ...described, ...comparison, ...(invalid.length > 0 ? { invalidYaml: invalid } : {}) });
+    const { category, from, to } = comparison;
+    const changes = category === 'carried' && typeof from === 'number' && typeof to === 'number' ? { changes: revisionNotes(upstream, from, to) } : {};
+    adrs.push({ ...described, ...comparison, ...(invalid.length > 0 ? { invalidYaml: invalid } : {}), ...changes });
   }
 
   resolveRequires(adrs, ids, requires);
@@ -299,7 +306,8 @@ export const label = (adr: PlannedAdr) => {
  * The `- ` / `+ ` lines under a `check`, `instructions`, `revised` or
  * `carried` ADR: the check line that goes and the one that comes, then the
  * instructions that go and come. A `revised` ADR has no check change, only
- * instructions.
+ * instructions. Under a `carried` one, a line then says what the track
+ * changed at each revision.
  */
 export const changeLines = (adr: PlannedAdr): string[] => [
   ...Object.entries({ '-': adr.check?.from, '+': adr.check?.to })
@@ -308,6 +316,7 @@ export const changeLines = (adr: PlannedAdr): string[] => [
   ...(adr.instructions
     ? [...(adr.instructions.from?.texts ?? []).map((i) => `    - ${i}`), ...(adr.instructions.to?.texts ?? []).map((i) => `    + ${i}`)]
     : []),
+  ...(adr.category === 'carried' ? (adr.changes ?? []) : []).map(({ revision, note }) => `    revision ${revision}: ${note ?? 'the track does not describe it'}`),
 ];
 
 /** The lines on the subscribed domains that no ADR of the track declares, one each, with those to choose from. */

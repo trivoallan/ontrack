@@ -905,7 +905,7 @@ test('shared: a copy without traits, an unreadable one or inline traits share no
 
 test('carried: an accepted ruling whose revision changes no trait key', () => {
   const [carried] = buildPlan(one(ruled(), shipped(2)))[0].adrs;
-  assert.deepEqual(carried, { name: 'ADR-0006-commits.md', category: 'carried', title: null, status: 'accepted', from: 1, to: 2 });
+  assert.deepEqual(carried, { name: 'ADR-0006-commits.md', category: 'carried', title: null, status: 'accepted', from: 1, to: 2, changes: [{ revision: 2, note: null }] });
   assert.equal(buildPlan(one(ruled(), moved(2)))[0].adrs[0].category, 'revised');
   // Only an accepted ruling is carried over: a rejected one has no traits to compare.
   assert.equal(buildPlan(one(ruled().replace('accepted', 'rejected'), shipped(2)))[0].adrs[0].category, 'revised');
@@ -920,10 +920,10 @@ test('carried: the check and instructions lines the track brings', () => {
 
 test('carried output: the line, its - and + lines; exit 0 alone, 2 with a check or instructions to sync', async () => {
   const alone = withAgents(one(ruled(), shipped(2)));
-  assert.deepEqual(await plan(alone), { code: 0, stdout: 'trivoallan: 1 carried, 0 unchanged\n  carried       ADR-0006-commits (revision 1 → 2)\n', stderr: '' });
+  assert.deepEqual(await plan(alone), { code: 0, stdout: 'trivoallan: 1 carried, 0 unchanged\n  carried       ADR-0006-commits (revision 1 → 2)\n    revision 2: the track does not describe it\n', stderr: '' });
   const synced = withAgents(one(ruled(), shipped(2, 'check: exit 1')));
   const r = await plan(synced);
-  assert.ok(r.stdout.startsWith('trivoallan: 1 carried, 0 unchanged\n  carried       ADR-0006-commits (revision 1 → 2)\n    + check: exit 1\n'), r.stdout);
+  assert.ok(r.stdout.startsWith('trivoallan: 1 carried, 0 unchanged\n  carried       ADR-0006-commits (revision 1 → 2)\n    + check: exit 1\n    revision 2: the track does not describe it\n'), r.stdout);
   assert.equal(r.code, 2);
   assert.equal(hasPendingChanges(buildPlan(one(ruled(), shipped(2, 'instructions:', '  - A.')))), true);
 });
@@ -931,8 +931,25 @@ test('carried output: the line, its - and + lines; exit 0 alone, 2 with a check 
 test('plan --json: a carried ADR with its revisions', async () => {
   const r = await plan(withAgents(one(ruled(), shipped(2))), '--json');
   const document = JSON.parse(r.stdout);
-  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, domain: null, requires: [], unknownRequires: [], requiredBy: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null, invalidYaml: [] });
+  assert.deepEqual(document.tracks[0].adrs[0], { name: 'ADR-0006-commits', title: null, domain: null, requires: [], unknownRequires: [], requiredBy: null, category: 'carried', status: 'accepted', revision: { from: 1, to: 2 }, check: null, instructions: null, invalidYaml: [], changes: [{ revision: 2, note: null }] });
   assert.equal(document.pending, false);
+});
+
+test('carried: what the track says of each revision after the repository\'s, in the lines and in --json', async () => {
+  const root = withAgents(one(ruled(), `${shipped(4)}- Revision 1: the first version.\n- Revision 2: \`lefthook\` is recommended\n  instead of \`husky\`.\n- Revision 4: a clearer text.\n- Revision 5: not shipped yet.\n`));
+  assert.deepEqual(await plan(root), { code: 0, stdout: readFileSync(new URL('fixtures/plan/carried.txt', import.meta.url), 'utf8'), stderr: '' });
+  const [entry] = JSON.parse((await plan(root, '--json')).stdout).tracks[0].adrs;
+  assert.deepEqual(entry.changes, [
+    { revision: 2, note: '`lefthook` is recommended instead of `husky`.' },
+    { revision: 3, note: null },
+    { revision: 4, note: 'a clearer text.' },
+  ]);
+});
+
+test('carried: a revised ADR, ruled again with review, has no such lines', async () => {
+  const root = one(ruled(), `${moved(2)}- Revision 2: a new key.\n`);
+  assert.doesNotMatch((await plan(root)).stdout, /a new key/);
+  assert.deepEqual(JSON.parse((await plan(root, '--json')).stdout).tracks[0].adrs[0].changes, []);
 });
 
 // "Frontmatter that is not valid YAML" (trivoallan/ontrack#381)

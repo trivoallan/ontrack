@@ -205,6 +205,29 @@
                       ]
                     },
                     "description": "For an accepted `revised` ADR, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise."
+                  },
+                  "changes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "revision": {
+                          "type": "number"
+                        },
+                        "note": {
+                          "description": "The `Revision <N>:` item of the track's copy; null when it has none.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "revision",
+                        "note"
+                      ]
+                    },
+                    "description": "For a `carried` ADR, what the track says changed at each revision after that of the repository's copy, up to the track's; empty otherwise."
                   }
                 },
                 "required": [
@@ -219,7 +242,8 @@
                   "revision",
                   "check",
                   "instructions",
-                  "invalidYaml"
+                  "invalidYaml",
+                  "changes"
                 ]
               },
               {
@@ -488,6 +512,29 @@
                     ]
                   },
                   "description": "For an accepted `revised` ADR, the copies whose frontmatter is not valid YAML, so that their trait keys could not be compared and the ruling was not carried over; empty otherwise."
+                },
+                "changes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "revision": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "description": "The `Revision <N>:` item of the track's copy; null when it has none.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "note"
+                    ]
+                  },
+                  "description": "For a `carried` ADR, what the track says changed at each revision after that of the repository's copy, up to the track's; empty otherwise."
                 }
               },
               "required": [
@@ -502,7 +549,8 @@
                 "revision",
                 "check",
                 "instructions",
-                "invalidYaml"
+                "invalidYaml",
+                "changes"
               ]
             },
             "description": "Every ADR of the track, the unchanged ones too."

@@ -49,9 +49,10 @@ lines in both cases, without a new ruling.
 
 ## What changed at each revision
 
-When a track raises `revision` and the ruling is not carried over, the
-repository must rule again, and needs to know what moved. A track says it in the body of its copy, with
-one list item per revision, at the start of a line:
+When a track raises `revision`, the repository needs to know what moved: to
+rule again, or to decide whether a ruling carried over still fits. A track says
+it in the body of its copy, with one list item per revision, at the start of a
+line:
 
 ```markdown
 **Revisions.** What changed in the convention at each revision, and what
@@ -67,4 +68,7 @@ revision the repository ruled and the one the track asks, before the steps of
 its prompt. An item starts with `- Revision <N>:` (or `* Revision <N>:`) at
 column zero; the indented lines that follow it continue it. The heading above
 the list is free. A revision with no item is printed as one the track's copy
-does not say. Nothing else reads these items.
+does not say.
+
+`plan` and `apply` print the same items under a `carried` ADR, and say which
+revisions the track does not describe. Nothing else reads these items.
