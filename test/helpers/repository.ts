@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { buildInstructions, formatInstructions, qualify } from '../../src/instructions.ts';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -57,6 +57,14 @@ export function makeRepository({
     }
   }
   return makeTree(files);
+}
+
+/** Sets the `ontrack` key of the repository's own package.json, which it writes when there is none; returns the root. */
+export function declare(root: string, ontrack: unknown): string {
+  const file = path.join(root, 'package.json');
+  const manifest = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { name: 'repository' };
+  writeFileSync(file, JSON.stringify({ ...manifest, ontrack }));
+  return root;
 }
 
 /** A minimal ADR with the given revision (omit it for none) and optional title. */

@@ -7,7 +7,7 @@ import { formatDecide } from '../src/decide.ts';
 import { documents, schemaOf } from '../src/documents.ts';
 import { NUMBERING } from '../src/new-adr.ts';
 import { formatSuggest, NO_RULES, suggestInputs } from '../src/suggest.ts';
-import { adr, cleanup, makeRepository, makeTree } from './helpers/repository.ts';
+import { adr, cleanup, declare, makeRepository, makeTree } from './helpers/repository.ts';
 
 after(cleanup);
 
@@ -136,4 +136,21 @@ test('decide --json: the ADRs here, those to import, and the prompt of the text 
 test('decide: the new ADR carries its title under title:, which AGENTS.md and check show', async () => {
   const r = await decide(makeTree({}));
   assert.match(r.stdout, /7\. Once the user agrees: write the new ADR in `docs\/adr\/local\/`, .*its title under `title:`, which AGENTS\.md and `check` show as written,/);
+});
+
+test('decide: a public repository gets the reminder of review, word for word, and any other the same prompt as before', async () => {
+  const root = example();
+  const { stdout } = await decide(root);
+  for (const ontrack of [{ visibility: 'private' }, {}, { visibility: 'internal' }]) {
+    assert.equal((await decide(declare(root, ontrack))).stdout, stdout, JSON.stringify(ontrack));
+  }
+  declare(root, { visibility: 'public' });
+  const open = (await decide(root)).stdout;
+  const reminder = open.slice(open.indexOf('\nThis repository declares itself public'), open.indexOf('\nontrack exits with'));
+  assert.match(reminder, /^\nThis repository declares itself public/);
+  assert.equal(open.replace(reminder, ''), stdout);
+
+  let reviewed = '';
+  await main(['review', 'local/ADR-0001-release'], { cwd: () => root, stdout: { write: (s: string) => { reviewed += s; } }, stderr: { write: () => {} } });
+  assert.ok(reviewed.includes(reminder), reviewed);
 });
