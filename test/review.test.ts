@@ -1101,3 +1101,75 @@ test('a repository that declares itself private, nothing or an unknown value get
     }
   }
 });
+
+// A required ADR the repository rejected (trivoallan/ontrack#470)
+
+const requiring = (title: string, requires: string[], status = 'proposed') => adr(title, `status: ${status}`, 'revision: 1', `requires: [${requires.join(', ')}]`);
+
+/** A track whose pipeline requires its tests and hosting, and whose release requires its pipeline; `tests` is the ruling on the tests. */
+const refusing = (tests: string, dir = 'platform', own: Record<string, string> = {}) => {
+  const shipped = {
+    'ADR-0003-tests.md': asked('Tests', 1),
+    'ADR-0004-pipeline.md': requiring('Pipeline', ['ADR-0003-tests', 'ADR-0006-hosting']),
+    'ADR-0005-release.md': requiring('Release', ['ADR-0004-pipeline']),
+    'ADR-0006-hosting.md': asked('Hosting', 1),
+  };
+  const held = { ...shipped, 'ADR-0003-tests.md': asked('Tests', 1, tests) };
+  return makeRepository({
+    tracks: { platform: shipped },
+    local: { ...Object.fromEntries(Object.entries(held).map(([file, text]) => [`docs/adr/${dir}/${file}`, text])), ...own },
+  });
+};
+
+/** What both forms ask of the agent, in this order. */
+const CONFLICT = ['before you propose a ruling', 'say that the ADR requires one this repository rejected', '- accept the ADR all the same', '- rule on the rejected one again', '- reject the ADR too'];
+
+const inOrder = (text: string, parts: string[]) => {
+  const at = parts.map((part) => text.toLowerCase().indexOf(part.toLowerCase()));
+  assert.ok(at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])), `${at.join()}\n${text}`);
+};
+
+test('required and rejected: the prompt for one ADR names it and puts the choice to the user before the steps', async () => {
+  const root = refusing('rejected');
+  const r = await review(root, 'platform/ADR-0004-pipeline');
+  assert.equal(r.code, 2);
+  inOrder(r.stdout, ['It requires `docs/adr/platform/ADR-0003-tests.md` (Tests), which this repository rejected.', ...CONFLICT, '1. Read its file in full.']);
+  assert.doesNotMatch(r.stdout, /ADR-0006-hosting/, 'a required ADR that is not rejected is not named');
+});
+
+test('required and rejected: the sequence prompt names it on the line of each ADR that requires it', async () => {
+  const r = await review(refusing('rejected'));
+  assert.equal(r.code, 2);
+  inOrder(r.stdout, [
+    '- `docs/adr/platform/ADR-0004-pipeline.md` (Pipeline); requires `docs/adr/platform/ADR-0003-tests.md` (Tests), which this repository rejected\n' +
+    '- `docs/adr/platform/ADR-0005-release.md` (Release)\n' +
+    '- `docs/adr/platform/ADR-0006-hosting.md` (Hosting)\n',
+    ...CONFLICT,
+    'Adopt no such ADR from a list of recommendations.',
+    '1. Read its file in full.',
+  ]);
+});
+
+test('required and rejected: nothing is added when no required ADR is rejected, or only an indirect one is', async () => {
+  for (const status of ['accepted', 'proposed']) {
+    const root = refusing(status);
+    assert.equal((await review(root, 'ADR-0004-pipeline')).stdout, canonical(withExitNote(formatReview(selectAdr(root, 'ADR-0004-pipeline')))));
+    assert.equal((await review(root)).stdout, canonical(withExitNote(formatSequence(pendingAdrs(root)))));
+  }
+  const root = refusing('rejected');
+  assert.equal((await review(root, 'ADR-0005-release')).stdout, canonical(withExitNote(formatReview(selectAdr(root, 'ADR-0005-release')))));
+});
+
+test('required and rejected: named where its copy is, before apply moves it', async () => {
+  const r = await review(refusing('rejected', 'old'), 'old/ADR-0004-pipeline');
+  assert.match(r.stdout, /It requires `docs\/adr\/old\/ADR-0003-tests\.md` \(Tests\), which this repository rejected\./);
+});
+
+test('required and rejected: not named once an ADR in force supersedes the rejected one', async () => {
+  const superseding = (status: string) => ({ 'docs/adr/local/ADR-0001-tests.md': adr('Our tests', `status: ${status}`, 'supersedes: [platform/ADR-0003-tests]') });
+  assert.match((await review(refusing('rejected'), 'ADR-0004-pipeline')).stdout, /`supersedes:` names the rejected ADR/);
+  assert.match((await review(refusing('rejected', 'platform', superseding('proposed')), 'ADR-0004-pipeline')).stdout, /which this repository rejected\./);
+  for (const args of [[], ['ADR-0004-pipeline']]) {
+    assert.doesNotMatch((await review(refusing('rejected', 'platform', superseding('accepted')), ...args)).stdout, /which this repository rejected/);
+  }
+});

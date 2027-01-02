@@ -106,8 +106,9 @@ platform: 2 new, 4 available, 0 unchanged
 An ADR you hold counts as selected, unless you rejected it. When a release of
 the track adds a requirement to it, the required ADR is `new`.
 
-A required ADR you rejected is never imported again. Once you accept the ADR
-that requires it, [`plan`](../commands/plan.mdx) reports the two rulings.
+A required ADR you rejected is never imported again. Before you rule on the ADR
+that requires it, [`review`](../commands/review.md) has the agent tell you. Once
+you accept it, [`plan`](../commands/plan.mdx) reports the two rulings.
 
 ## Switch an existing repository
 

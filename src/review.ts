@@ -6,7 +6,7 @@
 // everything specific to a convention is in its ADR, which the agent reads.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { qualify, readAdrs, supersededBy, supersedingInForce } from './instructions.ts';
+import { qualify, readAdrs, rejectedRequiredByProposed, supersededBy, supersedingInForce } from './instructions.ts';
 import type { Adr, SharedKey } from './instructions.ts';
 import { buildPlan, row, stem } from './plan.ts';
 import type { InvalidYaml, Plan } from './plan.ts';
@@ -26,6 +26,38 @@ const sharing = (adr: Adr, shared: SharedKey[]) =>
 
 // Two ADRs in force that decide the same key fail every command with E203.
 const SHARED = 'once both are accepted, two rulings decide that key and ontrack fails with E203.';
+
+/** A `proposed` ADR, by its reference `requiredBy`, and an ADR it requires, which the repository rejected. */
+export type RejectedRequirement = { requiredBy: string; rejected: Adr };
+
+/**
+ * The ADRs the repository rejected that a `proposed` one directly requires.
+ * Left out: one that a decision in force supersedes, since the repository has
+ * ruled on its subject again.
+ */
+export function rejectedRequirements(root: string, plan: Plan = tracksPlan(root)): RejectedRequirement[] {
+  const adrs = sorted(root);
+  const superseded = supersededBy(adrs);
+  return rejectedRequiredByProposed(plan).flatMap(({ ref, requiredBy }) =>
+    adrs.filter((adr) => adr.ref === ref && !superseded.has(adr)).map((rejected) => ({ requiredBy, rejected })),
+  );
+}
+
+// What the ADR requires and the repository rejected, as the end of a sentence; null when nothing.
+function requirementNote(adr: Adr, requirements: RejectedRequirement[]): string | null {
+  const rejected = requirements.filter(({ requiredBy }) => requiredBy === adr.ref).map((r) => named(r.rejected));
+  return rejected.length === 0 ? null : `requires ${listed(rejected)}, which this repository rejected`;
+}
+
+// `plan` reports the two rulings only once both are written: here the user
+// still chooses. A ruling is frozen, and `review` fails on a rejected ADR, so
+// ruling on it again is a new ADR that supersedes it (docs/error-messages.md, E303).
+const REJECTED_CHOICE = `Before you propose a ruling on an ADR that requires a rejected one, read the rejected one too: why it was rejected, and what stands in for it. Say that the ADR requires one this repository rejected, and give that reason. Then ask the user what to do, with a question tool such as \`AskUserQuestion\` when you have one:
+- accept the ADR all the same: the rejection stands, and the ADR says why it applies without what it requires. Ask the user for that reason when they have not given it;
+- rule on the rejected one again: do not run \`npx ontrack review\` on it, which fails on a rejected ADR, and leave its file untouched. Run \`npx ontrack decide\` and follow its output to record the new decision, except that \`supersedes:\` names the rejected ADR, as \`<its directory under docs/adr/>/<its adr: value, or else its file name without .md>\`. Then come back to this ADR;
+- reject the ADR too: the user's choice is then the evidence that it does not apply here.
+
+Do not choose for the user, even when they already said they want the ADR: they may have forgotten the rejection. Their answer does not replace their agreement to the ruling, which you still ask for.`;
 
 // A reason written in an ADR is evidence the agent showed or words the user
 // gave, never one the agent makes up for a departure the user chose.
@@ -294,13 +326,15 @@ export function selectAdr(root: string, name: string): Adr {
 }
 
 /** The contract prompt for one ADR (see docs/commands.md). */
-export function formatReview(adr: Adr, shared: SharedKey[] = []): string {
+export function formatReview(adr: Adr, shared: SharedKey[] = [], requirements: RejectedRequirement[] = []): string {
   const keys = sharing(adr, shared);
   const note = keys.length === 0 ? '' : `\nIt shares trait keys with ADRs of another track: ${keys.join('; ')}. Read them too: ${SHARED} Propose a ruling in which only one of them decides each key.\n`;
+  const requires = requirementNote(adr, requirements);
+  const conflict = requires === null ? '' : `\nIt ${requires}. ${REJECTED_CHOICE}\n`;
   return `Review one architecture decision record of this repository: ${named(adr)}.
 
 It is \`proposed\`: a convention this repository has not ruled on yet. Its Decision section gives the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.
-${note}
+${note}${conflict}
 ${STEPS}
 ${TRACKING}`;
 }
@@ -453,15 +487,18 @@ ${TRACKING}`;
 // orders, by dependency and by evidence, and the agent picks one. Only the
 // first has recommendations to adopt from a list. That list, the orders, skip,
 // stop and summary stay outside STEPS, which both forms share.
-export function formatSequence(adrs: Adr[], shared: SharedKey[] = []): string {
-  const lines = adrs.map((adr) => [`- ${named(adr)}`, ...sharing(adr, shared)].join('; '));
-  const note = lines.some((l, i) => l !== `- ${named(adrs[i])}`)
+export function formatSequence(adrs: Adr[], shared: SharedKey[] = [], requirements: RejectedRequirement[] = []): string {
+  const lines = adrs.map((adr) => [`- ${named(adr)}`, ...sharing(adr, shared), requirementNote(adr, requirements)].filter((part) => part !== null).join('; '));
+  const conflict = adrs.some((adr) => requirementNote(adr, requirements) !== null)
+    ? `\n${REJECTED_CHOICE} Adopt no such ADR from a list of recommendations.\n`
+    : '';
+  const note = adrs.some((adr) => sharing(adr, shared).length > 0)
     ? `\nAn ADR whose line names a trait key shares it with an ADR of another track: ${SHARED} Keep them next to each other in the order, and rule them so that only one of them decides each key. Adopt none of them from a list of recommendations.\n`
     : '';
   return `Review the architecture decision records of this repository that are still \`proposed\`, one at a time, in the order agreed with the user:
 
 ${lines.join('\n')}
-${note}
+${note}${conflict}
 Each is a convention this repository has not ruled on yet. Its Decision section gives the values its track recommends. Propose a ruling; the user decides. Where an ADR itself says how to rule, it prevails over this prompt.
 
 None of them has to be ruled now: the repository works with them open, and \`npx ontrack check\` runs only the decided ADRs. The user rules as many as they choose.
