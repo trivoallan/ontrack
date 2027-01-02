@@ -34,8 +34,7 @@ updates:
       default-days: 3
       # The engineering track is left out of the cooldown, as in .npmrc
       # (local/ADR-0033).
-      # Dependabot names an aliased dependency by its key in package.json.
-      exclude: ["ontrack-engineering"]
+      exclude: ["@trivoallan/ontrack-engineering"]
     ignore:
       - dependency-name: "yargs"
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]

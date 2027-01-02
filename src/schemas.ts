@@ -112,7 +112,7 @@ export function repositoryJsonSchema(): Record<string, unknown> {
     .extend({
       import: importEntries
         .optional()
-        .describe('The tracks imported on demand, by alias: an ADR the repository holds no copy of is then `available`, and `apply` does not import it. An ADR of a domain listed in `domains`, or that the track ships as `accepted`, is always imported. A track without an entry imports everything. Each alias must be an installed track, a rule ontrack enforces and JSON Schema cannot state.'),
+        .describe('The tracks imported on demand, by namespace: an ADR the repository holds no copy of is then `available`, and `apply` does not import it. An ADR of a domain listed in `domains`, or that the track ships as `accepted`, is always imported. A track without an entry imports everything. Each namespace must be that of an installed track, a rule ontrack enforces and JSON Schema cannot state.'),
     })
     .describe('What a repository declares about itself and the tracks it installs. `visibility` says who can read the repository.');
   return {

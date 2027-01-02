@@ -25,7 +25,7 @@ const githubRepo = (pkg, packageName) => {
 };
 
 const readTrack = (track) => {
-  const root = path.join(repository, 'node_modules', track.namespace);
+  const root = track.packageDir;
   const read = (file) => readFileSync(path.join(root, file), 'utf8');
   const pkg = JSON.parse(read('package.json'));
   const readme = existsSync(path.join(root, 'README.md')) ? read('README.md') : '';
@@ -65,7 +65,7 @@ const readTrack = (track) => {
     .filter((domain) => domain.conventions.length);
 
   return {
-    alias: track.namespace,
+    namespace: track.namespace,
     // The package name without its scope: the track's place on the site,
     // whatever alias this repository installs it under.
     name: track.packageName.replace(/^@[^/]+\//, ''),

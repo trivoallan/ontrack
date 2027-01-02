@@ -27,7 +27,7 @@ To see most of it at work in one repository, follow the
 | Import only some conventions of a track | An entry in the repository's `package.json`; the others stay `available` | [On-demand import](file-formats/on-demand-import.md) |
 | Follow a whole domain of a track | The `domains` of that entry; an ADR a later release adds comes too | [Subscribe to a domain](file-formats/on-demand-import.md#subscribe-to-a-domain) |
 | Import one convention now | `ontrack add` copies that one and leaves the others | [`ontrack add`](commands/add.md) |
-| Follow several tracks at once | One folder per track, named after the alias it is installed under | [Several tracks](how-it-works/over-time.md#several-tracks) |
+| Follow several tracks at once | One folder per track, named after its package | [Several tracks](how-it-works/over-time.md#several-tracks) |
 | Rename a track without losing a ruling | `apply` moves the folder as a whole; its files are unchanged | [`ontrack apply`](commands/apply.mdx) |
 | Drop a convention the track no longer ships | `apply --prune` | [`ontrack apply`](commands/apply.mdx) |
 | Use a track someone else wrote | A search on the npm registry | [Find a track](find-a-track.md) |

@@ -306,6 +306,11 @@ tasks:
 - Run a repository's commands through the `tasks.runner` tasks `setup`, `test`, `lint` and `build`, and run `check` before pushing. Call a tool directly only where no task covers it.
 - A new command that people, the CI or an agent run more than once becomes a task that calls the package script or the tool. A workflow step calls that task and never copies its command.
 
+### Not yet decided
+
+- A track installs under its package name (local/ADR-0040-a-track-installs-under-its-package-name)
+- The engineering track skips the cooldown under its scoped name (local/ADR-0041-the-engineering-track-skips-the-cooldown-under-its-scoped-name)
+
 <!-- ontrack:end -->
 
 ## Agent skills

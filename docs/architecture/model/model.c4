@@ -163,7 +163,7 @@ model {
     }
   }
   installed = external "Installed track packages" {
-    description "node_modules/<alias>/: a package.json with an ontrack key, and ADR files"
+    description "node_modules/<package>/: a package.json with an ontrack key, and ADR files"
   }
   npm = external "npm and git" {
     description "How ontrack and the tracks arrive; never called by ontrack"
@@ -187,7 +187,7 @@ model {
   agent -> repository.adrs "writes rulings in"
 
   // Files each module reads or writes
-  ontrack.tracks -> repository.manifest "reads the dependency aliases of"
+  ontrack.tracks -> repository.manifest "reads the dependency names of"
   ontrack.tracks -> installed "reads the ontrack key of"
   ontrack.planner -> installed "reads the ADRs of"
   ontrack.planner -> repository.adrs "reads local copies in"

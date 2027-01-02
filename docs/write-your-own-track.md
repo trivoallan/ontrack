@@ -8,7 +8,7 @@ try it against one repository, and publish it for the others.
 
 You need Node 22.18 or later, and to have gone through the
 [tutorial](tutorial.mdx) once. The examples name the track
-`platform-governance` and install it under the alias `platform`.
+`@acme/platform`: its namespace is `platform`.
 
 ## 1. Create the package
 
@@ -16,23 +16,23 @@ A track is an npm package. Create its directory, and let ontrack write the
 skeleton:
 
 ```bash
-mkdir platform-governance
-cd platform-governance
-npx -p @trivoallan/ontrack ontrack init --track
+mkdir platform
+cd platform
+npx -p @trivoallan/ontrack ontrack init --track --name @acme/platform
 ```
 
 ```json
 {
-  "name": "platform-governance",
+  "name": "@acme/platform",
   "version": "0.1.0",
   "keywords": ["ontrack-tracks"],
   "files": ["adr/"],
-  "ontrack": { "adr": "adr", "namespace": "platform-governance" }
+  "ontrack": { "adr": "adr", "namespace": "platform" }
 }
 ```
 
-`adr` names the directory of the ADRs. `namespace` is the alias you propose
-to repositories; one may pick another, as below with `platform`.
+`adr` names the directory of the ADRs. `namespace` is the one you
+propose, the package name without its scope.
 [`ontrack init`](commands/init.md) also writes a README.
 
 ## 2. Write a first convention
@@ -89,7 +89,7 @@ next to it:
 ```bash
 cd ../service
 npm i -D @trivoallan/ontrack
-npm i -D platform@file:../platform-governance
+npm i -D @acme/platform@file:../platform
 npx -p @trivoallan/ontrack ontrack plan
 ```
 

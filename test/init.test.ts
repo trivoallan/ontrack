@@ -46,7 +46,7 @@ test('an empty directory: package.json, adr/ and a README', async () => {
   assert.deepEqual(readdirSync(path.join(at, 'adr')), []);
   const readme = readFileSync(path.join(at, 'README.md'), 'utf8');
   assert.match(readme, /^# platform-governance$/m);
-  assert.match(readme, /npm i -D platform-governance@npm:platform-governance/);
+  assert.match(readme, /^npm i -D platform-governance$/m);
   assert.match(readme, /^## Try it before publishing$/m);
   assert.match(readme, /^npm i -D platform-governance@file:\.\.\/platform-governance$/m);
   assert.match(readme, /no commit and no publish/);
@@ -98,7 +98,15 @@ test('a scoped name: the namespace drops the scope', async () => {
   assert.equal(r.code, 0);
   assert.equal(manifest(at).name, '@acme/ontrack-product');
   assert.deepEqual(manifest(at).ontrack, { adr: 'adr', namespace: 'ontrack-product' });
-  assert.match(readFileSync(path.join(at, 'README.md'), 'utf8'), /npm i -D ontrack-product@npm:@acme\/ontrack-product/);
+  assert.match(readFileSync(path.join(at, 'README.md'), 'utf8'), /^npm i -D @acme\/ontrack-product$/m);
+  // Under the same name from npm later: two names would clash (E116).
+  assert.match(r.stderr, /^ *npm i -D @acme\/ontrack-product@file:\.\.\/x$/m);
+});
+
+test('a declared namespace that is not the package name is installed as an alias', async () => {
+  const at = dir('x', { 'package.json': JSON.stringify({ name: '@acme/rules', ontrack: { namespace: 'platform' } }) });
+  await run(at, 'init', '--track');
+  assert.match(readFileSync(path.join(at, 'README.md'), 'utf8'), /^npm i -D platform@npm:@acme\/rules$/m);
 });
 
 test('an existing package.json keeps its fields and gains the track keys', async () => {

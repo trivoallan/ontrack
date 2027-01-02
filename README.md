@@ -7,7 +7,7 @@
 ontrack imports shared conventions into a repository from **tracks**. The
 repository rules on each one, and its ruling is kept as an architecture
 decision record (ADR). A track is an npm dependency whose `package.json`
-carries an `ontrack` key; its npm alias is its namespace.
+carries an `ontrack` key. Its namespace is its package name without the scope.
 
 ## Why
 
@@ -46,11 +46,14 @@ npm i -D ontrack@git+https://github.com/trivoallan/ontrack.git#v0.13.0
 
 <!-- x-release-please-end -->
 
-Add a track with npm, under the alias of your choice:
+Add a track with npm:
 
 ```bash
-npm i -D <alias>@npm:<track-package>
+npm i -D <track-package>
 ```
+
+Two tracks of the same name need an npm alias: see
+[Find a track](https://trivoallan.github.io/ontrack/find-a-track/#install-it).
 
 npm 12 fetches no git dependency by default. To install ontrack or a track
 from a git repository, set `allow-git=root` in the repository's `.npmrc`.

@@ -1,6 +1,6 @@
 ---
 title: Find a track
-description: Find a track someone else published, judge it before you install it, and install it under an alias.
+description: Find a track someone else published, judge it before you install it, and install it.
 ---
 
 This guide shows how to find a track that someone else wrote, and what to
@@ -44,17 +44,30 @@ track:
 
 ## Install it
 
-Install the package under an alias. The alias is the namespace: the ADRs
-land in `docs/adr/<alias>/`. It must be unscoped, and cannot be `local`,
-the namespace of your own ADRs.
+Install the package under its own name. Its namespace is that name without
+the scope: the ADRs of `@acme/platform` land in `docs/adr/platform/`.
 
 ```bash
-npm i -D <alias>@npm:<package>
+npm i -D <package>
 npx -p @trivoallan/ontrack ontrack plan
 ```
 
 `plan` lists the conventions and changes no file. Then
 [rule on the track's conventions](rule-on-a-tracks-conventions.md).
+
+### When two tracks have the same name
+
+`@acme/platform` and `@other/platform` would share one folder: ontrack stops
+with [`E116`](error-messages.md#e116). Install one of them under an npm
+alias, which then is its namespace:
+
+```bash
+npm uninstall @other/platform
+npm i -D other-platform@npm:@other/platform
+```
+
+The alias must be unscoped. It cannot be `local`, the namespace of your own
+ADRs. Dependabot does not update a dependency installed under an alias.
 
 ## Keep what applies, reject the rest
 
@@ -74,4 +87,4 @@ To import only some of them,
 [How ontrack works](how-it-works/the-life-of-one-convention.md) follows a
 convention from its arrival to its revision. A repository may install
 [several tracks](how-it-works/over-time.md#several-tracks), each under its own
-alias.
+namespace.

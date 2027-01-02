@@ -282,7 +282,7 @@ test('broken traits block: exit 1 with E210, empty stdout, nothing ran', async (
 });
 
 test('every ADR the engineering track ships, and every ADR in force here, parses', () => {
-  const dir = path.join(import.meta.dirname, '..', 'node_modules', 'ontrack-engineering', 'adr');
+  const dir = path.join(import.meta.dirname, '..', 'node_modules', '@trivoallan', 'ontrack-engineering', 'adr');
   const shipped = readdirSync(dir).filter((f) => f.endsWith('.md')).map((file) => ({ file, doc: readAdr(readFileSync(path.join(dir, file), 'utf8')) }));
   assert.ok(shipped.filter(({ doc }) => doc?.traits).length > 10);
   for (const { file, doc } of shipped) assert.deepEqual(doc?.problems ?? [], [], file);

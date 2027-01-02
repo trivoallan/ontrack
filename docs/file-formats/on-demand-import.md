@@ -9,8 +9,9 @@ By default a repository imports every ADR of a track. It can import a track
 on demand instead: an ADR it has not selected is then `available`, and stays
 so for as long as you like.
 
-Add an entry for the track's alias under `import`, in the `ontrack` key of the
-repository's own `package.json`:
+Add an entry for the track's namespace under `import`, in the `ontrack` key of
+the repository's own `package.json`. It is the package name without the scope,
+or the alias when the track is installed under one:
 
 ```json
 {
@@ -93,8 +94,8 @@ entry, and they are `new` again.
 
 ## Errors and schema
 
-An entry of the wrong shape is [`E114`](../error-messages.md#e114). An alias
-that is not an installed track is [`E115`](../error-messages.md#e115).
+An entry of the wrong shape is [`E114`](../error-messages.md#e114). A name
+that is not an installed track's is [`E115`](../error-messages.md#e115).
 
 ontrack publishes a JSON Schema for the `ontrack` key of a repository,
 [`schema/repository.schema.json`](https://github.com/trivoallan/ontrack/blob/main/schema/repository.schema.json).

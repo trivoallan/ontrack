@@ -63,6 +63,7 @@ function list(manifest: Manifest, field: string, file: string): unknown[] | unde
 }
 
 function readme(root: string, name: string, namespace: string): string {
+  const installed = installName(name, namespace);
   return [
     `# ${name}`,
     '',
@@ -74,11 +75,13 @@ function readme(root: string, name: string, namespace: string): string {
     'Once the track is published on npm:',
     '',
     '```bash',
-    `npm i -D ${namespace}@npm:${name}`,
+    `npm i -D ${installed === name ? name : `${installed}@npm:${name}`}`,
     'npx -p @trivoallan/ontrack ontrack apply',
     '```',
     '',
-    `You may install it under another alias than \`${namespace}\`.`,
+    `Its ADRs land in \`docs/adr/${namespace}/\`. If another track of the repository`,
+    'has that name, install this one under an alias:',
+    `\`npm i -D <alias>@npm:${name}\`.`,
     '',
     '## Try it before publishing',
     '',
@@ -86,7 +89,7 @@ function readme(root: string, name: string, namespace: string): string {
     'needs no commit and no publish, and each edit shows in the next `plan`:',
     '',
     '```bash',
-    `npm i -D ${fileSpec(root, namespace)}`,
+    `npm i -D ${fileSpec(root, name, namespace)}`,
     'npx -p @trivoallan/ontrack ontrack plan',
     '```',
     '',
@@ -131,8 +134,8 @@ export function planInit(root: string, nameOption?: string): InitPlan {
   const declared = ontrack?.namespace;
   const kept = typeof declared === 'string' && declared !== '';
   const namespace = kept ? declared : namespaceOf(name);
-  // It becomes an npm alias in the README and the next step: an unscoped
-  // package name, and never `local`.
+  // It names a folder under docs/adr/, and serves as an npm alias in the next
+  // step: an unscoped package name, and never `local`.
   if (namespace === 'local' || namespace.startsWith('@') || !validName(namespace)) {
     const fix = kept ? `change "ontrack.namespace" in ${manifestPath}` : 'pass another --name';
     throw new OntrackError('E403', `cannot use "${namespace}" as the track's namespace: it must be an unscoped npm package name other than "local", which names a repository's own ADRs; ${fix}`);
@@ -199,9 +202,12 @@ export function formatInit(plan: InitPlan, dryRun: boolean): string {
   return plan.files.map((f) => `${f.path}: ${verb[f.action]}\n`).join('');
 }
 
+/** The name to install a track under: its own, or `namespace` as an alias when its own gives another one. */
+const installName = (name: string, namespace: string) => (namespace === namespaceOf(name) ? name : namespace);
+
 /** The `file:` install of the track in `root`, quoted for a POSIX shell when its directory's name needs it. */
-function fileSpec(root: string, namespace: string): string {
-  const spec = `${namespace}@file:../${path.basename(path.resolve(root))}`;
+function fileSpec(root: string, name: string, namespace: string): string {
+  const spec = `${installName(name, namespace)}@file:../${path.basename(path.resolve(root))}`;
   return /^[\w@%+=:,./-]+$/.test(spec) ? spec : `'${spec.replaceAll("'", "'\\''")}'`;
 }
 
@@ -209,8 +215,8 @@ function fileSpec(root: string, namespace: string): string {
  * The commands that try the track in `root` from a repository next to it,
  * installed from `file:`, two spaces in.
  */
-export function tryFromNeighbour(root: string, namespace: string): string {
-  return `  npm i -D ${fileSpec(root, namespace)}\n  npx ontrack plan\n`;
+export function tryFromNeighbour(root: string, name: string, namespace: string): string {
+  return `  npm i -D ${fileSpec(root, name, namespace)}\n  npx ontrack plan\n`;
 }
 
 /** Where the guide says how to publish a track. */
@@ -253,7 +259,7 @@ export function initNext(root: string, plan: InitPlan): string {
     `next: write a first convention in ${ADR_DIR}/, for instance ${ADR_DIR}/ADR-0001-<slug>.md:\n` +
     FIRST_CONVENTION +
     'then try the track from a repository next to it:\n' +
-    tryFromNeighbour(root, plan.namespace) +
+    tryFromNeighbour(root, plan.name, plan.namespace) +
     '  a file: install needs no commit and no publish, and each edit shows in the next plan\n' +
     '  see https://trivoallan.github.io/ontrack/write-your-own-track/\n' +
     `then publish it before other repositories install it from npm: ${PUBLISH_GUIDE}\n`

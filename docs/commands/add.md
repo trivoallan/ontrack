@@ -13,7 +13,7 @@ npx -p @trivoallan/ontrack ontrack add ontrack-engineering ADR-0006
 
 | Argument | Value |
 | --- | --- |
-| `<alias>` | The alias the track is installed under, as in `devDependencies` |
+| `<alias>` | The track's namespace: its package name without the scope, or its alias when it is installed under one |
 | `<adr>` | One ADR the track ships: an `adr:` identifier (`ADR-0006`), a file name without `.md` (`ADR-0006-commits`), or a reference (`ontrack-engineering/ADR-0006-commits`) |
 
 `add` copies the file, byte for byte, into `docs/adr/<alias>/`, then updates

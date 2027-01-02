@@ -10,17 +10,16 @@ conventions. It assumes ontrack is installed: see the
 
 ## Install it
 
-### 1. Install the track under its alias
+### 1. Install the track
 
 ```bash
-npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering
+npm i -D @trivoallan/ontrack-engineering
 ```
 
-The alias, `ontrack-engineering`, is the track's namespace: its conventions
+The track's namespace is its package name without the scope: its conventions
 land in `docs/adr/ontrack-engineering/`, and `AGENTS.md` names them
-`ontrack-engineering/ADR-…`. It is the package name without its scope. You
-may pick another alias; if another track you install would get the same one,
-prefix it with the author: `acme-ontrack-engineering`.
+`ontrack-engineering/ADR-…`. If another track you install has the same name,
+give one of them [an alias](../find-a-track.md#when-two-tracks-have-the-same-name).
 
 ### 2. Check where it was built
 
@@ -49,12 +48,11 @@ A release of the track can add a convention, revise one, or change how one is
 checked. Update it, then see what moved:
 
 ```bash
-npm i -D ontrack-engineering@npm:@trivoallan/ontrack-engineering@latest
+npm i -D @trivoallan/ontrack-engineering@latest
 npx -p @trivoallan/ontrack ontrack plan
 ```
 
-Use your own alias if you picked another one. `npm update` is not enough
-here: below 1.0, the range npm saves stops at the current minor version
+`npm update` is not enough here: below 1.0, the range npm saves stops at the current minor version
 (`^0.15.0` never reaches `0.16.0`), and npm says nothing about it.
 
 `plan` says, for each convention, what changed and what to do: rule a `new`
@@ -71,25 +69,35 @@ To be told when the track moves, rather than remember to update it, see
 > own releases. ontrack exempts the track from it in
 > [local/ADR-0033](../adr/local/ADR-0033-the-engineering-track-skips-the-cooldown-under-its-package-name.md).
 
-## Change the alias
+## Go from an alias to the package name
 
-The alias names the folder and every reference to the track's ADRs. To
-install the track under another one, `eng` for example, reinstall it and let
-ontrack move the folder. When you
-[import the track on demand](../file-formats/on-demand-import.md), also rename
-its entry in `package.json` before you run `plan`:
+Earlier versions of ontrack needed an npm alias, which Dependabot cannot update.
+If your `package.json` holds `npm:@trivoallan/ontrack-engineering`, install
+the track under its own name instead. Uninstall the alias first:
 
 ```bash
 npm uninstall ontrack-engineering
-npm i -D eng@npm:@trivoallan/ontrack-engineering
+npm i -D @trivoallan/ontrack-engineering
+npx -p @trivoallan/ontrack ontrack plan
+```
+
+With the alias `ontrack-engineering`, the namespace stays the same. Your
+folder, your rulings and your references do not change. Another alias, `eng`
+for example, gives the track a new namespace, and ontrack moves the folder.
+When you [import the track on demand](../file-formats/on-demand-import.md),
+first rename its entry in `package.json`:
+
+```bash
+npm uninstall eng
+npm i -D @trivoallan/ontrack-engineering
 npx -p @trivoallan/ontrack ontrack plan
 npx -p @trivoallan/ontrack ontrack apply
 ```
 
 `plan` reads the old folder as the track's and ends with
-`rename: docs/adr/ontrack-engineering/ → docs/adr/eng/`. `apply` moves it as a
+`rename: docs/adr/eng/ → docs/adr/ontrack-engineering/`. `apply` moves it as a
 whole, so your rulings stay. It then lists the links and the `supersedes:`
-entries that still name `ontrack-engineering`: edit them, and run
+entries that still name `eng`: edit them, and run
 `npx -p @trivoallan/ontrack ontrack apply` again to write `AGENTS.md`.
 
 ## Reject a convention

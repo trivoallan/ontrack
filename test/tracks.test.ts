@@ -57,6 +57,7 @@ test('one track among other dependencies', () => {
     onDemand: false,
     domains: [],
     packageName: 'platform',
+    packageDir: path.join(root, 'node_modules', 'platform'),
     adrDir: path.join(root, 'node_modules', 'platform', 'docs', 'adr'),
   }]);
 });
@@ -95,14 +96,44 @@ test('a track without declared namespace', () => {
   assert.equal(discoverTracks(root)[0].declaredNamespace, null);
 });
 
-test('scoped alias is rejected', () => {
-  const root = repository({ deps: { '@acme/rules': '1' }, installed: { '@acme/rules': track('@acme/rules') } });
-  assert.throws(() => discoverTracks(root), /@acme\/rules.*unscoped alias/);
+test('a track installed under its scoped name has the name without the scope as namespace', () => {
+  const root = repository({ deps: { '@acme/rules': '1' }, installed: { '@acme/rules': track('@acme/rules', { namespace: 'catalog', adr: 'adr' }) } });
+  const [s] = discoverTracks(root);
+  assert.equal(s.namespace, 'rules');
+  assert.equal(s.declaredNamespace, 'catalog');
+  assert.equal(s.adrDir, path.join(root, 'node_modules', '@acme', 'rules', 'adr'));
+});
+
+test('a scoped package named local is rejected', () => {
+  const root = repository({ deps: { '@acme/local': '1' }, installed: { '@acme/local': track('@acme/local') } });
+  assert.throws(() => discoverTracks(root), { code: 'E108', message: /^track "@acme\/local" must be installed under another alias/ });
 });
 
 test('the alias local is rejected', () => {
   const root = repository({ deps: { local: '1' }, installed: { local: track('adr-catalog') } });
-  assert.throws(() => discoverTracks(root), /"local".*another alias/);
+  assert.throws(() => discoverTracks(root), { code: 'E108', message: /^track "local" must be installed under another alias/ });
+});
+
+test('two tracks with the same namespace are an error that names both and suggests an alias', () => {
+  const clash = (...names: [string, string][]) =>
+    repository({ deps: Object.fromEntries(names.map(([key]) => [key, '1'])), installed: Object.fromEntries(names.map(([key, name]) => [key, track(name)])) });
+  assert.throws(() => discoverTracks(clash(['@acme/rules', '@acme/rules'], ['@other/rules', '@other/rules'])), {
+    code: 'E116',
+    message: 'tracks "@acme/rules" and "@other/rules" have the same namespace "rules"; uninstall one and install it under an alias: npm i -D <alias>@npm:@other/rules',
+  });
+  // An alias does not say which package it holds.
+  assert.throws(() => discoverTracks(clash(['rules', '@other/catalog'], ['@acme/rules', '@acme/rules'])), {
+    code: 'E116',
+    message: 'tracks "rules" (@other/catalog) and "@acme/rules" have the same namespace "rules"; uninstall one and install it under an alias: npm i -D <alias>@npm:@acme/rules',
+  });
+});
+
+test('one track installed under its alias and its scoped name is an error that says to remove one', () => {
+  const root = repository({ deps: { rules: '1', '@acme/rules': '1' }, installed: { rules: track('@acme/rules'), '@acme/rules': track('@acme/rules') } });
+  assert.throws(() => discoverTracks(root), {
+    code: 'E116',
+    message: 'tracks "rules" (@acme/rules) and "@acme/rules" have the same namespace "rules"; they are the same package: npm uninstall rules',
+  });
 });
 
 test('adr path escaping the package is rejected', () => {
