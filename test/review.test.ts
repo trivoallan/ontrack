@@ -956,7 +956,7 @@ test('sequence: an ADR that shares a key names the other, and the prompt keeps t
     '- `docs/adr/platform/ADR-0004-forge.md` (Forge and CI); `forge.vendor` is also declared by `engineering/ADR-0011-forge`\n' +
     '- `docs/adr/platform/ADR-0005-observability.md` (Observability)\n\n' +
     'An ADR whose line names a trait key shares it with an ADR of another track: once both are accepted, two rulings decide that key and ontrack fails with E203. Keep them next to each other in the order, and rule them so that only one of them decides each key. Adopt none of them from a list of recommendations.\n\n' +
-    'Each is a convention',
+    'Each is a convention this repository has not ruled on yet. Its Decision section gives the values its track recommends. Propose',
   ), r.stdout);
 });
 
@@ -964,7 +964,7 @@ test('one ADR: a shared key is named before the steps; an ADR that shares none i
   const root = sharing();
   const r = await review(root, 'engineering/ADR-0011-forge');
   assert.ok(r.stdout.includes(
-    'shipped with the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.\n\n' +
+    'Its Decision section gives the values its track recommends. Propose a ruling; the user decides. Where the ADR itself says how to rule, it prevails over this prompt.\n\n' +
     'It shares trait keys with ADRs of another track: `forge.vendor` is also declared by `platform/ADR-0004-forge`. Read them too: once both are accepted, two rulings decide that key and ontrack fails with E203. Propose a ruling in which only one of them decides each key.\n\n' +
     '1. Read its file in full.',
   ), r.stdout);

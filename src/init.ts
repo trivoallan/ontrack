@@ -223,41 +223,65 @@ export function tryFromNeighbour(root: string, name: string, namespace: string):
 export const PUBLISH_GUIDE = 'https://trivoallan.github.io/ontrack/write-your-own-track/publish-it/';
 
 /**
- * The frontmatter of a first convention, and what each key asks of a track.
- * An agent with no network borrowed the format of a repository's own ADR
- * from `decide`, left out `revision:`, and hard-coded its check
- * (trivoallan/ontrack#395). No inline comment: ontrack reads `revision:`
- * as a bare number.
+ * A first convention, complete and real, that an author can save as is. An
+ * agent with no network borrowed the format of a repository's own ADR from
+ * `decide`, left out `revision:`, and hard-coded its check
+ * (trivoallan/ontrack#395); shown placeholders, another guessed where the
+ * recommended value and the check go (trivoallan/ontrack#401). The guide
+ * "Write your own track" shows the same one. Its check holds no `: `, which
+ * would make the line invalid YAML.
  */
-const FIRST_CONVENTION = [
-  '  ---',
-  '  adr: ADR-0001',
-  '  title: <what the convention rules>',
-  '  status: proposed',
-  '  revision: 1',
-  '  supersedes: []',
-  '  traits:',
-  '    <domain>:',
-  '      <key>:',
-  '  ---',
-  '  ## Context, then ## Decision: what you recommend, and why',
+const FIRST_CONVENTION = `---
+adr: ADR-0001
+title: Commits
+status: proposed
+revision: 1
+check: node -e 'if (!JSON.parse(process.env.ONTRACK_TRAITS).commits?.tool) { console.log("commits.tool is empty"); process.exit(1) }'
+supersedes: []
+traits:
+  commits:
+    tool:
+---
+
+# Commits
+
+## Context
+
+Without a tool that checks them, commit messages drift, and the history cannot
+be filtered.
+
+## Decision
+
+We recommend \`tool: commitlint\`: it refuses a malformed message before the
+commit exists.
+`;
+
+/** What each part of `FIRST_CONVENTION` asks of a track. */
+const FIRST_CONVENTION_FORMAT = [
   '- status: always proposed; each repository that installs the track rules on it',
   '- revision: required, so that plan can compare the copies; raise it with each revision',
-  '- traits: one top key per domain, such as commits; plan warns a repository when two tracks declare the same key',
-  '  leave the values empty: each repository fills them in when it rules',
-  '- check: optional, a command that reads the ruling from ONTRACK_TRAITS, a JSON object; never hard-code a value',
+  '- traits: what each repository chooses, here `tool`; name the top key after the subject, as `commits`',
+  '  plan warns a repository when two tracks declare the same key',
+  '  a convention with nothing to choose, such as "a README exists", needs no traits',
+  '- recommended value: write it under ## Decision, and leave the key empty in the frontmatter',
+  '  each repository fills the key in when it rules',
+  '- check: optional, a frontmatter key that holds a command on one line',
+  '  it runs in a shell at the root of each repository that accepted the ADR',
+  '  it reads what the repository ruled from ONTRACK_TRAITS, a JSON object of every decided trait, here {"commits":{"tool":"commitlint"}}',
+  '  never hard-code a value in it',
 ].map((line) => `${line}\n`).join('');
 
 /**
- * The next step, which the text form writes on standard error: the format
- * of a first convention, then how to try the track and when to publish it.
+ * The next step, which the text form writes on standard error: a first
+ * convention and its format, then how to try the track and when to publish it.
  * It says that a `file:` install needs no commit and no publish: an agent
  * left the README's npm install unsure which to keep (trivoallan/ontrack#397).
  */
 export function initNext(root: string, plan: InitPlan): string {
   return (
-    `next: write a first convention in ${ADR_DIR}/, for instance ${ADR_DIR}/ADR-0001-<slug>.md:\n` +
-    FIRST_CONVENTION +
+    `next: write a first convention in ${ADR_DIR}/, such as this one, saved as ${ADR_DIR}/ADR-0001-commits.md:\n` +
+    `\`\`\`markdown\n${FIRST_CONVENTION}\`\`\`\n` +
+    FIRST_CONVENTION_FORMAT +
     'then try the track from a repository next to it:\n' +
     tryFromNeighbour(root, plan.name, plan.namespace) +
     '  a file: install needs no commit and no publish, and each edit shows in the next plan\n' +
